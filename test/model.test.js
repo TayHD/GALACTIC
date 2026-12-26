@@ -181,6 +181,16 @@ test('atlas coverage, geometry and texture coordinates',()=>{
       const g=m.geometry;
       checkMesh(g,id+' export '+m.name);
       assert.equal(g.attributes.position.count,g.attributes.uv.count);
+      const {tangent,normal}=g.attributes;
+      assert.equal(tangent.itemSize,4);
+      assert.equal(tangent.count,normal.count);
+      for(let i=0;i<tangent.count;i++) {
+        const x=tangent.getX(i),y=tangent.getY(i),z=tangent.getZ(i);
+        const dot=normal.getX(i)*x+normal.getY(i)*y+normal.getZ(i)*z;
+        if(Math.abs(x*x+y*y+z*z-1)>1e-5||Math.abs(dot)>1e-5||Math.abs(tangent.getW(i))!==1) {
+          assert.fail(id+' invalid tangent frame at '+i);
+        }
+      }
       for(const v of g.attributes.uv.array) if(v<0||v>1)assert.fail(id+' bad UV coordinates');
     }
   }

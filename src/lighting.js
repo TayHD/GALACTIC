@@ -99,11 +99,7 @@ const fragmentShader=`
     float lit=facing*visible;
     vec3 base; float rough,relief;
     finishSurface(pWorld,n,base,rough,relief);
-    vec3 dx=dFdx(pWorld),dy=dFdy(pWorld);
-    vec3 tx=cross(dy,n),ty=cross(n,dx);
-    float area=dot(dx,tx);
-    vec3 grad=sign(area)*(dFdx(relief)*tx+dFdy(relief)*ty);
-    n=normalize(n-grad*(.00038/max(.00000001,abs(area))));
+    n=reliefNormal(pWorld,n,relief);
     float rim=max(0.,dot(n,normalize(vec3(1.,.43,-.84))));
     float left=max(0.,dot(n,normalize(vec3(-.7,.6,-1.))));
     float fill=max(0.,dot(n,normalize(vec3(.6,.14,1.))));

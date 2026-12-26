@@ -62,6 +62,7 @@ export function fieldEnvelope() {
 // in ordinary PBR viewers that do not run the studio's GLSL shaders.
 export function fieldMesh() {
   const geo=fieldGeometry();
+  geo.deleteAttribute('uv');
   const mat=new T.MeshStandardMaterial({name:'Deflector',color:0x519dff,
     transparent:true,opacity:.095,emissive:0x244677,metalness:.19,roughness:.31,depthWrite:false,side:T.DoubleSide});
   const mesh=new T.Mesh(geo,mat);

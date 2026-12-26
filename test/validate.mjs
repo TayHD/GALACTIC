@@ -13,7 +13,8 @@ for(const path of process.argv.slice(2)) {
   assert.equal(issues.numWarnings,0);
   const spec=json.nodes[0].extras.configuration;
   assert.ok(spec.helmet||spec.machine,'export must identify a trooper or a machine');
-  assert.equal(json.images.length,2);
+  assert.equal(json.images.length,3);
+  const imageId=slot=>json.textures[slot.index].source;
   const {rig,joints}=json.nodes[0].extras;
   const field=useField(spec)&&!rig;
   assert.equal(json.materials.filter(m=>m.name==='Deflector').length,field?1:0);
@@ -25,8 +26,22 @@ for(const path of process.argv.slice(2)) {
       assert.ok(alpha>0&&alpha<1);
       continue;
     }
-    assert.ok(mat.pbrMetallicRoughness.baseColorTexture);
-    assert.ok(mat.pbrMetallicRoughness.metallicRoughnessTexture);
+    const pbr=mat.pbrMetallicRoughness;
+    const maps=[pbr.baseColorTexture,pbr.metallicRoughnessTexture,mat.normalTexture];
+    assert.ok(maps.every(Boolean),mat.name+' missing surface map');
+    const ids=maps.map(imageId);
+    assert.equal(new Set(ids).size,3,mat.name+' texture channels must be distinct');
+    for(const i of ids.slice(1))assert.equal(json.images[i].mimeType,'image/png');
+    assert.equal(pbr.roughnessFactor??1,1);
+    assert.equal(pbr.metallicFactor??1,1);
+  }
+  for(const mesh of json.meshes)for(const prim of mesh.primitives) {
+    if(json.materials[prim.material].name==='Deflector')continue;
+    const a=prim.attributes;
+    for(const name of ['NORMAL','TEXCOORD_0','TANGENT']) {
+      assert.equal(json.accessors[a[name]]?.count,json.accessors[a.POSITION].count,name);
+    }
+    assert.equal(json.accessors[a.TANGENT].type,'VEC4');
   }
   if(rig) {
     assert.equal(json.skins.length,1);
@@ -38,7 +53,7 @@ for(const path of process.argv.slice(2)) {
     assert.equal(json.accessors[skin.inverseBindMatrices].count,joints);
     for(const {attributes:a} of json.meshes[0].primitives) {
       const count=json.accessors[a.POSITION].count;
-      for(const name of ['NORMAL','TEXCOORD_0','JOINTS_0','WEIGHTS_0']) {
+      for(const name of ['JOINTS_0','WEIGHTS_0']) {
         assert.equal(json.accessors[a[name]].count,count,name);
       }
     }

@@ -75,6 +75,15 @@ Check exported texture channels, UVs, bones, normalized weights and unit
 scale. For a skeletal export, run the Blender round trip with `--check`.
 Separate results obtained in a DCC from tests performed in Unreal.
 
+Each current GLB uses one sRGB base color JPEG, one linear PNG with
+roughness in green and metallic in blue, and one linear tangent-space
+normal PNG. The normal map uses glTF's +Y convention. Each UV chart
+has its own tangent and handedness. Inspect both sides of a mirrored
+part under grazing light. Blank normal texels should be neutral blue,
+and the clean metal setting should have very little surface relief.
+The atlas is up to 4096 pixels square on desktop and 2048 on touch
+devices. The transparent deflector has its own untextured material.
+
 Keep the status as work in progress if any prescribed view, source,
 proportion, mechanical fit or material check is unresolved. Include the
 branch, commit, reviewed assets, evidence, known problems, checks actually

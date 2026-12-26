@@ -8,10 +8,14 @@ import {writeSkinnedGLB} from './rig/export.js';
 
 const vertexShader=`
   ${finishVertex}
+  #ifndef USE_TANGENT
+    attribute vec4 tangent;
+  #endif
   varying vec3 p,n;
+  varying vec4 atlasTangent;
   void main() {
     vLocal=stencil; vMargin=margin;
-    p=position; n=normal;
+    p=position; n=normal; atlasTangent=tangent;
     gl_Position=vec4(uv*2.-1.,0.,1.);
   }
 `;
@@ -19,18 +23,26 @@ const fragmentShader=`
   ${finishFragment}
   ${wearFragment}
   varying vec3 p,n;
+  varying vec4 atlasTangent;
   layout(location=1) out vec4 physical;
+  layout(location=2) out vec4 surfaceNormal;
   void main() {
     vec3 color; float rough,relief;
-    finishSurface(p,normalize(n),color,rough,relief);
+    vec3 N=normalize(n);
+    finishSurface(p,N,color,rough,relief);
+    vec3 detail=reliefNormal(p,N,relief);
+    vec3 T=normalize(atlasTangent.xyz-N*dot(N,atlasTangent.xyz));
+    vec3 B=cross(N,T)*atlasTangent.w;
+    vec3 local=vec3(dot(T,detail),dot(B,detail),dot(N,detail));
+    surfaceNormal=vec4(.5+.5*local,1.);
     gl_FragColor=vec4(sRGBTransferOETF(vec4(max(color,vec3(0.)),1.)).rgb,1.);
-    physical=vec4(1.,rough,1.,1.);
+    physical=vec4(1.,rough,metal,1.);
   }
 `;
 
 // Grow each UV island into the gutter. The temporary alpha value tracks
 // distance from a covered pixel, so a single scan cannot flood a row.
-function extend(bytes,side,passes) {
+function extend(bytes,side,passes,normal) {
   const words=new Uint32Array(bytes.buffer);
   const n=words.length;
   for(let pass=0;pass<passes;pass++) {
@@ -49,21 +61,28 @@ function extend(bytes,side,passes) {
       }
     }
   }
-  for(let k=3;k<bytes.length;k+=4) bytes[k]=255;
+  // Keep distant, uncovered texels flat when a sampler uses coarse mips.
+  for(let k=3;k<bytes.length;k+=4) {
+    if(normal&&!bytes[k]) {
+      bytes[k-3]=bytes[k-2]=128;
+      bytes[k-1]=255;
+    }
+    bytes[k]=255;
+  }
 }
 
 function atlasTexture(renderer,target,channel,pad) {
   const size=target.width;
   const bytes=new Uint8Array(size*size*4);
   renderer.readRenderTargetPixels(target,0,0,size,size,bytes,undefined,channel);
-  extend(bytes,size,pad);
+  extend(bytes,size,pad,channel===2);
   const image=document.createElement('canvas');
   image.width=image.height=size;
   image.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(bytes.buffer),size,size),0,0);
   // The first readback row was rendered at UV.y=0. glTF also addresses
   // the first image row as UV.y=0, so no canvas inversion is necessary.
   const texture=new T.CanvasTexture(image);
-  texture.name=channel?'Surface roughness':'Pigment and weathering';
+  texture.name=['Pigment and weathering','Roughness and metalness','Tangent-space normals'][channel];
   if(!channel) texture.colorSpace=T.SRGBColorSpace;
   texture.flipY=false;
   texture.userData.mimeType=channel?'image/png':'image/jpeg';
@@ -72,7 +91,7 @@ function atlasTexture(renderer,target,channel,pad) {
 
 function bake(batch,studio,config,size,pad) {
   const {renderer,map}=studio;
-  const target=new T.WebGLRenderTarget(size,size,{count:2,depthBuffer:false,stencilBuffer:false});
+  const target=new T.WebGLRenderTarget(size,size,{count:3,depthBuffer:false,stencilBuffer:false});
   const bakeScene=new T.Scene();
   const camera=new T.OrthographicCamera();
   const cache=new Map();
@@ -92,7 +111,8 @@ function bake(batch,studio,config,size,pad) {
     renderer.render(bakeScene,camera);
     const paint=atlasTexture(renderer,target,0,pad);
     const rough=atlasTexture(renderer,target,1,pad);
-    return {paint,rough};
+    const normal=atlasTexture(renderer,target,2,pad);
+    return {paint,rough,normal};
   } finally {
     renderer.setRenderTarget(previous);
     target.dispose();
@@ -117,7 +137,7 @@ export async function exportGLB(trooper,studio,description) {
   const size=Math.min(studio.renderer.capabilities.maxTextureSize,
     matchMedia('(pointer:coarse)').matches?2048:4096);
   const {pad}=makeAtlas(batch,size);
-  const {paint,rough}=bake(batch,studio,config,size,pad);
+  const {paint,rough,normal}=bake(batch,studio,config,size,pad);
   const outMaterials=new Map();
   for(const mesh of batch.children) {
     const source=mesh.material;
@@ -131,7 +151,8 @@ export async function exportGLB(trooper,studio,description) {
         mat.emissiveIntensity=1.3;
       }
       mat.metalnessMap=mat.roughnessMap=rough;
-      mat.roughness=1;
+      mat.roughness=mat.metalness=1;
+      mat.normalMap=normal;
       outMaterials.set(source,mat);
     }
     mesh.material=outMaterials.get(source);
@@ -147,7 +168,7 @@ export async function exportGLB(trooper,studio,description) {
     return await new GLTFExporter().parseAsync(batch,{binary:true,onlyVisible:true});
   } finally {
     field?.geometry.dispose(); field?.material.dispose();
-    paint.dispose(); rough.dispose();
+    paint.dispose(); rough.dispose(); normal.dispose();
     outMaterials.forEach(m=>m.dispose());
   }
 }

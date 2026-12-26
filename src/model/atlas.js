@@ -23,7 +23,7 @@ function projections(mesh,charts) {
       const side=plane*2+(b.getComponent(plane)<0?1:0);
       if(!slots[side]) {
         const box={
-          u:(plane+1)%3,v:(plane+2)%3,
+          u:(plane+1)%3,v:(plane+2)%3,sign:side%2?-1:1,
           minU:Infinity,maxU:-Infinity,minV:Infinity,maxV:-Infinity,
           indices:[],weight:mesh.name.startsWith('Helmet') && mesh.material.userData.armor?2.65:
             mesh.material.userData.armor?1.35:mesh.material.userData.enamel?1.20:
@@ -46,13 +46,15 @@ function projections(mesh,charts) {
 }
 
 function unwrap(g,charts,size,pad) {
-  const {position}=g.attributes;
+  const {position,normal}=g.attributes;
   const lookup=new Int32Array(position.count), count=charts.reduce((n,c)=>n+c.indices.length,0);
-  const vertices=[],uv=[];
+  const vertices=[],uv=[],tangents=[];
+  const n=new T.Vector3(),tangent=new T.Vector3(),axisV=new T.Vector3();
   const index=new Uint32Array(count);
   let io=0;
   for(const chart of charts) {
-    const {x,y,minU,maxU,minV,maxV,u,v,indices,w,h}=chart;
+    const {x,y,minU,maxU,minV,maxV,u,v,sign,indices,w,h}=chart;
+    axisV.set(0,0,0).setComponent(v,1);
     const stride=w-2*pad-1, height=h-2*pad-1;
     const du=stride/(maxU-minU || 1),dv=height/(maxV-minV || 1);
     const limit=vertices.length;
@@ -61,6 +63,14 @@ function unwrap(g,charts,size,pad) {
         const s=x+pad+.5+(position.array[i*3+u]-minU)*du;
         const t=y+pad+.5+(position.array[i*3+v]-minV)*dv;
         uv.push(s/size,t/size);
+        // U follows the intersection of the smooth tangent plane with
+        // constant V. Back-facing charts have the opposite handedness.
+        // Every seam gets its own basis along with its own UV.
+        n.fromBufferAttribute(normal,i).normalize();
+        tangent.crossVectors(axisV,n).multiplyScalar(sign);
+        if(tangent.lengthSq()<1e-12)tangent.set(0,0,0).setComponent(u,1).projectOnPlane(n);
+        tangent.normalize();
+        tangents.push(tangent.x,tangent.y,tangent.z,sign);
         lookup[i]=vertices.push(i);
       }
       index[io++]=lookup[i]-1;
@@ -79,6 +89,7 @@ function unwrap(g,charts,size,pad) {
     geo.setAttribute(name,new T.BufferAttribute(array,k,old.normalized));
   }
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geo.setAttribute('tangent',new T.Float32BufferAttribute(tangents,4));
   geo.setIndex(new T.BufferAttribute(vertices.length<65535?new Uint16Array(index):index,1));
   return geo;
 }

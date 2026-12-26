@@ -37,6 +37,16 @@ export const finishFragment=`
 `;
 
 export const wearFragment=`
+  // Physical height and screen derivatives are shared by the studio
+  // and atlas bake. Both results are in the model's meter-scale frame.
+  vec3 reliefNormal(vec3 p,vec3 n,float relief) {
+    vec3 dx=dFdx(p),dy=dFdy(p);
+    vec3 tx=cross(dy,n),ty=cross(n,dx);
+    float area=dot(dx,tx);
+    vec3 grad=sign(area)*(dFdx(relief)*tx+dFdy(relief)*ty);
+    return normalize(n-grad*(.00038/max(.00000001,abs(area))));
+  }
+
   // chip mask, paint, scuffing and dust sediment are separate layers.
   void finishSurface(vec3 point, vec3 normalW, out vec3 base, out float rough, out float relief) {
     base=albedo; rough=roughness; relief=0.;
