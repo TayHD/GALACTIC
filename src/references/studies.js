@@ -6,6 +6,12 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  // Separatist air support
+  hmpDeck: art("3qQDWB","Fran G Castiglioni","Droid GunShip · circular hull","Render 6 isolates the deck recess, crossed braces, aft slots, segmented exhausts and both wing hinges. Compare the intake width and cheek mounts in 7, the chin mechanism in 8 and the hanging clusters in 4."),
+  hmpBelly: art("oAGVmO","Owen Tidy","HMP · underside study","Views 1 and 4 show the tapered neck, cheek batteries and curved outboard shields. The monochrome underside in view 3 separates the two staggered store clusters, central service bay and twin lower prongs."),
+  hmpFront: model("b159c898993e4d079235df589071ba41","Blue-Six6","Separatist Gunship HMP · frontal study","The centered front render shows the relative spans of the hull, drooping tips, intake caps, cheek housings and suspended pods. The view looks down slightly onto the central duct."),
+  hmpSpar: art("lDOvbe","Brian West · OS Studio base","Jedi Survivor · HMP drop ship","Use the front and oblique digital views on plate 1 to compare the broad arch over the sensor pod, outer intake edges and the open gap between the lower prongs. The paint and added fittings differ."),
+
   // Republic armor
   assault: art("J1x9Z","Björn Arvidsson","Battlefront II · Assault","Standing sheets 9 and 10 give the front and rear landmarks. Sheet 9 also sets the thigh widths at 34% and 43% of the figure height. Sheet 11 isolates the Phase I helmet."),
   heavy: art("rNqAe","Björn Arvidsson","Battlefront II · Heavy","Final model sheets show the pack depth, shoulder attachment and waist drop."),

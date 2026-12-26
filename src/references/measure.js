@@ -127,6 +127,37 @@ function machineChecks({model,config}) {
   const size=part=>extent(part).getSize(new Vector3());
   const gap=(a,b)=>Math.abs(pos(a).x-pos(b).x);
   const add=(label,part,whole,target,spread,study)=>rows.push({label,value:100*part/whole,target,spread,study});
+  if(machine==='hmp') {
+    const hull=size(find('Repulsor hull')).x;
+    const frame=find('HMP airframe');
+    const opposite=name=>['Left','Right'].map(side=>find(side+' '+name));
+    const width=pair=>extent(pair[0]).max.x-extent(pair[1]).min.x;
+    // Castiglioni, front plate 7 at 803 px. The duct lip spans
+    // x=322–489 and the rim x=77–730. These are near the same depth.
+    add('Lift duct',size(find('Duct lip')).x,hull,25.6,1.7,'hmpDeck');
+    if(config.wings==='swept') {
+      // Blue-Six6 at 1920 px. Outer shield tips x=677–1243 and
+      // edge of the circular plate x=706–1214.
+      add('Wing tips',width(opposite('outrigger')),hull,111.4,3,'hmpFront');
+    }
+    // Use front pairs at similar depths. Allow a small difference
+    // in magnification from the tips of the forward barrels.
+    const pair=name=>frame.getObjectsByProperty('name',name).sort((a,b)=>pos(b).x-pos(a).x);
+    // Castiglioni, plate 7. Ball centers on the four barrel sockets
+    // x≈265 and 501, intake cap centers x=230 and 554.
+    if(config.aim==='level'){
+      const guns=pair('Cheek blaster'),sensors=pair('Forward sensor');
+      const span=(gap(guns[0],guns[3])+gap(guns[1],guns[2]))*.5;
+      rows.push({label:'Gun sockets',value:100*span/gap(...sensors),target:72.8,
+        spread:4,study:'hmpDeck',unit:'% of intake spacing'});
+    }
+    if(config.payload==='missiles') {
+      // Blue-Six6. Outer tips of the two clusters x≈741–1179. Their
+      // shorter range and soft silhouette add about 6% uncertainty.
+      add('Missile span',width(opposite('hardpoint')),hull,86.2,6.5,'hmpFront');
+    }
+    return {unit:'% of projected hull width',rows};
+  }
   if(machine==='bx') {
     const joint=(side,part)=>find(side+(part==='Shoulder bearing'?' arm':' leg')).getObjectByName(part);
     const head=extent(find('BX head'));

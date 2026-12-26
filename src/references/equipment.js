@@ -7,6 +7,7 @@ const sharedWeapons={
 const b2Modules={twin:'b2Twin b2Shell b2Gauntlet',acm:'b2Cannon b2GunArm',
   ha:'droidMod b2Launcher',triple:'',quad:'droidMod'};
 export const fittings={
+  hmp:{payload:{missiles:'hmpDeck hmpBelly hmpFront'}},
   bx:{
     weapon:{...sharedWeapons,e5:'bxRear bxPlate '+sharedWeapons.e5,blade:'bxPlate bxRear bxHeld bxEdge'},
     offhand:{shield:'bxShield bxRim'}

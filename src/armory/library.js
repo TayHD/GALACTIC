@@ -1,5 +1,6 @@
 import {references,studies} from './sources.js';
-import {compareProportions} from '../references/measure.js';
+import {compareProportions,extent} from '../references/measure.js';
+import {dimensions as scaleSources} from '../references/dimensions.js';
 import {byVariant} from './catalog.js';
 
 // Build from text nodes. Artist names and titles may contain punctuation.
@@ -64,6 +65,20 @@ export function showReferences(root,id,subject,custom,spec) {
   if(body.length<3)node(root,'p','Open review · Fewer than three 3D studies of the base model.','attention');
   const gaps=parts.filter(part=>part.keys.length<3);
   if(gaps.length)node(root,'p','More 3D studies needed · '+gaps.map(p=>p.label+' '+p.keys.length+'/3').join(' · '),'attention');
+  const source=scaleSources[spec?.machine];
+  if(source) {
+    const section=node(root,'section',null,'ratios');
+    node(section,'h3','Export scale');
+    const {length,diameter,height}=source;
+    if(subject?.exportScale) {
+      const bounds=extent(subject.model);
+      const size=axis=>((bounds.max[axis]-bounds.min[axis])*subject.exportScale).toFixed(2);
+      node(section,'p','Current build · '+size('z')+' m long · '+size('x')+' m wide · '+size('y')+' m high');
+    }
+    node(section,'p','Published · '+length+' m long · '+diameter+' m diameter · '+height+' m high');
+    node(section,'p',source.note);
+    link(section,source,source.credit);
+  }
   if(subject&&keys.length)dimensions(root,compareProportions(subject),keys);
   if(!keys.length)return;
   const section=node(root,'section');

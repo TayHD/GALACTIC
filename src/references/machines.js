@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  hmp:["hmpDeck hmpBelly hmpFront hmpSpar",
+    "A narrow spar crosses the cutout between the forward radiators. The chin barrel hangs between two pointed cheek plates. Each outer hinge carries a separate short cannon under a curved shield.",
+    "Castiglioni sets the upper hull and Tidy the underside. The side hinges extend beyond the nominal diameter. The two missile clusters use a five-over-two arrangement. Their exact mounting hardware and travel limits remain provisional."],
   bx:["bxPlate bxRear bxJaw",
     "A small raked head rides above an open neck. Two straps arch over the high shoulder axle. The chest ends above a stack of tapered plates and a narrow hip drum. Single wedge feet support the long shins.",
     "LisFOX sets the stance and head size. Lespece gives the back casting and Bennett the shoulder openings. The slight head turn and staggered feet widen the projected profile."],

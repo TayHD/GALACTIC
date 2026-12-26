@@ -1,3 +1,4 @@
+import {hmp} from '../vehicles/hmp.js';
 import {ev,pk,viper} from './service.js';
 import {vulture} from './vulture.js';
 import {geoCannon} from '../vehicles/geoCannon.js';
@@ -41,7 +42,7 @@ import {makeMaterials,UNIT} from '../model/materials.js';
 import {tooling} from './hardware.js';
 import {b1} from './b1.js';
 
-const builders={viper,ev,pk,vulture,geoCannon,geonosian,j1,utat,speeder,freeco,atot,isp,turbo,carrier,mtt,superTank,rx200,spha,ddt:aat,av7,atap,atte,stap,barc,atrt,hailfire,persuader,saber,aat,retail,tri,crab,homing,dwarf,aqua,tactical,superTac:tactical,b1,b2,bx,magna,droideka,ddkSniper:droideka};
+const builders={hmp,viper,ev,pk,vulture,geoCannon,geonosian,j1,utat,speeder,freeco,atot,isp,turbo,carrier,mtt,superTank,rx200,spha,ddt:aat,av7,atap,atte,stap,barc,atrt,hailfire,persuader,saber,aat,retail,tri,crab,homing,dwarf,aqua,tactical,superTac:tactical,b1,b2,bx,magna,droideka,ddkSniper:droideka};
 export function createMachine(config) {
   const def=chassis[config.machine];
   config={...def?.spec,...config};

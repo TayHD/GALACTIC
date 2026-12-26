@@ -473,6 +473,17 @@ define('vulture',walkers,'Ground sentry',['Vulture','droid'],['Overview','Sensor
   [-.441,.17,0,1.351,.187,1.863,1.323,.121]][i],{vehicle:true,keywords:'Variable Geometry Self Propelled Battle Droid walking mode Trade Federation vulture ground sentry'});
 unit('vulture','Vulture droid · sentry');
 
+define('hmp','Air support','HMP',['Droid','gunship'],['Overview','Sensors','Payload'],{
+  payload:option('Hardpoints',['missiles','Missile clusters'],['empty','Empty pylons']),
+  aim:option('Battery',['level','Forward'],['down','Depressed'],['spread','Split arcs']),
+  wings:option('Outriggers',['swept','Swept'],['level','Extended'])
+},(s,i)=>[
+  [-.643,.464,0,.648,.031,3.29,2.2,.31],
+  [-.436,.142,0,.601,.961,1.672,1.126,.239],
+  [.792,-.336,.642,.482,.106,1.552,1.058,.196]
+][i],{vehicle:true,orbitFit:true,keywords:'HMP heavy missile platform CIS Separatist air support gunship droid dropship'});
+unit('hmp','HMP droid gunship');
+
 const service='Field support';
 define('pk',service,'PK series',['Worker','droid'],['Full body','Optic','Cargo'],{
   load:option('Salvage',['drum','Recovered assembly'],['motor','Drive motor'],['empty','Empty hands']),
