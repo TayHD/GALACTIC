@@ -1,4 +1,4 @@
-import {bell,box,clamp,cylinder,group,loft,mix,panel,patch,ring,signedPow,sides,surface,tau,through,tube} from './geometry.js';
+import {bell,box,clamp,cylinder,group,loft,mix,panel,ring,signedPow,sides,surface,tau,through,tube} from './geometry.js';
 
 const line=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 

@@ -274,6 +274,25 @@ function trooperChecks({model,head,config}) {
   }
   // Kidd's front and rear views, reduced to 745 px wide. Sole at 406,
   // crown at 102. The hem is at 355 and the pack spans rows 161–218.
+  if(config.helmet==='scuba') {
+    add('Dive face height',helmet.max.y-helmet.min.y,17.9,1.6,'diveJets');
+    add('Ear width',helmet.max.x-helmet.min.x,13.2,1.5,'diveJets');
+  }
+  if(config.body==='scuba') {
+    const fin=boot.getObjectByName('Swim fin');
+    add('Swim fin width',extent(fin,()=>false,boot).getSize(new Vector3()).x*model.scale.x,10.9,1.4,'diveJets');
+    add('Cuirass hem',extent(model.getObjectByName('Dive cuirass')).min.y-sole,66.5,1.5,'diveJets');
+  }
+  if(config.pack==='scuba') {
+    // First MandalorianBusiness game render, back. The outlets are
+    // 143 px apart and the long cylinders 198 px against a 410 px figure.
+    const jets=model.getObjectsByProperty('name','Dive thruster');
+    const pack=model.getObjectByName('Backpack • scuba');
+    add('Jet spacing',Math.abs(position(jets[0])-position(jets[1])),34.9,1.7,'diveJets');
+    add('Thruster length',extent(jets[0]).getSize(new Vector3()).y,48.3,1.9,'diveJets');
+    add('Fin span',extent(pack).getSize(new Vector3()).x,47.3,2,'diveJets');
+    add('Top of pack',extent(pack).max.y-sole,91.4,1.8,'diveJets');
+  }
   // Grady, front view. 410 px tall with an approximately 67 px
   // flared skirt on the helmet and a 69 px chin-to-crown span.
   if(config.helmet==='desert') {

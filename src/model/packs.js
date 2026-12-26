@@ -295,31 +295,61 @@ function attenuator(p,m) {
 }
 
 function diveRig(p,m) {
-  box(p,m.inlay,[0,0,5],[144,207,72],11);
-  box(p,m.armor,[0,7,28],[145,199,80],11);
-  panel(p,m.moulding,[[-44,67],[44,67],[37,-44],[-37,-44]],3,1.1,[0,0,69]);
-  panel(p,m.shell,[[-42,47],[0,28],[42,47],[39,17],[10,4],[9,-48],[-9,-48],[-10,4],[-39,17]],3,1.4,[0,0,71]);
-  for(const s of sides) {
-    for(let j=0;j<3;j++) cylinder(p,j===1?m.aqua:m.light,[s*25,5-j*14,72],3,2,'z');
-    cylinder(p,m.gasket,[s*44,100,18],11,19);
-    const side=group(p,'Thruster fairing');side.scale.x=s;
-    panel(side,m.armor,[[65,72],[133,64],[150,41],[150,-1],[76,-23],[64,-22]],27,4,[0,0,11]);
-    crest(side,m,[104,28,27],22);
-    const thruster=group(side,'Torpedo thruster',[152,0,13]);
-    loft(thruster,m.armor,[[-113,15],[-99,25],[-91,26],[65,26],[80,24],[106,24],[119,20],[134,14],[143,7],[146,1]]);
-    cylinder(thruster,m.inlay,[0,74,0],25.5,8);
-    cylinder(thruster,m.edging,[0,-92,0],26.51,5);
-    cylinder(thruster,m.gun,[0,-119,0],12,21);
-    cylinder(thruster,m.armor,[0,-140,0],21,34);
-    cylinder(thruster,m.recess,[0,-157,0],17.6,2);
-    cylinder(thruster,m.inlay,[0,-158,0],7,2);
-    for(let i=0;i<5;i++){
-      const r=group(thruster,'Jet vane',[0,-158,0],[0,tau*i/5,0]);
-      box(r,m.gun,[10,0,0],[15,2.5,5],.56,[.3,0,0]);
-    }
+  p.position.set(0,753,-139);
+  box(p,m.gasket,[0,44,-15],[139,220,84],12);
+  p.scale.set(1.063,1.057,1);
+  box(p,m.inlay,[0,11,-2],[168,282,69],11);
+  const main=group(p,'Hydrojet housing');
+  const profile=[[-99,131],[-83,160],[83,160],[101,131],[97,-44],[70,-164],
+    [59,-176],[-59,-176],[-71,-164],[-100,-44]];
+  panel(main,m.edging,profile,86,5,[0,0,12]);
+  panel(main,m.armor,profile.map(([x,y])=>[.934*x,.971*y]),40,5,[0,0,39]);
+  const intake=[[-57,-46],[57,-46],[55,-85],[34,-153],[-34,-153],[-55,-85]];
+  panel(main,m.inlay,intake,6,2.5,[0,0,61]);
+  panel(main,m.graphite,intake.map(([x,y])=>[x*.92,(y+95)*.937-95]),4,1.24,[0,0,66]);
+  for(const x of [-36,-12,12,36]) {
+    panel(main,m.edging,[[-7,-46],[7,-46],[1,-114],[0,-117]],5,.81,[x,0,70],[0,0,-x*.0032]);
   }
-  box(p,m.inlay,[0,-78,56],[84,26,22],3);
-  for(let j=-1;j<=1;j++)panel(p,m.gun,[[-12,-9],[0,11],[12,-9]],4,.77,[j*24,-79,69]);
+  box(p,m.inlay,[0,51,60],[67,122,11],3.2);
+  box(p,m.moulding,[0,48,63],[62,116,8],2);
+  panel(p,m.shell,[[-33,101],[33,101],[33,80],[8,59],[7,-8],[-7,-8],[-8,59],[-33,80]],4,1.32,[0,0,68]);
+  for(const s of sides) {
+    for(let j=0;j<4;j++)cylinder(p,j===1?m.aqua:m.gun,[s*20,47-j*13,67],3.31,3,'z',3.31,12);
+    cylinder(p,m.gasket,[s*53,149,5],13.28,18);
+    const side=group(p,'Thruster fairing');side.scale.x=s;
+    panel(side,m.armor,[[73,102],[162,115],[190,104],[190,46],[103,-22],[68,-13]],35,4,[0,0,6]);
+    panel(side,m.edging,[[87,90],[156,101],[162,47],[104,1],[90,-2]],6,2.1,[0,0,24]);
+    crest(side,m,[126,58,29],21);
+    for(const i of [-1,1]) {
+      cylinder(side,m.gasket,[183,73+i*28,6],38,14);
+      cylinder(side,m.armor,[183,73+i*28,6],39,11);
+    }
+    const thruster=group(side,'Dive thruster',[183,0,6]);
+    const sections=[[-212,19],[-199,33],[-188,34],[118,34],[159,34],[211,34],[224,32],[234,26],[241,17],[245,7],[246,.5]];
+    loft(thruster,m.armor,sections,null,56);
+    for(const y of [122,-188]) {
+      cylinder(thruster,m.gun,[0,y,0],34.4,6);
+      ring(thruster,m.edging,[0,y-4,0],34.5,1.81);
+      ring(thruster,m.edging,[0,y+4,0],34.5,1.81);
+    }
+    panel(thruster,m.shell,[[21,208],[33,197],[41,173],[44,98],[43,87],[37,104],[25,116]],5,1.45,[14,0,0],[0,-1.05,0]);
+    // Outer fin slopes back from the rounded nose. A cuff surrounds
+    // the gap between the pressure tube and the rotating vane housing.
+    const blade=group(thruster,'Stabilizer',[0,0,0],[0,-.35,0]);
+    panel(blade,m.armor,[[28,205],[49,188],[62,165],[70,94],[67,81],[55,103],[28,114]],6,1.62);
+    tube(blade,m.edging,[[36,192,3],[47,175,3],[55,155,3],[61,119,3]],1.3,false,6,3);
+    cylinder(thruster,m.gun,[0,-224,0],18,39);
+    cylinder(thruster,m.inlay,[0,-217,0],22,6);
+    cylinder(thruster,m.armor,[0,-247,0],34,39,'y',32,48);
+    for(const y of [-230,-264])ring(thruster,m.edging,[0,y,0],32.4,2);
+    cylinder(thruster,m.gun,[0,-266,0],31,4);
+    cylinder(thruster,m.graphite,[0,-268,0],25,3);
+    for(let i=0;i<6;i++) {
+      const r=group(thruster,'Jet vane',[0,-269,0],[0,tau*i/6,0]);
+      box(r,m.alloy,[15,0,0],[18,2.5,5],.56,[.3,0,0]);
+    }
+    cylinder(thruster,m.inlay,[0,-270,0],8,6);
+  }
 }
 
 function specialistPack(p,m) {

@@ -57,16 +57,7 @@ export function buildHead(parent,m,{helmet,optic}) {
   else if(['scout','arf','arf2'].includes(type)) recon(g,m,type);
   else if(['marine','snow','desert'].includes(type)) environmentHelmet(g,m,type);
   else if(['flight','closed','stealth','pilot','driver','spec','gunner'].includes(type)) flightHelmet(g,m,type);
-  else if(type==='scuba') {
-    const mask=group(g,'Dive regulator',[0,26,100],[.2,0,0]);
-    box(mask,m.shell,[0,0,0],[59,39,20],7);
-    box(mask,m.inlay,[0,0,11],[43,22,5],4);
-    for(let i=-3;i<=3;i++)box(mask,m.graphite,[i*5,0,14],[2.64,16,2.6],.66);
-    for(const s of sides) {
-      cylinder(mask,m.gasket,[s*25,0,5],13.5,19,'x');
-      cylinder(mask,m.moulding,[s*31,0,5],12.6,6,'x');
-    }
-  }
+
   if(optic!=='none') {
     const mount=group(g,'Optional optics');
     if(optic==='aerial'&&['arcGunner','arf2'].includes(type))mount.scale.x=-1;

@@ -68,8 +68,8 @@ test('all Republic personnel bind to 89 joints with ordered, normalized skin wei
   }
 });
 
-test('every flight hose is locked to the carrier and head at both cuffs, including center vertices',()=>{
-  for(const id of ['pilot1','driver','pilot2','pilotStealth','closedPilot']) {
+test('every breathing hose is locked to the carrier and head at both cuffs, including center vertices',()=>{
+  for(const id of ['pilot1','driver','pilot2','pilotStealth','closedPilot','scuba']) {
     const {model,rig}=riggedSubject(configuration(id));
     const leads=model.getObjectByName('Equipment').children.filter(o=>o.name==='Breathing hose');
     assert.equal(leads.length,id==='pilotStealth'?1:2,id);
@@ -114,8 +114,8 @@ test('the static check moves geometry and leaves the source skeleton in bind pos
 
 // Sample the actual posed glove against the radial envelope of every
 // corrugation. This guards two known hand positions, not an arbitrary clip.
-test('flight hose rings clear glove vertices in the arm raise and knee lift',()=>{
-  for(const id of ['pilot2','pilot1','driver','closedPilot','pilotStealth']) {
+test('breathing hose rings clear glove vertices in the arm raise and knee lift',()=>{
+  for(const id of ['pilot2','pilot1','driver','closedPilot','pilotStealth','scuba']) {
     const subject=riggedSubject(configuration(id));
     const tag=(mesh,name)=>{
       mesh.material=mesh.material.clone();

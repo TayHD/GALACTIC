@@ -1,4 +1,4 @@
-import {group,loft,box,panel,patch,cylinder,ring,tube,surface,sides,tau,insetScrew,bell,clamp,mix,hose,through} from './geometry.js';
+import {group,loft,box,panel,patch,cylinder,tube,surface,sides,insetScrew,clamp} from './geometry.js';
 import {flightLimb} from './flightSuit.js';
 import {desertSuit} from './desert.js';
 import {thermalLeg} from './thermal.js';
@@ -56,49 +56,58 @@ function paddedLeg(g,m) {
   for(const o of thigh.children) o.visible=false;
   const rows=[];
   for(let j=0;j<30;j++) {
-    const r=37+13*Math.sin(Math.PI*j/37)+1.4*Math.sin(j*1.33);
+    const r=36+14*Math.sin(Math.PI*j/37)+.41*Math.sin(j*1.33);
     rows.push([-13+j*8,r,r*1.045]);
   }
+  rows.push([230,34,38],[244,24,31],[252,15,18],[255,4,5]);
   loft(thigh,m.fabric,rows,([x,y,z],{c,s,j})=>
-    [x,y+5*Math.sin(j*1.58+c*3+s),z],40);
+    [x-12*clamp((j-23)*.112),y+1.6*Math.sin(j*1.58+c*3+s),z],48);
 }
 
 function diver(leg,arm,m) {
+  const upper=leg.getObjectByName('Thigh'),knee=leg.getObjectByName('Knee');
   const foot=leg.getObjectByName('Boot'),calf=leg.getObjectByName('Greave');
-  const flipper=(u,v,d=0)=>{
-    const x=(u-.5)*2, w=34+v*17,rise=Math.pow(x,4)*(1-v*.53);
-    return [w*x,5+d+5*Math.cos(v*5)*.4+rise*15,55+v*(180-9*x*x)];
+  for(const piece of knee.children)piece.visible=false;
+  for(const child of upper.children)if(child.visible)child.name='Wetsuit leg';
+  const shoulder=arm.getObjectByName('Pauldron');
+  for(const child of shoulder.children)child.visible=false;
+  const oval=[[838,57,54],[841,60,56],[865,56,53],[889,49,51],[912,39,38],[923,23,26],[927,4,5]];
+  loft(shoulder,m.armor,oval,([x,y,z],{s,c,v})=>
+    [x+132-9*v,y+(35-12*s+3*c)*(1-v)-7*s,z-2],64);
+  // The calf fin projects out of the rear half of the guard.
+  // Local +Z points forward on both mirrored legs.
+  loft(knee,m.glove,[[-42,31,38],[-22,36,42],[3,39,42],[25,37,40],[40,32,34],[48,17,18],[51,2,2]],null,52).name='Flexible knee seal';
+  for(const y of [-24,-12])loft(knee,m.edging,[[y-3,37,44],[y,39,45],[y+4,39,45],[y+6,37,44]],null,44);
+  const outline=[[-31,-28],[-31,15],[-10,34],[2,36],[31,16],[30,-27],[0,-41]];
+  panel(knee,m.armor,outline,7,2.65,[0,0,44],null,(x,y,z)=>[x,y,z-.008*x*x-.17*Math.abs(x)]);
+  panel(knee,m.edging,[[-5,28],[6,28],[5,-37],[-4,-40]],5,1.35,[0,0,49]);
+  const flipper=group(foot,'Swim fin');
+  const shape=(u,v,d=0)=>{
+    const x=(u-.5)*2,w=33+v*23,rise=Math.pow(x,4)*(1-v*.54);
+    return [w*x,7+d+4*Math.cos(v*5)*.4+rise*14,48+v*(201-18*(1-x*x))];
   };
-  surface(foot,m.shell,34,24,(u,v)=>flipper(u,v,2));
-  surface(foot,m.inlay,34,24,(u,v)=>flipper(u,v,-2));
-  for(const e of [0,1]){
-    surface(foot,m.shell,3,24,(u,v)=>flipper(e,v,-2+u*4));
-    surface(foot,m.edging,30,3,(u,v)=>flipper(u,e,-2+v*4));
+  surface(flipper,m.shell,32,24,(u,v)=>shape(u,v,2));
+  surface(flipper,m.inlay,32,24,(u,v)=>shape(u,v,-2));
+  for(const e of [0,1]) {
+    surface(flipper,m.shell,3,24,(u,v)=>shape(e,v,-2+u*4));
+    surface(flipper,m.edging,32,3,(u,v)=>shape(u,e,-2+v*4));
   }
-  for(const t of [.04,.33,.67,.96]) tube(foot,m.edging,Array.from({length:12},(_,i)=>flipper(t,.115+.86*i/11,3.1)),2.3);
-  panel(calf,m.shell,[[-37,15],[-38,80],[-53,174],[-59,199],[-75,160],[-80,110],[-74,82],[-55,38]],5,1.41,[0,0,0],[0,-Math.PI/2,0]);
+  for(const t of [.04,.33,.67,.96])tube(flipper,m.edging,Array.from({length:14},(_,i)=>shape(t,.12+.86*i/13,3)),2.32,false,6,2);
+  const fin=group(calf,'Calf vane',[12,0,0],[0,-Math.PI/2,0]);
+  panel(fin,m.shell,[[-13,44],[-19,132],[-29,171],[-51,187],[-69,148],[-65,116],[-44,76]],5,1.81);
+  tube(fin,m.edging,[[-33,133,3],[-47,163,3],[-51,172,3]],1.42);
   const gauntlet=arm.getObjectByName('Forearm');
-  panel(gauntlet,m.shell,[[-28,29],[-32,87],[-38,112],[-53,105],[-56,88],[-48,54]],4,1.43,[0,0,0],[0,-Math.PI/2,0]);
+  panel(gauntlet,m.shell,[[-28,29],[-32,87],[-38,119],[-61,148],[-54,79],[-48,54]],4,1.43,[0,0,0],[0,-Math.PI/2,0]);
 }
 
-function diveHoses(root,m,pack) {
-  const g=group(root,'Air supply');
-  for(const s of sides) {
-    const start=s===1?[37,943,110]:[-13,943,115];
-    const points=pack?[start,[49*s,938,123],[80*s,937,113],[97*s,954,46],
-      [88*s,955,-36],[64*s,935,-112],[44*s,920,-139],[44*s,896,-139]]:
-      [start,[54*s,938,119],[84*s,938,86],[88*s,953,15],[68*s,951,-47],[42*s,899,-86]];
-    hose(g,m.gasket,points,10.72,4.6);
-    cylinder(g,m.gun,[s*44,pack?903:898,pack?-139:-86],11.4,16);
-  }
-}
 
-function coldSleeve(arm,m,material,full) {
+
+function coldSleeve(arm,m,material,full,dive=false) {
   const upper=arm.getObjectByName('Upper arm');
   for(const part of upper.children)part.visible=false;
   const rings=[];
   for(let j=0;j<24;j++){
-    const r=37.3+(full?.43:1.45)*Math.sin(j*1.65)+6*Math.sin(Math.PI*j/24);
+    const r=(dive?34:37.3)+(full?.43:dive?.21:1.45)*Math.sin(j*1.65)+(dive?4:6)*Math.sin(Math.PI*j/24);
     rings.push([-14+7.81*j,r,r*.97]);
   }
   loft(upper,material,rings,([x,y,z],{a,c,s,j})=>{
@@ -125,7 +134,7 @@ export function suit(root,core,m,config) {
       else if(type==='desert')desertSuit(leg,arm,m);
       else paddedLeg(leg,m);
       if(type==='scuba') diver(leg,arm,m);
-      if(type!=='marine') coldSleeve(arm,m,type==='cold'?m.insulated:m.fabric,type==='cold');
+      if(type!=='marine') coldSleeve(arm,m,type==='cold'?m.insulated:m.fabric,type==='cold',type==='scuba');
     }
     if(type==='arc') {
       const upper=leg.getObjectByName('Thigh');
@@ -134,5 +143,4 @@ export function suit(root,core,m,config) {
     }
   }
   if(type==='marine') insulatedChest(core,m);
-  if(config.helmet==='scuba') diveHoses(root,m,config.pack==='scuba');
 }

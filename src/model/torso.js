@@ -1,3 +1,4 @@
+import {diveSuit} from './dive.js';
 import {desertVest} from './desert.js';
 import {thermalVest} from './thermal.js';
 import {marineVest} from './marineKit.js';
@@ -253,6 +254,10 @@ export function torso(root,m,upperOnly=false,config={}) {
     marineVest(core,m);
     return core;
   }
+  if(config.body==='scuba') {
+    diveSuit(core,m);
+    return core;
+  }
   if(config.body==='desert') {
     desertVest(core,m);
     return core;
@@ -264,7 +269,7 @@ export function torso(root,m,upperOnly=false,config={}) {
   }
   breastplate(core,m);
   abdomen(core,m);
-  if(config.body!=='scuba') backPlate(core,m,config);
+  backPlate(core,m,config);
   if(!upperOnly) {
     pelvis(core,m);
     belt(core,m);

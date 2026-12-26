@@ -1,3 +1,4 @@
+import {airLines} from './dive.js';
 import {sandPanels} from './desert.js';
 import {thermalCoat} from './thermal.js';
 import {marineCoat} from './marineKit.js';
@@ -181,6 +182,7 @@ export function equipment(root,m,config,head) {
   const g=group(root,'Equipment');
   if(waist!=='none') kama(g,m,config);
   if(shoulder!=='none') shoulderGear(g,m,shoulder,config.body,add('bag'));
+  if(config.helmet==='scuba')airLines(g,head,m,pack==='scuba');
   if(pack!=='none') fieldPack(g,m,pack,config);
   katarnAttachments(root,m,extras);
   if(add('strap')) {

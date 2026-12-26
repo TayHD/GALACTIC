@@ -95,7 +95,6 @@ function bindGear(rig,model,config) {
         rig.attach(part,p=>p.y<611&&config.extras.includes('bag')?
           blend('thigh_l','pelvis',smooth(p.y,584,611)):sling(p));
         break;
-      case 'Air supply':rig.attach(part,p=>blend('spine_05','head',smooth(p.z,-134,82)));break;
       case 'Medical insignia':
       case 'Airborne shoulder band':rig.attach(part,'upperarm_l');break;
       case 'Shoulder rounds':rig.attach(part,'upperarm_'+(origin(part).x<0?'r':'l'));break;
@@ -138,7 +137,8 @@ function limb(rig,model,m,label,s) {
   // Assign the rigid shells as a unit. Twist helpers deform the fabric
   // below the shell and bend the gasket at each end of the sleeve.
   fit(upper,'upperarm');
-  fit(child(arm,'Pauldron'),'upperarm');
+  const pauldron=child(arm,'Pauldron');
+  fit(pauldron,'upperarm');
   fit(fore,'lowerarm');
   soft(upper,['upperarm','upperarm_twist_01','upperarm_twist_02','lowerarm']);
   soft(fore,['lowerarm','lowerarm_twist_02','lowerarm_twist_01','hand']);
@@ -147,7 +147,13 @@ function limb(rig,model,m,label,s) {
   const thigh=child(leg,'Thigh'),shin=child(leg,'Greave'),foot=child(leg,'Boot');
   fit(thigh,'thigh');
   fit(shin,'calf');
-  fit(child(leg,'Knee'),'calf');
+  const knee=child(leg,'Knee');
+  fit(knee,'calf');
+  const seal=child(knee,'Flexible knee seal');
+  if(seal) {
+    const y=landmark('calf'+s).y;
+    rig.attach(seal,p=>blend('calf'+s,'thigh'+s,smooth(p.y,y-31,y+33)));
+  }
   soft(thigh,['thigh','thigh_twist_01','thigh_twist_02','calf']);
   soft(shin,['calf','calf_twist_02','calf_twist_01','foot']);
   const toe=landmark('ball'+s);
@@ -174,6 +180,16 @@ export function rigTrooper(config) {
     mesh.geometry.computeVertexNormals();
     mesh.geometry.computeBoundingBox();
     mesh.geometry.computeBoundingSphere();
+  }
+  // Fit the little diving caps to the outward angle of the mannequin
+  // upper arms. They turn with the sleeve and clear a shoulder raise.
+  if(config.body==='scuba')for(const side of ['Right','Left']) {
+    const cover=child(child(model,side+' arm'),'Pauldron');
+    const pivot=landmark(side==='Left'?'upperarm_l':'upperarm_r');
+    const angle=side==='Left'?-.743:.743;
+    const axis=cover.position.clone().set(0,0,1);
+    cover.rotation.z=angle;
+    cover.position.sub(pivot).applyAxisAngle(axis,angle).add(pivot);
   }
   const rig=new Binding(model,'UE5 Mannequin Simple');
   mannequin(rig);

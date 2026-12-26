@@ -151,4 +151,7 @@ export const infantry={
   sand:["aridKit aridMask aridCloth rescueShell assault",
     "Two filters flank a vent below split lenses. Twin pouches sit high on the cuirass. The belt sits below the exposed pressure suit with an apron between full-length side panels. Added rails between torso and carrier.",
     "The model by Grady is the main silhouette. The other helmet is a different cut. The left pack elevation constrains the mount. The rear plumbing of the desert version remains provisional."],
+  scuba:["diveJets diveArmor diveGear assault",
+    "The lens narrows toward the lower mask between two ports. An enclosed chest, low-profile belt and small knee guards leave space for the paired thrusters with swept vanes. The hoses are weighted from pack to head.",
+    "The three digital kits differ considerably. Use the first rear view for the long thrusters and the center figure in the other set for the foot blades. Water motion and drag are outside the static pose check."],
 };

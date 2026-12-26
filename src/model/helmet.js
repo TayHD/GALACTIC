@@ -1,3 +1,4 @@
+import {diveMask} from './dive.js';
 import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,through,sides,tau,insetScrew,mix} from './geometry.js';
 
 // Each row runs from the nose toward the wearer's ear. Neighbouring shells
@@ -32,6 +33,10 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false,sonic=false) 
   loft(head,m.inlay,[[14,53,55,0,-5],[29,64,66,0,-5],[40,66,65,0,-6],[56,64,64,0,-6],[98,62,66,0,-5],[115,62,67,0,-4]],null,72);
   loft(head,m.gasket,[[3,43,49,0,3],[7,50,58,0,4],[12,54,62,0,3]],null,68);
 
+  if(scuba) {
+    diveMask(head,m);
+    return head;
+  }
   for(const side of sides) {
     const h=group(head,side<0?'Right cheek':'Left cheek');
     h.scale.x=side;
@@ -112,19 +117,15 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false,sonic=false) 
     tube(h,m.inlay,backRim.slice(2),.62);
     if(sonic)continue;
     const ear=group(h,'Comlink',[65,0,0],[0,Math.PI/2,0]);
-    if(!scuba) {
     panel(ear,m.armor,[[-23,42],[-21,128],[-7,137],[10,132],[17,112],[17,43]],10,1.8);
     panel(ear,m.edging,[[-15,49],[-15,121],[-11,126],[8,121],[10,50]],2,.85,[0,0,6]);
-    } else panel(ear,m.shell,[[-15,99],[-17,125],[-5,134],[15,123],[13,96]],7,1.6);
     cylinder(ear,m.gasket,[-2,112,8],11.5,2,'z');
     cylinder(ear,m.armor,[-2,112,9],10.3,3,'z');
     cylinder(ear,m.inlay,[-2,112,10.7],7.9,.9,'z');
     ring(ear,m.edging,[-2,112,11],7.7,.58,'z');
-    if(!scuba) {
-      box(ear,m.armor,[-3,80,8],[13,39,3],1);
-      insetScrew(ear,m,[-3,56,8],'z',2.4);
-    }
-    if(!arc && !scuba) for(let i=0;i<6;i++) {
+    box(ear,m.armor,[-3,80,8],[13,39,3],1);
+    insetScrew(ear,m,[-3,56,8],'z',2.4);
+    if(!arc) for(let i=0;i<6;i++) {
       // Recessed slots run under the ear, across the rolled lower rim.
       const z=18-i*6.45;
       const x=71.75-.0042*(z+1)**2;
@@ -138,7 +139,7 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false,sonic=false) 
   for(let i=0;i<4;i++) box(mouth,m.graphite,[0,i*2.2-3.45,1.9],[11.3-i*.5,.95,1.2],.35);
   box(mouth,m.alloy,[0,-2.5,2.45],[6.3,1.2,1.2],.32);
   const back=group(head,'Rear helmet filter',[0,65,-74],[0,Math.PI,0]);
-  if(!smooth&&!scuba) {
+  if(!smooth) {
     panel(back,m.edging,[[-16,52],[16,52],[10,-41],[-10,-41]],6,1.1);
     panel(back,m.armor,[[-12,40],[12,40],[7,-38],[-7,-38]],5,1,[0,0,3.8]);
     cylinder(back,m.edging,[0,51,4],16,6,'z',15);
