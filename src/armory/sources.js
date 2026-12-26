@@ -20,7 +20,8 @@ export function references(id,spec=byVariant[id]?.spec) {
     const sources=entries[spec[slot]];
     if(sources===undefined)continue;
     const keys=[...new Set(sources.split(' ').filter(Boolean))];
-    parts.push({slot,label:machineLabel(spec,slot),keys});
+    const side=base==='b2'?(slot==='weapon'?'Right · ':slot==='leftArm'?'Left · ':''):'';
+    parts.push({slot,label:side+machineLabel(spec,slot),keys});
   }
   const body=[...new Set([common,local].filter(Boolean).flatMap(row=>row[0].split(' ')))];
   const keys=[...new Set([...body,...parts.flatMap(part=>part.keys)])];

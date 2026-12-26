@@ -4,10 +4,12 @@ const sharedWeapons={
   e5:'e5Plate e5Cast e5Profile',
   e5s:'e5sScope e5sRail e5sStock'
 };
+const b2Modules={twin:'b2Twin b2Shell b2Gauntlet',acm:'b2Cannon b2GunArm',
+  ha:'droidMod b2Launcher',triple:'',quad:'droidMod'};
 export const fittings={
   bx:{weapon:sharedWeapons},
   b2:{
-    weapon:{twin:'b2Twin b2Shell b2Gauntlet',acm:'b2Cannon b2GunArm',ha:'droidMod b2Launcher',triple:'droidMod'},
+    weapon:b2Modules,leftArm:b2Modules,
     pack:{jet:'',boost:'droidMod b2Pods'}
   },
   b1:{

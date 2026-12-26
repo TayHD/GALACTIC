@@ -23,7 +23,7 @@ function fastener(g,m,x,y,z) {
 // One continuous outline per hole. Trace the outer cell, roll around
 // its lip, then return along the inside wall. No dark decals on a solid
 // tube. The cut margin follows the slot, never the cell boundary.
-function jacket(g,m,start,end,r,columns,rows) {
+export function jacket(g,m,start,end,r,columns,rows) {
   const shell=group(g,'Slotted jacket');
   const step=(end-start)/columns,angle=tau/rows;
   const w=step*.373,h=angle*.25;

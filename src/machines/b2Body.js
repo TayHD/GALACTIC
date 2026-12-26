@@ -1,7 +1,6 @@
-import {metal} from './hardware.js';
 import {formed} from './sheet.js';
-import {group,box,cylinder,ring,loft,tube,sides,ellipsoid,surface,through,panel,patch,mix,clamp,tau} from '../model/geometry.js';
-import {pivot,port,vent} from './hardware.js';
+import {group,box,cylinder,ring,loft,tube,sides,ellipsoid,through,panel,patch,clamp} from '../model/geometry.js';
+import {metal,pivot,port,vent} from './hardware.js';
 
 export const hipCenter=[0,613,-11];
 export const shoulderCenter=s=>[s*192,983,-12];

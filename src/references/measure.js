@@ -184,6 +184,46 @@ function machineChecks({model,config}) {
     // Batista, rear sheet 3 at 750 px. Crown y≈9, tip y≈112,
     // heel line y≈393–402. The pack can hide this tip in the viewport.
     add('Dorsal point',extent(find('Dorsal keel')).min.y-floor,height,73.5,2.1,'b2Rear');
+    if(config.pack==='boost') {
+      // Van de Wetering, plate 28 rear at 725 px. Compare x≈418–559,
+      // pod top y≈5, center crown y≈39 and soles y≈372.
+      const pods=extent(find('Twin dorsal boosters'));
+      add('Boost pack span',pods.max.x-pods.min.x,height,42.3,2,'droidMod');
+      add('Boost pack top',pods.max.y-floor,height,110.2,2,'droidMod');
+    }
+    // Measure each forearm in its own frame. +Y follows the bore from
+    // the elbow pin, regardless of the pitch or roll of the arm.
+    for(const side of ['Right','Left']) {
+      const fore=find(side+' arm').getObjectByName('Weapon mount');
+      const module=side==='Right'?config.weapon:config.leftArm;
+      const basis=fore.matrixWorld.clone().invert();
+      const box=name=>extent(fore.getObjectByName(name),undefined,basis);
+      const scale=fore.getWorldScale(new Vector3()).y;
+      if(module==='acm') {
+        // Webber, front plate 3 at 882 px. Elbow/tip y≈175/334
+        // over 473 px. The broad casing spans x≈376–416.
+        const housing=box('Heavy arm cannon');
+        add(side+' cannon reach',housing.max.y*scale,height,33.6,1.9,'b2GunArm');
+        add(side+' cannon width',(housing.max.x-housing.min.x)*scale,height,8.5,1.3,'b2GunArm');
+      } else if(module==='ha') {
+        // Duong, plate 1 at 640 px high. Elbow/tip y≈204/366,
+        // sleeve width ≈32 px and crown/sole y≈22/611.
+        const housing=box('Launch tube');
+        add(side+' launcher reach',housing.max.y*scale,height,27.5,1.9,'b2Launcher');
+        add(side+' sleeve width',(housing.max.x-housing.min.x)*scale,height,5.4,.8,'b2Launcher');
+      } else if(module==='twin'||module==='quad') {
+        const twin=module==='twin';
+        const gun=fore.getObjectByName(twin?'Paired wrist blasters':'Four-port wrist blaster');
+        const ports=gun.children.filter(o=>o.name==='Recessed port');
+        const width=box(twin?'Recessed port':gun.name).getSize(new Vector3()).x;
+        // Clarke, view 4 at 725 px. The projected centers are 35 px
+        // apart across a 24–26 px rim. Plate 28 at 1600 px shows
+        // four lights spanning ≈24 px across a 43 px oblique bank.
+        rows.push({label:side+' port spacing',value:100*Math.abs(ports[0].position.x-ports.at(-1).position.x)/width,
+          target:twin?140:56,spread:twin?16:8,study:twin?'b2Twin':'droidMod',
+          unit:twin?'% of muzzle width':'% of wrist bank width'});
+      }
+    }
     return {unit:'% of sole-to-crown height',rows};
   }
   if(machine==='droideka'||machine==='ddkSniper') {

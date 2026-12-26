@@ -26,6 +26,11 @@ export function restoreBuild(record,legacy=false) {
   for(const [key,options] of Object.entries(choices)) {
     if(key==='extras')continue;
     if(legacy&&key==='backplate'&&old[key]===undefined)continue;
+    if(spec.machine==='b2'&&key==='leftArm'&&old.leftArm===undefined) {
+      // Older builds inferred a second module from stance and propulsion.
+      spec.leftArm=old.posture==='salvo'||old.pack==='boost'||old.weapon==='triple'?old.weapon:'hand';
+      continue;
+    }
     const rows=spec.machine?options.rows:options;
     if(!rows.some(([value])=>value===old[key]))return;
     spec[key]=old[key];

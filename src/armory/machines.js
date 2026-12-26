@@ -60,8 +60,10 @@ define('b1',infantry,'B1 series',['Battle','droid'],['Full body','Head','Equipme
   ][i];
 },{keywords:'CIS separatist droid infantry clanker OOM'});
 
+const b2Modules=[['twin','Twin blasters'],['acm','Heavy cannon'],['triple','Triple blasters'],['ha','Arm launcher'],['quad','Four-port blaster']];
 define('b2',infantry,'B2 series',['Super','battle droid'],['Full body','Sensors','Weapon'],{
-  weapon:option('Right arm',['twin','Twin blasters'],['acm','Heavy cannon'],['triple','Triple blasters'],['ha','Arm launcher']),
+  weapon:option('Right arm',...b2Modules),
+  leftArm:option('Left arm',['hand','Manipulator'],...b2Modules),
   posture:option('Stance',['aim','Single arm'],['salvo','Both arms'],['rest','Lowered']),
   pack:option('Propulsion',['none','None'],['jet','Repulsor jets'],['boost','Boost pack'])
 },(s,i)=>[
@@ -99,8 +101,8 @@ unit('b1sniper','B1 · marksman','b1',{weapon:'e5s'});
 unit('b1Jet','B1 · rocket droid','b1',{pack:'jet',optic:'lamp',tool:'cutter'});
 unit('b2acm','B2-ACM · heavy cannon','b2',{weapon:'acm'});
 unit('b2ha','B2-HA · launcher','b2',{weapon:'ha',posture:'rest'});
-unit('b2rp','B2-RP · rocket droid','b2',{pack:'jet',posture:'salvo'});
-unit('b2Boost','B2 · rocket trooper','b2',{weapon:'triple',pack:'boost',posture:'salvo'});
+unit('b2rp','B2-RP · rocket droid','b2',{leftArm:'twin',pack:'jet',posture:'salvo'});
+unit('b2Boost','B2 · rocket trooper','b2',{weapon:'triple',leftArm:'triple',pack:'boost',posture:'salvo'});
 unit('ddkField','Droideka · shielded','droideka',{deflector:'on'});
 unit('ddkWheel','Droideka · wheel mode','droideka',{posture:'roll'});
 unit('ddkSniper','Sniper droideka');

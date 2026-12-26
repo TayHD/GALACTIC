@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {configuration,variants} from '../src/armory/catalog.js';
+import {restoreBuild} from '../src/armory/builds.js';
 import {references} from '../src/armory/sources.js';
 import {createMachine} from '../src/machines/index.js';
 import {compareProportions,extent} from '../src/references/measure.js';
@@ -51,4 +52,44 @@ test('B2 flight packs have independent evidence',()=>{
   assert.ok(!jet.keys.includes('b2Pods'));
   assert.ok(pods.keys.includes('b2Pods'));
   for(const id of ['b2acm','b2ha'])assert.ok(!references(id).keys.includes('b2Twin'));
+});
+
+test('old B2 saves resolve the original left arm and new saves preserve both selections',()=>{
+  for(const [id,posture,expected] of [['b2','aim','hand'],['b2ha','salvo','ha'],
+    ['b2rp','rest','hand'],['b2Boost','rest','triple'],['b2acm','rest','hand']]) {
+    const spec={...configuration(id),posture};
+    delete spec.leftArm;
+    assert.equal(restoreBuild({id,spec}).spec.leftArm,expected,id);
+    spec.leftArm='quad';
+    assert.deepEqual(restoreBuild({id,spec}),{id,spec});
+  }
+});
+
+test('changing stance leaves different right and left modules in place',()=>{
+  for(const [weapon,leftArm] of [['ha','quad'],['acm','twin'],['quad','triple']]) {
+    const spec={...configuration('b2'),weapon,leftArm};
+    let reference;
+    for(const posture of ['rest','aim','salvo']) {
+      const subject=createMachine({...spec,posture});
+      const {rows}=compareProportions(subject);
+      const parts=references('b2',spec).parts;
+      assert.equal(parts.length,2);
+      const modules={ha:'Arm launcher',acm:'Heavy arm cannon',twin:'Paired wrist blasters',
+        triple:'Triple wrist blaster',quad:'Four-port wrist blaster'};
+      for(const [side,slot,kind] of [['Right','weapon',weapon],['Left','leftArm',leftArm]]) {
+        const arm=subject.model.getObjectByName(side+' arm');
+        const mount=arm.getObjectByName(modules[kind]);
+        assert.ok(mount,side+' '+kind);
+        if(kind==='triple'||kind==='quad') {
+          const four=kind==='quad';
+          assert.equal(mount.children.filter(o=>o.name==='Recessed port').length,four?4:3);
+          assert.equal(parts.find(p=>p.slot===slot).keys.includes('droidMod'),four);
+        }
+      }
+      const results=rows.map(r=>r.value.toFixed(3));
+      reference??=results;
+      assert.deepEqual(results,reference);
+      for(const row of rows)assert.ok(row.within,row.label+' '+row.value);
+    }
+  }
 });
