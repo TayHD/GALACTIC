@@ -1,6 +1,7 @@
 import {armament,sidearm} from '../model/rifle.js';
 import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
+import {gunship} from './gunship.js';
 import {rigTrooper} from './trooper.js';
 
 const humanoid={
@@ -9,7 +10,7 @@ const humanoid={
   hint:'89 joints · Wearable gear included. Export the handheld weapon separately.'
 };
 
-const mechanical={};
+const mechanical={laat:gunship};
 
 export const profileFor=config=>config.machine?mechanical[config.machine]:humanoid;
 

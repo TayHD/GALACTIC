@@ -1,3 +1,4 @@
+import {physicalScale} from './model/vehicleScale.js';
 import {useField,fieldMesh} from './machines/deflector.js';
 import * as T from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
@@ -171,10 +172,12 @@ export async function exportGLB(trooper,studio,description) {
   }
   const field=!rig&&useField(config)?fieldMesh():null;
   if(field) batch.add(field);
+  const restore=physicalScale(batch,trooper.model.userData.dimensions,rig);
   try {
     if(rig)return await writeSkinnedGLB(batch,rig);
     return await new GLTFExporter().parseAsync(batch,{binary:true,onlyVisible:true});
   } finally {
+    restore();
     field?.geometry.dispose(); field?.material.dispose();
     paint.dispose(); rough.dispose(); normal.dispose();
     outMaterials.forEach(m=>m.dispose());

@@ -35,6 +35,31 @@ origin and the bore along local +X. Use one instance per hand for pistols.
    hand with IK. A matching skeleton alone cannot determine those offsets,
    accessory clearance, or the physics of soft equipment.
 
+## Republic gunship
+
+Select **LAAT/i** and use **Rig → Boarding** or **Flight** to check the
+mechanical pivots. Export **Rigged mesh** and use the same Blender command
+as above. In Unreal, import the vehicle as a separate skeleton. The two
+small seated pilots are rigid cockpit details. For individually animated
+crew choose empty seats and attach your separate rigged pilot models.
+
+- The loaded four-turret build has 31 joints. Omitting the side turrets
+  removes four joints, and empty hardpoints omit eight store joints.
+- The root stays at the origin. `airframe` carries the fixed hull, the
+  four door leaves, both hoods, the aft ramp and the moving gun stations.
+  Yaw and pitch share a pivot. The gun geometry follows the pitch child.
+- The current gear selection is the rest state. For a closed rest pose
+  select **Closed** and **Raised** before exporting. To open from that
+  state, move each forward leaf 25 cm outboard before sliding it 356 cm
+  aft, then move the inner leaf 61 cm aft. The ramp pivots at the sill.
+- The LAAT/i uses a centimeter per design unit, an authoring assumption.
+  It spans 17.4 m across the foil tips and 17.55 m including lamps.
+  The exporter removes the turntable scale and lift. Joint scales stay
+  at one and the ramp pivot is at glTF (0, 0.55, −5.18) m.
+- For manual material setup, use two-sided translucent glass on
+  **Quartz glass** and **Smoke glass**. Their source opacities are
+  0.174 and 0.518. The atlas stores the opaque base color separately.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

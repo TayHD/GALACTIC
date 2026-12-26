@@ -36,7 +36,13 @@ const tri=spot(steel,28,17,10)+line(dark,3.5,'M28 18v15')+line(pale,1.2,'M19 16h
   mirror(line(gray,3.33,'M26 32l-5 5-6-12-9 16 2 5')+line(rust,2,'M22 27l-4-1'))+spot(red,28,22,2.2);
 const crab=mirror(line(steel,3,'M25 25l-8 7-7-11M26 20l-4-8')+shape(rust,'M11 18l1 10-1 7-4 9-3-10 2-9Z M28 18l-13 4-4 5 15 2Z'))+
   shape(dark,'M21 19h14l-7 13Z')+spot(red,28,22,2.24)+pair(gray,24,34,3);
-const badges={b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
+const laat=mirror(shape(pale,'M27 15H19L3 32v3l17-9 4-1Z')+shape('#923b32','M27 16H18l-5 5 4 3 9-4Z')+
+  spot(steel,21,16,4.5)+spot(ink,21,16,2.2)+spot(gray,10,30,2.6)+
+  line(steel,2.5,'M15 35h9')+spot(gray,14,35,3.3)+spot(ink,14,35,1.85))+
+  shape(pale,'M23 17h10l3 14v7q0 5-8 5t-8-5v-7Z')+
+  shape('#923b32','M26 18h4l2 12h-8Z')+spot(ink,28,21,2.1)+spot(ink,28,27,2.7)+
+  pair(dark,24,37,3.3)+pair(ink,24,37,2.35)+pair(pale,24,37,1.06);
+const badges={laat,b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
 export function machineBadge(spec,vehicle) {
   return '<svg class="badge" aria-hidden="true" viewBox="0 0 56 56">'+(badges[spec.machine]||(vehicle?tank:droid))+'</svg>';
 }

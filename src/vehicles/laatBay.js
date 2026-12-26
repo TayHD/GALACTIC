@@ -1,4 +1,5 @@
-import {box,panel,cylinder,ring,group,patch,surface,tube,sides,through,mix,clamp} from '../model/geometry.js';
+import {box,panel,cylinder,ring,group,surface,tube,sides,through,mix,clamp} from '../model/geometry.js';
+import {roofJoint} from './laatShell.js';
 import {bar,shaft} from '../machines/hardware.js';
 import {rivet,fasteners} from './chassis.js';
 
@@ -6,10 +7,10 @@ import {rivet,fasteners} from './chassis.js';
 // the length of the bay. The forward leaf rides outside the aft one.
 export const travel=state=>state==='open'?1:state==='half'?.5:0;
 export const offsets=(front,t)=>front?[25*clamp(t*4),0,-356*t]:[0,0,-61*t];
-const sideProfile=[[149,53,0],[164,64,1],[176,94,11],[189,130,23],[192,152,31],
-  [190,168,37],[176,212,55],[160,257,71],[145,303,87],[134,334,98],[131,342,102]];
+const sideProfile=[[155,40,0],[177,52,3],[192,76,6],[199,109,14],[197,143,25],
+  [187,178,39],[174,215,54],[163,248,64],[154,281,73],[145,314,83],[138,340,93]];
 const shell=(z,t,d=0)=>{
-  const a=through(sideProfile,t,.43);
+  const a=through(sideProfile,t,1);
   return [a[0]+d,a[1],z+a[2]];
 };
 const path=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1)));
@@ -107,8 +108,10 @@ function sideStructure(g,m,c) {
   const cheek=group(g,'Aft quarter');
   const p=(u,v,d=0)=>{
     const [x,y,z]=shell(-398,v,-20);
-    return [mix(x,94+25*Math.sin(Math.PI*v),u)+d,y,
-      mix(z,-550-106*v,u)+8*Math.sin(Math.PI*u)*v];
+    const q=through([[x,z],[x-2,z-46],[x-9,z-83],
+      [137+14*Math.sin(v*3.14),-525-92*v],[111+11*Math.sin(v*3.14),-542-(y-41)*.448],
+      [96+14*Math.sin(v*3.14),-543-(y-41)*.471]],u);
+    return [q[0]+d,y,q[1]];
   };
   for(const d of [0,-12])surface(cheek,d?m.under:m.skin,15,30,(u,v)=>p(u,v,d));
   for(const t of [0,1])surface(cheek,m.edge,4,30,(u,v)=>p(t,v,-u*12));
@@ -116,21 +119,65 @@ function sideStructure(g,m,c) {
     tube(cheek,m.edge,path(21,v=>p(u,v,1.86)),2.33,false,6,1);
     for(const v of [.13,.22,.82,.91])rivet(cheek,m,p(u,v,3),1.83,'x');
   }
+  roundedRoof(g,m);
+  lowerRoll(g,m);
+}
+
+function roof(u,v,d=0) {
+  // Run one smooth surface from the ramp jamb to the rear cockpit.
+  // Cross sections share their front control line with the forward shell
+  // so the highlight can continue across the junction.
+  const a=v*Math.PI/2,c=Math.cos(a),s=Math.sin(a);
+  const station=(z,w,top,lean=0,p=.88)=>[
+    w*c**p-5*Math.sin(2*a),340+(top-340)*s,z+lean*s
+  ];
+  const front=v<.772?roofJoint(.4+.60*v/.772):[54*(1-v)/.228,448.516,278];
+  const [x,y,z]=through([
+    station(-677,106,507,48,.78),station(-604,122,563,23,.7),
+    station(-459,133,600,0,.768),station(-270,139,601,0,.735),
+    station(-83,141,580,-21),station(66,142,549,-25),
+    station(202,142,511,-24,1.01),station(294,139,476,-56,1.091),front
+  ],u);
+  return [x+d*c,y+d*s,z];
+}
+function roundedRoof(g,m) {
   const fair=group(g,'Bay header');
-  for(const [t,b] of [[0,1],[1,.73]]) {
-    const d=t===0?3:-4;
-    patch(fair,t===0?m.skin:m.under,[
-      [[105+d,338,-669],[121+d,338,-541],[131+d,338,-298],[134+d,338,-33],[136+d,338,238],[132+d,338,355],[123+d,344,424]],
-      [[98+d,400,-669],[116+d,418,-548],[127+d,425,-299],[130+d,419,-41],[131+d,392,232],[123+d,373,352],[119+d,353,418]],
-      [[81+d,513,-622],[102+d,537,-536],[111+d,558,-292],[113+d,544,-26],[107+d,476,195],[87+d,429,315],[66+d,388,412]]
-    ],b*.22,7);
+  surface(fair,m.skin,88,44,(u,v)=>roof(u,v));
+  surface(fair,m.under,38,5,(u,v)=>roof(u,v*.152,-6));
+  surface(fair,m.edge,58,3,(u,v)=>roof(u,0,-7*v));
+  tube(fair,m.edging,path(75,t=>roof(t,.009,1.6)),3.34,false,8,1);
+  // Inset service bays follow the crown and the continuous lower rail.
+  for(const v of [.064,.233,.676]) {
+    tube(fair,v===.064?m.edge:m.under,path(75,u=>roof(u,v,.76)),v===.064?1.37:.83,false,6,1);
   }
-  tube(fair,m.edging,[[105,338,-669],[121,338,-541],[131,338,-298],[134,338,-33],[136,338,238],[132,338,355],[123,344,424]],3.51);
-  for(let i=0;i<8;i++) {
-    const z=301-99*i;
-    box(fair,m.under,[z< -330?131:136,352,z],[5,10,41],1);
-    box(fair,m.trim,[z< -330?134:139,352,z],[3,7,33],.7);
-    if(i>3)bar(fair,m.edge,[134,360,z],[121,488+z*.017,z-20],6.4,3.5,1.5);
+  for(const u of [.065,.115,.197,.276,.354,.446,.52,.626,.704,.808,.846,.923,.994]) {
+    tube(fair,m.under,path(36,t=>roof(u,.026+.946*t,.72)),.81,false,6,1);
+    for(const v of [.083,.214,.259,.483,.713,.933])rivet(fair,m,roof(u+.007,v,1.42),1.34,v<.51?'x':'y');
+  }
+  for(const t of [.187,.267,.327,.39,.451,.509,.573,.655,.749,.851,.932]) {
+    const w=t>.72?.021:.013;
+    for(const [mat,d,n] of [[m.bearing,1.67,1],[m.edge,3.24,.77]]) {
+      surface(fair,mat,6,4,(u,v)=>roof(t+(2*u-1)*w*n,.041+(2*v-1)*.018*n,d));
+    }
+    for(const s of sides)rivet(fair,m,roof(t+s*w*.75,.041,3.37),1.39,'x');
+  }
+}
+
+function lowerRoll(g,m) {
+  // The two lower rails sit in a recess under the return of the sill.
+  // Carry the radius around the aft post and forward pressure bulkhead.
+  const roll=group(g,'Keel return');
+  const point=(u,v,d=0)=>{
+    const z=mix(-532,269,u);
+    const [x,y]=through([[103,17],[127,17],[143,21],[156,28],[164,37],[162,41],[149,42]],v);
+    const taper=1-.281*(clamp((.21-u)/.21)**2);
+    return [x*taper+d*Math.sin(v*1.7),y-d*Math.cos(v*1.7),z];
+  };
+  surface(roll,m.skin,46,26,(u,v)=>point(u,v));
+  for(const s of [.395,.81])tube(roll,m.bearing,path(24,t=>point(t,s,1.23)),1.67,false,7,1);
+  for(const u of [.042,.155,.238,.346,.419,.539,.713,.812,.947]) {
+    tube(roll,m.under,path(13,t=>point(u,t,.93)),.94,false,6,1);
+    rivet(roll,m,point(u+.009,.623,.82),1.48,'x');
   }
 }
 

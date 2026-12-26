@@ -1,4 +1,4 @@
-import {group,box,cylinder,surface,tube,sides,tau,mix,clamp} from '../model/geometry.js';
+import {group,box,cylinder,surface,tube,sides,tau,mix,clamp,through} from '../model/geometry.js';
 import {bar} from '../machines/hardware.js';
 import {rivet,opening} from './chassis.js';
 import {flightSeat} from './laatSystems.js';
@@ -59,32 +59,54 @@ function canopy(frame,m,c,front) {
     return [x*(1+.095*v),-117*v,z*(1+.067*v)];
   },{wrap:true});
   box(frame,m.gun,[0,-116,0],[86,3,151],2);
-  for(const [r,dy,mat] of [[4,1,m.oxide],[2,2,m.edge]]) {
-    tube(frame,mat,path(64,t=>{const [x,,z]=edge(t);return [x,dy,z];}),r,false,7,1);
+  // A rounded coaming flows up from the shoulder. It is widest at the
+  // base and sweeps up at the forward end to meet the windscreen.
+  const rise=13;
+  const neckline=(a,t)=>{
+    const c=Math.cos(a),s=Math.sin(a);
+    const [width,length,y]=through([[83,119,-14],[77,115,-5],[70,109,3],
+      [58,102,8],[52,98,rise-2],[49,96,rise]],t);
+    return [width*s,y+(c*8+2)*t*t,length*c];
+  };
+  surface(frame,m.panel,72,24,(u,v)=>neckline(u*tau,v),{wrap:true});
+  surface(frame,m.oxide,72,6,(u,v)=>{
+    const [x,y,z]=neckline(u*tau,1);
+    const [a,,b]=edge(u);
+    return [mix(x,a,v),mix(y,-4,v),mix(z,b,v)];
+  },{wrap:true});
+  for(const [r,t,mat] of [[1.6,.3,m.oxide],[2.62,.9,m.panel],[1.33,1,m.bearing]]) {
+    tube(frame,mat,path(72,a=>neckline(a*tau,t)),r,false,7,1);
   }
-  const hinge=group(frame,front?'Pilot canopy':'Gunner canopy',[0,0,-d]);
-  const glass=group(hinge,'Canopy shell',[0,0,d]);
-  // Close to the sill with a broad, low crown and a blunt bow.
+  const hinge=group(frame,front?'Pilot canopy':'Gunner canopy',[0,rise-6,-96]);
+  const glass=group(hinge,'Canopy shell',[0,6,96]);
+  // An elliptical arch across the width, lifted at the forward rim.
   const arc=(a,b,h=0)=>{
     const f=Math.cos(b);
-    return [(w+h)*Math.sin(a)*f,(46+h)*Math.sin(b),(d+h)*Math.cos(a)*f];
+    return [(49+h)*Math.sin(a)*f,2+(47+h)*Math.sin(b)+8*Math.cos(a)*f,(96+h)*Math.cos(a)*f];
   };
-  surface(glass,m.hood,56,20,(u,v)=>arc(u*tau,v*1.566),{wrap:true,caps:[false,true]});
-  for(const angle of [.044,.105,.841]) {
-    tube(glass,angle===.044?m.gun:m.oxide,path(56,t=>arc(t*tau,angle,.42)),
-      angle===.841?1.38:2.62,false,7,1);
+  surface(glass,m.hood,64,24,(u,v)=>arc(u*tau,v*1.565),{wrap:true,caps:[false,true]});
+  for(const [ang,mate,r] of [[.025,m.gasket,2.2],[.098,m.oxide,2.67],[.152,m.panel,1.32]]) {
+    tube(glass,mate,path(64,t=>arc(t*tau,ang,.8)),r,false,7,1);
   }
-  for(const a of [1.908,2.522,3.765,4.375]) {
-    tube(glass,m.edge,path(20,t=>arc(a,1.55*t,1.15)),1.16,false,6,1);
+  for(const z of [-.651,.336]) {
+    const f=Math.sqrt(1-z*z);
+    const point=(t,h)=>[(49+h)*Math.sin(t)*f,2+(47+h)*Math.cos(t)*f+8*z,96*z];
+    tube(glass,m.oxide,path(32,t=>point((t-.5)*Math.PI,1)),2.41,false,7,1);
+    tube(glass,m.panel,path(32,t=>point((t-.5)*Math.PI,2.5)),1.48,false,7,1);
   }
+  // Solid end caps above the water seal and a narrow roof rib.
+  for(const q of [0,.5]) {
+    surface(glass,m.panel,20,17,(u,v)=>arc((q+(u-.5)*.158)*tau,v*(.671-.41*(u-.5)**2),1.07));
+  }
+  tube(glass,m.oxide,path(38,t=>[0,2+47.8*Math.sin(t*Math.PI)+8*Math.cos(t*Math.PI),96*Math.cos(t*Math.PI)]),1.62,false,7,1);
   for(const s of sides) {
-    const lock=group(frame,'Canopy latch',[s*46,3,-12]);
-    box(lock,m.bearing,[0,0,0],[7,3,19],.91);
+    const lock=group(frame,'Canopy latch',[s*63,4,-12],[0,0,-s*.58]);
+    box(lock,m.bearing,[0,0,0],[7,4,19],.91);
     for(const z of [-6,6])rivet(lock,m,[0,2,z],1.46,'y');
   }
-  cylinder(frame,m.bearing,[0,1,-d],3.6,41,'x',3.6,16);
+  cylinder(frame,m.bearing,[0,8,-96],3.6,41,'x',3.6,16);
   for(const x of [-11,11])cylinder(hinge,m.edge,[x,1,0],4.55,10,'x',4.55,16);
-  const seat=group(frame,'Pilot station',[0,-55,9],[-pitch,0,0]);
+  const seat=group(frame,'Pilot station',[0,-46,7],[-pitch,0,0]);
   flightSeat(seat,m);
   consolePanel(seat,m);
   if(c.crew==='pair')flightCrew(seat,m);
@@ -95,10 +117,10 @@ export function cockpit(g,m,c) {
     const frame=group(g,front?'Pilot well':'Gunner well',[0,ridge(z),z],[pitch,0,0]);
     canopy(frame,m,c,front);
   }
-  for(const [a,b] of [[278,288],[672,775]]) {
+  for(const [a,b] of [[278,288],[672,774.9]]) {
     surface(g,m.panel,14,24,(u,v)=>{
       const z=mix(a,b,v);
-      return [(2*u-1)*(54-39*clamp((z-672)/103)**2),ridge(z)+.42*Math.sin(Math.PI*u),z];
+      return [(2*u-1)*(54*Math.sqrt(Math.max(0,1-clamp((z-672)/103)**2))),ridge(z)+.42*Math.sin(Math.PI*u),z];
     });
   }
 }
