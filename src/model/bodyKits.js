@@ -1,4 +1,5 @@
 import {group,loft,box,panel,patch,cylinder,ring,tube,surface,sides,tau,insetScrew,bell,clamp,mix,hose,through} from './geometry.js';
+import {flightLimb} from './flightSuit.js';
 
 // Structured overlays fitted to the same underlying skeleton.
 function cuirass(core,m,type) {
@@ -48,7 +49,7 @@ function cuirass(core,m,type) {
 }
 
 function paddedLeg(g,m,type) {
-  const fabric=type==='scuba'||type==='desert'?m.fabric:type==='flight'?m.graphite:m.insulated;
+  const fabric=type==='scuba'||type==='desert'?m.fabric:m.insulated;
   const thigh=g.getObjectByName('Thigh');
   for(const o of thigh.children) o.visible=false;
   const rows=[];
@@ -160,7 +161,8 @@ export function suit(root,core,m,config) {
   for(const s of sides) {
     const leg=root.getObjectByName(s===1?'Left leg':'Right leg');
     const arm=root.getObjectByName(s===1?'Left arm':'Right arm');
-    if(['flight','cold','marine','desert','scuba'].includes(type)) {
+    if(type==='flight')flightLimb(leg,arm,m,config.helmet==='stealth');
+    if(['cold','marine','desert','scuba'].includes(type)) {
       paddedLeg(leg,m,type);
       if(type==='scuba') diver(leg,arm,m);
       if(type!=='marine') coldSleeve(arm,m,type==='cold'?m.insulated:m.fabric,type==='cold');

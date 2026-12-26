@@ -118,6 +118,7 @@ export function makeMaterials(config) {
     gasket:surface('Graphite seals',0x2c2e33,.57,.16,.32),
     graphite:surface('Graphite',0x303238,.46,.26,.35),
     fabric:surface('Compression suit',0x1e1f22,.83,.0,.18),
+    flightCloth:surface('Pressure twill',0x434957,.79,0,.57),
     glove:surface('Glove leather',0x454447,.62,.04,.39),
     tread:surface('Rubber tread',0x4d4c47,.74,.03,.94),
     sole:surface('Boot welt',0xbfb8aa,.62,.07,1.18),
@@ -156,6 +157,6 @@ export function makeMaterials(config) {
   mats.light.emissiveIntensity=.82;
   for(const mat of [mats.armor,mats.edging,mats.inlay]) mat.userData.armor=true;
   for(const mat of [mats.paint,mats.stripe,mats.red]) mat.userData.enamel=true;
-  for(const mat of [mats.insulated,mats.medCover,mats.canvas,mats.duck,mats.fabric,mats.glove]) mat.userData.cloth=true;
+  for(const mat of [mats.insulated,mats.medCover,mats.canvas,mats.duck,mats.fabric,mats.flightCloth,mats.glove]) mat.userData.cloth=true;
   return mats;
 }

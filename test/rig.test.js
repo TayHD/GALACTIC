@@ -111,3 +111,49 @@ test('the static check moves geometry and leaves the source skeleton in bind pos
   assert.ok(moved>1000);
   subject.rig.bones.forEach((b,i)=>assert.ok(b.matrixWorld.equals(baseline[i]),b.name));
 });
+
+// Sample the actual posed glove against the radial envelope of every
+// corrugation. This guards two known hand positions, not an arbitrary clip.
+test('flight hose rings clear glove vertices in the arm raise and knee lift',()=>{
+  for(const id of ['pilot2','pilot1','driver','closedPilot','pilotStealth']) {
+    const subject=riggedSubject(configuration(id));
+    const tag=(mesh,name)=>{
+      mesh.material=mesh.material.clone();
+      mesh.material.name=name;
+    };
+    for(const side of ['Right','Left']) {
+      subject.model.getObjectByName(side+' glove').traverseVisible(mesh=>{
+        if(mesh.isMesh)tag(mesh,'Glove probe');
+      });
+    }
+    let leads=0;
+    subject.model.traverseVisible(mesh=>{
+      if(mesh.name==='Breathing hose')tag(mesh,'Hose probe '+leads++);
+    });
+    for(const pose of ['step','reach']) {
+      const batch=poseBatch(subject,pose);
+      const positions=name=>batch.getObjectByName(name).geometry.attributes.position;
+      const g=positions('Glove probe');
+      const glove=Array.from({length:g.count},(_,i)=>new Vector3().fromBufferAttribute(g,i));
+      const point=new Vector3(),center=new Vector3();
+      const n=14;
+      for(let j=0;j<leads;j++) {
+        const pos=positions('Hose probe '+j);
+        const end=pos.count-2*(n+1);
+        assert.equal(end%n,0);
+        let gap=Infinity;
+        for(let k=0;k<end;k+=n) {
+          center.set(0,0,0);
+          for(let i=0;i<n;i++)center.add(point.fromBufferAttribute(pos,k+i));
+          center.divideScalar(n);
+          let r=0,d=Infinity;
+          for(let i=0;i<n;i++)r=Math.max(r,center.distanceToSquared(point.fromBufferAttribute(pos,k+i)));
+          for(const p of glove)d=Math.min(d,center.distanceToSquared(p));
+          gap=Math.min(gap,Math.sqrt(d)-Math.sqrt(r));
+        }
+        assert.ok(gap>.01,id+' '+pose+' glove within '+Math.round(gap*1000)+' mm of hose '+j);
+      }
+      batch.children.forEach(mesh=>mesh.geometry.dispose());
+    }
+  }
+});

@@ -40,7 +40,9 @@ function bindGear(rig,model,config) {
   rig.attach(gear,'spine_05');
   // The hose loops back on itself. Blend along the curve, with both
   // cuffs locked to their sockets, independent of height or head yaw.
-  const lead=(_,mesh,i)=>blend('spine_05','head',smooth(mesh.geometry.attributes.uv.getY(i),.18,.83));
+  const frontMounted=config.helmet==='flight';
+  const lead=(_,mesh,i)=>blend('spine_05','head',smooth(mesh.geometry.attributes.uv.getY(i),
+    frontMounted?.43:.18,frontMounted?.91:.83));
   for(const part of gear.children)if(part.name==='Breathing hose')rig.attach(part,lead);
   model.traverseVisible(part=>{
     if(part.name==='Calf strap')rig.attach(part,'calf_'+(part.parent.scale.x<0?'r':'l'));
@@ -160,8 +162,11 @@ export function rigTrooper(config) {
     if(part.isMesh&&(part.material===m.fabric||part.material===m.gasket))rig.attach(part,spine);
     switch(part.name) {
       case 'Hip protection':
+        rig.attach(part,'pelvis');break;
       case 'Equipment belt':
+        rig.attach(part,config.body==='flight'&&config.helmet==='stealth'?'spine_03':'pelvis');break;
       case 'Scout belt':rig.attach(part,'pelvis');break;
+      case 'Pressure suit':rig.attach(part,spine);break;
       case 'Scout cummerbund':
       case 'Katarn neck seal':rig.attach(part,spine);break;
       case 'Torso controls':
@@ -175,6 +180,10 @@ export function rigTrooper(config) {
     if(part.name==='Flexible hip coupling') {
       const side=origin(part).x<0?'r':'l';
       rig.attach(part,p=>blend('pelvis','thigh_'+side,smooth(p.y,589,517)));
+    }
+    if(part.name==='Seat panel') {
+      const thigh=part.scale.x<0?'thigh_r':'thigh_l';
+      rig.attach(part,p=>blend('pelvis',thigh,smooth(Math.abs(p.x),5,66)*smooth(p.y,582,479)));
     }
     if(['Hip protection','Abdominal plates'].includes(part.name)) {
       for(const o of part.children)if(o.material===m.fabric||o.material===m.gasket)rig.attach(o,spine);

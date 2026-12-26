@@ -69,7 +69,12 @@ function trooperChecks({model,head,config}) {
     if(bag)add('Drop pouch center',level(bag.getObjectByName('Web pouch')),51,1.5,'swamp');
   } else if(!rc) {
     const belt=model.getObjectByName('Equipment belt');
-    if(belt?.visible)add('Belt center',level(belt),arc?55.8:56.4,2,study);
+    if(belt?.visible) {
+      if(config.body==='flight') {
+        const low=config.helmet!=='stealth';
+        add('Flight belt',level(belt),low?54.8:62.4,1.9,low?'arcPilotA':'stealthCase');
+      } else add('Belt center',level(belt),arc?55.8:56.4,2,study);
+    }
   }
   if(['p1','arc1','p2','katarn','katarnPassive','hybrid','welded','scout'].includes(config.helmet)) {
     const size=helmet.getSize(new Vector3());
@@ -78,7 +83,7 @@ function trooperChecks({model,head,config}) {
     add('Helmet width',size.x,visor?13.6:source==='plates'?13.7:13.3,1.3,source);
     add('Helmet height',size.y,visor?13.7:source==='plates'?17.9:16.8,1.6,source);
   }
-  if(['arcGunner','engineer','spec'].includes(config.helmet)) {
+  if(['arcGunner','engineer','spec','flight','closed','stealth'].includes(config.helmet)) {
     // Use helmet coordinates. This cancels the carrier's stance and the
     // turn of the head. Restore any non-uniform scale of the local model.
     const unit='% of helmet height';
@@ -90,7 +95,28 @@ function trooperChecks({model,head,config}) {
     const depth=size.z*head.scale.z/head.scale.y;
     const part=name=>local(head.getObjectByName(name));
     const level=name=>part(name).getCenter(new Vector3()).y-bounds.min.y;
-    if(config.helmet==='spec') {
+    if(config.helmet==='flight') {
+      // The portrait model has a 274 px width against a 359 px helmet.
+      at('Headset width',width,76.3,3.7,'arcPilotB');
+      at('Amber brow',part('Amber visor').max.y-bounds.min.y,58.2,2.8,'arcPilotB');
+      const housing=model.getObjectByName('Panel body');
+      if(housing) {
+        add('Controller width',extent(housing).getSize(new Vector3()).x,12.5,1.35,'arcPilotA');
+        add('Controller height',extent(housing).getCenter(new Vector3()).y-sole,67.1,1.5,'arcPilotA');
+      }
+    } else if(config.helmet==='closed') {
+      // Omlid, centered head at 324 px high. Side view 229 / 275.
+      at('Shell width',width,79,2.6,'sealFront');
+      at('Shell depth',depth,83.3,3.2,'sealFront');
+      at('Brow edge',part('Pilot brow').min.y-bounds.min.y,52,2.5,'sealFront');
+      at('Intake top',part('Intake shell').max.y-bounds.min.y,36.4,2.7,'sealFront');
+    } else if(config.helmet==='stealth') {
+      at('Headset span',width,87.8,3.6,'stealthCase');
+      at('Brow edge',part('Pilot brow').min.y-bounds.min.y,56.1,2.5,'stealthCase');
+      at('Center inlet',level('Center hose coupling'),27.1,2.9,'stealthCase');
+      const indicator=model.getObjectByName('Indicator mount');
+      if(indicator)add('Gauge height',extent(indicator).getCenter(new Vector3()).y-sole,79.5,1.6,'stealthCase');
+    } else if(config.helmet==='spec') {
       // TFA, front in frame 4. Crown at 374, chin at 493. The other
       // figure in the lineup defines the raised rangefinder position.
       at('Outer housing span',width,75.5,3.7,'sonic');

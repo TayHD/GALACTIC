@@ -150,4 +150,17 @@ export const studies={
   gunDeck: study("https://steamcommunity.com/sharedfiles/filedetails/?id=1592140146","Sample / Lobby_Bandit","Tank gunner at controls","Side and low three-quarter game captures. Check the Phase I face, skirt and padded right shoulder above the control levers."),
   gunTee: study("https://steamcommunity.com/sharedfiles/filedetails/?id=2318600939","Fisher / KérioX / Magma","AT-TE gunner game models","Use the first standing model in the testing room. Compare the upper vest, shoulder guard, brow band and shell width. The face is Phase II."),
   gunHelmet: model("aa1ca6cfec7045d99b478fa004b2bffb","InterGalacticSupplyYard","AT-TE blast guard","Three-quarter gunner model. Compare the taper of the over-shell, center lift at the brow and protection across the upper ribs. Exclude the later faceplate."),
+
+  // Pressurized flight equipment
+  arcPilotA: study("https://steamcommunity.com/sharedfiles/filedetails/?id=3414903104","Hazel","Episode III pilot game model","Standing front and rear. Locate the case, shoulder webbing, plain sleeve, vest hem, boot tops and belt. The open face informs the equipment envelope only."),
+  arcPilotB: study("https://steamcommunity.com/sharedfiles/filedetails/?id=3461640255","perc","Flight visor and hose layout","Centered front game render, then the hangar lineup. Read the brow, amber aperture, lateral cups, end fittings and three illuminated bars on the case."),
+  arcSupply: model("2e722632304a4f8091cea0b163bd2d65","InterGalacticSupplyYard","Pressure garment and supply module","V-wing aircrew model at three quarters. Compare the shared ribbed hose section, rear Y harness and cylinder below the control unit. Omit the V-wing face."),
+  sealFront: art("18w9rq","Jackson Omlid","Enclosed Phase II pilot","Use the head-on render for brim, rounded ear housings and U-shaped inlet. Inspect the last two profiles for depth and tilt of the respirator."),
+  sealSide: art("3qkZ6m","Andrew Crossen","Pilot helmet sculpt","The frontal view locates the vent rows. Profile shows the protruding lip and side intake below the cutout."),
+  sealKit: art("Ga3k3a","Jackson Kidd","Pilot breastplate assembly","Fourth render of the transitional kit. Only the controller, short hose path, mounting height and throat clearance are shared."),
+  sealModel: model("2136fc240be24f148534dfbaa6c3b9c7","Grady","Phase II pilot shell","Front quarter of the digital model. Contrast the narrow dome center with the two broad overlapping side panels and recessed glass."),
+  stealthCase: study("https://steamcommunity.com/sharedfiles/filedetails/?id=3477710468","Guac","Stealth pilot game model","Inspect the centered A-pose on gray for the belt and cropped breastplate. The large front view shows the small indicator panel and single angled lead."),
+  stealthCup: art("aYXqaR","Jovan Jachovski","Stealth helmet","The three-quarter model shows a low forehead inlet, longitudinal duct and the width of the square jaw under the ear cup."),
+  stealthKit: model("2dbff9d713684b9ca46904456a48649e","Grady","Stealth flight equipment","Frontal 3D model. Trace the white shoulder bell, central hose and three chin slots on each side. Ignore the alternate belt treatment."),
+  stealthRoom: study("https://steamcommunity.com/sharedfiles/filedetails/?id=2215890596","Sour / banks","Pilot game-room model","In the seated and standing views the low chin connects to a small gauge above the short vest. Check where the lead clears the shirt."),
 };

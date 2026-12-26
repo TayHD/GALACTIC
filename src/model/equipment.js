@@ -177,7 +177,22 @@ export function equipment(root,m,config,head) {
   if(shoulder!=='none') shoulderGear(g,m,shoulder,config.body,add('bag'));
   if(pack!=='none') fieldPack(g,m,pack,config);
   katarnAttachments(root,m,extras);
-  if(add('strap')) bandolier(g,m);
+  if(add('strap')) {
+    if(config.body==='flight') {
+      const harness=group(g,'Flight webbing');
+      for(const s of sides) {
+        const half=group(harness,'Vest strap');half.scale.x=s;
+        const path=[[51,707,102],[45,778,118],[62,827,106],[93,899,63],[105,936,0],
+          [86,900,-69],[48,842,-116],[23,793,-122],[8,727,-106]];
+        patch(half,m.lining,path.map(([x,y,z])=>[[x-10,y,z],[x+10,y,z]]),.6,6);
+        for(const d of sides)tube(half,m.gasket,path.map(([x,y,z])=>[x+d*9,y,z]),1.5);
+        const ring=group(half,'Webbing adjuster',[79,865,86],[.53,.45,-.38]);
+        box(ring,m.metal,[0,0,0],[27,24,6],1.56);
+        box(ring,m.lining,[0,0,3],[20,17,3],1.13);
+        box(ring,m.gun,[0,0,6],[22,3,3],.7);
+      }
+    } else bandolier(g,m);
+  }
   if(add('holsters')) for(const s of sides) pistolHolder(g,m,s,waist==='patrol');
   if(add('fieldCases')) {
     for(const s of sides) {

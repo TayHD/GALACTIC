@@ -1,4 +1,5 @@
 import {scoutTorso} from './scoutArmor.js';
+import {flightTorso} from './flightSuit.js';
 import {group,loft,box,panel,cylinder,ring,tube,surface,sides,tau,insetScrew,bell,clamp,mix,signedPow} from './geometry.js';
 
 // The breastplate is a single continuous shell between the neck opening
@@ -241,9 +242,13 @@ export function torso(root,m,upperOnly=false,config={}) {
     scoutTorso(core,m,config.pack,upperOnly,config.seated);
     return core;
   }
+  if(config.body==='flight') {
+    flightTorso(core,m,config.helmet==='stealth');
+    return core;
+  }
   breastplate(core,m);
   abdomen(core,m);
-  if(!['flight','cold','desert','scuba','marine'].includes(config.body)) backPlate(core,m,config);
+  if(!['cold','desert','scuba','marine'].includes(config.body)) backPlate(core,m,config);
   if(!upperOnly) {
     pelvis(core,m);
     belt(core,m);

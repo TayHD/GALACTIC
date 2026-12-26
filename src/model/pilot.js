@@ -1,6 +1,7 @@
 // Aircrew and support helmets. The AOTC face is retained underneath
 // the different outer shells of the pilot, gunner, driver and sonic kit.
-import {V,box,cylinder,ring,tube,hose,loft,group,sides,tau,surface,patch,through,panel,mix,clamp,coons,insetScrew} from './geometry.js';
+import {pressureHelmet} from './pressureHelmet.js';
+import {V,box,cylinder,ring,tube,hose,loft,group,sides,tau,surface,patch,panel,mix,clamp,insetScrew} from './geometry.js';
 
 function outerCrown(g,m,kind) {
   const gun=kind==='gunner',spec=kind==='spec',driver=kind==='driver';
@@ -155,86 +156,10 @@ function outerCrown(g,m,kind) {
   }
 }
 
-function enclosed(g,m,stealth) {
-  loft(g,m.gasket,[[4,47,52],[15,61,69],[55,64,71],[116,66,74],[137,64,71]],null,76);
-  loft(g,m.armor,[[13,57,63],[23,66,73],[54,67,73],[64,64,70]],null,80);
-  loft(g,m.armor,[[114,69,84],[121,69.8,84.2],[137,69,81],[151,63,74],[162,55,65],[171,46,56],[179,35,43],[185,21,27],[188.3,9,11],[189,.5,.65]],null,84);
-  const mohawk=stealth?[[-61,130],[-49,183],[-44,212],[2,207],[18,201],[41,188],[62,165],[68,151],[68,140],[41,147],[0,168]]:
-    [[-86,175],[-88,197],[-63,191],[-21,190],[14,193],[34,190],[52,184],[70,167],[85,150],[89,127],[73,129],[43,152],[-40,135]];
-  panel(g,m.armor,mohawk,stealth?29:18,2.17,[0,0,0],[0,-Math.PI/2,0]);
-  for(const s of sides) {
-    const h=group(g,'Half mask');h.scale.x=s;
-    const ear=group(h,'Pilot ear pad',[64,106,-9],[0,Math.PI/2,0]);
-    if(stealth) {
-      panel(ear,m.armor,[[-39,-82],[-35,-24],[-27,14],[-11,33],[8,39],[25,32],[37,13],[41,-88]],18,2);
-      cylinder(ear,m.inlay,[0,13,7],21.9,12,'z');
-      cylinder(ear,m.armor,[0,13,14],17.5,7,'z');
-      tube(ear,m.moulding,[[-36,-64,10.5],[-28,3,10.5],[-18,23,10.5],[1,33,10.5],[20,27,10.5],[35,9,10.5],[39,-6,10.5]],1.44);
-      for(let j=0;j<3;j++) box(ear,m.moulding,[-38,-21-j*8,1],[3.7,4,13],.55,[0,.09,0]);
-      box(h,m.gasket,[6,151,69],[3,21,6],1,[.38,0,0]);
-    } else {
-      patch(h,m.armor,[
-        [[68,44,12],[70,42,-17],[56,47,-55],[39,47,-65],[0,45,-76]],
-        [[73,93,11],[73,97,-23],[67,102,-54],[46,114,-71],[0,112,-84]],
-        [[66,146,5],[64,158,-33],[58,163,-62],[41,174,-74],[0,180,-88]]
-      ],.86,7);
-      panel(ear,m.gasket,[[-6,45],[36,58],[69,36],[51,-14],[34,-39],[-10,-58],[-37,-24],[-40,21]],9,2);
-      panel(ear,m.edging,[[-43,13],[-22,39],[18,44],[54,27],[45,-19],[28,-35],[-11,-65],[-48,-58]],15,2,[0,0,4]);
-      cylinder(ear,m.moulding,[0,3,11],23,6,'z');
-      cylinder(ear,m.armor,[0,3,15],19,6,'z');
-      for(let j=0;j<3;j++){
-        box(h,m.gun,[54,102-8*j,58+j*2],[9,4,5],1.47,[.08,1.04,-.46]);
-        box(ear,m.gasket,[29,35-j*6,12],[20,2,2],.45,[0,0,.27]);
-      }
-    }
-    const brow=[[0,115,85],[13,115,84],[30,115,79],[45,115,70],[55,115,60],[62,115,43],[66,115,26]];
-    const bottom=[[0,105,94],[13,102,92],[30,98,87],[45,96,77],[55,97.5,65],[62,102,48],[66,107,29]];
-    const trim=bottom.map(([x,y,z])=>[x,y,z+3.42]);
-    patch(h,m.tinted,[bottom,brow],.82,6);
-    patch(h,m.gasket,[trim,bottom],.76,5);
-    const tip=[[0,88,110],[6,86,109.8],[14,81,107],[22,74,103],[32,62,95],[43,58,82],[52,61,60]];
-    patch(h,m.armor,[tip,trim],.58,7);
-    const lip=[[0,81,114],[6,79,114],[11,73,113],[13,67,112],[14,44,111],[14,23,111],[14,8,111]];
-    const gasket=lip.map(([x,y,z])=>[x*.9,y-1,z-5]);
-    patch(h,m.inlay,[lip,gasket],.91,5);
-    patch(h,m.gun,[gasket,gasket.map(([x,y,z])=>[.17,y,z-2])],.86,6);
-    const rim=[[0,88,110],[9,86,110],[16.3,80,108],[22,71,106],[25,48,106],[26.4,20,106],[26.4,9,105]];
-    patch(h,m.armor,[lip,rim],.83,6);
-    const edge=[[52,61,60],[52,47,61],[54,43,56],[58,29,45],[60,21,31]];
-    const foot=[[26.4,9,105],[38,11,94],[47,16,75],[53,18,59],[60,21,31]];
-    const face=coons(u=>through(foot,u,.68),u=>through(tip,.5+u*.5,.81),
-      v=>through(rim,1-v*.5,.78),v=>through(edge,1-v,.81),4.1);
-    surface(h,m.armor,32,24,face);
-    patch(h,m.edging,[foot,foot.map(([x,y,z])=>[x*.76,14,z*.51])],.81);
-    patch(h,m.inlay,[
-      [[49,22,69],[57,28,46],[65,34,29],[69,41,11]],
-      [[52,61,60],[61,71,45],[64,80,31],[67,92,12]],
-      [[55,97.5,68],[62,102,51],[66,107,33],[67,109,12]]
-    ],.6);
-    for(let j=0;j<3;j++){
-      surface(h,m.gasket,3,6,(u,v)=>{
-        const p=face(.08+j*.112+.037*u,.13+v*.34);
-        return [p[0]+.37,p[1],p[2]+.29];
-      });
-    }
-    if(!stealth){
-      const outlet=group(h,'Front hose coupling',[32,35,103],[.15,.71,0]);
-      cylinder(outlet,m.shell,[0,0,-2],11,13,'z');
-      cylinder(outlet,m.gasket,[0,0,4],8,5,'z');
-    }
-    tube(h,m.gun,[[0,97,104],[9,95,103],[19,90,100]],1.64,true);
-  }
-  if(stealth){
-    const outlet=group(g,'Center hose coupling',[0,59,112]);
-    cylinder(outlet,m.gun,[0,0,0],12,11,'z');
-    cylinder(outlet,m.recess,[0,0,6],9,2,'z');
-    box(g,m.gasket,[0,26,106],[2,32,2],.53);
-  } else {
-    for(let i=0;i<7;i++)box(g,m.graphite,[0,20+7*i,106],[18,3,4],.41);
-  }
-}
+
 
 function arcPilot(g,m) {
+  g.scale.x=.875;
   loft(g,m.armor,[[115,66,83],[121,67,83],[136,66,81],[149,62.5,75],[157,57,69],[166,51.5,61],[175,43,51],[182,32,39],[187,19,25],[190,8,11],[190.5,.4,.65]],null,88);
   loft(g,m.gasket,[[43,61,65],[85,65,74],[119,66,80]]);
   loft(g,m.armor,[[9,48,55],[14,61,73],[22,68,80],[39,73,84],[58,72,80],[75,71,79],[113,66,78]],
@@ -247,12 +172,13 @@ function arcPilot(g,m) {
     const h=group(g,'ARC flight helmet');h.scale.x=s;
     const ear=group(h,'Pilot headset',[66,106,-5],[0,Math.PI/2,0]);
     cylinder(ear,m.edging,[0,0,0],49,14,'z');
+    ear.scale.z=.91;
     cylinder(ear,m.gasket,[0,0,7],42,4,'z');
     cylinder(ear,m.armor,[0,0,12],41,10,'z',37);
     cylinder(ear,m.shell,[0,0,17],34,7,'z',31);
     ring(ear,m.moulding,[0,0,17.7],33,1.41,'z');
-    box(ear,m.inlay,[0,-6,20],[67,11,3],2,[0,0,.19]);
-    box(ear,m.gasket,[0,-6,21],[64,7,2],1,[0,0,.19]);
+    tube(ear,m.inlay,[[-31,0,20.9],[0,0,20.9],[31,0,20.9]],.76);
+    for(const x of [-36,36])insetScrew(ear,m,[x,0,17],'z',1.92);
     for(let i=0;i<3;i++) {
       const a=-.42+.415*i;
       const tip=group(h,'Pressure notch',[57,145-6*Math.abs(i-1),a*49-9],[-a,1.1,-.37]);
@@ -260,7 +186,7 @@ function arcPilot(g,m) {
     }
     const top=[[0,117,90],[17,117,88],[33,117,84],[47,117,77],[58,117,62],[64,117,44],[64.5,117,35]];
     const aperture=[[0,78,107],[14,76,106],[27,73,103],[41,76,96],[52,82,82],[60,88,65],[63,93,53]];
-    patch(h,m.tinted,[aperture,top],.9,7);
+    patch(h,m.tinted,[aperture,top],.9,7).name='Amber visor';
     tube(h,m.gasket,top,3.13);
     tube(h,m.gasket,aperture,2.28);
     patch(h,m.shell,[top,top.map(([x,y,z])=>[x,y+13,z-8])],.88,6);
@@ -277,29 +203,28 @@ function arcPilot(g,m) {
     patch(h,m.armor,chin,.78,6);
     patch(h,m.inlay,[chin[0],chin[0].map(([x,y,z])=>[x*.72,12,z*.58])],.61,5);
     for(let i=0;i<5;i++)box(h,m.gasket,[45,53+i*3.67,102-i*1.03],[14,1.71,2],.57,[0,.43,0]);
-    const f=group(h,'Flight hose socket',[36,21,96],[.43,.33,0]);
+    const f=group(h,'Flight hose socket',[44,26,96],[.48,.37,0]);
     cylinder(f,m.armor,[0,0,-6],17.3,21,'z');
     cylinder(f,m.gasket,[0,0,4],14.7,7,'z');
     cylinder(f,m.recess,[0,0,7],12,4,'z');
     cylinder(f,m.gun,[0,0,9],9,3,'z');
   }
-  box(g,m.gasket,[0,22,98],[34,28,25],7);
-  for(let j=-3;j<=3;j++)box(g,m.recess,[4*j,21,111],[2.2,22,2.76],1);
+  const grill=group(g,'Intake grille',[0,22,98]);
+  const outline=[[-27,-6],[-17,11],[-9,15],[9,15],[17,11],[27,-6],[22,-12],[9,-16],[-9,-16],[-22,-12]];
+  panel(grill,m.shell,outline,17,2.6,[0,0,3]);
+  panel(grill,m.recess,outline.map(([x,y])=>[x*.92,y*.86]),3.5,.94,[0,0,13.8]);
+  for(let i=-5;i<=5;i++)box(grill,m.gun,[3.95*i,-.72*Math.abs(i),16],[1.69,24-.58*i*i,3],.66);
   cylinder(g,m.edging,[0,53,-82],17,7,'z');
   box(g,m.moulding,[0,53,-86],[29,1.62,1.56],.52);
 }
 
 export function flightHelmet(g,m,type) {
   if(type==='flight')arcPilot(g,m);
-  else if(type==='stealth'||type==='closed')enclosed(g,m,type==='stealth');
+  else if(type==='stealth'||type==='closed')pressureHelmet(g,m,type==='stealth');
   else outerCrown(g,m,type);
 }
 
-export function pilotSupport(root,m,type,head) {
-  const early=type==='pilot'||type==='driver';
-  const stealth=type==='stealth',front=type==='closed'||type==='flight';
-  const boxUnit=group(root,'Oxygen control unit',[0,early?831:843,129],[-.147,0,0]);
-  if(early)boxUnit.scale.set(.89,.91,.95);
+function earlyController(boxUnit,m) {
   box(boxUnit,m.edging,[0,0,-6],[113,56,43],3.84).name='Control housing';
   box(boxUnit,m.inlay,[0,1,15],[105,48,3.7],1.24);
   box(boxUnit,m.shell,[-34,1,17],[31,40,2.65],.82);
@@ -321,6 +246,51 @@ export function pilotSupport(root,m,type,head) {
   for(let i=0;i<3;i++)box(boxUnit,i?m.moulding:m.red,[29+5*i,-10,20],[3.8,10,5],.74);
   cylinder(boxUnit,m.shell,[0,-26,4],9,109,'x');
   for(const j of [-44,-17,21,39])cylinder(boxUnit,m.inlay,[j,-26,4],9.42,2,'x');
+}
+
+function flightController(unit,m) {
+  box(unit,m.edging,[0,0,-2],[130,53,46],4.2).name='Panel body';
+  box(unit,m.inlay,[0,0,21],[123,47,3],1.6);
+  for(const s of sides) {
+    box(unit,m.armor,[30*s,1,24],[58,41,6],2.34);
+    for(const y of [-16,17])insetScrew(unit,m,[s*54,y,27],'z',1.5);
+  }
+  for(let j=0;j<3;j++) {
+    box(unit,m.gun,[-30,11-10*j,27],[51,7.7,3],.84);
+    box(unit,j?m.red:m.aqua,[-30,11-10*j,29],[48,5,2],.92);
+  }
+  for(let j=0;j<4;j++) {
+    const x=10+13*j;
+    cylinder(unit,m.moulding,[x,3,28],5.4,3,'z');
+    cylinder(unit,m.red,[x,3,30],4.2,2,'z');
+    box(unit,m.graphite,[x,-9,27],[6,2,2],.64);
+  }
+  cylinder(unit,m.armor,[0,-34,6],13.2,118,'x');
+  for(let j=-2;j<=2;j++)cylinder(unit,m.inlay,[j*26,-34,6],13.7,2,'x');
+  for(const s of sides) {
+    box(unit,m.edging,[s*42,-25,12],[12,15,16],2.4);
+    cylinder(unit,m.gun,[s*64,0,0],13,19,'x');
+    cylinder(unit,m.moulding,[s*73,0,0],13.4,6,'x');
+  }
+}
+
+export function pilotSupport(root,m,type,head) {
+  const early=type==='pilot'||type==='driver';
+  const stealth=type==='stealth';
+  const y=early?831:type==='flight'?754:stealth?884:827;
+  const boxUnit=group(root,'Oxygen control unit',[0,y,stealth?113:129],[-.147,0,0]);
+  if(early)boxUnit.scale.set(.89,.91,.95);
+  if(stealth) {
+    boxUnit.scale.set(.831,.87,1);
+    box(boxUnit,m.edging,[0,0,-1],[81,42,28],4.5).name='Indicator mount';
+    box(boxUnit,m.gasket,[0,0,13],[74,35,5],1.6);
+    box(boxUnit,m.lens,[0,0,16],[67,29,3],2.51);
+    cylinder(boxUnit,m.graphite,[-22,0,18],7.4,4,'z');
+    cylinder(boxUnit,m.light,[-22,0,20],5.9,2,'z');
+    for(let i=0;i<3;i++)box(boxUnit,i<2?m.shell:m.aqua,[-4+i*12,0,18],[7,18,2],.89);
+    cylinder(boxUnit,m.gun,[-39,0,4],10.6,17,'x');
+  } else if(type==='flight')flightController(boxUnit,m);
+  else earlyController(boxUnit,m);
   // Resolve the ends from the actual sockets. The static helmet turns a
   // little towards the camera, while the skeletal mesh faces forward.
   const at=(part,x,y,z)=>root.worldToLocal(part.localToWorld(V(x,y,z))).toArray();
@@ -333,20 +303,26 @@ export function pilotSupport(root,m,type,head) {
     lead.name='Breathing hose';
   };
   if(stealth) {
-    cylinder(boxUnit,m.gun,[0,-31,5],10,14);
     const socket=ports[0];
-    connect([at(boxUnit,0,-37,5),[0,789,145],[21,794,167],[31,831,174],[20,909,166],
-      at(socket,0,-15,33),at(socket,0,0,17),at(socket,0,0,4)],8.14,4.6);
+    connect([at(boxUnit,-46,0,4),[-50,885,116],[-52,899,122],[-38,916,131],
+      at(socket,-9,-30,25),at(socket,0,-6,20),at(socket,0,0,5)],9.1,4.73);
     return;
   }
   for(const s of sides) {
+    const socket=ports.find(p=>s*at(p,0,0,0)[0]>0);
+    if(type==='flight') {
+      const bend=at(socket,0,0,38);
+      connect([at(boxUnit,s*73,0,0),at(boxUnit,s*94,1,0),
+        [s*118,779,116],[s*113,821,107],
+        [s*93,863,113],bend,at(socket,0,0,21),at(socket,0,0,6)],11.8,6.33);
+      continue;
+    }
     cylinder(boxUnit,m.gasket,[s*57,-8,1],10,17,'x');
     cylinder(boxUnit,m.gun,[s*65,-8,1],9.01,4,'x');
-    const socket=ports.find(p=>s*at(p,0,0,0)[0]>0);
     const from=at(boxUnit,s*64,-8,1);
-    if(front) {
-      connect([from,at(boxUnit,s*80,-8,1),[s*91,855,134],[s*84,891,139],
-        at(socket,s*3,-13,42),at(socket,0,0,22),at(socket,0,0,5)],7.3,4.6);
+    if(type==='closed') {
+      connect([from,at(boxUnit,s*80,-8,1),[s*90,835,129],[s*82,880,118],
+        at(socket,0,-14,42),at(socket,0,0,24),at(socket,0,0,3)],6.8,4.66);
     } else {
       // A custom non-pilot helmet has no fittings. Fall back to a
       // matched pair on the nape in the current helmet's local frame.

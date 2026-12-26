@@ -127,4 +127,13 @@ export const infantry={
   gunner:["gunDeck gunTee gunHelmet assault",
     "The gunner keeps the Phase I face under a reinforced peak. A separate upper vest wraps around both ribs and meets the curved blast pad on the right shoulder.",
     "Use the later two models for shared protection only. The flare of the Phase I skirt at the nape is still provisional."],
+  pilot2:["arcPilotA arcPilotB arcSupply",
+    "Twin leads pass the harness and feed a three-bar module. The pressure suit has flexible shins, a low belt and a separate reinforced vest.",
+    "The orange shield is opaque for the equipment viewer. Face anatomy, expressions and contact with a specific aircraft seat are outside this comparison."],
+  closedPilot:["sealFront sealSide sealModel sealKit assault",
+    "The raised peak extends beyond the eye sockets. A recessed U-shaped intake meets the two small side fittings on the angled face.",
+    "The transitional model informs the chest equipment only. Check the hose path under an extreme downward gaze."],
+  pilotStealth:["stealthCase stealthCup stealthKit stealthRoom",
+    "A single lead runs to a compact panel high on the short vest. A deep central duct, low ventilation slots and square earpieces distinguish this mask.",
+    "Check the collar against the actual cockpit restraints. White equipment and the standard belt replace squad colors and unit buckles."],
 };
