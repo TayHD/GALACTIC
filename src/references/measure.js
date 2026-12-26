@@ -150,6 +150,19 @@ function machineChecks({model,config}) {
       add('Receiver width',pack.x,height,14.6,1.2,'b1Plates');
       add('Receiver height',pack.y,height,21.9,1.4,'b1Plates');
     }
+    if(config.weapon==='binocs') {
+      // Tegnemaskin, plate 6 at 518 px. Hood x=168–350 and y=139–215,
+      // apertures x=214/306. Plate 3 at 662 px: y=41–335, front x=115
+      // and eye tips x≈598/617. Allow for asymmetry in that oblique.
+      const hood=find('Objective hood');
+      const lenses=hood.children.filter(c=>c.name==='Objective');
+      const span=size(hood);
+      const optic=(label,length,target,spread)=>rows.push({label,value:100*length/span.x,
+        target,spread,study:'b1Survey',unit:'% of objective hood width'});
+      optic('Lens centers',gap(...lenses),50.5,2.6);
+      optic('Hood height',span.y,41.8,2.5);
+      optic('Housing depth',size(find('Binocular housing')).z,167.5,6.5);
+    }
     return {unit:'% of sole-to-crown height',rows};
   }
   if(machine==='droideka'||machine==='ddkSniper') {

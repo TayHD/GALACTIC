@@ -87,3 +87,27 @@ test('a separate blaster has no fingers, meets the right grip and points down +X
   }
   for(const id of ['b1observer','bxblade','ddkSniper','b2'])assert.ok(!canDetach(configuration(id)));
 });
+
+test('observer oculars clear the photoreceptors and both lens pairs remain symmetric',()=>{
+  const subject=createMachine(configuration('b1observer'));
+  const {head,weapon}=subject;
+  const named=(root,name)=>{
+    const list=[];
+    root.traverse(o=>{if(o.name===name)list.push(o);});
+    return list;
+  };
+  const eyes=named(head,'Split photoreceptor');
+  const cups=named(weapon,'Eye cup');
+  const lenses=named(weapon,'Objective');
+  for(const pair of [eyes,cups,lenses]) {
+    assert.equal(pair.length,2);
+    assert.ok(Math.abs(extent(pair[0]).min.x+extent(pair[1]).max.x)<1e-6);
+  }
+  for(const i of [0,1]) {
+    const gap=extent(cups[i]).min.z-extent(eyes[i]).max.z;
+    assert.ok(gap>0&&gap<.018,'eye relief '+gap);
+  }
+  const optics=compareProportions(subject).rows.filter(r=>r.study==='b1Survey');
+  assert.equal(optics.length,3);
+  assert.ok(optics.every(row=>row.within));
+});

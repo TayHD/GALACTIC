@@ -30,7 +30,8 @@ function dimensions(parent,{unit,rows},sourceKeys) {
 
 function ratioTable(parent,unit,rows,sourceKeys) {
   const section=node(parent,'section',null,'ratios');
-  node(section,'h3',unit==='% of weapon length'?'Weapon proportions':'Proportions');
+  const heading={'% of weapon length':'Weapon proportions','% of objective hood width':'Optic proportions'};
+  node(section,'h3',heading[unit]||'Proportions');
   const table=node(section,'table');
   node(table,'caption','Values in '+unit+'. Ranges are approximate.');
   const header=node(node(table,'thead'),'tr');

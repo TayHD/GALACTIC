@@ -1,4 +1,5 @@
 import {mountWeapon} from './droidWeapons.js';
+import {observer} from './observer.js';
 import {buildBlaster} from './blasters.js';
 import {b1Legs,b1Arm} from './b1Limbs.js';
 import {b1Head} from './b1Head.js';
@@ -159,28 +160,8 @@ export function backpack(g,m,config) {
 }
 function survey(g,m,c,shoulders) {
   // B1 squad leader, carrying its rifle on a dorsal hardpoint.
-  const viewer=group(g,'Electrobinoculars',[0,1041,225],[.018,0,0]);
-  box(viewer,m.gun,[0,3,0],[138,52,69],6.31);
-  box(viewer,m.bearing,[0,14,3],[121,46,66],4.33);
-  box(viewer,m.black,[0,38,4],[49,6,28],2);
-  box(viewer,m.metal,[0,13,35],[21,31,12],2.26);
-  port(viewer,m,[0,20,42],8,m.tinted,'z',m.bearing);
-  for(const s of sides){
-    const scope=group(viewer,'Lens pod',[s*43,0,0]);
-    cylinder(scope,m.gun,[0,-2,0],31,99,'z');
-    cylinder(scope,m.stock,[0,0,-39],24,32,'z');
-    port(scope,m,[0,0,-58],21,m.recess,'-z',m.bearing);
-    for(const z of [32,43,51])ring(scope,m.bearing,[0,0,z],31,2.68,'z',25);
-    port(scope,m,[0,-2,54],30,m.lens,'z',m.black);
-    box(viewer,m.skin,[s*80,0,-8],[16,54,42],2.26);
-    box(viewer,m.edge,[s*87,0,-24],[17,51,22],2.22);
-    for(const y of [-17,0,17]){
-      box(viewer,m.skin,[s*78,y,18],[18,12,33],2.12,[0,s*-.097,0]);
-      box(viewer,m.skin,[s*69,y,31],[11,12,18],1.88,[0,s*-.667,0]);
-      cylinder(viewer,m.under,[s*85,y,9],4,9,'x',4,12);
-    }
-    b1Arm(g,m,s,[s*92,1037,196],[s*.82,-.64,.57],s>0&&c.tool==='cutter',shoulders);
-  }
+  const {viewer,wrist}=observer(g,m);
+  for(const s of sides)b1Arm(g,m,s,wrist(s),[s*.82,-.64,.57],s>0&&c.tool==='cutter',shoulders);
   const pad=c.pack==='jet'||c.pack==='receiver'?-201:c.pack==='command'?-149:-132;
   const mount=group(g,'Rifle carrier',[0,801,pad],[0,0,1.786]);
   const bracket=group(mount,'Locking cradle');
