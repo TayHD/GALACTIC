@@ -30,7 +30,7 @@ export function createTrooper(options={},bindPose=null) {
   if(!bindPose&&config.weapon!=='unarmed')weapon.userData.handheld=true;
   arms(model,m,weapon,config,bindPose);
   if(!special) suit(model,core,m,config);
-  equipment(model,m,config);
+  equipment(model,m,config,head);
   model.scale.setScalar(UNIT);
   model.updateMatrixWorld(true);
   return {model,head,weapon,m,config};

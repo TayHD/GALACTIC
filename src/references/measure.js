@@ -184,6 +184,32 @@ function trooperChecks({model,head,config}) {
     add('Helmet height',size.y,17.4,1.2,'airborne');
     if(config.waist==='canvas')add('Kama hem',extent(model.getObjectByName('Kama')).min.y-sole,19.1,1.4,'airborne');
   }
+  if(['pilot','driver'].includes(config.helmet)) {
+    // Tac, yellow pilot in the model browser. The upper-body crop
+    // spans 446 px from crown to mean sole. The shell spans 60 x 78.
+    const size=helmet.getSize(new Vector3());
+    add('Comms span',size.x,13.5,1,'flightFront');
+    add('Shell height',size.y,17.5,1,'flightFront');
+    const control=model.getObjectByName('Control housing');
+    if(control) {
+      add('Controller width',extent(control).getSize(new Vector3()).x,8.9,.9,'flightWhole');
+      add('Controller center',level(control),74.4,1.3,'flightFront');
+      const leads=model.getObjectByName('Equipment').children.filter(o=>o.name==='Breathing hose');
+      const pair=extent(leads[0]).union(extent(leads[1]));
+      add('Hose span',pair.getSize(new Vector3()).x,16.1,1.2,'flightFront');
+    }
+  }
+  if(config.helmet==='gunner') {
+    // In the first standing game capture the brow spans 57 px and
+    // the gunner stands 392 px tall. Measure the band, not the face.
+    const guard=extent(head.getObjectByName('Brow shield'));
+    add('Brow shield',guard.getSize(new Vector3()).x,14.5,1.45,'gunTee');
+    add('Shield base',guard.min.y-sole,91.8,1.4,'gunTee');
+  }
+  if(config.body==='gunner') {
+    const vest=extent(model.getObjectByName('Reinforced cuirass'));
+    add('Flank hem',vest.min.y-sole,65,3.1,'gunTee');
+  }
   if(config.helmet==='purge') {
     // CommanderPrime's centered gray model. The shell spans 70 by 78
     // against a height of 440 in the scaled front view.

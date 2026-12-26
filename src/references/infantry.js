@@ -116,4 +116,15 @@ export const infantry={
   purge:["slitRig slitFace slitGame slitBody assault",
     "The helmet carries a thin optical slit, flush side caps and a ribbed central breather. The curved guard covers the right shoulder and three retainers sit on the opposite side. Two long panels open at the front.",
     "The original preset includes later-era equipment. Retain the existing Republic armor and use only the shape of the optional equipment. The two studies differ in the length of the rear cloth."],
+
+  // Flight deck and walker crew
+  pilot1:["flightFront flightStudy flightWhole flightAngle flightDial assault",
+    "A narrower tapered accent, a recessed comms rail, and a single rotary selector bring the Phase I kit closer to the pilot studies. Both hoses turn around the nape.",
+    "The game models disagree on the height of the chest panel. Compare all five flight landmarks in the front view. The finish omits squadron emblems."],
+  driver:["flightTurn flightFront flightStudy flightDial flightAngle assault",
+    "The extended rear cowl shelters two fittings. The narrower ear rail and tucked oxygen leads fit the shared Phase I shell and controller.",
+    "The profile and controller are checked against pilot models. A rear turnaround of the AT-TE driver is still needed to verify the hood and its depth."],
+  gunner:["gunDeck gunTee gunHelmet assault",
+    "The gunner keeps the Phase I face under a reinforced peak. A separate upper vest wraps around both ribs and meets the curved blast pad on the right shoulder.",
+    "Use the later two models for shared protection only. The flare of the Phase I skirt at the nape is still provisional."],
 };

@@ -34,6 +34,7 @@ export const equipment = {
     ['specialist','Specialist collar','special'],
     ['sonic','Single command guard','jetCmdr'],
     ['assault','Curved assault guard','purge'],
+    ['gunner','Crew blast guard','gunner'],
     ['officer','Officer pauldron','visor'],['single','Single shoulder','airborne'],['marine','Marine mantle','marine'],
     ['alpha','Extended collar','arcAlpha'],['null','Segmented plates','arcNull'],
     ['captain','Short collar','arcCaptain'],['recon','Recon harness','barc'],['airborne','Airborne harness','airborne'],['poncho','Rain poncho','hawk'],['mud','Short rain cloak','mud']
@@ -132,7 +133,7 @@ add('pilot2','ARC-170 pilot','Flight',{...pilot,helmet:'flight',body:'flight',ex
 add('closedPilot','Clone pilot · enclosed','Flight',{...pilot,helmet:'closed',body:'phase2',color:slate});
 add('pilotStealth','Stealth pilot','Flight',{...pilot,helmet:'stealth',body:'flight',color:graphite});
 add('driver','AT-TE pilot','Flight',{...pilot,helmet:'driver',backplate:'disc',color:slate});
-add('gunner','Clone gunner','Specialists',{helmet:'gunner',body:'gunner',backplate:'disc',weapon:'carbine'});
+add('gunner','Clone gunner','Specialists',{helmet:'gunner',body:'gunner',shoulder:'gunner',backplate:'disc',weapon:'carbine'});
 add('jet','Jet trooper','Flight',{...p2,pack:'jet',color:slate,weapon:'carbine'});
 
 add('marine','Marine field gear','Environments',{helmet:'marine',body:'marine',pack:'marine',waist:'marine',shoulder:'marine'});

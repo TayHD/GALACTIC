@@ -36,10 +36,12 @@ function fabricKama(p) {
 function bindGear(rig,model,config) {
   const beltCases=['Holster','Paratrooper satchel','Reserve case','Field belt case','Suspended thigh pouch'];
   const sling=p=>blend('pelvis','spine_05',smooth(p.y,612,815));
-  const hose=p=>blend('spine_05','head',smooth(p.y,854,951));
   const gear=child(model,'Equipment');
   rig.attach(gear,'spine_05');
-  for(const part of gear.children)if(part.isMesh)rig.attach(part,hose);
+  // The hose loops back on itself. Blend along the curve, with both
+  // cuffs locked to their sockets, independent of height or head yaw.
+  const lead=(_,mesh,i)=>blend('spine_05','head',smooth(mesh.geometry.attributes.uv.getY(i),.18,.83));
+  for(const part of gear.children)if(part.name==='Breathing hose')rig.attach(part,lead);
   model.traverseVisible(part=>{
     if(part.name==='Calf strap')rig.attach(part,'calf_'+(part.parent.scale.x<0?'r':'l'));
     if(part.isMesh)return;

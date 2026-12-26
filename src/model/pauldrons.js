@@ -73,8 +73,9 @@ function fan(g,m,alpha) {
 // outside ridge rises above the shoulder and the corners taper inward.
 function wing(g,m,s,style) {
   const marine=style==='marine',legacy=style==='null';
-  const small=style==='single'||(style==='officer'&&s===-1);
-  const lone=style==='single';
+  const crew=style==='gunner';
+  const lone=style==='single'||crew;
+  const small=lone||(style==='officer'&&s===-1);
   const reach=small?161:marine?197:legacy?189:196;
   const inside=small?65:marine?50:55;
   const front=small?122:marine?161:legacy?165:139;
@@ -82,7 +83,7 @@ function wing(g,m,s,style) {
   const h=small?944:marine?941:948;
   const assembly=group(g,'Hinged wing');assembly.scale.x=s;
   const colored=style==='officer'?s>0:legacy?s>0:s<0;
-  const material=marine?m.moulding:colored?m.stripe:style==='double'?m.shell:m.graphite;
+  const material=style==='gunner'?m.graphite:marine?m.moulding:colored?m.stripe:style==='double'?m.shell:m.graphite;
   const root=[[inside,h-12,-32],[inside+2,h-4,-23],[inside+3,h-1,4],[inside+2,h-4,25],[inside,h-11,35]];
   const tip=[[reach-4,h-8,-44],[reach,h-3,-34],[reach+2,h-1,0],[reach,h-3,35],[reach-4,h-8,46]];
   const innerFront=[marine?27:30,marine?887:883,marine?91:106];
@@ -97,12 +98,21 @@ function wing(g,m,s,style) {
       const a=cap(u,face<0?0:1,0);
       const b=outerFront;
       const pos=innerFront.map((p,i)=>mix(p,b[i],u));
-      const curved=legacy?5.5:marine?1.5:3;
+      const curved=crew?15:legacy?5.5:marine?1.5:3;
+      if(crew)pos[1]+=9*Math.sin(Math.PI*u)-13*(1-u);
       return [mix(a[0],pos[0],v),
         mix(a[1],pos[1]+(face<0?7:0),v)+Math.sin(Math.PI*v)*curved+d*(1-v*.5),
         mix(a[2],face*pos[2],v)+face*(Math.sin(Math.PI*v)*curved+d*(.3+.55*v))];
     };
-    pad(assembly,m,at,material,.026,2.4);
+    pad(assembly,m,at,material,.026,crew?4.3:2.4);
+    if(crew) {
+      tube(assembly,m.gasket,Array.from({length:13},(_,j)=>at(j/12,1,0)),2.6);
+      tube(assembly,m.lining,Array.from({length:13},(_,j)=>at(1,j/12,0)),2.7);
+      for(const u of [.125,.86]) {
+        const rivet=group(assembly,'Pad stud',at(u,.77,4),[face<0?Math.PI+.39:-.39,0,0]);
+        cylinder(rivet,m.gun,[0,0,0],2.4,3,'z');
+      }
+    }
     tube(assembly,m.gun,Array.from({length:13},(_,j)=>at(j/12,0,0)),1.72);
     if(legacy)tube(assembly,m.lining,Array.from({length:12},(_,j)=>at(.2,j/11,2.35)),1.84);
   }
@@ -293,6 +303,7 @@ export function pauldron(root,m,style,body,bag=false) {
   const g=group(root,'Shoulder mantle');
   if(body==='katarn')g.scale.x=1.154;
   if(style==='assault')return assaultGuard(g,m);
+  if(style==='gunner')return wing(g,m,-1,style);
   if(style==='sonic') {
     const yoke=group(g,'Command neck seal');
     collar(yoke,m,{radius:116,depth:122,fall:51,n:4});

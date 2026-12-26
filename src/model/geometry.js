@@ -230,9 +230,15 @@ export function hose(parent,material,knots,radius,pitch=4.3,n=14) {
   const steps=turns*4;
   const frame=curve.computeFrenetFrames(steps,false);
   const points=curve.getSpacedPoints(steps);
-  return surface(parent,material,n,steps,(u,v,i,j)=>{
+  const lead=surface(parent,material,n,steps,(u,v,i,j)=>{
     const d=radius*(.928-.072*Math.cos(v*tau*turns));
     return points[j].clone().addScaledVector(frame.normals[j],d*Math.cos(u*tau))
       .addScaledVector(frame.binormals[j],d*Math.sin(u*tau)).toArray();
   },{wrap:true,caps:true});
+  // Keep the longitudinal parameter at the center of both end caps too.
+  // This gives both skinning and the surface the same arc-length frame.
+  const uv=lead.geometry.attributes.uv;
+  uv.setY(uv.count-n-2,0);
+  uv.setY(uv.count-1,1);
+  return lead;
 }

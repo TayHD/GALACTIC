@@ -169,7 +169,7 @@ function pistolHolder(g,m,s,guard) {
   box(holster,m.gasket,[0,56,22],[20,26,46],3,[-.42,0,0]);
 }
 
-export function equipment(root,m,config) {
+export function equipment(root,m,config,head) {
   const {waist,pack,shoulder,extras}=config;
   const add=key=>extras.includes(key);
   const g=group(root,'Equipment');
@@ -264,5 +264,5 @@ export function equipment(root,m,config) {
     cylinder(emblem,m.edging,[0,0,-1.5],17.7,7.7,'z');
     medallion(emblem,m,[0,0,3],16);
   }
-  if(add('hoses')) pilotSupport(g,m,config.helmet);
+  if(add('hoses')) pilotSupport(g,m,config.helmet,head);
 }

@@ -68,6 +68,32 @@ test('all Republic personnel bind to 89 joints with ordered, normalized skin wei
   }
 });
 
+test('every flight hose is locked to the carrier and head at both cuffs, including center vertices',()=>{
+  for(const id of ['pilot1','driver','pilot2','pilotStealth','closedPilot']) {
+    const {model,rig}=riggedSubject(configuration(id));
+    const leads=model.getObjectByName('Equipment').children.filter(o=>o.name==='Breathing hose');
+    assert.equal(leads.length,id==='pilotStealth'?1:2,id);
+    for(const lead of leads) {
+      const geometry=lead.geometry.clone().applyMatrix4(lead.matrixWorld);
+      rig.assign(geometry,[lead]);
+      const {uv,skinIndex,skinWeight}=geometry.attributes;
+      const joint=i=>rig.bones[skinIndex.getX(i)].name;
+      let mixed=0;
+      for(let i=0;i<uv.count;i++) {
+        const t=uv.getY(i);
+        if(t===0||t===1) {
+          assert.equal(joint(i),t?'head':'spine_05',id);
+          assert.equal(skinWeight.getX(i),1,id);
+        } else if(skinWeight.getY(i)>0)mixed++;
+      }
+      assert.equal(joint(uv.count-1),'head',id);
+      assert.equal(joint(uv.count-16),'spine_05',id);
+      assert.ok(mixed>uv.count/4,id);
+      geometry.dispose();
+    }
+  }
+});
+
 test('the static check moves geometry and leaves the source skeleton in bind pose',()=>{
   const subject=riggedSubject(configuration('purge'));
   const baseline=subject.rig.bones.map(b=>b.matrixWorld.clone());

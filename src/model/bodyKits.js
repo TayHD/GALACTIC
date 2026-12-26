@@ -9,7 +9,33 @@ function cuirass(core,m,type) {
   }
   for(const s of sides) {
     const side=group(vest,'Chest flange'); side.scale.x=s;
-    const plate=type==='gunner'?m.inlay:m.edging;
+    // The flexible breast guard has a low central notch, thin wings
+    // at the ribs and a strap over the right shoulder only.
+    if(type==='gunner') {
+      const edge=[[0,763,116],[39,761,112],[62,758,103],[84,747,87],[97,736,65],[111,739,36],[119,746,3]];
+      const upper=[[0,876,113],[30,871,110],[51,868,102],[67,872,94],[78,846,83],[107,831,56],[119,817,6]];
+      patch(side,m.gasket,[edge,
+        [[0,829,123],[37,825,119],[59,822,109],[80,820,95],[93,814,76],[112,806,44],[122,798,5]],
+        upper],.38,7);
+      for(const rim of [upper,edge]) {
+        patch(side,m.lining,[rim,rim.map(([x,y,z])=>[x*.93,y,z*.87])]);
+        tube(side,m.gasket,rim,2.4);
+      }
+      const tag=group(side,'Harness clasp',[91,762,82],[-.13,.62,-.5]);
+      box(tag,m.lining,[0,0,0],[25,24,6],2);
+      insetScrew(tag,m,[0,0,3],'z',3);
+      for(let j=0;j<3;j++)box(tag,m.moulding,[-5+5*j,-7,3],[2.7,3,1.6],.5);
+      if(s===-1) {
+        patch(side,m.graphite,[
+          [[32,860,113],[55,863,105],[72,857,95]],
+          [[51,894,104],[74,893,91],[91,886,78]],
+          [[74,928,62],[98,923,53],[119,913,42]],
+          [[78,936,21],[106,931,17],[125,920,13]]
+        ],.53);
+      }
+      continue;
+    }
+    const plate=m.edging;
     patch(side,plate,[
       [[0,795,111],[23,793,110],[49,799,103],[79,809,87],[110,793,48],[119,772,0]],
       [[0,821,124],[26,819,122],[60,824,108],[91,828,86],[111,816,49],[119,803,0]],
@@ -18,7 +44,6 @@ function cuirass(core,m,type) {
     ],.34,6);
     cylinder(side,m.graphite,[42,836,117],6,5,'z');
     cylinder(side,m.inlay,[42,836,120],4,3,'z');
-    if(type==='gunner') cylinder(side,m.graphite,[65,872,103],6,5,'z');
   }
 }
 
