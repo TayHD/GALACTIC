@@ -90,7 +90,7 @@ export function beam(g,m,at,wing=false) {
   const pivot=group(turret,'Beam elevation');
   // Local boresight +X, altitude about Z. Larger manned ball on the stub.
   const ball=group(pivot,'Ball frame');
-  ball.scale.setScalar(wing?.837:1);
+  ball.scale.setScalar(wing?.907:1);
   ellipsoid(ball,m.shield,[0,0,0],[76,76,76],null,40);
   strap(ball,m,78,11);
   ring(ball,m.edge,[0,-14,0],76.6,2.9,'y',44);
@@ -118,7 +118,7 @@ export function beam(g,m,at,wing=false) {
 }
 
 export function outrigger(g,m) {
-  const cradle=group(g,'Side mount',[162,134,290]);
+  const cradle=group(g,'Side mount',[162,141,280]);
   // A fork picks up the trunnion from below the forward bulkhead.
   flange(cradle,m,[13,0,16],37,23,'x');
   cylinder(cradle,m.bearing,[62,0,0],9,109,'x',11,24);

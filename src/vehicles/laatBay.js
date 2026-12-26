@@ -7,6 +7,8 @@ import {rivet,fasteners} from './chassis.js';
 // the length of the bay. The forward leaf rides outside the aft one.
 export const travel=state=>state==='open'?1:state==='half'?.5:0;
 export const offsets=(front,t)=>front?[25*clamp(t*4),0,-356*t]:[0,0,-61*t];
+export const rampStation=-332;
+const tailLength=438;
 const sideProfile=[[155,40,0],[177,52,3],[192,76,6],[199,109,14],[197,143,25],
   [187,178,39],[174,215,54],[163,248,64],[154,281,73],[145,314,83],[138,340,93]];
 const shell=(z,t,d=0)=>{
@@ -18,13 +20,16 @@ const path=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1)));
 function leaf(g,m,front,state) {
   const part=group(g,front?'Forward leaf':'Aft leaf',offsets(front,travel(state)));
   const count=front?2:3;
-  const left=front?-83:-410,right=front?256:-85;
+  const left=front?-68:-305,right=front?256:-70;
   const point=(u,v,d)=>shell(mix(left,right,u),v,d);
   // Closed through-slots with separate rolled reveals on each side.
   for(let i=0;i<count;i++) {
-    const l=i/count,r=(i+1)/count;
-    const z=mix(left,right,(l+r)/2);
-    const t=v=>.167+.643*v;
+    // Both leaves use the same slot pitch. The unslotted end of the
+    // forward leaf overlaps the boarding recess behind the ball arm.
+    const spacing=front?.243:1/count;
+    const l=i*spacing,r=i===count-1?1:(i+1)*spacing;
+    const z=mix(left,right,(i+.5)*spacing);
+    const t=v=>.163+.626*v;
     const line=(side,v,d,size=1)=>{
       const round=clamp(Math.min(v,1-v)*14);
       return shell(z+side*(size*(13.6*Math.sqrt(1-(1-round)**2)+.31)),t(v),d);
@@ -80,7 +85,7 @@ function leaf(g,m,front,state) {
 function sideStructure(g,m,c) {
   // Wide upper longeron and two lower rails, inset behind the leaves.
   const rails=group(g,'Door guides');
-  for(const [x,y,z,r,len] of [[124,334,-72,6,866],[138,61,-114,5,758],[129,70,-114,4,753]]) {
+  for(const [x,y,z,r,len] of [[124,334,-72,6,866],[138,61,-41,5,562],[129,70,-41,4,561]]) {
     shaft(rails,m.pin,[x,y,z-len/2],[x,y,z+len/2],r);
     for(const k of [-.49,-.23,0,.27,.49]) {
       const shoe=group(rails,'Runner',[x,y,z+k*len]);
@@ -88,10 +93,10 @@ function sideStructure(g,m,c) {
       cylinder(shoe,m.under,[0,0,0],r*1.5,13,'z',r*1.5,14);
     }
   }
-  bar(rails,m.edge,[139,54,-523],[139,54,263],17,16,1.8);
+  bar(rails,m.edge,[139,54,rampStation+15],[139,54,263],17,16,1.8);
   // Angled end post and door stop. The canopy casing above the post
   // follows this same edge all the way down to the deck.
-  for(const [z,side] of [[258,1],[-441,-1]]) {
+  for(const [z,side] of [[258,1],[-308,-1]]) {
     const mount=group(rails,'Door stop');
     const w=side===1?26:38;
     surface(mount,m.edge,4,30,(u,v)=>shell(z+side*w*u,v,-18));
@@ -107,11 +112,13 @@ function sideStructure(g,m,c) {
   // the side skin rather than closing the back with a vertical box.
   const cheek=group(g,'Aft quarter');
   const p=(u,v,d=0)=>{
-    const [x,y,z]=shell(-398,v,-20);
-    const q=through([[x,z],[x-2,z-46],[x-9,z-83],
-      [137+14*Math.sin(v*3.14),-525-92*v],[111+11*Math.sin(v*3.14),-542-(y-41)*.448],
-      [96+14*Math.sin(v*3.14),-543-(y-41)*.471]],u);
-    return [q[0]+d,y,q[1]];
+    const [x,y,z]=shell(-302,v,-20);
+    const end=rampStation-3.5-Math.max(0,y-55)*1.238;
+    const bulge=Math.sin(Math.PI*v);
+    const [width,run]=through([[x,z],[x-2,mix(z,end,.17)],[x-9,mix(z,end,.42)],
+      [128+16*bulge,mix(z,end,.742)],[113+11*bulge,end-1],
+      [96+14*bulge,end-8]],u);
+    return [width+d,y,run];
   };
   for(const d of [0,-12])surface(cheek,d?m.under:m.skin,15,30,(u,v)=>p(u,v,d));
   for(const t of [0,1])surface(cheek,m.edge,4,30,(u,v)=>p(t,v,-u*12));
@@ -119,6 +126,25 @@ function sideStructure(g,m,c) {
     tube(cheek,m.edge,path(21,v=>p(u,v,1.86)),2.33,false,6,1);
     for(const v of [.13,.22,.82,.91])rivet(cheek,m,p(u,v,3),1.83,'x');
   }
+  // Aft service door. Its sloping edge follows the fold into the ramp
+  // rather than interrupting the curve when the bay is closed.
+  const outline=[[.23,.459],[.45,.382],[.563,.392],[.683,.486],
+    [.736,.832],[.68,.902],[.333,.902],[.269,.853],[.23,.459]];
+  for(const [mat,lift,r] of [[m.bearing,1.32,1.23],[m.trim,2.27,.65]]) {
+    tube(cheek,mat,path(56,t=>p(...through(outline,t,.21),lift)),r,false,6,1);
+  }
+  for(const u of [.34,.577]) {
+    surface(cheek,m.edge,5,4,(x,y)=>p(u+.074*x,.791+.073*y,1.36));
+    for(const k of [.009,.065])rivet(cheek,m,p(u+k,.826,2.11),1.32,'x');
+  }
+  for(let j=0;j<5;j++) {
+    const u=.419+.037*j;
+    tube(cheek,m.under,path(8,v=>p(u+.007*v,.704+.062*v,1.42)),1.67,false,6,1);
+  }
+  // The two ends of the hinge are capped where the lower sill turns up.
+  cylinder(cheek,m.bearing,[126,55,rampStation],13.4,16,'x',13.4,28);
+  cylinder(cheek,m.edge,[135,55,rampStation],11.1,3,'x',10.6,28);
+  cylinder(cheek,m.under,[137,55,rampStation],5.6,2,'x',5.5,8);
   roundedRoof(g,m);
   lowerRoll(g,m);
 }
@@ -131,13 +157,21 @@ function roof(u,v,d=0) {
   const station=(z,w,top,lean=0,p=.88)=>[
     w*c**p-5*Math.sin(2*a),340+(top-340)*s,z+lean*s
   ];
-  const front=v<.772?roofJoint(.4+.60*v/.772):[54*(1-v)/.228,448.516,278];
+  // Infer the last two shell frames from the tangent on the other
+  // side of the join. Keep the rail level beneath the curved roof.
+  const front=roofJoint(v);
+  const f=roofJoint(v,.002);
+  const step=f.map((n,i)=>(n-front[i])*(i===1?Math.sin(clamp(v/.39)*Math.PI/2):1));
+  const near=front.map((n,i)=>n-step[i]*31);
+  const far=front.map((n,i)=>n-step[i]*64);
+  const guide=station(183,142,523,-10,.869);
+  const blend=far.map((n,i)=>mix(n,guide[i],.25));
   const [x,y,z]=through([
     station(-677,106,507,48,.78),station(-604,122,563,23,.7),
     station(-459,133,600,0,.768),station(-270,139,601,0,.735),
-    station(-83,141,580,-21),station(66,142,549,-25),
-    station(202,142,511,-24,1.01),station(294,139,476,-56,1.091),front
-  ],u);
+    station(-83,141,594,-21),station(66,142,569,-25),
+    blend,near,front,front.map((n,i)=>n+step[i]*31)
+  ],u*8/9);
   return [x+d*c,y+d*s,z];
 }
 function roundedRoof(g,m) {
@@ -168,9 +202,9 @@ function lowerRoll(g,m) {
   // Carry the radius around the aft post and forward pressure bulkhead.
   const roll=group(g,'Keel return');
   const point=(u,v,d=0)=>{
-    const z=mix(-532,269,u);
+    const z=mix(rampStation-6,269,u);
     const [x,y]=through([[103,17],[127,17],[143,21],[156,28],[164,37],[162,41],[149,42]],v);
-    const taper=1-.281*(clamp((.21-u)/.21)**2);
+    const taper=1-.24*(clamp((.139-u)/.139)**2);
     return [x*taper+d*Math.sin(v*1.7),y-d*Math.cos(v*1.7),z];
   };
   surface(roll,m.skin,46,26,(u,v)=>point(u,v));
@@ -183,13 +217,13 @@ function lowerRoll(g,m) {
 
 function interior(parent,m) {
   const bay=group(parent,'Troop bay');
-  box(bay,m.under,[0,49,-128],[285,12,780],4.1);
+  box(bay,m.under,[0,49,-35],[285,12,594],4.1);
   // Flush floor plates, two strips of lashing points and raised scuff bars.
-  for(let j=0;j<10;j++) {
-    const z=217-76*j;
-    box(bay,m.deck,[0,57,z],[163,6,74.4],1.52);
+  for(let j=0;j<8;j++) {
+    const z=217-73*j;
+    box(bay,m.deck,[0,57,z],[163,6,71.4],1.52);
     for(const s of sides) {
-      box(bay,m.bearing,[s*105,57,z],[41,6,74.4],.88);
+      box(bay,m.bearing,[s*105,57,z],[41,6,71.4],.88);
       for(let k=-3;k<=3;k++)box(bay,m.under,[s*104,60,z+k*10],[35,1.7,3.5],.57);
       const eye=group(bay,'Tie-down',[s*71,60,z]);
       cylinder(eye,m.stock,[0,0,0],6,1.5,'y',6,12);
@@ -198,7 +232,7 @@ function interior(parent,m) {
     }
   }
   for(const s of sides) {
-    bar(bay,m.edge,[s*83,59,-521],[s*83,59,255],4,3,1);
+    bar(bay,m.edge,[s*83,59,rampStation],[s*83,59,255],4,3,1);
     const h=group(bay,'Ceiling rails');h.scale.x=s;
     cylinder(h,m.pin,[69,297,-92],2.8,703,'z',2.8,16);
     for(const z of [-421,-225,-22,165,243])box(h,m.bearing,[69,314,z],[11,38,9],1.6);
@@ -238,25 +272,29 @@ function interior(parent,m) {
   return bay;
 }
 
-export const rampAngle=state=>state==='lower'?-1.917:-.486;
+// Drop from the 55 cm door sill to the ground at the inspection hover
+// height. Allow for the rolled lower edge of the ramp at its outer end.
+export const hoverHeight=67/.967;
+export const rampAngle=state=>state==='lower'?
+  -Math.PI/2-Math.asin((55+hoverHeight-10.65)/tailLength):-Math.atan(1.238);
 
 function aftRamp(parent,m,state) {
-  const ramp=group(parent,'Loading ramp',[0,55,-518],[rampAngle(state),0,0]);
-  const hull=[[-101,-3],[-114,46],[-111,213],[-97,311],[97,311],[111,213],[114,46],[101,-3]];
-  panel(ramp,m.skin,hull,16,3);
+  const ramp=group(parent,'Loading ramp',[0,55,rampStation],[rampAngle(state),0,0]);
+  const hull=[[-101,-3],[-114,46],[-111,294],[-97,tailLength],[97,tailLength],[111,294],[114,46],[101,-3]];
+  panel(ramp,m.skin,hull,16,3).name='Ramp shell';
   panel(ramp,m.under,hull.map(([x,y])=>[x*.899,y*.97+3]),7,2,[0,0,10]);
-  for(let i=0;i<8;i++) {
-    const y=23+i*37;
+  for(let i=0;i<11;i++) {
+    const y=24+i*38.42;
     box(ramp,m.deck,[0,y,14],[160,35,4],1.2);
     for(let k=-1;k<=1;k++)box(ramp,m.bearing,[0,y+k*10,16],[149,3,2],.87);
   }
-  box(ramp,m.edge,[0,247,-10],[167,107,9],2.6);
-  box(ramp,m.deck,[0,244,-15],[139,77,6],1.86);
+  box(ramp,m.edge,[0,350,-10],[167,137,9],2.6);
+  box(ramp,m.deck,[0,349,-15],[139,109,6],1.86);
   for(const s of sides) {
-    box(ramp,m.edge,[s*88,145,-8],[14,262,11],2.7);
-    box(ramp,m.under,[s*48,93,-10],[10,118,4],1.94);
+    box(ramp,m.edge,[s*88,215,-8],[14,394,11],2.7);
+    box(ramp,m.under,[s*48,138,-10],[10,213,4],1.94);
     cylinder(ramp,m.under,[s*89,4,0],14,62,'x');
-    for(const y of [44,117,199,272])rivet(ramp,m,[s*91,y,-15],2.8,'z');
+    for(const y of [44,117,199,272,351,409])rivet(ramp,m,[s*91,y,-15],2.8,'z');
   }
   cylinder(ramp,m.pin,[0,0,0],9,265,'x');
   return ramp;

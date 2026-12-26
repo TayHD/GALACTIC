@@ -1,5 +1,6 @@
 import {group,box,panel,cylinder,ring,tube,ellipsoid,surface,sides,tau,mix} from '../model/geometry.js';
 import {axial,bar,vent} from '../machines/hardware.js';
+import {rampStation} from './laatBay.js';
 import {rivet,fasteners,flange} from './chassis.js';
 
 // Launcher drums, exposed heat exchanger and tapered forward tube.
@@ -133,29 +134,29 @@ export function tail(parent,m) {
 
 export function keel(parent,m) {
   // Recessed underside service panels between the two landing skids.
-  const bottom=group(parent,'Keel lining',[0,28.5,-516],[Math.PI/2,0,0]);
-  const underside=[[-119,0],[-140,52],[-143,619],[-134,901],[-116,1026],
-    [116,1026],[134,901],[143,619],[140,52],[119,0]];
+  const bottom=group(parent,'Keel lining',[0,28.5,rampStation],[Math.PI/2,0,0]);
+  const underside=[[-110,0],[-140,52],[-143,453],[-134,730],[-116,842],
+    [116,842],[134,730],[143,453],[140,52],[110,0]];
   panel(bottom,m.under,underside,13,2.5);
   panel(bottom,m.edge,underside.map(([x,y])=>[x*.968,y*.993+5]),14,1.93,[0,0,3.2]);
   for(let j=0;j<5;j++) {
     const x=45*(j-2);
-    box(bottom,m.under,[x,500,12],[44,702,7],1.44);
-    box(bottom,m.skin,[x,500,16],[37,695,7],1.67);
-    for(const y of [224,436,654,812])box(bottom,m.under,[x,y,19],[36,4,3],1.12);
-    for(const y of [165,382,638,834])rivet(bottom,m,[x-9,y,21],2.27);
+    box(bottom,m.under,[x,413,12],[44,548,7],1.44);
+    box(bottom,m.skin,[x,413,16],[37,543,7],1.67);
+    for(const y of [217,369,485,638])box(bottom,m.under,[x,y,19],[36,4,3],1.12);
+    for(const y of [153,311,460,669])rivet(bottom,m,[x-9,y,21],2.27);
   }
   for(const s of sides) {
     const side=group(bottom,'Skid');side.scale.x=s;
-    bar(side,m.bearing,[122,64,11],[122,861,14],14,16,2.22);
-    bar(side,m.pin,[122,83,20],[122,832,23],3.8,4,.8);
-    for(const y of [93,864]) {
+    bar(side,m.bearing,[122,64,11],[122,699,14],14,16,2.22);
+    bar(side,m.pin,[122,83,20],[122,676,23],3.8,4,.8);
+    for(const y of [93,707]) {
       box(side,m.gun,[76,y,12],[77,55,10],2.16);
       box(side,m.edge,[76,y,16],[70,47,9],2.08);
       for(let j=0;j<5;j++)box(side,m.under,[52+12*j,y,21],[6,31,4],1);
     }
-    flange(side,m,[62,952,11],48,12,'z',m.under);
-    cylinder(side,m.skin,[62,952,22],30,9,'z',30,24);
+    flange(side,m,[62,768,11],48,12,'z',m.under);
+    cylinder(side,m.skin,[62,768,22],30,9,'z',30,24);
   }
-  for(const y of [95,942])vent(bottom,m,[0,y,19],43,88,7,undefined,m.bearing);
+  for(const y of [95,758])vent(bottom,m,[0,y,19],43,88,7,undefined,m.bearing);
 }

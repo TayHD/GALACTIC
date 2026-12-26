@@ -55,7 +55,9 @@ crew choose empty seats and attach your separate rigged pilot models.
 - The LAAT/i uses a centimeter per design unit, an authoring assumption.
   It spans 17.4 m across the foil tips and 17.55 m including lamps.
   The exporter removes the turntable scale and lift. Joint scales stay
-  at one and the ramp pivot is at glTF (0, 0.55, −5.18) m.
+  at one and the ramp pivot is at glTF (0, 0.55, −3.32) m. The 4.38 m
+  ramp reaches the floor at the preview height of 0.693 m above ground.
+  Use this height for the root in the lower ramp configuration.
 - For manual material setup, use two-sided translucent glass on
   **Quartz glass** and **Smoke glass**. Their source opacities are
   0.174 and 0.518. The atlas stores the opaque base color separately.

@@ -1,16 +1,16 @@
 import {group,box,panel,cylinder,tube,surface,sides,tau,through,mix} from '../model/geometry.js';
-import {axial,bar} from '../machines/hardware.js';
+import {axial,bar,shaft} from '../machines/hardware.js';
 import {rivet} from './chassis.js';
 import {beam} from './laatSystems.js';
 
 // The panel is a tapered airfoil with a swept leading edge. Cut the
 // outboard well in both surfaces so the couplings go through the wing.
 export function foilPoint(u,v,h=0) {
-  return [100+u*770,552-329*u+h,-88-u*153-v*(509-227*u)];
+  return [100+u*770,552-320*u+17*Math.sin(Math.PI*u)+h,-88-u*153-v*(509-227*u)];
 }
 const station=.781;
-const chord=.527;
-const thickness=(u,v)=>(53-41*u)*(.19+.81*Math.sin((v**.55)*Math.PI));
+const chord=.597;
+const thickness=(u,v)=>(51-40*u)*(.21+.79*Math.sin((v**.55)*Math.PI));
 const skin=(u,v,h,s=1)=>foilPoint(u,v,s*(thickness(u,v)+h));
 const path=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
 
@@ -26,25 +26,25 @@ function sockets(g,m) {
   const rim=(t,v,d=0,s=1)=>{
     const a=t*tau,x=Math.sin(a),z=Math.cos(a);
     const r=1/Math.max(Math.abs(x),Math.abs(z));
-    const p=bore(t,74);
-    return skin(mix(p[0],station+x*.219*r,v),mix(p[1],chord-z*.473*r,v),d,s);
+    const p=bore(t,78);
+    return skin(mix(p[0],station+x*.219*r,v),mix(p[1],chord-z*(z>0?chord-.054:1-chord)*r,v),d,s);
   };
   for(const s of sides) {
     surface(g,m.skin,64,12,(u,v)=>rim(u,v,0,s),{wrap:true});
     surface(g,m.skin,6,3,(u,v)=>skin(mix(.562,1,u),.054*v,0,s));
-    surface(g,m.edge,64,3,(u,v)=>skin(...bore(u,74+9*v),1.4,s),{wrap:true});
-    tube(g,m.bearing,path(64,t=>skin(...bore(t,75),1.8,s)),2.05,false,6,1);
-    for(let j=0;j<12;j++)rivet(g,m,skin(...bore(j/12,80),2,s),1.37,'y');
+    surface(g,m.edge,64,3,(u,v)=>skin(...bore(u,78+9*v),1.4,s),{wrap:true});
+    tube(g,m.bearing,path(64,t=>skin(...bore(t,79),1.8,s)),2.05,false,6,1);
+    for(let j=0;j<12;j++)rivet(g,m,skin(...bore(j/12,84),2,s),1.37,'y');
   }
   surface(g,m.gun,64,3,(u,v)=>{
-    const p=bore(u,74);
+    const p=bore(u,78);
     return foilPoint(...p,thickness(...p)*(2*v-1));
   },{wrap:true});
   const socket=group(g,'Wing socket',center,[0,0,-.404]);
   cylinder(socket,m.under,[0,0,0],6,168,'x',6,16);
   for(const s of sides) {
-    box(socket,m.under,[0,0,s*75],[45,19,14],1.7);
-    cylinder(socket,m.bearing,[0,0,s*70],9,17,'z',9,18);
+    box(socket,m.under,[0,0,s*80],[45,19,14],1.7);
+    cylinder(socket,m.bearing,[0,0,s*75],9,17,'z',9,18);
   }
   beam(g,m,center,true);
 }
@@ -96,6 +96,45 @@ function intake(g,m) {
     box(h,m.bearing,[x,4+height*.5,22-.18*x],[4.6,height,3],.64,[0,.174,-.074]);
   }
   for(const y of [5,9])bar(h,m.edge,[21,y,23],[237,y,-15],1.5,2);
+  // The fillet runs aft onto the wing, widening to meet its upper skin
+  // and the cylindrical launch pod. Remaining lips overlap the airfoil.
+  const fillet=(u,v,h=0)=>{
+    const a=.081+u*(.281-.082*v);
+    const point=skin(a,.091+.66*v,h);
+    const lip=(1-v*v)*(1-u*u);
+    return [point[0],point[1]+(47+15*u)*lip,point[2]+v*29*u];
+  };
+  surface(g,m.panel,28,25,(u,v)=>fillet(u,v));
+  for(const s of [0,1]) {
+    surface(g,m.oxide,17,7,(u,v)=>{
+      const [x,y,z]=fillet(u,s);
+      return [x,y-v*(s?7:51),z];
+    });
+  }
+  for(const u of [.066,.364,.711,.794])tube(g,m.oxide,path(24,v=>fillet(u,v,2)),1.56,false,6,1);
+  surface(g,m.edge,13,14,(u,v)=>fillet(.13+u*.53,.187+.463*v,1.86));
+  for(const u of [.148,.624])for(const v of [.213,.395,.617])rivet(g,m,fillet(u,v,3.6),2.04,'y');
+  for(let i=0;i<4;i++) {
+    const v=.249+i*.052;
+    tube(g,m.bearing,path(13,t=>fillet(.224+.329*t,v,4.6)),2.57,false,7,1);
+  }
+}
+
+function wingTip(parent,m) {
+  const tip=group(parent,'Tip fairing',foilPoint(1,0));
+  const shape=[[-1,1],[2,5],[11,10],[32,13],[119,15],[241,13],[274,10],[282,7],[284,3]];
+  const profile=(u,v)=>{
+    const [d,w]=through(shape,v);
+    return [3.5*Math.sin(u*tau),w*Math.cos(u*tau),-d];
+  };
+  surface(tip,m.panel,20,41,profile,{wrap:true,caps:true});
+  for(const s of sides) {
+    tube(tip,m.oxide,path(40,v=>profile(s>0?.02:.477,v)),2.54,false,8,1);
+    shaft(tip,m.edge,[0,6*s,-1],[-12,7*s,-8],2.7,2.1,12);
+  }
+  for(const d of [31,137,253])rivet(tip,m,[4,0,-d],1.26,'x');
+  box(tip,m.bearing,[4,0,-142],[4,9,77],1.6);
+  box(tip,m.hot,[6,0,-142],[2,6,37],.98);
 }
 
 export function liftingPlane(g,m,c) {
@@ -127,7 +166,7 @@ export function liftingPlane(g,m,c) {
     surface(wing,m.edge,32,5,(u,v)=>foilPoint(u,end,(2*v-1)*thickness(u,end)));
   }
   tube(wing,m.bearing,path(18,u=>foilPoint(u,0)),2.83,false,7,1);
-  bar(wing,m.edge,foilPoint(1,.014),foilPoint(1,.993),6,11,1.3);
+  wingTip(wing,m);
   for(const k of [.09,.882]) {
     const light=group(wing,'Navigation lamp',foilPoint(1,k));
     box(light,m.bearing,[1,0,0],[9,9,34],1.83);

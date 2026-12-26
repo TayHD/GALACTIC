@@ -7,7 +7,7 @@ import {liftingPlane} from './laatWing.js';
 import {glazing,outrigger} from './laatSystems.js';
 import {cockpit} from './laatCockpit.js';
 import {nose} from './laatHull.js';
-import {troopBay} from './laatBay.js';
+import {troopBay,rampStation,hoverHeight} from './laatBay.js';
 
 // Centimeter stations. +Z points forward. Split the keel and roof at
 // the bay so that the cargo compartment is really open on both sides.
@@ -21,7 +21,7 @@ function airframe(root,m,c) {
   const parent=group(root,'Fuselage');
   const pod=nose(parent,m);
 
-  section(parent,m.edge,[[-532,132,29,52],[-516,142,23,59],
+  section(parent,m.edge,[[rampStation-5,106,29,52],[rampStation+33,142,23,59],
     [212,153,19,58],[289,149,18,56]]);
   troopBay(parent,m,c);
   tail(parent,m);
@@ -35,7 +35,7 @@ export function laat(root,m,c) {
   republicFinish(tooling(m,0xd1d3cb,0xb1b4b1,0x575a5a,.19));
   m.olive=metal('Nose fairing',0x828154,.49,.31,1);
   glazing(m);
-  const frame=group(root,'LAAT/i',[0,67,0]);
+  const frame=group(root,'LAAT/i',[0,hoverHeight*.967,0]);
   frame.scale.setScalar(.967);
   displayScale(root,.01,frame.scale.x,frame.position.toArray());
   m.deck=metal('Non-slip deck',0x565956,.72,.27,1);

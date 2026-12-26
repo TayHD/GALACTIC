@@ -14,7 +14,7 @@ test('LAAT/i landmarks in the supplied open-cage front three-quarter view',()=>{
   // Image points from the supplied 596 by 335 render, read at the centers
   // of the bearings and muzzles. The front left lamp and opposite rear lamp
   // are the nearest geometry landmarks to the two apparent outer corners.
-  const ship=createMachine(configuration('laat'));
+  const ship=createMachine({...configuration('laat'),doors:'open'});
   const frame=ship.model.getObjectByName('LAAT/i');
   const inv=frame.matrixWorld.clone().invert();
   const points=[
@@ -34,8 +34,13 @@ test('LAAT/i landmarks in the supplied open-cage front three-quarter view',()=>{
   }
   assert.ok(Math.sqrt(squared/points.length)<5);
   const {rows}=compareProportions(ship);
-  assert.equal(rows.length,4);
+  assert.equal(rows.length,8);
   for(const row of rows)assert.ok(row.within,row.label);
+  // Keep both spans and camera points live. This should catch a hull
+  // regression even when the independent wing and gun pivots still agree.
+  frame.getObjectByName('Pilot well').position.z-=65;
+  const moved=compareProportions(ship);
+  assert.equal(moved.rows.find(r=>r.label==='Glass past muzzle').within,false);
 });
 
 test('LAAT/i passenger space and stores respond independently to the five equipment controls',()=>{
@@ -90,15 +95,18 @@ test('boarding pose moves the actual leaf and ramp geometry. Export restores the
     assert.ok(delta.distanceTo(new Vector3(dx,0,dz))<.001,label);
     assert.ok(b.max.sub(a.max).divideScalar(display).distanceTo(delta)<.001,label);
   }
-  assert.ok(bounds(posed,lookup('ramp')).min.y<.04);
-  assert.ok(bounds(posed,lookup('ramp')).min.z<bounds(neutral,lookup('ramp')).min.z-.191);
+  // The swept tail already extends most of the way back when closed.
+  // With the new sill, opening adds about 79 cm of horizontal reach.
+  const down=bounds(posed,lookup('ramp')),up=bounds(neutral,lookup('ramp'));
+  assert.ok(Math.abs(down.min.y/display)<.4,'landing edge within 4 mm of the studio floor');
+  assert.ok(Math.abs((up.min.z-down.min.z)/display-79)<1,'deployed reach');
   const top=(b,name)=>bounds(b,lookup(name)).max.y;
   for(const key of ['canopy_forward','canopy_aft'])assert.ok(top(posed,key)>top(neutral,key)+.07);
   rig.bones.forEach((bone,i)=>assert.ok(bone.matrixWorld.equals(rest[i]),bone.name));
   const restore=physicalScale(neutral,model.userData.dimensions,rig);
   const wide=new Box3().setFromObject(neutral).getSize(new Vector3()).x;
   assert.ok(Math.abs(wide-17.55)<.011,'wingspan with navigation lights '+wide);
-  assert.ok(rig.bone('ramp').getWorldPosition(new Vector3()).distanceTo(new Vector3(0,.55,-5.18))<1e-6);
+  assert.ok(rig.bone('ramp').getWorldPosition(new Vector3()).distanceTo(new Vector3(0,.55,-3.32))<1e-6);
   assert.ok(rig.bone('root').position.length()<1e-7);
   for(const bone of rig.bones)assert.deepEqual(bone.scale.toArray(),[1,1,1]);
   restore();
@@ -106,7 +114,7 @@ test('boarding pose moves the actual leaf and ramp geometry. Export restores the
 });
 
 test('flight can close a deployed, uncrewed gunship without missing optional joints',()=>{
-  const subject=riggedSubject({...configuration('laat'),load:'empty',crew:'empty',pods:'wing',ramp:'lower'});
+  const subject=riggedSubject({...configuration('laat'),load:'empty',crew:'empty',pods:'wing',ramp:'lower',doors:'open'});
   const {rig}=subject;
   assert.equal(rig.bones.length,19);
   const batch=poseBatch(subject,'flight');

@@ -1,6 +1,6 @@
 import {tube,surface,sides,through,mix,clamp} from '../model/geometry.js';
 import {rivet} from './chassis.js';
-import {ridge} from './laatCockpit.js';
+import {ridge,apronWidth} from './laatCockpit.js';
 
 const path=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
 const line=(h,m,fn,r=1,n=36)=>tube(h,m,path(n,fn),r,false,6,1);
@@ -13,9 +13,9 @@ const eased=x=>x*x*(3-2*x);
 // tangent width, height, station at the door jamb and centerline station.
 // Continue the tangent into the rounded cheek with an elliptic waterline.
 const lower=[
-  [109,15,245,753],[139,16,245,770],[163,25,246,780],[180,46,250,785],
+  [106,15,245,716],[134,18,245,755],[162,30,246,776],[179,48,250,785],
   [192,74,260,788],[198,106,270,790],[197,141,280,790],
-  [187,178,294,788],[173,215,310,786],[160,251,326,780]
+  [187,178,294,791],[173,224,310,793],[160,265,326,794]
 ];
 function waterline(u,v) {
   const [w,y,start,end]=through(lower,v/9);
@@ -32,19 +32,19 @@ function waterline(u,v) {
 function shoulder(u,t) {
   const p=waterline(u,8);
   const a=angle(u);
-  const z=u<=turn?mix(278,shoulderZ,u/turn):shoulderZ+(775-shoulderZ)*Math.sin(a);
-  const w=54*Math.sqrt(Math.max(0,1-clamp((z-672)/103)**2));
+  const z=u<=turn?mix(278,shoulderZ,u/turn):shoulderZ+(796-shoulderZ)*Math.sin(a);
+  const w=apronWidth(z);
   const top=ridge(z);
   const [x,y,start]=p;
   const d=top-y;
   const bend=(u<=turn?1:Math.cos(a));
   const curve=[
     waterline(u,7),p,
-    [x-12*bend,y+d*.166,mix(start,z,.19)+16*bend*(1-u)],
-    [x-24*bend,y+d*.37,mix(start,z,.29)+34*bend*(1-u)],
-    [mix(w,x,.69),y+d*.58,mix(start,z,.43)+56*bend*(1-u)],
-    [mix(w,x,.579),y+d*.755,mix(start,z,.49)+72*bend*(1-u)],
-    [mix(w,x,.419),y+d*.902,mix(start,z,.71)+57*bend*(1-u)],
+    [x-11*bend,y+d*.166,mix(start,z,.19)+16*bend*(1-u)],
+    [x-23*bend,y+d*.367,mix(start,z,.29)+34*bend*(1-u)],
+    [mix(w,x,.701),y+d*.555,mix(start,z,.43)+54*bend*(1-u)],
+    [mix(w,x,.566),y+d*.738,mix(start,z,.49)+59*bend*(1-u)],
+    [mix(w,x,.407),y+d*.889,mix(start,z,.71)+45*bend*(1-u)],
     [mix(w,x,.226),top-4,mix(start,z,.91)+26*bend*(1-u)],
     [w,top,z],[w*.678,top+.94,z]
   ];
@@ -70,10 +70,10 @@ const upper=(u,v,d)=>displaced(shoulder,u,v,d);
 // The wide bottom lip pulls back under the spherical mount. A second
 // continuous rim rolls into the dark seat behind the gun.
 const mouth=[
-  [.565,4.95],[.65,5.78],[.734,6.31],[.819,6.36],[.883,5.92],
-  [.916,5.25],[.923,4.11],[.918,2.98],[.895,2.09],
-  [.834,1.64],[.728,1.51],[.629,1.51],[.543,1.61],
-  [.485,1.98],[.472,2.68],[.513,3.86]
+  [.496,5.37],[.576,6.53],[.686,7.16],[.797,7.04],[.89,6.22],
+  [.93,5.06],[.94,3.95],[.918,2.86],[.853,2.05],
+  [.765,1.71],[.68,1.53],[.59,1.49],[.493,1.79],
+  [.428,2.42],[.416,3.32],[.444,4.37]
 ];
 const curve=[mouth.at(-1),...mouth,...mouth.slice(0,2)];
 const square=[[turn,8],[1,8],[1,0],[turn,0],[turn,8]];
@@ -84,7 +84,7 @@ const outer=(t,v)=>{
   return [mix(u,x,v),mix(w,y,v)];
 };
 const sweep=.617;
-export const mount=[87,85,702];
+export const mount=[86,89,686];
 function opening(h,m) {
   surface(h,m.skin,128,20,(u,v)=>waterline(...outer(u,v)),{wrap:true});
   const lip=(u,v)=>{
@@ -95,7 +95,7 @@ function opening(h,m) {
     const [r,d]=through([[64,-21],[66,-19],[68,-17],[70,-13]],v);
     const b=[mount[0]+r*Math.cos(a)*Math.cos(sweep)+d*Math.sin(sweep),mount[1]+r*Math.sin(a),
       mount[2]-r*Math.cos(a)*Math.sin(sweep)+d*Math.cos(sweep)];
-    const roll=2.2*Math.sin(v*Math.PI);
+    const roll=6.8*Math.sin(v*Math.PI);
     return p.map((n,i)=>mix(b[i],n,v)+[Math.sin(sweep),0,Math.cos(sweep)][i]*roll);
   };
   surface(h,m.under,128,8,lip,{wrap:true});
@@ -136,6 +136,17 @@ function skins(h,m) {
     const p=(x,y,d)=>upper(u+.018*x,.112+.217*y,d);
     surface(h,m.edge,5,8,(x,y)=>p(x,y,1.23));
     line(h,m.under,v=>p(.99,v,1.33),.82,9);
+  }
+  // Raised catches hold the two service panels below the cockpit seals.
+  for(const u of [.187,.409]) {
+    const port=(a,b,d)=>upper(u+.145*a,.209+.572*b,d);
+    const corner=[[0,.11],[.057,0],[.925,0],[1,.107],[1,.938],
+      [.823,.938],[.731,.822],[.408,.822],[.298,.938],[0,.938],[0,.11]];
+    line(h,m.under,t=>port(...through(corner,t,.1),1.24),1.17,62);
+    for(const [mat,w,d] of [[m.under,1,1.6],[m.edge,.896,2.87]]) {
+      surface(h,mat,10,5,(x,y)=>port(.45+(x-.5)*.36*w,.081+(y-.5)*.156*w,d));
+    }
+    for(const a of [.061,.937])rivet(h,m,port(a,.746,1.73),1.74,'x');
   }
   // Arched casing rings down the two upper rows of panels.
   for(const u of [.04,.182,.44,.72]) {
@@ -182,4 +193,8 @@ export function bowHalf(h,m) {
   service(h,m);
 }
 
-export const roofJoint=t=>shoulder(0,t);
+export const roofJoint=(v,u=0)=>{
+  if(v<=.772)return shoulder(u,.349+.651*v/.772);
+  const [x,y,z]=shoulder(u,1);
+  return [x*(1-v)/.228,y,z];
+};

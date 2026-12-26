@@ -394,7 +394,7 @@ define('atot',field,'AT-OT',['Open','transport'],['Overview','Cab','Passengers']
 unit('atot','AT-OT open transport');
 
 define('laat','Aircraft','LAAT/i',['Republic','gunship'],['Overview','Cockpit','Troop bay'],{
-  doors:option('Side doors',['open','Troop access'],['shut','Closed'],['half','Half open']),
+  doors:option('Side doors',['shut','Closed'],['half','Half open'],['open','Troop access']),
   ramp:option('Aft ramp',['up','Raised'],['lower','Deployed']),
   pods:option('Beam turrets',['four','Side and wing'],['wing','Wings only']),
   load:option('Wing pylons',['loaded','Rockets'],['empty','Empty racks']),

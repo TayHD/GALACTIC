@@ -14,6 +14,6 @@ export const machines={
     "The long rifle sits directly under the three optics. A narrow pair of plates sweeps down from the visor toward the three-legged drive pod.",
     "The game mod and rigged model guide the front. The tripod, rib cage and rear slots use standard destroyer studies."],
   laat:["laatGame laatView laatAccess laatCabin laatPlan laatLayout laatPod",
-    "Compared the stepped flight deck, slotted bay doors and beam turrets in seven model studies. Slimmer, longer launchers sit on open intakes. The forward door rides outside the aft leaf. The two larger cages have seats.",
-    "The plan and side views are different builds. The side mounts follow the supplied open-cage view. The closed remix puts them further forward. The side checks use a perspective fit to that third Joazzz render. No paint insignia."],
+    "Moved both canopies forward and raised their shared deck. Rolled the chin openings into deeper ball seats, shortened the keel and raked the loading ramp. The forward leaf slides over the aft one. The two larger cages have seats.",
+    "The plan and side views are different builds. The side mounts follow the supplied open-cage view. The closed remix puts them further forward. The closed ramp and crown checks use a perspective fit to Joazzz’s third render. No paint insignia."],
 };
