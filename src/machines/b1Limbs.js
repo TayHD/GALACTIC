@@ -81,9 +81,10 @@ function wristUnit(fore,m,length) {
   for(const y of [-64,12])box(h,m.edge,[0,y,14],[63,9,38],2.43);
   tube(h,m.under,[[23,-41,24],[31,11,26],[36,44,18],[24,61,4],[16,71,-14]],3.23);
 }
-export function b1Arm(g,m,s,wrist,pole=[s*.79,-1,-.45],tool=false) {
+export function b1Arm(g,m,s,wrist,pole=[s*.79,-1,-.45],tool=false,shoulders=[133,814,-7]) {
   const h=group(g,s<0?'Right arm':'Left arm');
-  const a=[s*133,814,-7];
+  const [x,y,z]=shoulders;
+  const a=[s*x,y,z];
   const b=joint(a,wrist,218,187,pole);
   const [arm,l]=linkage(h,'Upper arm',b,a);
   pivot(h,m,a,40.5,50,m.skin,0);

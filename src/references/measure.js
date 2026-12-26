@@ -126,6 +126,31 @@ function machineChecks({model,config}) {
   const size=part=>extent(part).getSize(new Vector3());
   const gap=(a,b)=>Math.abs(pos(a).x-pos(b).x);
   const add=(label,part,whole,target,spread,study)=>rows.push({label,value:100*part/whole,target,spread,study});
+  if(machine==='b1') {
+    const head=find('Cranial casting');
+    const floor=Math.min(...['Left leg','Right leg'].map(side=>extent(find(side).getObjectByName('Pedal')).min.y));
+    const height=extent(head).max.y-floor;
+    const hinge=side=>find(side+' arm').children.find(o=>o.name==='Hinge');
+    // Choi, plate 3 at 1200 px: front crown/sole y=55/642,
+    // shoulders x=118/234 at y=180, hips y=343 and knees y=467.
+    // Allow for locating pin centers and the staggered firing stance.
+    const level=part=>pos(part).y-floor;
+    add('Shoulder height',level(hinge('Left')),height,78.7,1.4,'b1Plates');
+    add('Shoulder span',gap(hinge('Left'),hinge('Right')),height,19.8,1.4,'b1Plates');
+    add('Hip bearing',level(find('Hip carriage').getObjectByName('Hinge')),height,50.9,1.3,'b1Plates');
+    add('Knee bearing',level(find('Upper leg')),height,29.8,1.4,'b1Plates');
+    // Front x=155–197. Tegnemaskin, sheet 2 at 960 px, left
+    // profile x=364–454 for 488 px of height. A small yaw remains.
+    add('Head width',size(head).x,height,7.2,.75,'b1Plates');
+    add('Head depth',size(head).z,height,18.4,1.8,'b1Side');
+    if(config.pack==='receiver') {
+      // Choi rear: x=741–828 and y=138–268 over ~594 px.
+      const pack=size(find('Receiver casing'));
+      add('Receiver width',pack.x,height,14.6,1.2,'b1Plates');
+      add('Receiver height',pack.y,height,21.9,1.4,'b1Plates');
+    }
+    return {unit:'% of sole-to-crown height',rows};
+  }
   if(machine==='droideka'||machine==='ddkSniper') {
     const cowl=find('Dorsal carapace');
     if(config.posture==='roll') {

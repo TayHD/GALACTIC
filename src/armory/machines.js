@@ -46,13 +46,13 @@ const b1Arms=option('Weapon',['e5','E-5 rifle'],['e5c','E-5C heavy blaster'],['e
 define('b1',infantry,'B1 series',['Battle','droid'],['Full body','Head','Equipment'],{
   weapon:b1Arms,
   pack:option('Back unit',['receiver','Receiver pack'],['command','Command aerial'],['jet','Rocket pack'],['none','None']),
-  optic:option('Head unit',['none','Standard'],['aerial','Aerial'],['lamp','Floodlight']),
+  optic:option('Head unit',['none','Standard'],['aerial','Head aerial'],['lamp','Floodlight']),
   tool:option('Left forearm',['none','Standard'],['cutter','Wrist tool'])
 },(s,i)=>{
   const rocket=s.weapon==='e60r';
   return [
     [rocket?-.67:-.505,.065,0,.939,.025,rocket?1.48:1.17,1.9,.134],
-    [-.606,.046,0,1.676,.09,.53,.48,.091],
+    s.weapon==='binocs'?[-.606,.046,0,1.67,.205,.75,.62,.1]:[-.606,.046,0,1.676,.09,.53,.48,.091],
     s.weapon==='binocs'?[-.712,.134,0,1.624,.272,.809,.688,.115]:s.weapon==='e5s'?[.071,.118,.181,1.05,.348,1.378,.96,.105]:rocket?[-.706,.171,-.18,1.38,.341,1.25,.776,.156]:[.199,.064,.092,1.042,.338,1.26,.76,.127]
   ][i];
 },{keywords:'CIS separatist droid infantry clanker OOM'});

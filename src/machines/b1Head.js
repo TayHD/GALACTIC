@@ -85,8 +85,10 @@ function rearCasing(head,m) {
 }
 
 export function b1Head(g,m,config,origin=[0,1034,12],yaw=.15,pitch=.362) {
-  const neck=group(g,'Cervical actuator',[0,842,-5]);
-  const [link,len]=linkage(neck,'Neck beam',[0,0,0],[origin[0],origin[1]-842,origin[2]+5]);
+  const standing=config.machine==='b1';
+  const base=standing?896:842;
+  const neck=group(g,'Cervical actuator',[0,base,-5]);
+  const [link,len]=linkage(neck,'Neck beam',[0,0,0],[origin[0],origin[1]-base,origin[2]+5]);
   ellipsoid(link,m.under,[0,10,0],[22,23,22]);
   loft(link,m.skin,[[4,25,21],[17,24,20],[27,19,16],[43,13,12,0,0,.52],[len-41,12,12,0,0,.46],[len-18,16,18],[len-5,17,18]],null,24);
   for(const s of sides) {
@@ -99,8 +101,10 @@ export function b1Head(g,m,config,origin=[0,1034,12],yaw=.15,pitch=.362) {
   for(const s of sides) box(link,m.under,[s*26.6,len,0],[1.5,28,2.36],.4,[.34,0,0]);
   const yawJoint=group(g,'B1 head',origin,[0,yaw,0]);
   const head=group(yawJoint,'Sensor housing',[0,9,1],[pitch,0,0]);
-  rearCasing(head,m);
-  shell(head,m);
+  const casting=group(head,'Cranial casting');
+  if(standing)casting.scale.set(.755,1,.88);
+  rearCasing(casting,m);
+  shell(casting,m);
   if(config.optic==='aerial') mast(head,m,[0,61,0],62,2.7,m.skin,[-pitch,0,0]);
   if(config.optic==='lamp') {
     const lamp=group(head,'Forward illuminator',[0,62,6],[-pitch*.42,0,0]);
