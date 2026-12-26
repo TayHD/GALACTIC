@@ -26,13 +26,13 @@ export function preset(id,w,h,spec,drawer,model,orbit) {
   const sy=(top+available*.5)/h;
   const sx=drawer?(space+.48*area)/w:tablet?.5:.515;
   const viewport=bottomPanel?available/h:1;
-  if(model?.userData.joints&&id===0&&!useField(spec)) {
+  if(model?.userData.joints&&id===0&&!useField(spec)&&!chassis[spec.machine]?.orbitFit) {
     const left=drawer&&!bottomPanel?space:tablet||mobile?8:w*.287;
     const right=bottomPanel?8:mobile?54:landscape?65:92;
     const room=w-left-right;
     const cx=(left+room*.5)/w;
-    return fitGeometry(model,{a:orbit?.a??(spec.machine?-.48:-.18),b:orbit?.b??.06,x:0,y:.9,z:0,sx:cx,sy},
-      room*.94,available*.95,h,focal,!!orbit);
+    return fitGeometry(model,{a:spec.machine?-.48:-.18,b:.06,x:0,y:.9,z:0,sx:cx,sy},
+      room*.94,available*.95,h,focal);
   }
   if(spec.machine) {
     const [a,b,x,y,z,width,height,clearance=.09]=chassis[spec.machine].frame(spec,id);

@@ -106,6 +106,12 @@ const fragmentShader=`
     vec3 soft=vec3(.174,.183,.205)+.088*n.y+.07*fill;
     vec3 illumination=soft+vec3(.88,.86,.812)*lit+
        vec3(.48,.60,.76)*rim+vec3(.47,.49,.54)*left;
+    // As the camera goes underneath a vehicle, a low softbox reveals
+    // the downward-facing armor and recessed fittings. This light is
+    // studio-only and never enters the baked base color.
+    float below=smoothstep(.19,.82,-v.y);
+    vec3 low=normalize(vec3(-.46,-.84,.31));
+    illumination+=below*vec3(.37,.39,.43)*max(dot(n,low),0.);
     // Subtle bounce falloff close to the floor.
     illumination*=.74+.26*smoothstep(.0,.42,pWorld.y);
     float nv=clamp(dot(n,v),0.,1.);
@@ -117,7 +123,8 @@ const fragmentShader=`
     float card=strip(r,normalize(vec3(-.79,.42,.55)),vec2(.19,.5),blur)+
                strip(r,normalize(vec3(.81,.26,.47)),vec2(.115,.58),blur)*.8+
                strip(r,normalize(vec3(-.2,.98,-.09)),vec2(.53,.24),blur)*.68+
-               strip(r,normalize(vec3(.7,.24,-.65)),vec2(.08,.5),blur)*1.38;
+               strip(r,normalize(vec3(.7,.24,-.65)),vec2(.08,.5),blur)*1.38+
+               below*strip(r,low,vec2(.19,.51),blur)*.48;
     float sheen=(card*.87+keyHighlight*visible*.8+tight*visible*.73)*sq(1.-rough);
     vec3 specular=vec3(.98,1.,1.05)*(sheen*(.39+1.21*metal)+grazing*(.04+.11*metal));
     // Darker optical coating than the metal parts, with narrow highlights.
