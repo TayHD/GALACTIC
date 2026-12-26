@@ -104,7 +104,28 @@ of the right claw at the grip. The bore points along local +X, the sight
 is on top (+Y), and the mesh uses the same meter scale as its carrier.
 This file excludes both claws, the wrist equipment and any shield.
 For the left support point use the difference between the left and right
-anchors in [blasters.js](../src/machines/blasters.js), scaled by `UNIT`.
+anchors in [blasters.js](../src/machines/blasters.js), scaled by
+`UNIT * chassisScale('b1')`. Both carriers use the same blaster
+dimensions. Use `chassisScale('bx')` instead for the vibrosword.
+
+### Published heights and equipment
+
+The Sources panel gives the dimensions of the entire selected model
+and the published size of its reference chassis. A B1 measures 1.93 m
+from the sole to the top of the head casting. A receiver can extend
+above that. The B2 and BX both measure 1.91 m in their standard stances.
+The deployed Droideka shell spans 1.83 m vertically. The folded version
+and the sniper use the same conversion. The sniper height is an estimate.
+See [dimensions.js](../src/references/dimensions.js) for sources and
+the nominal standing spans in sculpting coordinates.
+
+These factors apply to exported vertices, grip centers and all local
+joint offsets. Skeletons from before this scale change keep their old
+offsets. Reimport related equipment with its carrier. The HMP cradles
+use the same infantry scale for the stowed passengers. Changing equipment
+does not change the size of the underlying chassis. The
+[rocket B1 entry](https://www.starwars.com/databank/b1-series-rocket-battle-droid)
+lists 1.90 m. The configurable rocket pack here retains the common B1 body.
 
 ## B1 linkage
 

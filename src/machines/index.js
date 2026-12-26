@@ -39,6 +39,7 @@ import {droideka} from './droideka.js';
 import {b2} from './b2.js';
 import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
+import {chassisScale} from '../model/exportScale.js';
 import {tooling} from './hardware.js';
 import {b1} from './b1.js';
 
@@ -51,5 +52,5 @@ export function createMachine(config) {
   const parts=builders[config.machine](model,m,config);
   model.scale.setScalar(UNIT);
   model.updateMatrixWorld(true);
-  return {model,config,m,...parts};
+  return {model,config,m,exportScale:chassisScale(config.machine),...parts};
 }

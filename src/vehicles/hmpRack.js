@@ -1,4 +1,5 @@
 import {box,cylinder,group,panel,ring,sides} from '../model/geometry.js';
+import {chassisScale} from '../model/exportScale.js';
 import {rivet} from './chassis.js';
 import {crewMaterials} from './droidCrew.js';
 import {stowedB1,soleDrop} from './stowedB1.js';
@@ -6,25 +7,25 @@ import {stowedB1,soleDrop} from './stowedB1.js';
 // Provisional open cradle based on the ImageGen three-view design study.
 // Each local +Z points away from the keel. The two banks face opposite
 // directions and each cross pin stays parallel to the longitudinal rail.
-const spacing=96;
+const spacing=102;
 const seatHeight=-173;
 
 function carriage(g,m) {
   const slide=group(g,'Suspension rail');
-  box(slide,m.under,[0,0,0],[572,20,38],2.1);
-  box(slide,m.edge,[0,8,0],[556,10,33],1.8);
+  box(slide,m.under,[0,0,0],[602,20,38],2.1);
+  box(slide,m.edge,[0,8,0],[586,10,33],1.8);
   for(const d of sides) {
     const socket=group(slide,'Docking shoe',[d*174,19,0]);
     box(socket,m.bearing,[0,4,0],[73,45,56],2.5);
     box(socket,m.black,[0,3,0],[79,16,60],2);
     box(socket,m.amber,[0,3,30],[11,3,2]);
     for(const x of [-33,33])rivet(socket,m,[x,3,30],1.7);
-    box(slide,m.indigo,[d*279,0,0],[29,27,43],2.5);
-    box(slide,m.edge,[d*265,0,21],[31,9,6],1.8);
-    rivet(slide,m,[d*272,0,24],3);
+    box(slide,m.indigo,[d*294,0,0],[29,27,43],2.5);
+    box(slide,m.edge,[d*280,0,21],[31,9,6],1.8);
+    rivet(slide,m,[d*287,0,24],3);
     for(let j=0;j<4;j++) {
-      const x=(j-1.5)*130;
-      box(slide,m.skin,[x,0,d*19],[128,16,3],1);
+      const x=(j-1.5)*137;
+      box(slide,m.skin,[x,0,d*19],[135,16,3],1);
       box(slide,m.under,[x,0,d*21],[94,5,2],.95);
       for(const i of sides)rivet(slide,m,[x+i*58,0,21*d],1.75);
     }
@@ -34,9 +35,12 @@ function carriage(g,m) {
 
 function hanger(g,m,x) {
   const fixed=group(g,'Cradle mount',[x,-27,0]);
-  for(const d of sides)box(fixed,m.bearing,[d*22,12,0],[9,33,21],1.9);
+  for(const d of sides)box(fixed,m.bearing,[d*23,12,0],[9,33,21],1.9);
   cylinder(fixed,m.pin,[0,0,0],6,58,'x',6,16);
   const hook=group(fixed,'Cradle');
+  // Keep the saddle, contact pads and passenger in the same calibrated
+  // infantry frame. The cross pin stays fixed in vehicle coordinates.
+  hook.scale.setScalar(chassisScale('b1'));
   cylinder(hook,m.under,[0,0,0],10,33,'x',10,18);
   box(hook,m.bearing,[0,-8,-1],[27,19,14],2);
   box(hook,m.black,[0,0,9],[15,9,4],1.15);

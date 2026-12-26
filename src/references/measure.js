@@ -1,5 +1,5 @@
 import {Box3,Vector3} from 'three';
-import {UNIT} from '../model/materials.js';
+import {dimensions} from './dimensions.js';
 
 // Only measure geometry that contributes to the surface. The hierarchy
 // retains hidden stock parts, for example under the insulated trousers.
@@ -163,7 +163,7 @@ function machineChecks({model,config,exportScale=1}) {
       // receiver whips. Allow for the angled feet and slight perspective.
       const passenger=find('Stowed B1'),box=extent(passenger);
       const height=box.max.y-box.min.y;
-      rows.push({label:'Folded height',value:100*height*exportScale/(1108.5*UNIT),
+      rows.push({label:'Folded height',value:100*height*exportScale/dimensions.b1.height,
         target:53.9,spread:3,study:'b1Fold',unit:'% of standing B1 height'});
       for(const [label,name,y] of [['Shoulders','Folded shoulder',640],
         ['Knees','Folded knee',759],['Hip axle','Stowed B1',891]]) {

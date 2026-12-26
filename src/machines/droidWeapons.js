@@ -73,8 +73,9 @@ function cradle(g,m,p,type) {
   return h;
 }
 
-export function mountWeapon(g,m,type,at,angles,{single=false,side=type==='e5s'?-1:1}={}) {
+export function mountWeapon(g,m,type,at,angles,{single=false,side=type==='e5s'?-1:1,scale=1}={}) {
   const weapon=group(g,type==='e60r'?'Launcher':'Blaster',at,angles);
+  weapon.scale.setScalar(scale);
   const {right,left,rake}=grips[type];
   buildBlaster(weapon,m,type);
   const rocket=type==='e60r';
@@ -90,6 +91,6 @@ export function mountWeapon(g,m,type,at,angles,{single=false,side=type==='e5s'?-
   const support=single?null:rocket?clasp(weapon,m,left,-1,type):cradle(weapon,m,left,type);
   if(rocket)bar(support,m.edge,[-12,0,-17],supportAxis,17,26,1.7);
   const wrist=(hand,offset)=>V(...offset).multiply(hand.scale).applyQuaternion(hand.quaternion).add(hand.position)
-    .applyQuaternion(weapon.quaternion).add(weapon.position).toArray();
+    .multiplyScalar(scale).applyQuaternion(weapon.quaternion).add(weapon.position).toArray();
   return {weapon,right:wrist(trigger,triggerAxis),left:support&&wrist(support,supportAxis)};
 }

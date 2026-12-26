@@ -1,4 +1,5 @@
 import {sides} from '../model/geometry.js';
+import {chassisScale} from '../model/exportScale.js';
 import {metal,tooling} from './hardware.js';
 import {mountWeapon} from './droidWeapons.js';
 import {bxHead,bxBody} from './bxBody.js';
@@ -22,7 +23,9 @@ export function bx(g,m,config) {
   // The long open stock passes inside the right elbow in a one-hand hold.
   const aim=guard?[0,config.weapon==='e5s'?-1.5:-1.26,.038]:[.05,-.391,-.226];
   const {weapon,left,right}=sword?vibrosword(g,m,guard):
-    mountWeapon(g,m,config.weapon,guard?[-171,854,247]:[-64,805,176],aim,{single:guard,side:guard?1:-1});
+    mountWeapon(g,m,config.weapon,guard?[-171,854,247]:[-64,805,176],aim,{
+      single:guard,side:guard?1:-1,scale:chassisScale('b1')/chassisScale('bx')
+    });
   bxArm(g,m,-1,right);
   bxArm(g,m,1,guard?commandoShield(g,m):sword?[175,596,75]:left,sword&&!guard);
   return {head:top,weapon};

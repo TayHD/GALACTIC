@@ -1,5 +1,21 @@
 // Published dimensions provide scale. They do not count as model studies.
+// The reference span is in sculpting coordinates with accessories removed.
+// Keep the same factor throughout a family, even in a different stance.
+const standing=(slug,title,height,span,note)=>({
+  url:'https://www.starwars.com/databank/'+slug,
+  credit:'Star Wars Databank · '+title,height,span,note
+});
+const destroyer=standing('droideka','Droideka',1.83,1103.91,
+  'The deployed shell sets the scale. Folding the droid changes the height. The field is excluded.');
 export const dimensions={
+  b1:standing('battle-droid','Battle Droid',1.93,1108.5,
+    'The sole and top of the standard head casting set the shared B1 scale. Receivers, lamps and aerials can extend above it.'),
+  b2:standing('super-battle-droid','Super Battle Droid',1.91,1112,
+    'The integrated sensor sets the standing height. The recessed hood and flight packs change the outline.'),
+  bx:standing('commando-droid','Commando Droid',1.91,1109.12,
+    'Height runs from sole to crown. The guard and blades can extend beyond the body.'),
+  droideka:destroyer,
+  ddkSniper:{...destroyer,note:'The sniper uses the scale of the standard deployed Droideka. The height of this rifle variant remains an estimate.'},
   hmp:{
     url:'https://www.starwars.com/databank/droid-gunship',
     credit:'Star Wars Databank · Droid Gunship',

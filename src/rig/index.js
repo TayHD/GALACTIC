@@ -1,6 +1,7 @@
 import {armament,sidearm} from '../model/rifle.js';
 import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
+import {chassisScale} from '../model/exportScale.js';
 import {grips,buildBlaster} from '../machines/blasters.js';
 import {bxMaterials} from '../machines/bx.js';
 import {buildBlade} from '../machines/bxEquipment.js';
@@ -61,5 +62,7 @@ export function detachedWeapon(config) {
   }
   model.scale.setScalar(UNIT);
   model.updateMatrixWorld(true);
-  return {model,weapon,m,config};
+  // The B1 and BX share the very same blaster dimensions.
+  const owner=config.machine&&Object.hasOwn(grips,config.weapon)?'b1':config.machine;
+  return {model,weapon,m,config,exportScale:chassisScale(owner)};
 }

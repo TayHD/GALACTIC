@@ -35,13 +35,13 @@ test('both rows preserve the scale of the folded B1 and fit behind the hardpoint
   const keys=references('hmpTransport').keys;
   for(const row of rows)assert.ok(row.within&&keys.includes(row.study),row.label+' '+row.value);
   const standing=createMachine(configuration('b1'));
-  const crown=extent(standing.head).max.y;
+  const crown=extent(standing.head).max.y*standing.exportScale;
   const height=extent(model.getObjectByName('Stowed B1')).getSize(new Vector3()).y;
   const folded=rows.find(r=>r.label==='Folded height');
   assert.ok(Math.abs(folded.value-100*height*exportScale/crown)<.01);
   const original=stowedB1(crewMaterials(spec));
   original.updateMatrixWorld(true);
-  const size=extent(original).getSize(new Vector3()).multiplyScalar(UNIT);
+  const size=extent(original).getSize(new Vector3()).multiplyScalar(UNIT*standing.exportScale);
   for(const side of ['Right','Left']) {
     const rail=model.getObjectByName(side+' transit rail');
     const hardpoint=model.getObjectByName(side+' hardpoint');
@@ -54,7 +54,10 @@ test('both rows preserve the scale of the folded B1 and fit behind the hardpoint
       const box=extent(passenger);
       const dims=box.getSize(new Vector3()).multiplyScalar(exportScale);
       assert.ok(dims.distanceTo(new Vector3(size.z,size.y,size.x))<1e-6);
-      if(prior)assert.ok(!prior.intersectsBox(box));
+      if(prior) {
+        const gap=Math.max(prior.min.z-box.max.z,box.min.z-prior.max.z);
+        assert.ok(gap*exportScale>.03,'less than 3 cm between passengers');
+      }
       prior=box;
       const seat=child(hook,'Transit saddle');
       const pads=seat.children.filter(o=>o.material?.name==='Carbon steel'&&o.position.y<-140);
