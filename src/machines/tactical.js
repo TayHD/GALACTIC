@@ -1,5 +1,5 @@
 import {formed} from './sheet.js';
-import {electrostaff} from './magna.js';
+import {buildStaff} from './electrostaff.js';
 import {handle} from './droidWeapons.js';
 import {group,panel,ellipsoid,loft,box,cylinder,ring,tube,sides,surface,V,mix,hose} from '../model/geometry.js';
 import {port,linkage,pivot,bar,strut,shaft,axial,vent,barrel,tooling,metal} from './hardware.js';
@@ -288,8 +288,8 @@ function issueWeapon(g,m,style,wrist) {
     cylinder(grip,m.gun,[78,76,0],8,78,'x',8,22);
     port(grip,m,[120,76,0],11,m.lens,'x',m.bearing);
   } else {
-    const staff=electrostaff(grip,m,false);
-    staff.scale.setScalar(.711);
+    const staff=buildStaff(grip,m,false);
+    staff.scale.setScalar(.855);
     staff.position.set(1,-163,0);
     staff.rotation.set(.06,.1,-.261);
   }

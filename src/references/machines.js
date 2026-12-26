@@ -1,6 +1,12 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  magna:["magnaPlate magnaGame magnaDrape magnaJoint magnaMask",
+    "The heel axle sits high over a long wedge foot. The knees flare outside the hip drums. A narrow neck separates the mask from the collar axle. The mantle crosses the right arm and falls behind the chassis.",
+    "Shulman sets the chassis proportions. The drape follows Ramakers. The isolated head wrap reuses the hood from that outfit. The angle of the staff varies across the views, so compare each emitter in the staff’s own frame."],
+  magnaBare:["magnaPlate magnaGame magnaJoint",
+    "Removing both wraps exposes the neck struts, raised shoulder frames, short vent over the abdominal drive and four waist rings. The inactive staff keeps both electrode collars and the long ferrules.",
+    "In the frontal study the weapon slopes the other way. Use the two upright profiles for the physical length. The internal hinge paths and the deactivated finish remain interpretations."],
   hmpTransport:["hmpDeck hmpBelly hmpFront hmpSpar",
     "The Databank describes optional deployment racks beneath the HMP. Two rows of six cradles face outward behind the forward pod. Morales sets the folded B1 posture, with raised knees, bent neck and both feet on the saddle. The passengers keep the infantry scale.",
     "Provisional rack design from an ImageGen front, side and rear study. The number of places, hardware and hinge travel are interpretations. The four hull studies do not show the open cradles. The enclosed drop pod is a different fitting."],

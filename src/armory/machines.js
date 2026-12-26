@@ -127,7 +127,8 @@ unit('bxsniper','BX · sniper','bx',{weapon:'e5s'});
 define('magna',special,'Bodyguard',['IG-100','MagnaGuard'],['Full body','Head','Staff'],{
   mantle:option('Mantle',['cloak','Cloak & wrap'],['hood','Head wrap'],['bare','Bare chassis']),
   weapon:option('Electrostaff',['active','Energized'],['staff','Inactive'])
-},(s,i)=>[[.256,.033,0,.95,.054,1.895,1.934,.199],[-.263,.098,0,1.601,.07,.617,.595,.072],[-.275,.033,.633,1.593,.559,.75,.739,.052]][i],{keywords:'IG 100 guard electrostaff bodyguard'});
+},(s,i)=>[[.256,.033,0,.95,.054,1.895,1.934,.199],[-.263,.098,0,1.644,.061,.494,.475,.07],[-.4,.067,.641,1.543,.37,.618,.496,.069]][i],
+{reserveControls:true,keywords:'IG 100 guard electrostaff bodyguard'});
 unit('magna','IG-100 MagnaGuard');
 unit('magnaBare','IG-100 · bare chassis','magna',{mantle:'bare',weapon:'staff'});
 

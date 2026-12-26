@@ -6,7 +6,13 @@ const sharedWeapons={
 };
 const b2Modules={twin:'b2Twin b2Shell b2Gauntlet',acm:'b2Cannon b2GunArm',
   ha:'droidMod b2Launcher',triple:'',quad:'droidMod'};
+const staff='magnaPlate magnaGame magnaDrape';
+const hood='magnaDrape magnaGame magnaMask magnaMantle';
 export const fittings={
+  magna:{
+    weapon:{active:staff,staff},
+    mantle:{cloak:[['Head wrap',hood],['Mantle and cape','magnaDrape magnaGame magnaMantle']],hood}
+  },
   hmp:{
     payload:{missiles:'hmpDeck hmpBelly hmpFront'},
     // The passenger has its own evidence. The ground carrier does not

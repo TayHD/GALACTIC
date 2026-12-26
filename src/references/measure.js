@@ -128,6 +128,47 @@ function machineChecks({model,config,exportScale=1}) {
   const size=part=>extent(part).getSize(new Vector3());
   const gap=(a,b)=>Math.abs(pos(a).x-pos(b).x);
   const add=(label,part,whole,target,spread,study)=>rows.push({label,value:100*part/whole,target,spread,study});
+  if(machine==='magna') {
+    const mask=extent(find('Cranial mask'),o=>o.name==='Head wrapping');
+    const foot=find('Walk pad'),floor=extent(foot).min.y,height=mask.max.y-floor;
+    const width=mask.getSize(new Vector3());
+    const body=(label,value,target,spread)=>add(label,value,height,target,spread,'magnaPlate');
+    const level=name=>pos(find(name)).y-floor;
+    const span=name=>gap(...model.getObjectsByProperty('name',name));
+    // Shulman, sheet 5 at 1600 px. Front crest y=18 and soles y=864,
+    // 879. Slight head turn, staggered feet and partly covered pivots.
+    body('Mask width',width.x,8.7,1.1);
+    body('Mask height',width.y,12.8,1.1);
+    body('Shoulder height',level('Shoulder bearing'),80.4,1.8);
+    body('Shoulder spacing',span('Shoulder bearing'),24,1.8);
+    body('Chest receptor',level('Secondary receptor'),69.2,1.6);
+    body('Hip height',level('Hip bearing'),56.9,1.7);
+    body('Hip spacing',span('Hip bearing'),14,1.5);
+    body('Knee spacing',span('Knee bearing'),24.8,2);
+    // Left profile y=85–841. Knee and ankle at 590 and 736.
+    // The near shoe runs from x=177 to 330. Allow for toe turnout.
+    body('Mask depth',width.z,9.3,1.3);
+    body('Knee height',level('Knee bearing'),33.2,1.7);
+    body('Ankle height',level('Ankle axle'),13.9,1.1);
+    body('Foot depth',size(foot).z,20.2,1.6);
+    const staff=find('Electrostaff'),basis=staff.matrixWorld.clone().invert();
+    const length=part=>extent(part,o=>o.name==='Staff grip',basis).getSize(new Vector3()).y;
+    const total=length(staff)*staff.getWorldScale(new Vector3()).y;
+    const spacing=name=>{
+      const [a,b]=staff.getObjectsByProperty('name',name);
+      return pos(a).distanceTo(pos(b));
+    };
+    // Opposing upright staffs span 746 and 802 px against 756 px.
+    // Left profile tip y=68–151 and collars y=225,656. The front
+    // grip intervals project to about 326 of 776 px on the diagonal.
+    body('Staff length',total,102.4,6);
+    const rod=(label,value,target,spread)=>rows.push({label,value:100*value/total,
+      target,spread,study:'magnaPlate',unit:'% of staff length'});
+    rod('Tapered end',length(find('Tapered ferrule'))*staff.getWorldScale(new Vector3()).y,11.1,1.3);
+    rod('Collar spacing',spacing('Electrode collar'),57.8,2.5);
+    rod('Grip spacing',spacing('Staff grip'),42,4);
+    return {unit:'% of sole-to-crown height',rows};
+  }
   if(machine==='hmp') {
     const hull=size(find('Repulsor hull')).x;
     const frame=find('HMP airframe');

@@ -14,6 +14,8 @@ export const dimensions={
     'The integrated sensor sets the standing height. The recessed hood and flight packs change the outline.'),
   bx:standing('commando-droid','Commando Droid',1.91,1109.12,
     'Height runs from sole to crown. The guard and blades can extend beyond the body.'),
+  magna:standing('magna-guard','MagnaGuards',1.95,1120.56,
+    'Height runs from the walking pads to the crest of the bare head casting. Both electrostaff settings use the same grip spacing.'),
   droideka:destroyer,
   ddkSniper:{...destroyer,note:'The sniper uses the scale of the standard deployed Droideka. The height of this rifle variant remains an estimate.'},
   hmp:{

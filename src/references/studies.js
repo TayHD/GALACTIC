@@ -6,6 +6,14 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  // IG-100 bodyguard
+  magnaPlate: art("wOJK16","Denys Shulman · Kaktusryak","IG-100 Magnaguard · turnaround","Plate 5 puts the bare figure between opposing profiles. Compare the shoulder and hip bearings, knee height, ankle and long wedge foot. Use the upright staff for emitter spacing and the front view for grip spacing. Plate 3 shows the discharge from above."),
+  magnaGame: art("dK4X4W","Eudes de Nanteuil","IG-100 Magnaguard · game model","Compare the unshrouded back in 2, collar axle and upper hand in 3, and thigh pistons in 4. The pair on plate 5 shows how the wrap covers one shoulder and leaves the other arm free. Both show the tapered staff ends."),
+  magnaDrape: art("AqWm5e","Tom Ramakers","MagnaGuard · cloth and staff","Front and rear views 1 and 2 show a narrow head band, a diagonal fold low on the right arm and a long swept cape. Compare the spacing between the hand, first collar and luminous section at either end."),
+  magnaMask: art("nYLeB1","Dave Ijzelenberg","Magnaguard · head study","First close render of the work in progress. The open hood frames both eyepieces, a vertical grille and exposed side linkages. Use the head only."),
+  magnaJoint: model("320c420f7c9b45fda58adcd3892cf2df","Eddie Roach","Magnaguard · low-poly rig","Frontal T-pose. The shoulder caps flare over the narrow arms. A ring sits between the two breastplates and the red receptor sits below their tips. The view stops at the hips."),
+  magnaMantle: model("a818368f81034c3b93164b7ad7cea8a6","SidewalkNZ","MagnaGuard · crouching study","The crouched model keeps a cloth band above the eyes and clears the left shoulder cap. Use the layering of the wrap only. The head and limb proportions are stylized."),
+
   // Separatist air support
   mttBays: art("49LvZl","Belcorn wilfred","MTT · folded troops","View 6 isolates two rows of folded B1s on a ground transport. Check the lowered face, raised knees and separated feet beneath each hip. The ground carrier does not establish the design of an HMP cradle."),
   b1Fold: art("WXXBlD","Luis Morales","B1 · transit posture","Plate 3 shows the same chassis standing and folded. Compare sole to crown, hip, shoulder and knee levels without the aerial. Plate 4 shows both sides of the folded torso, the crossing fingers and the forward-facing feet. The HMP passengers omit the backpack and stowed blaster."),
