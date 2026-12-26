@@ -24,6 +24,10 @@ the original views until the comparison is finished.
    Use an empty string for a fitted part with no matching study. Leave
    uninstalled options out. The viewer and review command flag each recorded
    part with fewer than three sources, independent of the body count.
+   If one selector installs multiple parts, list separate label and study
+   pairs for that option. The HMP uses this for the open cradles and the
+   folded B1s. A seated or folded passenger study can inform the passenger
+   without establishing how the vehicle mounts the seat.
 3. Establish scale using a projected orthographic or long-lens view. Record
    the endpoints and uncertainty. Use floor to crown for a standing figure.
    For vehicles separate hull, tracks or stance, weapon travel and antennae.

@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  hmpTransport:["hmpDeck hmpBelly hmpFront hmpSpar",
+    "The Databank describes optional deployment racks beneath the HMP. Two rows of six cradles face outward behind the forward pod. Morales sets the folded B1 posture, with raised knees, bent neck and both feet on the saddle. The passengers keep the infantry scale.",
+    "Provisional rack design from an ImageGen front, side and rear study. The number of places, hardware and hinge travel are interpretations. The four hull studies do not show the open cradles. The enclosed drop pod is a different fitting."],
   hmp:["hmpDeck hmpBelly hmpFront hmpSpar",
     "A narrow spar crosses the cutout between the forward radiators. The chin barrel hangs between two pointed cheek plates. Each outer hinge carries a separate short cannon under a curved shield.",
     "Castiglioni sets the upper hull and Tidy the underside. The side hinges extend beyond the nominal diameter. The two missile clusters use a five-over-two arrangement. Their exact mounting hardware and travel limits remain provisional."],

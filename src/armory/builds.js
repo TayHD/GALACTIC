@@ -26,6 +26,7 @@ export function restoreBuild(record,legacy=false) {
   for(const [key,options] of Object.entries(choices)) {
     if(key==='extras')continue;
     if(legacy&&key==='backplate'&&old[key]===undefined)continue;
+    if(id==='hmp'&&key==='bay'&&old.bay===undefined)continue;
     if(spec.machine==='b2'&&key==='leftArm'&&old.leftArm===undefined) {
       // Older builds inferred a second module from stance and propulsion.
       spec.leftArm=old.posture==='salvo'||old.pack==='boost'||old.weapon==='triple'?old.weapon:'hand';

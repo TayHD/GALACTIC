@@ -193,3 +193,24 @@ stance the tips span 10.58 m and the level gun sets the overall length
 near 12.46 m. Folding the shields out increases the width. Depressing
 the gun increases the height. Both dimensions exclude the hover offset.
 The Sources panel lists the actual dimensions of the selected build.
+
+### HMP deployment racks
+
+| Deployment | Empty pylons | Missile clusters |
+| --- | ---: | ---: |
+| None | 15 | 29 |
+| Empty racks | 29 | 43 |
+| 12 folded B1s | 41 | 55 |
+
+The two 29-joint layouts have different hierarchies. The transport adds
+two longitudinal rails and six cross pins per rail. The mounting shoes
+stay with the hull. **Tilt cradles** turns all twelve seats around their
+local X axes. Each passenger is rigidly attached at the hip and can be
+replaced with a separate infantry asset after dismounting. The checks
+cover the secured and tilted positions only.
+
+The Databank confirms optional deployment racks. Their open design,
+capacity and travel are provisional. An ImageGen three-view study supplied
+the saddle shape. The standing and folded comparison in Luis Morales’s
+[B1 model](https://www.artstation.com/artwork/WXXBlD) sets the passenger
+height. The pack and rifle are omitted in the cradle.

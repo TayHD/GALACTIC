@@ -7,6 +7,8 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 export const studies={
 
   // Separatist air support
+  mttBays: art("49LvZl","Belcorn wilfred","MTT · folded troops","View 6 isolates two rows of folded B1s on a ground transport. Check the lowered face, raised knees and separated feet beneath each hip. The ground carrier does not establish the design of an HMP cradle."),
+  b1Fold: art("WXXBlD","Luis Morales","B1 · transit posture","Plate 3 shows the same chassis standing and folded. Compare sole to crown, hip, shoulder and knee levels without the aerial. Plate 4 shows both sides of the folded torso, the crossing fingers and the forward-facing feet. The HMP passengers omit the backpack and stowed blaster."),
   hmpDeck: art("3qQDWB","Fran G Castiglioni","Droid GunShip · circular hull","Render 6 isolates the deck recess, crossed braces, aft slots, segmented exhausts and both wing hinges. Compare the intake width and cheek mounts in 7, the chin mechanism in 8 and the hanging clusters in 4."),
   hmpBelly: art("oAGVmO","Owen Tidy","HMP · underside study","Views 1 and 4 show the tapered neck, cheek batteries and curved outboard shields. The monochrome underside in view 3 separates the two staggered store clusters, central service bay and twin lower prongs."),
   hmpFront: model("b159c898993e4d079235df589071ba41","Blue-Six6","Separatist Gunship HMP · frontal study","The centered front render shows the relative spans of the hull, drooping tips, intake caps, cheek housings and suspended pods. The view looks down slightly onto the central duct."),

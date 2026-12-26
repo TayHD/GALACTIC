@@ -7,17 +7,21 @@ const sides=[['Right','_r',-1],['Left','_l',1]];
 
 export function gunshipProfile(config) {
   const loaded=config.payload==='missiles';
+  const racks=config.bay==='racks'||config.bay==='b1';
+  const bay=racks?(config.bay==='b1'?' · B1s':' · racks'):'';
   return {
-    name:loaded?'HMP · missile clusters':'HMP · empty pylons',
+    name:'HMP · '+(loaded?'missiles':'empty pylons')+bay,
     build:rigGunship,
     poses:[
       ['bind','Bind pose'],
       ['aim',config.aim==='down'?'Level guns':'Lower guns'],
       ['arc',config.aim==='spread'?'Center guns':'Split arcs'],
       ['wings',config.wings==='level'?'Sweep wings':'Extend wings'],
-      ['bank','Bank left']
+      ['bank','Bank left'],
+      ...(racks?[['racks','Tilt cradles']]:[])
     ],
-    hint:'The cheek and chin mounts turn and elevate separately. The tip guns follow their own wing hinges.'
+    hint:racks?'Each cradle tilts outward on its cross pin. Folded B1s ride as rigid passengers.':
+      'The cheek and chin mounts turn and elevate separately. The tip guns follow their own wing hinges.'
   };
 }
 
@@ -34,6 +38,9 @@ function check(rig,config,pose) {
     rig.bone('cheek_pitch'+suffix).rotateX(to.gunPitch-from.gunPitch);
     rig.bone('outrigger'+suffix).rotateZ(s*(to.hinge-from.hinge));
     rig.bone('wing_gun'+suffix).rotateX(to.gunPitch-from.gunPitch);
+    if(pose==='racks') {
+      for(const cradle of rig.bone('rail'+suffix).children)cradle.rotateX(-.14);
+    }
   }
   if(pose==='bank') {
     const frame=rig.bone('airframe');
@@ -74,6 +81,17 @@ function rigGunship(config) {
     if(carrier)children(carrier,'Missile').forEach((pod,i)=>{
       link('store_0'+(i+1)+suffix,pylon,pod);
     });
+    const row=child(frame,side+' transit rail');
+    if(row) {
+      const rail=link('rail'+suffix,body,row);
+      children(row,'Cradle mount').forEach((mount,i)=>{
+        const id='_0'+(i+1)+suffix;
+        const cradle=child(mount,'Cradle');
+        const hook=link('cradle'+id,rail,cradle);
+        const droid=child(cradle,'Stowed B1');
+        if(droid)link('passenger'+id,hook,droid);
+      });
+    }
   }
   rig.testPose=pose=>check(rig,subject.config,pose);
   return {...subject,rig};

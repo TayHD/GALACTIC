@@ -1,4 +1,5 @@
 import {Box3,Vector3} from 'three';
+import {UNIT} from '../model/materials.js';
 
 // Only measure geometry that contributes to the surface. The hierarchy
 // retains hidden stock parts, for example under the insulated trousers.
@@ -118,7 +119,7 @@ function trooperChecks({model,head,config}) {
 
 // Ratios from the projected model, independent of zoom, framing and units.
 // Projected widths are more useful here than the length of a diagonal link.
-function machineChecks({model,config}) {
+function machineChecks({model,config,exportScale=1}) {
   const rows=[];
   const {machine}=config;
   const find=name=>model.getObjectByName(name);
@@ -155,6 +156,21 @@ function machineChecks({model,config}) {
       // Blue-Six6. Outer tips of the two clusters x≈741–1179. Their
       // shorter range and soft silhouette add about 6% uncertainty.
       add('Missile span',width(opposite('hardpoint')),hull,86.2,6.5,'hmpFront');
+    }
+    if(config.bay==='b1') {
+      // Morales, plate 3 at 1080 px. Average the two staggered soles.
+      // Standing y=980 to 60. Folded y=1022 to 526, excluding the
+      // receiver whips. Allow for the angled feet and slight perspective.
+      const passenger=find('Stowed B1'),box=extent(passenger);
+      const height=box.max.y-box.min.y;
+      rows.push({label:'Folded height',value:100*height*exportScale/(1108.5*UNIT),
+        target:53.9,spread:3,study:'b1Fold',unit:'% of standing B1 height'});
+      for(const [label,name,y] of [['Shoulders','Folded shoulder',640],
+        ['Knees','Folded knee',759],['Hip axle','Stowed B1',891]]) {
+        const pin=pos(passenger.getObjectByName(name));
+        rows.push({label,value:100*(pin.y-box.min.y)/height,target:Math.round(1000*(1022-y)/496)/10,
+          spread:2.6,study:'b1Fold',unit:'% of folded B1 height'});
+      }
     }
     return {unit:'% of projected hull width',rows};
   }

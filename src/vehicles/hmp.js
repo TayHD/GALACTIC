@@ -5,6 +5,7 @@ import {metal,tooling} from '../machines/hardware.js';
 import {hmpHull} from './hmpHull.js';
 import {hmpProw} from './hmpProw.js';
 import {hmpOutrigger,hmpPod} from './hmpArms.js';
+import {hmpRack} from './hmpRack.js';
 
 export function hmp(g,m,c) {
   tooling(m,0xa4a5a3,0x747982,0x3d424d,.46);
@@ -24,5 +25,7 @@ export function hmp(g,m,c) {
     hmpOutrigger(h,m,s,c);
     hmpPod(h,m,s,c);
   }
-  return {...parts,exportScale:dimensions.hmp.diameter/(1500*UNIT)};
+  const exportScale=dimensions.hmp.diameter/(1500*UNIT);
+  hmpRack(h,m,c,exportScale);
+  return {...parts,exportScale};
 }

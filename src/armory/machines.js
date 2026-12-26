@@ -475,14 +475,18 @@ unit('vulture','Vulture droid · sentry');
 
 define('hmp','Air support','HMP',['Droid','gunship'],['Overview','Sensors','Payload'],{
   payload:option('Hardpoints',['missiles','Missile clusters'],['empty','Empty pylons']),
+  bay:option('Deployment',['none','None'],['racks','Empty racks'],['b1','12 folded B1s']),
   aim:option('Battery',['level','Forward'],['down','Depressed'],['spread','Split arcs']),
   wings:option('Outriggers',['swept','Swept'],['level','Extended'])
 },(s,i)=>[
-  [-.643,.464,0,.648,.031,3.29,2.2,.31],
+  s.bay==='none'?[-.643,.464,0,.648,.031,3.29,2.2,.31]:
+    [-1.154,-.215,0,.648,.031,3.29,2.2,.31],
   [-.436,.142,0,.601,.961,1.672,1.126,.239],
-  [.792,-.336,.642,.482,.106,1.552,1.058,.196]
-][i],{vehicle:true,orbitFit:true,keywords:'HMP heavy missile platform CIS Separatist air support gunship droid dropship'});
+  s.bay==='none'?[.792,-.336,.642,.482,.106,1.552,1.058,.196]:
+    [1.92,-.283,.307,.411,-.466,1.408,.892,.223]
+][i],{vehicle:true,orbitFit:true,keywords:'HMP heavy missile platform CIS Separatist air support gunship droid dropship carrier transport deployment racks'});
 unit('hmp','HMP droid gunship');
+unit('hmpTransport','HMP droid gunship · transport','hmp',{bay:'b1'});
 
 const service='Field support';
 define('pk',service,'PK series',['Worker','droid'],['Full body','Optic','Cargo'],{
