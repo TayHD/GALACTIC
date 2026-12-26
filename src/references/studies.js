@@ -163,4 +163,13 @@ export const studies={
   stealthCup: art("aYXqaR","Jovan Jachovski","Stealth helmet","The three-quarter model shows a low forehead inlet, longitudinal duct and the width of the square jaw under the ear cup."),
   stealthKit: model("2dbff9d713684b9ca46904456a48649e","Grady","Stealth flight equipment","Frontal 3D model. Trace the white shoulder bell, central hose and three chin slots on each side. Ignore the alternate belt treatment."),
   stealthRoom: study("https://steamcommunity.com/sharedfiles/filedetails/?id=2215890596","Sour / banks","Pilot game-room model","In the seated and standing views the low chin connects to a small gauge above the short vest. Check where the lead clears the shirt."),
+
+  // Republic aviation
+  laatView: art("Xad1eR","jordi van hees","LAAT/i · flight studies","The first and fifth 3D renders locate the framed side turrets, drop of the wings, tandem glass and gap between the launch pods. Compare the unlit silhouettes."),
+  laatAccess: art("elbRXG","Joazzz","Gunship · service and bay views","Use the third frame for the closed door run, the fifth for the exposed beam turret, and the sixth through eighth for the rear ramp and cargo deck. The remix has enlarged tubes and reinforced turrets."),
+  laatGame: study("https://steamcommunity.com/sharedfiles/filedetails/?id=3160818469","DICE / Stefano","Battlefront II · LAAT/i","The game prop from the front, aft and inside in images one through five. Check rear vents, the front access arch, raised center spine, slotted doors and placement of the deck rails."),
+  laatCabin: art("49vNv1","Matthias Eisenheld","Modular gunship","Open and closed hull renders and the two interior views. Use the chamfered passenger bay cross section, overhead handrails and central aft bulkhead."),
+  laatPlan: model("4b8242906a0e4080b8bc5b420fb05efc","Neo Terra Rex","Gunship plan view","The view up at the keel shows the flat center panel, wingtip chord, span between the two wing balls and spacing of the broadside spheres."),
+  laatLayout: art("EzBo6e","Matthew Greene","Gunship airframe","The third and fourth images show the tandem canopy, wing ball, front fairings and underside of the upper launcher. Use the clay side and rear views for the door overlap. Omit decorative paint."),
+  laatPod: model("c55d3e304cd94b47be06a0f28a32dfc3","pra_viilon","Flight configuration","Compare the two forward barrels, relative heights of the ball turrets and the wing dihedral in the frontal render."),
 };

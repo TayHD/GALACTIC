@@ -393,6 +393,18 @@ define('atot',field,'AT-OT',['Open','transport'],['Overview','Cab','Passengers']
   [-2.637,.585,0,.991,-.485,1.991,1.56,.188]][i],{...republic,keywords:'AT OT All Terrain Open Transport Felucia walkers eight leg troop carrier',summary:['crew','ramp']});
 unit('atot','AT-OT open transport');
 
+define('laat','Aircraft','LAAT/i',['Republic','gunship'],['Overview','Cockpit','Troop bay'],{
+  doors:option('Side doors',['open','Troop access'],['shut','Closed'],['half','Half open']),
+  ramp:option('Aft ramp',['up','Raised'],['lower','Deployed']),
+  pods:option('Beam turrets',['four','Side and wing'],['wing','Wings only']),
+  load:option('Wing pylons',['loaded','Rockets'],['empty','Empty racks']),
+  crew:option('Flight deck',['pair','Pilot and gunner'],['empty','Empty seats'])
+},(s,i)=>[[-.797,.258,0,.61,0,3.23,1.75,.28],
+  [-.575,.29,-.05,.681,.62,1.55,1.07,.129],
+  [-1.427,.019,-.25,.446,-.047,1.72,.913,.154]][i],
+  {...republic,keywords:'LAAT/i LAAT low altitude assault transport infantry gunship Geonosis',summary:['doors','pods']});
+unit('laat','LAAT/i Republic gunship');
+
 define('freeco',speeders,'CK-6',['Freeco','bike'],['Overview','Cabin','Turbines'],{
   crew:option('Rider',['snow','Cold assault'],['marine','Galactic marine'],...openGunner.slice(0,2),['empty','Empty seat']),
   canopy:option('Canopy',['closed','Sealed'],['up','Raised'],['off','Removed']),

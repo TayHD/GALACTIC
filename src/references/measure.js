@@ -1,3 +1,4 @@
+import {gunshipChecks} from './gunship.js';
 import {Box3,Vector3} from 'three';
 
 // Only measure geometry that contributes to the surface. The hierarchy
@@ -270,6 +271,7 @@ function trooperChecks({model,head,config}) {
 function machineChecks({model,config}) {
   const rows=[];
   const {machine}=config;
+  if(machine==='laat')return gunshipChecks(model);
   const find=name=>model.getObjectByName(name);
   const named=name=>model.children.filter(o=>o.name===name);
   const pos=part=>part.getWorldPosition(new Vector3());

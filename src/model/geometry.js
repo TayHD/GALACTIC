@@ -65,13 +65,13 @@ export function ring(g,m,p,r,t,axis='y',n=52) {
   return mesh(g,geo,m,p);
 }
 
-export function tube(g,m,points,r,rounded=false,n=8) {
+export function tube(g,m,points,r,rounded=false,n=8,subdivisions=5) {
   const pts = points.map(p=>V(...p));
   const curve = new T.CatmullRomCurve3(pts);
   if (rounded) {
     for (const p of [points[0],points.at(-1)]) ellipsoid(g,m,p,[r,r,r],undefined,12);
   }
-  return mesh(g,new T.TubeGeometry(curve,pts.length===2?1:(pts.length-1)*5,r,n,false),m);
+  return mesh(g,new T.TubeGeometry(curve,pts.length===2?1:(pts.length-1)*subdivisions,r,n,false),m);
 }
 
 // Local Y runs from a to b. Choose where the front meridian faces.
