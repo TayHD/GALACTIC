@@ -67,6 +67,17 @@ function trooperChecks({model,head,config}) {
   if(config.waist==='long') {
     add('Kama hem',extent(model.getObjectByName('Kama')).min.y-sole,6.7,1.4,'plates');
   }
+  if(config.helmet==='air') {
+    const size=helmet.getSize(new Vector3());
+    add('Helmet width',size.x,15.7,1.2,'airborne');
+    add('Helmet height',size.y,17.4,1.2,'airborne');
+    if(config.waist==='canvas')add('Kama hem',extent(model.getObjectByName('Kama')).min.y-sole,19.1,1.4,'airborne');
+  }
+  if(config.extras.includes('bag')) {
+    const bag=model.getObjectByName('Paratrooper satchel');
+    add('Satchel center',level(bag),45,1.5,'airborne');
+    add('Satchel height',extent(bag).getSize(new Vector3()).y,19.5,1.5,'airborne');
+  }
   if(config.pack==='twinArc') {
     const rig=extent(model.getObjectByName('ARC twin pod frame'));
     add('Rig width',rig.getSize(new Vector3()).x,25.7,1.5,'plates');
@@ -75,11 +86,51 @@ function trooperChecks({model,head,config}) {
   return {unit:'% of sole-to-crown height',rows};
 }
 
+// Ratios from the projected model, independent of zoom, framing and units.
+// Projected widths are more useful here than the length of a diagonal link.
+function machineChecks({model,config}) {
+  const rows=[];
+  const {machine}=config;
+  const find=name=>model.getObjectByName(name);
+  const named=name=>model.children.filter(o=>o.name===name);
+  const pos=part=>part.getWorldPosition(new Vector3());
+  const size=part=>extent(part).getSize(new Vector3());
+  const gap=(a,b)=>Math.abs(pos(a).x-pos(b).x);
+  const add=(label,part,whole,target,spread,study)=>rows.push({label,value:100*part/whole,target,spread,study});
+  if(machine==='droideka'||machine==='ddkSniper') {
+    const cowl=find('Dorsal carapace');
+    const floor=Math.min(...named('Talon').map(part=>extent(part).min.y));
+    const height=extent(cowl).max.y-floor;
+    if(config.posture==='roll') {
+      // The deployed target envelope doesn't apply to a tucked wheel.
+      return {unit:'% of wheel height',rows};
+    }
+    const sniper=machine==='ddkSniper';
+    // Meysman, front view at 860px. The near and far toes reach y=447
+    // and y=357. A tripod-weighted ground center gives y=417, crown 27.
+    // The rear view is less foreshortened across the shell (91/372).
+    add('Shell width',size(cowl).x,height,24.5,2,'ddkPlates');
+    add('Drive center',pos(find('Drive sphere')).y-floor,height,31.5,2,'ddkPlates');
+    add('Leg pivots',gap(...named('Coxa').slice(1)),height,29.8,3,'ddkPlates');
+    if(sniper) {
+      add('Rifle axis',pos(find('Centerline rifle')).y-floor,height,71,3.5,'ddkScope');
+      add('Mantlet width',size(find('Sniper mantlet')).x,height,25,2.5,'ddkScope');
+    } else {
+      const hinge=side=>find(side+' cannon').children.find(c=>c.name==='Hinge');
+      add('Shoulder pivots',gap(hinge('Left'),hinge('Right')),height,56.4,2.5,'ddkPlates');
+      const eyes=find('Three sensor cluster').children.filter(o=>o.name==='Optic pod');
+      add('Upper sensors',gap(...eyes),height,10.8,1.3,'ddkPlates');
+    }
+    return {unit:'% of deployed height',rows};
+  }
+  return {unit:'',rows};
+}
+
 // An in-range landmark only describes that dimension. It makes no claim
 // about other geometry, colors, surface details or an entire preset.
 export function compareProportions(subject) {
   subject.model.updateWorldMatrix(true,true);
-  const check=subject.config.machine?{unit:'',rows:[]}:trooperChecks(subject);
+  const check=subject.config.machine?machineChecks(subject):trooperChecks(subject);
   for(const row of check.rows)row.within=Math.abs(row.value-row.target)<=row.spread;
   return check;
 }

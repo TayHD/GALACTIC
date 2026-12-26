@@ -118,7 +118,7 @@ function captainCollar(g,m) {
   for(const t of [0,1]) tube(g,m.lining,Array.from({length:61},(_,i)=>profile(tau*i/60,t,0)),2.2);
 }
 
-function harness(g,m,command,plain=false) {
+function harness(g,m,command,plain=false,satchel=false) {
   const h=group(g,command?'Officer webbing':'Recon Y harness');
   const across=[
     [[-94,776,80],[-72,787,88]],[[-81,865,103],[-56,871,114]],
@@ -138,15 +138,39 @@ function harness(g,m,command,plain=false) {
     }
     return;
   }
-  patch(h,m.lining,[
-    [[42,658,91],[65,658,79]],[[21,723,98],[37,727,97]],[[-13,788,108],[6,791,110]],
-    [[-31,818,119],[-13,823,122]],[[-51,858,118],[-32,862,118]],
-    [[-64,909,79],[-45,915,76]],[[-71,936,30],[-47,936,33]],
-    [[-71,935,-21],[-46,931,-22]],[[-46,886,-93],[-28,885,-95]],
-    [[-13,838,-119],[6,837,-120]],[[81,663,-62],[98,669,-57]]
-  ],.71,6);
+  const strap=group(h,'Shoulder sling');
+  const run=[
+    ...(satchel?[[[168,571,91],[193,573,88]],[[145,605,92],[165,622,89]],
+      [[101,646,102],[120,662,92]],[[67,685,104],[86,702,97]]]:
+      [[[42,658,91],[65,658,79]]]),
+    [[21,733,111],[40,750,108]],[[-9,778,113],[9,791,116]],
+    [[-36,814,123],[-16,829,126]],[[-51,858,118],[-32,872,117]],
+    [[-69,909,79],[-47,916,79]],[[-80,937,24],[-56,943,25]],
+    [[-78,940,-32],[-55,941,-33]],[[-63,911,-82],[-42,918,-90]],
+    [[-55,893,-105],[-34,905,-105]],[[-47,874,-127],[-26,889,-127]],
+    [[-9,833,-131],[9,848,-130]],[[28,787,-127],[46,805,-127]],
+    [[58,745,-100],[79,757,-98]],[[79,704,-78],[99,723,-68]],
+    ...(satchel?[[[122,640,-71],[142,655,-65]],[[153,584,-58],[180,588,-59]]]:
+      [[[81,663,-62],[101,669,-57]]])
+  ];
+  const inner=run.map((row,i)=>row.map(([x,y,z])=>[x,y-(y>920?4:1),z+(z>0?-4:4)]));
+  patch(strap,m.lining,run,.78,5);
+  patch(strap,m.duck,inner,.78,5);
+  for(const edge of [0,1]) {
+    patch(strap,m.lining,[run.map(r=>r[edge]),inner.map(r=>r[edge])],.78,4);
+    tube(strap,m.duck,run.map(r=>r[edge]),.83);
+  }
   patch(h,m.lining,[[[-86,651,54],[-66,648,69]],[[-88,722,68],[-68,723,78]],
-    [[-87,786,68],[-66,789,82]],[[-82,828,83],[-65,838,102]]],.75,5);
+    [[-87,786,68],[-66,789,82]],[[-82,828,83],[-65,838,102]],[[-82,877,71],[-63,887,92]]],.75,5);
+  if(satchel) {
+    for(const [x,y,z] of [[-17,805,124],[18,765,115],[47,731,110],[68,702,108]]) {
+      const clip=group(h,'Sling adjuster',[x,y,z],[.05,.16,.714]);
+      box(clip,m.stock,[0,0,0],[38,24,12],1.7);
+      box(clip,m.gasket,[0,0,6],[28,14,5],1.6);
+      box(clip,m.lining,[0,0,9],[24,11,4],.81);
+      for(const s of sides) box(clip,m.graphite,[s*16,0,6],[5,28,5],.6);
+    }
+  }
   if(plain) {
     for(const [x,y,z,angle] of [[-27,831,119,.41],[20,748,104,.42],[-76,756,81,.04]]) {
       const clasp=group(h,'Slide buckle',[x,y,z],[0,x<-45?-.46:0,angle]);
@@ -188,13 +212,13 @@ function guard(g,m) {
   tube(t,m.graphite,Array.from({length:20},(_,i)=>edge(i/19,1,1)),1.85);
 }
 
-export function pauldron(root,m,style,body) {
+export function pauldron(root,m,style,body,bag=false) {
   const g=group(root,'Shoulder mantle');
   if(body==='katarn')g.scale.x=1.154;
   if(style==='captain') {captainCollar(g,m);return;}
   if(style==='arc'||style==='alpha')fan(g,m,style==='alpha');
   else if(['recon','airborne','single'].includes(style)) {
-    harness(g,m,false,style!=='airborne');
+    harness(g,m,false,style!=='airborne',style==='airborne'&&bag);
     if(style!=='single')guard(g,m);
   }
   else {

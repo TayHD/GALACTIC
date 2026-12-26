@@ -2,12 +2,13 @@ import {group,panel,ellipsoid,loft,box,cylinder,ring,tube,hose,sides,clamp,mix,t
 import {port,linkage,pivot,bar,strut,shaft,axial,vent,barrel} from './hardware.js';
 
 function pair(h,m,fold) {
-  const h0=group(h,'Twin blaster',[0,0,0],[0,0,.261]);
+  const h0=group(h,'Twin blaster',[0,0,0],[0,0,.318]);
   const core=group(h0,'Conduits');
   box(core,m.edge,[0,0,6],[52,59,137],2.33);
   box(core,m.under,[0,0,3],[73,40,124],2.15);
   for(const s of sides) {
-    const gun=group(h0,'Emitter',[s*32,0,0]);
+    const gun=group(h0,'Emitter',[s*49,0,0],[0,s*.026,0]);
+    gun.scale.set(.88,.88,1);
     const body=[[ -82,21,22],[-56,33,31],[27,33,32],[65,29,26],[93,19,18],[99,16,14]];
     axial(gun,m.edge,body,28);
     cylinder(gun,m.bearing,[0,0,-83],21,27,'z');
@@ -23,6 +24,7 @@ function pair(h,m,fold) {
     ring(gun,m.edge,[0,0,208],13.2,1.73,'z');
     port(gun,m,[0,0,230],12.8,m.black,'z',m.edge);
   }
+  for(const z of [-54,20])box(core,m.bearing,[0,-4,z],[108,41,19],2.27);
   box(core,m.skin,[0,33,7],[22,12,94],1.18);
   pivot(h,m,[0,0,-88],31,73,m.edge,1);
 }
@@ -36,7 +38,7 @@ function pad(g,m,s,p) {
   panel(guard,m.under,[[-16,-31],[14,-37],[14,60],[-16,65]],4,1.58,[10,0,0],null,shape);
   for(let j=0;j<3;j++) {
     const y=j*29-21;
-    box(guard,m.edge,[36-.0018*y*y,y,0],[4.52,20,21],1.44,[0,0,.0036*y]);
+    box(guard,m.edge,[34-.0018*y*y,y,0],[4.52,15,18],1.44,[0,0,.0036*y]);
   }
   box(guard,m.under,[0,-7,0],[29,58,72],2.18);
 }
@@ -44,9 +46,9 @@ function pad(g,m,s,p) {
 export function blasterArm(g,m,s,fold) {
   const h=group(g,s<0?'Right cannon':'Left cannon');
   const base=fold?[s*38,585,82]:[s*46,797,31];
-  const shoulder=fold?[s*147,617,-91]:[s*288,791,66];
-  const elbow=fold?[s*166,451,159]:[s*346,512,113];
-  const firing=fold?[s*160,274,270]:[s*354,367,407];
+  const shoulder=fold?[s*147,617,-91]:[s*303,795,66];
+  const elbow=fold?[s*166,451,159]:[s*377,520,113];
+  const firing=fold?[s*160,274,270]:[s*436,475,452];
   const tilt=fold?[2.095,-s*.227,.149*s]:[.036,-s*.046,.14*s];
   const gun=group(h,'Blaster mount',firing,tilt);
   const world=p=>V(...p).applyQuaternion(gun.quaternion).add(gun.position).toArray();
@@ -69,7 +71,7 @@ export function blasterArm(g,m,s,fold) {
   }
   strut(arm,m,[0,d-25,0],[0,27,0],17,.33,m.bearing);
   cylinder(arm,m.copper,[0,d*.455,0],21.9,36,'y');
-  const plate=fold?[s*191,608,-85]:[s*332,785,69];
+  const plate=fold?[s*191,608,-85]:[s*347,785,69];
   pad(h,m,s,plate);
   const [fore,l]=linkage(h,'Forearm spar',elbow,wrist,[0,1,0]);
   for(const a of sides) {
@@ -89,7 +91,7 @@ export function blasterArm(g,m,s,fold) {
   const hoseBegin=V(...shoulder).lerp(V(...elbow),.39).toArray();
   const route=fold?
     [hoseBegin,[s*198,481,-3],[s*209,295,46],[s*219,245,211],world([s*38,0,-89])]:
-    [hoseBegin,[s*375,618,-11],[s*397,394,41],[s*394,295,206],world([s*38,0,-89])];
+    [hoseBegin,[s*380,618,3],[s*411,480,41],[s*440,431,206],world([s*38,0,-89])];
   tube(h,m.black,route,11.62,false,16);
   tube(h,m.bearing,route.map(([x,y,z])=>[x+s*12,y+10,z+6]),4.26,false,9);
   return gun;
@@ -98,15 +100,15 @@ export function blasterArm(g,m,s,fold) {
 // The sniper's firing shield sits directly in front of the spine. Two
 // quarter shells leave a vertical aperture for the single centerline gun.
 export function sniperMount(g,m,open=false) {
-  const h=group(g,'Sniper mantlet',[0,618,61]);
+  const h=group(g,'Sniper mantlet',[0,758,61]);
   if(!open) for(const s of sides) {
     const wing=group(h,'Forward shield');
     wing.scale.x=s;
     const front=(u,v,d)=>{
-      const theta=u*1.295;
-      const cut=52+Math.pow(Math.sin(v*Math.PI),4)*13;
-      const x=cut+Math.sin(theta)*(250+34*Math.sin(v*Math.PI)+d);
-      return [x,-236+v*540+Math.sin(theta)*(.53-v)*74,2+Math.cos(theta)*(278+d)-Math.pow(v-.51,2)*384];
+      const theta=u*1.24;
+      const cut=10+Math.exp(-((v-.76)**2)/.022)*35;
+      const x=cut+Math.sin(theta)*(123-cut+19*v+d);
+      return [x,-245+v*321+u*61*(.5-v),268-(1-Math.cos(theta))*49+d-148*(v-.82)**2];
     };
     for(const depth of [0,-26]) surface(wing,depth===0?m.copper:m.under,24,36,(u,v)=>front(u,v,depth),{reverse:depth<0});
     for(const i of [0,1]) {
@@ -115,17 +117,20 @@ export function sniperMount(g,m,open=false) {
       tube(wing,m.under,Array.from({length:19},(_,j)=>front(i,j/18,0)),5);
     }
     for(const t of [.267,.708]) tube(wing,m.under,Array.from({length:26},(_,j)=>front(j/25,t,1)),2.48);
+    // Narrow side ribs frame the exposed optical slot above the gun.
+    bar(wing,m.copper,[114,37,233],[119,191,185],23,39,2.1);
+    bar(wing,m.under,[98,70,218],[104,176,182],18,30,1.92);
     for(const t of [.24,.73]) {
-      const a=[68,t*445-180,-36];
+      const a=[68,t*310-240,-36];
       bar(wing,m.edge,a,front(.46,t,-24),42,47,2.24);
       pivot(wing,m,a,37,77,m.edge,1);
     }
   }
-  cylinder(h,m.under,[0,0,134],54,253,'z');
-  cylinder(h,m.edge,[0,0,259],42,148,'z');
-  for(let j=0;j<11;j++) ring(h,m.bearing,[0,0,302+9*j],34,5.4,'z');
-  barrel(h,m,[0,0,367],419,21.4,m.gun,1.5);
-  for(const z of [421,426,620,715,733]) cylinder(h,m.edge,[0,0,z],26.2,9.7,'z');
-  box(h,m.under,[0,34,391],[19,22,133],1.8);
+  const gun=group(h,'Centerline rifle');
+  cylinder(gun,m.under,[0,0,134],54,253,'z');
+  cylinder(gun,m.edge,[0,0,259],37,114,'z',27);
+  for(let j=0;j<9;j++) ring(gun,m.bearing,[0,0,303+9*j],20.5,3.8,'z');
+  barrel(gun,m,[0,0,367],428,11.4,m.gun,1.09);
+  for(const z of [421,426,620,715,733]) cylinder(gun,m.edge,[0,0,z],14.2,6,'z');
   return h;
 }

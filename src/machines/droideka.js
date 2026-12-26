@@ -10,7 +10,7 @@ export function droideka(g,m,config) {
   tooling(m,0x919298,0x696971,0x484245,.65);
   m.copper=metal('Bronzium shell',0x965942,.34,.62,1.21);
   destroyerBase(g,m,fold);
-  cowl(g,m,fold);
+  cowl(g,m,fold,sniper);
   const head=destroyerTop(g,m,fold,sniper);
   let weapon;
   if(sniper) weapon=sniperMount(g,m,config.armor==='open');

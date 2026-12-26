@@ -145,6 +145,10 @@ export function arms(root,m,weapon,config) {
     const rest=free||(launcher&&s>0);
     const elbow=rest?[s*(rc?196:175),717,s*10]:launcher?[-207,748,99]:rc?(s<0?[-197,717,4]:[193,719,57]):s<0?[-195,739,-1]:[175,732,40];
     const wrist=rest?[s*(rc?216:193),566,60]:launcher?grip(trigger[0]-75,trigger[1]-49,0):modular?(s<0?grip(-77,-50,1):grip(171,-52,-34)):(s<0?[-143,745,weapon.position.z+2]:[98,665,weapon.position.z-37]);
+    if(rest&&s>0&&config.extras.includes('bag')) {
+      elbow.splice(0,3,207,717,32);
+      wrist.splice(0,3,241,566,75);
+    }
     if(rest) {
       const pose=group(launcher?root:weapon,'Wrist',wrist);
       pose.scale.x=s;

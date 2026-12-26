@@ -186,8 +186,8 @@ function respirator(h,m,field,type) {
   if(field) chinSections(type).forEach((points,i)=>lines[i].splice(0,8,...points));
   const cross=(u,v)=>through(lines.map(row=>through(row,u/19,.88)),v,.91);
   surface(cheek,m.armor,114,30,(u,v)=>cross(19*u,v));
-  for(let i=0;i<9;i++) {
-    // Wrap each fine blue tube stripe onto the double-curved jaw.
+  for(let i=0;type!=='barc'&&i<9;i++) {
+    // The sealed rider jaw is uninterrupted at the sides.
     surface(cheek,m.indigo,2,10,(u,v)=>{
       const p=cross(9.39+.29*i+.155*u+.27*v,.50+v*.203+.001*i);
       return [p[0]+.14,p[1]+.088,p[2]+.07];

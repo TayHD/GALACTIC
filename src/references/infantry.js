@@ -72,4 +72,10 @@ export const infantry={
   scoutLead:["scoutRadio swamp swampKit swampField",
     "The radio replaces the rounded back pod. Side housings, a recessed top display and a short aerial sit above the lumbar closure.",
     "The transmitter is shown separately in its source. Its mounting depth on the scout remains provisional."],
+  airborne:["airborne pressure airRig airSling assault",
+    "The cheek steps rise toward the ears. The padded satchel meets a broad sling that runs over the chest and across the rear insert. Three bicep bands sit below the shoulder rounds.",
+    "The three-view study sets the drape length and satchel height. Other renders vary in bag construction and rear equipment."],
+  barc:["barcShell barcField plates assault",
+    "The front seal has a single recessed grille and a pointed goggle bridge. A narrow webbing harness crosses the vent insert below the shoulder guard.",
+    "The helmet and armor proportions follow different 3D studies. The harness is absent from the neutral pose in plate 6."],
 };

@@ -73,6 +73,12 @@ function panelling(h,m,purge,rim,marked) {
       [w*.965,y+lift,-back*.308],[w*.824,y+lift,-back*.609],
       [w*.59,y+lift,-back*.837],[w*.333,y+lift,-back*.956],[0,y+lift,-back]
     ];
+    // Each lower step climbs toward the ear before wrapping around the back.
+    for(let j=3;j<line.length;j++){
+      const slope=clamp((j-3)/4)*clamp((13-j)/4);
+      line[j][1]+=slope*(5+14*Math.sin(Math.PI*i/20));
+      line[j][0]*=1+.033*slope*clamp((16-i)/9);
+    }
     // Blend from the top course into the actual lens cut line.
     if(i>16) {
       const follow=[
@@ -89,7 +95,7 @@ function panelling(h,m,purge,rim,marked) {
     return [a+o*Math.sin(normal),b,c+o*Math.cos(normal)];
   };
   surface(h,m.armor,78,80,(u,v)=>panelAt(13*u,20*v));
-  // The red or orange covers are panels, with a raised lip at the cut.
+  // The narrow inlet covers have a raised lip at the cut.
   surface(h,purge||marked?m.stripe:m.shell,17,32,(u,v)=>panelAt(u*(3.04-.78*v),6.84*v,.36));
   if(purge) surface(h,m.stripe,13,4,(u,v)=>panelAt(u*2.18,6.84+.33*v,.33));
   const slot=rows.slice(0,19).map(r=>r[0]);
@@ -125,7 +131,7 @@ function panelling(h,m,purge,rim,marked) {
   patch(h,m.edging,[
     rows[0],rows[0].map(([x,y,z])=>[x*.95,y-1,z*.94]),rows[0].map(([x,y,z])=>[x*.61,8,z*.55])
   ],.79,5);
-  if(!purge)tube(h,m.inlay,[[43,108,73],[49,104,67],[44,101,73],[54,98,57],[55.9,91,53],[59.9,84,40],[62.1,72,30]],.62);
+  if(!purge)tube(h,m.inlay,[[43,108,73],[49,105,67],[54,100,57],[56,95,52],[60,89,39],[62,85,30]],.56);
   const plug=group(h,'Pressure valve',[15.8,22,94.7],[.31,-.33,.1]);
   cylinder(plug,m.stock,[0,0,-7],6.8,12,'z');
   cylinder(plug,m.recess,[0,0,0],6.1,3,'z');
@@ -134,7 +140,8 @@ function panelling(h,m,purge,rim,marked) {
 }
 
 function earPod(h,m) {
-  const shell=group(h,'Ear pod',[62,98,-6],[0,.09,0]);
+  const shell=group(h,'Ear pod',[61,114,-5],[.039,.09,0]);
+  shell.scale.set(.9,.86,1);
   const contours=[
     [31,11,13,0],[28,12,13.7,0],[6,12.6,14,0],[-18,12.8,14,-3],
     [-31,12.8,14,-10],[-42,12.4,13.5,-20],[-49,10.5,12,-28],[-53,7.8,9,-34],[-55,.66,1,-39]
@@ -175,7 +182,7 @@ function spine(g,m) {
 }
 
 export function airborne(g,m,purge,marked) {
-  g.scale.set(.968,1,.997);g.position.y+=4;
+  g.scale.set(purge?.963:1.035,1,.997);g.position.y+=4;
   crown(g,m);
   loft(g,m.gasket,[[5.5,50,56],[9,57,63],[16,64,68],[57,60,70],[108,60,71]],null,88);
   for(const s of sides) {

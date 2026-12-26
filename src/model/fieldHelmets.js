@@ -10,9 +10,15 @@ export function barcFace(g,m,kind,outline,hollow) {
   if(deep) {
     for(const p of inner) p[1]-=7.7;
     inner.at(-1)[1]=111.5;
+  } else {
+    // The rider's lens narrows in a straight line to the temple. Keep a
+    // tight bend at the nose instead of borrowing the deep engineer cups.
+    inner.splice(0,inner.length,[0,107,80.2],[4,106,80.2],[13.6,93,79],
+      [15,92,78.6],[24,94.5,75.6],[34,98,71],[43,101.5,64],
+      [48,104,58.8],[51.4,106.5,54],[53,109,48.5]);
   }
   const shield=(u,v)=>{
-    const p=through(inner,u,.98), q=through(top,u,.98);
+    const p=through(inner,u,deep?.98:.45), q=through(top,u,.98);
     return p.map((k,j)=>mix(k,q[j],v)+(j===2?.32*Math.sin(Math.PI*v):0));
   };
   const guard=inner.map(([x,y,z],i)=>[x,y-.52,z+(i<7?4.4:3.5)]);
@@ -45,7 +51,8 @@ export function barcFace(g,m,kind,outline,hollow) {
     [edge[7],[56.4,95,47],[58,97,31],[60,95,22]],
     [edge[8],[57,104,42],[59,101,29],[60,100,22]]
   ],.48,5);
-  const port=group(g,'Recessed cheek microphone',[47.5,67,53],[.07,1.06,-.06]);
+  const port=group(g,'Recessed cheek microphone',deep?[47.5,67,53]:[44,68,55],[.07,1.06,-.06]);
+  if(!deep)port.scale.set(.73,.88,.65);
   cylinder(port,m.inlay,[0,0,0],6.7,11,'z',5.6);
   cylinder(port,m.gun,[0,0,5.7],4.58,1.6,'z');
   cylinder(port,m.recess,[0,0,6.6],3.3,.76,'z');
@@ -66,8 +73,6 @@ export function closedValve(h,m,type,muzzle,jaw) {
   surface(c,m.inlay,56,2,(u,v)=>frown(u,.79+.10*v,.17));
   if(engineering) {
     for(const [a,b] of [[.001,.27],[.41,.77]]) surface(c,m.graphite,18,5,(u,v)=>frown(mix(a,b,u),.71+v*.22,.24));
-  } else {
-    for(let i=0;i<4;i++) surface(c,m.graphite,3,6,(u,v)=>frown(.237+i*.173+u*.032,v*.42+.5,.32));
   }
 }
 

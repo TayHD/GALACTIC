@@ -25,11 +25,8 @@ function generator(g,m,s) {
 // blade in both forms. Only the joint angles and attachment points change.
 function claw(g,m,a,b,c,guide) {
   const [upper,len]=linkage(g,'Coxa',a,b,guide);
-  const front=[0,0,-1];
   const link=group(upper,'Curved spar');
-  const r=len/244;
   const outline=[[0,-24],[27,-32],[len*.49,-12],[len-18,-22],[len+7,-13],[len+8,29],[len-26,38],[len*.67,60],[len*.41,67],[len*.19,66],[19,48]];
-  const curve=(x,y,z)=>[x,y+(y>30?6:0),z];
   // Local XY profile mapped to length (+Y) and height (+Z).
   const cast=(shape,d,bev,mat,x=0)=>panel(link,mat,shape,d,bev,[x,0,0],null,(u,v,w)=>[w,u,v]);
   cast(outline,48,2.81,m.edge);
@@ -41,20 +38,26 @@ function claw(g,m,a,b,c,guide) {
   pivot(upper,m,[0,0,0],39,69,m.edge,2);
   pivot(upper,m,[0,len,0],31,73,m.skin,1);
   const [shin,h]=linkage(g,'Talon',b,c,guide);
+  shin.userData.tip=c;
   // The y-axis points down, so project the outward direction to Z.
   strut(shin,m,[0,17,-2],[0,h*.518,0],12,.55,m.bearing);
   for(const s of sides) {
     bar(shin,m.edge,[s*19,6,0],[s*19,59,0],14,31,2.23);
   }
-  loft(shin,m.skin,[[46,25,32,0,-1,.3],[56,25,34,0,1,.32],[75,20,32,0,9,.37],
-    [h*.58,14,26,0,14,.41],[h-28,12,20,0,7,.51],[h-7,10,14,0,1,.61],[h,9,12,0,0,.63]],null,28);
-  tube(shin,m.edge,[[0,72,39],[0,h*.62,41],[0,h-26,27],[0,h-5,14]],2.99,false,8);
+  loft(shin,m.skin,[[46,25,32,0,-1,.3],[56,25,34,0,1,.32],[75,20,33,0,10,.37],
+    [h*.58,16,29,0,19,.41],[h-28,12,19,0,11,.51],[h-7,10,14,0,2,.61],[h,9,11,0,0,.63]],null,28);
+  tube(shin,m.edge,[[0,72,41],[0,h*.6,48],[0,h-28,30],[0,h-5,13]],2.99,false,8);
   box(shin,m.under,[0,52,-1],[53,11,70],2.42);
+  // A dark inset follows the concave edge behind each ground spike.
+  for(const s of sides)panel(shin,m.under,[[63,-21],[74,-21],[h*.56,-3],[h-31,-2],
+    [h-16,6],[h-39,12],[h*.54,13],[80,-3]],3,1.1,[0,0,0],null,
+    (u,v,w)=>[s*(w+21.7-11*(u-60)/(h-60)),u,v]);
 }
 
 export function destroyerBase(g,m,fold) {
-  const center=fold?[0,411,-205]:[0,303,-20];
+  const center=fold?[0,411,-205]:[0,350,-20];
   const hub=group(g,'Drive sphere',center);
+  hub.scale.set(.85,.88,.85);
   ellipsoid(hub,m.copper,[0,0,0],[159,149,159],null,56);
   const band=group(hub,'Index band',[0,0,0],[0,0,Math.PI/2]);
   cylinder(band,m.under,[0,0,0],160,42,'y',160,54);
@@ -80,16 +83,16 @@ export function destroyerBase(g,m,fold) {
     const a=i===0?Math.PI:i===1?-Math.PI/3:Math.PI/3;
     const x=Math.sin(a),z=Math.cos(a);
     if(!fold) {
-      const c=[x*493,1,z*493-20];
-      const knee=[x*476,211,z*476-20];
-      const socket=[x*165,309,z*165-20];
-      shaft(g,m.edge,[x*99,310,z*99-20],socket,38);
-      claw(g,m,socket,knee,c,[0,1,0]);
+      const c=[x*436,5,z*436-20];
+      const knee=[x*472,217,z*472-20];
+      const socket=[x*188,346,z*188-20];
+      shaft(g,m.edge,[x*99,346,z*99-20],socket,38);
+      claw(g,m,socket,knee,c,[x,0,z]);
     } else {
       const q=i===0?0:i===1?-1:1;
-      const socket=[q*117,302-q*q*5,-254];
-      const knee=[q*173,96+19*q*q,-89];
-      const toe=[q*111,q===0?20:68,136];
+      const socket=[q*119,337-q*q*6,-268];
+      const knee=[q*161,82+25*q*q,-63];
+      const toe=[q*110,q===0?28:58,137];
       shaft(g,m.edge,[q*81,372,-219],socket,38);
       claw(g,m,socket,knee,toe,[0,-1,-1]);
     }

@@ -52,4 +52,23 @@ export const studies={
   demoPods: model("8fb340d828bd48a4b4eecaa70cc25f15","Jonas3493","Commando · demolition tubes","The front elevation locates the pair of tall shoulder pods and the outer leg holder."),
   sniperBrow: model("779ca70eaef14245bb8dacf911919722","Milan Čivović","Commando · marksman optics","Close three-quarter view of the T aperture, vents and side of the brow."),
   arfPeak: model("25963ef0ea82452d87531eeba18c7989","TheHazel27","ARF · brow profile","Inspect the sharp overhang, boxed side shield and curvature of the lens bridge."),
+
+  // Airborne and mounted recon
+  airborne: art("L38O5w","Kieran Bowsher","Airborne · Battlefront II kit","The opening three-view render shows the split drape, upper-arm bands, bag depth and sling route over the back vents."),
+  pressure: art("8b1O0Q","Caleb Steele","Airborne · pressure hood","Dual profile renders separate the brow band, two stepped cheek shells and tapered lower vents."),
+  airRig: art("w0ZGxX","Eudes de Nanteuil","Airborne · 3D equipment study","Close-up of the raised ear pod and central manifold. The alternate jet harness changes the rear profile."),
+  airSling: model("3a87868e5a8049bbaf8edd69a503b685","InterGalacticSupplyYard","Airborne · field harness","The weapon pose shows how the shoulder shield, cross strap and side bag sit together."),
+  barcShell: art("Ovm5A6","Garrin Walker","BARC · helmet study","The near profile shows an angular goggle rim, shielded jaw, hollow cheek recess and central grille."),
+  barcField: art("8BZqqE","Luna","Battlefront II · BARC","The Frostbite and Blender renders show the sealed chin profile and the collar beside the raised arm."),
+
+  // Destroyer droids
+  ddkPlates: art("1ePYe","Daan Meysman","Droideka · Unity model","Front and rear studio views on plates 3 and 4 show the narrow carapace, three long cutouts, ankle bearings, drive sphere and curved ground spikes."),
+  ddkGame: art("NygVBN","Evan Cwiertny","Jedi: Survivor · Droideka","Use the production model’s three-quarter and rear views for the arm fairings, barrel spacing and open triangular side braces. Omit the faction paint."),
+  ddkHead: model("5f40a3120b314353948c7a50d448687d","Mind Mulch for The Masses","Droideka · arm and spine","The front view separates the upper transverse beam, taper of the ribbed waist and paired gun bodies."),
+  ddkRig: model("38a869298c0d44b0a504a07ab5e13dec","Eddie Roach","Droideka · rigged model","The exposed central column, rear armor, sensor stalk and hinge positions are visible without the deflector."),
+  ddkWheel: model("112114d545c94deba697bd43c3af8e58","Morten3D","Droideka · shell curvature","Inspect the arc above the drive sphere and where the lower shell terminates. This model is deployed."),
+  ddkScope: art("d06yK3","Aviator","Sniper · Battlefront II mod","The first three-view render places one long, thin barrel immediately below a rectangular optical window in a narrow shell."),
+  ddkSingle: model("6a78fde37de94585852cc73f1bf27100","Eddie Roach","Sniper · rigged model","Side view shows the arc of the front shield continuing around the top and the three separate sights."),
+  ddkSphere: model("9a1f91e4c4934386820542a7260776d4","Marcus Olsen","Destroyer · tripod","Three-quarter view exposes the three shoulder bearings around the ball and the pronounced inward hook on the feet."),
+  ddkTurn: art("Bm1xrA","Etienne Beschet","Redemption · shield and folded rig","The final 3D motion study shows the shrinking deflector, tucked barrel pairs and claw travel through the wheel profile. Use the geometry without the decoration."),
 };

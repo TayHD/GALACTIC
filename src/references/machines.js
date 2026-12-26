@@ -1,4 +1,16 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  droideka:["ddkPlates ddkGame ddkHead ddkRig ddkSphere",
+    "The segmented arch is narrower than the drive pod and deflector arrays together. Each outrigger bends inward below its exposed hinge. Dual barrels sit outboard of the tapered waist.",
+    "The reference camera looks down at the front feet. The ground plane is estimated between the front and rear toes. The stance varies across the models."],
+  ddkField:["ddkTurn ddkGame ddkPlates ddkHead ddkRig",
+    "The same articulated chassis sits inside the blue field. Proportions exclude the transparent sphere.",
+    "The protective field is a display effect. Its radius is a clearance setting."],
+  ddkWheel:["ddkTurn ddkWheel ddkPlates ddkGame ddkRig",
+    "The spine, gun pairs and claw tips tuck inside the projected circle of the dorsal arch.",
+    "The rolling sequence shows the stowed layout from an oblique angle. The amount of overlap at the hidden hinges remains provisional."],
+  ddkSniper:["ddkScope ddkSingle ddkPlates ddkGame",
+    "The long rifle sits directly under the three optics. A narrow pair of plates sweeps down from the visor toward the three-legged drive pod.",
+    "The game mod and rigged model guide the front. The tripod, rib cage and rear slots use standard destroyer studies."],
 };
