@@ -2,14 +2,15 @@ import {Box3,Vector3} from 'three';
 
 // Only measure geometry that contributes to the surface. The hierarchy
 // retains hidden stock parts, for example under the insulated trousers.
-export function extent(root,ignore=()=>false) {
+export function extent(root,ignore=()=>false,basis) {
   const bounds=new Box3(),p=new Vector3();
   function visit(part) {
     if(!part.visible||ignore(part))return;
     if(part.isMesh) {
       const positions=part.geometry.attributes.position;
+      const matrix=basis?basis.clone().multiply(part.matrixWorld):part.matrixWorld;
       for(let i=0;i<positions.count;i++) {
-        bounds.expandByPoint(p.fromBufferAttribute(positions,i).applyMatrix4(part.matrixWorld));
+        bounds.expandByPoint(p.fromBufferAttribute(positions,i).applyMatrix4(matrix));
       }
     }
     for(const child of part.children)visit(child);
@@ -200,11 +201,61 @@ function machineChecks({model,config}) {
   return {unit:'',rows};
 }
 
+// Project in the handheld frame. The carrier also contains both claws,
+// which must not extend the silhouette of the equipment itself.
+function blasterChecks({weapon,config}) {
+  const type=config.weapon;
+  const body=weapon.children[0],basis=weapon.matrixWorld.clone().invert();
+  const dim=part=>extent(part,undefined,basis).getSize(new Vector3());
+  const width=name=>dim(body.getObjectByName(name)).x;
+  const box=extent(body,undefined,basis);
+  const length=box.max.x-box.min.x;
+  const grip=weapon.children.find(o=>o.name==='Manipulator').position;
+  const rows=[];
+  const measure=(label,span,target,spread,study)=>rows.push({
+    label,value:100*span/length,target,spread,study,unit:'% of weapon length'
+  });
+  const profile=(study,height,gripX,verticalSpread=1.5,horizontalSpread=2.3)=>{
+    measure('Overall height',box.max.y-box.min.y,height,verticalSpread,study);
+    measure('Grip from rear',grip.x-box.min.x,gripX,horizontalSpread,study);
+  };
+  if(type==='e5') {
+    // Hunter, plate 4 at 800 px. Muzzle to cap x=16–794, jacket
+    // x=119–311, crest to grip toe y=69–387, grip center x≈533.
+    profile('e5Plate',40.9,33.5);
+    measure('Vented jacket',width('Slotted jacket'),24.7,1.9,'e5Plate');
+    measure('Bore above grip',-grip.y,18,2.2,'e5Plate');
+  } else if(type==='e5c') {
+    // Dabrosin, opposing obliques 2 and 3 at 552 px. The jacket
+    // projects 90/452 and 150/460, the grip 203/452 and 124/460.
+    // Bracket both views until a true elevation is available.
+    measure('Vented jacket',width('Slotted jacket'),26.3,6.9,'e5cGame');
+    measure('Grip from rear',grip.x-box.min.x,36,9.4,'e5cGame');
+  } else if(type==='e5s') {
+    // Lichzar at 800 px. x=197–606, grip center ≈535, y=184–265.
+    // Sight x=371–456, visible barrel x=225–355. The seams are soft.
+    profile('e5sScope',19.8,17.4);
+    measure('Sight length',width('Optical sight'),20.8,1.6,'e5sScope');
+    measure('Exposed barrel',width('Exposed barrel'),31.8,2.5,'e5sScope');
+  } else if(type==='e60r') {
+    // Thomas, sheet 2 at 760 px. Tube endpoints x=106–684,
+    // crest/fin y=180–303 and rear/forward grips x=355/295.
+    profile('e60Game',21.3,56.9);
+    const support=weapon.children.filter(o=>o.name==='Manipulator')[1];
+    measure('Grip spacing',support.position.x-grip.x,10.4,1.5,'e60Game');
+    measure('Muzzle housing',width('Muzzle'),15.7,1.9,'e60Game');
+  }
+  return rows;
+}
+
 // An in-range landmark only describes that dimension. It makes no claim
 // about other geometry, colors, surface details or an entire preset.
 export function compareProportions(subject) {
   subject.model.updateWorldMatrix(true,true);
   const check=subject.config.machine?machineChecks(subject):trooperChecks(subject);
+  if(['b1','bx'].includes(subject.config.machine)&&['e5','e5c','e5s','e60r'].includes(subject.config.weapon)) {
+    check.rows.push(...blasterChecks(subject));
+  }
   for(const row of check.rows)row.within=Math.abs(row.value-row.target)<=row.spread;
   return check;
 }

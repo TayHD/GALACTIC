@@ -79,3 +79,13 @@ different rest transforms and are not Mannequin skeletons.
 The rigid casings, talons and guns each follow a single carrier. The
 spine core and feed hoses blend adjacent influences. Inspect the cables
 and the hidden elbow clearances when extending the pose range.
+
+## CIS blasters
+
+The B1 and BX can export a **Weapon only** GLB for their E-5 and E-5s.
+The B1 also supports the E-5C and E-60R. The local origin is the center
+of the right claw at the grip. The bore points along local +X, the sight
+is on top (+Y), and the mesh uses the same meter scale as its carrier.
+This file excludes both claws, the wrist equipment and any shield.
+For the left support point use the difference between the left and right
+anchors in [blasters.js](../src/machines/blasters.js), scaled by `UNIT`.

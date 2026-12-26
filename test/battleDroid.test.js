@@ -4,6 +4,7 @@ import {configuration,variants} from '../src/armory/catalog.js';
 import {references,studies} from '../src/armory/sources.js';
 import {compareProportions,extent} from '../src/references/measure.js';
 import {createMachine} from '../src/machines/index.js';
+import {canDetach,detachedWeapon} from '../src/rig/index.js';
 
 const presets=variants.filter(v=>v.spec.machine==='b1');
 
@@ -52,4 +53,37 @@ test('the stowed rifle cradle reaches both the rifle and each selected back',()=
     assert.ok(bracket.intersectsBox(extent(back)),pack);
     assert.ok(bracket.intersectsBox(extent(model.getObjectByName('E-5 blaster rifle'))),pack);
   }
+});
+
+test('CIS weapons keep their local profile through aiming and a change of carrier',()=>{
+  for(const id of ['b1','b1heavy','b1sniper','b1launcher','bx','bxsniper','bxshield']) {
+    const subject=createMachine(configuration(id));
+    const profile=()=>compareProportions(subject).rows.filter(r=>r.unit==='% of weapon length');
+    const rows=profile();
+    assert.ok(rows.length>=2);
+    subject.weapon.rotation.set(.5,1.2,-.21);
+    subject.weapon.position.set(91,856,28);
+    const changed=profile();
+    for(const [i,row] of rows.entries()) {
+      assert.ok(row.within,id+' '+row.label);
+      assert.ok(Math.abs(row.value-changed[i].value)<.00001,id+' '+row.label);
+      assert.ok(references(id).keys.includes(row.study),id+' '+row.study);
+    }
+  }
+});
+
+test('a separate blaster has no fingers, meets the right grip and points down +X',()=>{
+  for(const id of ['b1','b1heavy','b1sniper','b1launcher','bx','bxsniper','bxshield']) {
+    const config=configuration(id);
+    assert.ok(canDetach(config));
+    const {model,weapon}=detachedWeapon(config);
+    const grip=createMachine(config).weapon.getObjectByName('Manipulator');
+    assert.ok(weapon.localToWorld(grip.position.clone()).length()<1e-7,id);
+    for(const absent of ['Finger','Support claw','Manipulator'])assert.ok(!model.getObjectByName(absent));
+    const shape=extent(weapon);
+    const muzzle=extent(weapon.getObjectByName('Muzzle'));
+    assert.ok(Math.abs(muzzle.max.x-shape.max.x)<1e-6&&muzzle.min.x>0,id);
+    assert.ok(shape.max.x-shape.min.x>.6&&shape.max.x-shape.min.x<1.08);
+  }
+  for(const id of ['b1observer','bxblade','ddkSniper','b2'])assert.ok(!canDetach(configuration(id)));
 });

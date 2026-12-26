@@ -18,11 +18,19 @@ function link(parent,study,text) {
   return a;
 }
 
-function dimensions(parent,measurement,sourceKeys) {
-  const {unit,rows}=measurement;
-  if(!rows.length)return;
+function dimensions(parent,{unit,rows},sourceKeys) {
+  const tables=new Map();
+  for(const row of rows) {
+    const key=row.unit||unit;
+    if(!tables.has(key))tables.set(key,[]);
+    tables.get(key).push(row);
+  }
+  for(const [units,entries] of tables)ratioTable(parent,units,entries,sourceKeys);
+}
+
+function ratioTable(parent,unit,rows,sourceKeys) {
   const section=node(parent,'section',null,'ratios');
-  node(section,'h3','Proportions');
+  node(section,'h3',unit==='% of weapon length'?'Weapon proportions':'Proportions');
   const table=node(section,'table');
   node(table,'caption','Values in '+unit+'. Ranges are approximate.');
   const header=node(node(table,'thead'),'tr');
@@ -45,14 +53,14 @@ function dimensions(parent,measurement,sourceKeys) {
 }
 
 export function showReferences(root,id,subject,custom,spec) {
-  const {keys,note,caveat,parts}=references(id,spec);
+  const {keys,note,caveat,parts,body}=references(id,spec);
   root.replaceChildren();
   root.scrollTop=0;
   node(root,'h2',byVariant[id].name);
   if(custom)node(root,'p','Notes describe the base kit. Measurements use your current equipment.','attention');
   node(root,'p',note||'Gathering the model views for this configuration.');
   if(caveat)node(root,'p',caveat,'limit');
-  if(keys.length<3)node(root,'p','Open review · Fewer than three 3D references.','attention');
+  if(body.length<3)node(root,'p','Open review · Fewer than three 3D studies of the base model.','attention');
   const gaps=parts.filter(part=>part.keys.length<3);
   if(gaps.length)node(root,'p','More 3D studies needed · '+gaps.map(p=>p.label+' '+p.keys.length+'/3').join(' · '),'attention');
   if(subject&&keys.length)dimensions(root,compareProportions(subject),keys);

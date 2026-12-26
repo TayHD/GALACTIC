@@ -1,6 +1,8 @@
 import {armament,sidearm} from '../model/rifle.js';
 import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
+import {grips,buildBlaster} from '../machines/blasters.js';
+import {tooling} from '../machines/hardware.js';
 import {destroyerProfile} from './destroyer.js';
 import {rigTrooper} from './trooper.js';
 
@@ -21,7 +23,8 @@ export function riggedSubject(config) {
 }
 
 export function canDetach(config) {
-  return !config.machine&&config.weapon!=='unarmed';
+  if(!config.machine)return config.weapon!=='unarmed';
+  return ['b1','bx'].includes(config.machine)&&Object.hasOwn(grips,config.weapon);
 }
 
 // The grip is the origin. Keep the local bore axis along positive X and
@@ -30,11 +33,22 @@ export function detachedWeapon(config) {
   if(!canDetach(config))throw Error('No handheld weapon');
   const model=group(null,'Handheld equipment');
   const m=makeMaterials(config);
-  const weapon=armament(model,m,config.weapon,config);
-  if(config.weapon==='pistols')sidearm(weapon,m);
-  const [x,y,z]=weapon.userData.trigger??[0,0,0];
-  weapon.rotation.set(0,0,0);
-  weapon.position.set(33-x,41-y,-z);
+  let weapon;
+  if(config.machine) {
+    tooling(m);
+    if(config.machine==='bx') {
+      m.gun.roughness=.404;
+      m.metal.roughness=.389;
+    }
+    weapon=buildBlaster(model,m,config.weapon);
+    weapon.position.fromArray(grips[config.weapon].right).negate();
+  } else {
+    weapon=armament(model,m,config.weapon,config);
+    if(config.weapon==='pistols')sidearm(weapon,m);
+    const [x,y,z]=weapon.userData.trigger??[0,0,0];
+    weapon.rotation.set(0,0,0);
+    weapon.position.set(33-x,41-y,-z);
+  }
   model.scale.setScalar(UNIT);
   model.updateMatrixWorld(true);
   return {model,weapon,m,config};

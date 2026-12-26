@@ -22,10 +22,10 @@ export function references(id,spec=byVariant[id]?.spec) {
     const keys=[...new Set(sources.split(' ').filter(Boolean))];
     parts.push({slot,label:machineLabel(spec,slot),keys});
   }
-  const body=[common,local].filter(Boolean).flatMap(row=>row[0].split(' '));
+  const body=[...new Set([common,local].filter(Boolean).flatMap(row=>row[0].split(' ')))];
   const keys=[...new Set([...body,...parts.flatMap(part=>part.keys)])];
   const [,note,caveat]=local||common||[];
-  return {id,keys,note,caveat,parts};
+  return {id,keys,note,caveat,parts,body};
 }
 
 // When a configurable part has a more specific study, prefer that study.

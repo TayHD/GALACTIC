@@ -1,12 +1,17 @@
 // Keep evidence for installed hardware separate from the chassis. A bare
 // socket, a different weapon or another view of one mesh adds no credit.
+const sharedWeapons={
+  e5:'e5Plate e5Cast e5Profile',
+  e5s:'e5sScope e5sRail e5sStock'
+};
 export const fittings={
+  bx:{weapon:sharedWeapons},
   b1:{
     weapon:{
-      e5:'b1Hold e5Plate e5Cast e5Profile',
+      ...sharedWeapons,
+      e5:'b1Hold '+sharedWeapons.e5,
       e5c:'e5cGame e5cStock e5cBody',
       e60r:'e60Tube e60Game',
-      e5s:'e5sScope e5sRail e5sStock',
       binocs:'b1Survey'
     },
     pack:{
