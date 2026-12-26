@@ -19,9 +19,9 @@ export function createTrooper(options={}) {
   const m=makeMaterials(config);
   const head=buildHead(model,m,config);
   const special=config.body==='katarn';
-  const core=special?katarnTorso(model,m):torso(model,m);
+  const core=special?katarnTorso(model,m):torso(model,m,false,config);
   if(special) katarnLegs(model,m);
-  else legs(model,m);
+  else legs(model,m,config.body);
   const weapon=armament(model,m,config.weapon,config);
   arms(model,m,weapon,config);
   if(!special) suit(model,core,m,config);

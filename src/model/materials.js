@@ -1,4 +1,4 @@
-import {baseColor} from '../armory/catalog.js';
+import {ivory} from '../armory/catalog.js';
 import * as T from 'three';
 import { mix, clamp } from './geometry.js';
 
@@ -91,7 +91,6 @@ export function microSurface() {
 
 export function makeMaterials(config) {
   const color=config.color;
-  const ivory=baseColor(config.base);
   const surface=(name,color,roughness,metalness=0,wear=0)=>{
     const mat=new T.MeshStandardMaterial({name,color,roughness,metalness,side:T.DoubleSide});
     mat.userData.wear=wear;
@@ -99,7 +98,7 @@ export function makeMaterials(config) {
   };
   const mats={
     armor:surface('Ivory plastoid',ivory,.34,.10,1),
-    paint:surface('Rank paint',color,.35,.10,.97),
+    paint:surface('Equipment accent',color,.35,.10,.97),
     shell:surface('Accessory shell',ivory,.43,.13,.98),
     stripe:surface('Enamel',color,.35,.12,1),
     lining:surface('Pauldron piping',0x1b2026,.58,.13,.5),
@@ -134,15 +133,15 @@ export function makeMaterials(config) {
   mats.inlay.color.set(ivory).multiplyScalar(.55);
   mats.aqua.emissive.setHex(0x0ee7ff);
   mats.aqua.emissiveIntensity=1.3;
-  mats.katarnLens.userData.katarn=true;
-  mats.katarnLens.emissive.setHex(0x001016);
+  mats.katarnLens.userData.katarn=config.helmet!=='katarnPassive';
+  mats.katarnLens.emissive.setHex(config.helmet==='katarnPassive'?0:0x001016);
   mats.opticGlow.emissive.setHex(0xc9ecff);
   mats.opticGlow.emissiveIntensity=2.6;
-  if(config.helmet==='katarn') {
+  if(config.helmet==='katarn'||config.helmet==='katarnPassive') {
     mats.armor.roughness=.454;
     mats.armor.color.multiplyScalar(.92);
   }
-  if(config.helmet==='purge'||config.pattern==='stealth') {
+  if(config.helmet==='purge') {
     mats.tinted.emissive.setHex(0xc81509);
     mats.tinted.emissiveIntensity=.75;
   } else if(config.helmet==='flight') {

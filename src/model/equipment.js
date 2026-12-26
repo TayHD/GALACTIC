@@ -6,38 +6,61 @@ import {group,loft,box,panel,patch,cylinder,ring,tube,surface,sides,tau,insetScr
 
 // The kama hangs from the belt and flares over the splayed thighs.
 // Cut and piping follow the same parameterized cloth surface.
-function kama(g,m,style) {
+function kama(g,m,{waist:style,shoulder,helmet,body}) {
   const field=style==='canvas', insulated=style==='snow', marine=style==='marine';
-  const mat=field?m.canvas:insulated?m.insulated:marine?m.stripe:m.duck;
-  const trim=field?m.lining:insulated?m.edging:marine?m.graphite:m.stripe;
-  const split=['split','marine','canvas'].includes(style);
+  const long=style==='long', guard=style==='patrol';
+  const arc=body==='arc'&&style==='split';
+  const tight=shoulder==='null'||helmet==='arcGunner';
+  const mat=field?m.canvas:insulated||guard||arc?m.insulated:marine||tight?m.lining:m.duck;
+  const trim=field||long||arc?m.lining:insulated||guard?m.edging:marine?m.graphite:m.stripe;
+  const split=['split','patrol','long','marine','canvas'].includes(style);
   const cloth=group(g,'Kama');
   function point(a,t,lift=0) {
     const s=Math.sin(a),c=Math.cos(a),x=Math.abs(s);
     const flare=Math.min(1,Math.pow(t,.58)*1.26);
     const pleats=t*(Math.sin(a*19+t*.7)*2.1+Math.sin(a*9+t)*2.9)+1.3*Math.sin(a*5);
-    const rx=106+74*flare+pleats+lift,rz=89+20*flare+pleats+lift;
-    const hem=split?clamp(1-x*6)*32*clamp(-c):0;
-    const cut=field?48:insulated?-15:15;
+    const ease=arc?Math.sin(t*Math.PI):0;
+    const rx=arc?111+38*(1-Math.exp(-14*t))+6*ease+lift+pleats:
+      long?111+44*(1-Math.exp(-24*t))+12*t+pleats+lift:106+54*flare+pleats+lift;
+    const rz=89+(arc?26:20)*flare+pleats+lift+6*ease;
+    const hem=split?clamp(1-x*6)*(tight?55:32)*clamp(-c):0;
+    const cut=long?284:field?48:insulated?-15:tight?41:arc?42:15;
     return [rx*signedPow(s,.8),634-t*(265+cut-hem+7*Math.sin(a*2)-13*c),rz*signedPow(c,.66)+10*flare];
   }
   for(const s of sides) {
     const half=group(cloth,'Side panel'); half.scale.x=s;
     const coord=(u,t,offset=0)=>{
-      const from=(field?.62:insulated?.55:.61)+(.48+.07*+field)*t+.032*Math.sin(t*Math.PI);
-      return point(mix(from,Math.PI-(split?.056*t:0),u),t,offset);
+      const from=arc?.106+.114*t:long?1.02+.31*t:(guard?.385:field?.62:insulated?.55:.61)+(guard?.24:.48+.07*+field)*t+.032*Math.sin(t*Math.PI);
+      const notch=long?.075*clamp((t-.24)/.76):arc?.046*clamp((t-.45)/.55)**2:tight?.085*clamp((t-.8)*5):.034*t;
+      return point(mix(from,Math.PI-(split?notch:0),u),t,offset);
     };
     surface(half,mat,42,18,(u,v)=>coord(u,1-v));
     for(const u of [0,1]) {
       if(u===1&&!split) continue;
-      surface(half,trim,2,18,(i,v)=>coord(Math.abs(u-i*.018),1-v,1.5));
+      surface(half,trim,2,18,(i,v)=>coord(Math.abs(u-i*(tight||arc?.033:.018)),1-v,1.5));
     }
     surface(half,trim,42,2,(u,v)=>coord(u,1-v*.026,1.55));
-    if(style==='split') for(const t of [.15,.43,.71])
-      surface(half,m.stripe,42,5,(u,v)=>coord(.02+u*.96,t+(.19-Math.abs(u-.5)*.54)+v*.115,1.7));
-    if(!insulated) {
+    if(arc) {
+      // Webbing ties the front panels to the belt and crosses behind.
+      const strap=(u,v,d)=>{
+        const a=u*3.87-.06;
+        const t=.30-.185*Math.exp(-5*a)-.25*clamp((a-2.48)/1.33)**2;
+        const p=point(a,t+(v-.5)*.067,4+d);
+        if(a<.08)p[2]+=6*clamp((.11-a)/.15);
+        return p;
+      };
+      surface(half,m.lining,88,5,(u,v)=>strap(u,v,1));
+      for(const edge of [0,1])surface(half,m.lining,88,2,(u,v)=>strap(u,edge,-3+4*v));
+      const boxUnit=group(half,'ARC drop case',[91,516,119],[-.03,.18,.097]);
+      box(boxUnit,m.lining,[0,0,0],[56,93,40],5);
+      box(boxUnit,m.graphite,[0,22,12],[57,53,21],3.2);
+      box(boxUnit,m.stock,[0,-22,20],[51,37,8],2);
+      box(boxUnit,m.gun,[0,22,23],[28,26,5],1.43);
+      box(boxUnit,m.aqua,[0,25,26],[13,4,2],.74);
+      box(boxUnit,m.alloy,[0,16,26],[17,4,2],.68);
+    } else if(!insulated&&!guard) {
       // Canvas braces meet under the codpiece and carry the outer drape.
-      const back=coord(0,.29);
+      const back=coord(0,long?.17:.29);
       const route=[[-.08,491,68],[26,500,83],[68,525,103],[95,535,104],back];
       const brace=field?m.insulated:m.lining;
       patch(half,brace,route.map(([x,y,z])=>[[x,y-7,z],[x,y+8,z+1]]),.58,5);
@@ -45,6 +68,15 @@ function kama(g,m,style) {
       box(fitting,m.alloy,[0,0,0],[13,19,3],1.25);
       box(fitting,brace,[0,0,1.7],[8,14,1.8],.58);
       box(fitting,m.graphite,[0,0,2.6],[1.5,16,1],.32);
+      if(long) {
+        for(const t of [.72,.81,.89]) {
+          const start=coord(0,t);
+          const end=coord(.48,t);
+          const route=[start,[129,start[1],78],[76,start[1],85],[44,start[1],55],
+            [43,start[1],-16],[85,end[1],-62],end];
+          patch(half,m.lining,route.map(([x,y,z])=>[[x,y-8,z],[x,y+9,z]]),.86,7);
+        }
+      }
     }
   }
 }
@@ -101,13 +133,13 @@ function bandolier(g,m,reverse=false) {
   box(buckle,m.stripe,[0,0,5],[24,5,2],.65);
 }
 
-function pistolHolder(g,m,s) {
+function pistolHolder(g,m,s,guard) {
   const side=group(g,'Holster');side.scale.x=s;
-  const holster=group(side,'Hip mount',[152,553,18],[.1,.07,.27]);
+  const holster=group(side,'Hip mount',[149,522,61],[.075,.37,.14]);
   box(holster,m.duck,[-10,57,-5],[19,69,24],3,[0,0,.19]);
   panel(holster,m.gun,[[-28,41],[26,41],[21,-54],[10,-64],[-20,-60]],33,2,[0,0,0],[0,Math.PI/2,0]);
   box(holster,m.edging,[16,-4,0],[9,80,42],2.5);
-  box(holster,m.stripe,[21,1,0],[3,62,15],1);
+  box(holster,guard?m.shell:m.stripe,[21,1,0],[3,62,15],1);
   box(holster,m.graphite,[0,41,6],[25,29,33],2);
   box(holster,m.gasket,[0,56,22],[20,26,46],3,[-.42,0,0]);
 }
@@ -116,12 +148,12 @@ export function equipment(root,m,config) {
   const {waist,pack,shoulder,extras}=config;
   const add=key=>extras.includes(key);
   const g=group(root,'Equipment');
-  if(waist!=='none') kama(g,m,waist);
+  if(waist!=='none') kama(g,m,config);
   if(shoulder!=='none') shoulderGear(g,m,shoulder,config.body);
   if(pack!=='none') fieldPack(g,m,pack,config);
   katarnAttachments(root,m,extras);
   if(add('strap')) bandolier(g,m);
-  if(add('holsters')) for(const s of sides) pistolHolder(g,m,s);
+  if(add('holsters')) for(const s of sides) pistolHolder(g,m,s,waist==='patrol');
   if(add('bag')) {
     const bag=group(g,'Paratrooper satchel',[139,560,41],[0,.6,.21]);
     box(bag,m.canvas,[0,0,0],[94,98,44],7);
@@ -130,7 +162,8 @@ export function equipment(root,m,config) {
     insetScrew(bag,m,[0,6,28],'z',4);
   }
   if(add('pair')) {
-    const p=group(g,'Two-cell belt',[-69,864,108],[-.16,-.42,.17]);
+    const alpha=shoulder==='alpha';
+    const p=group(g,'Two-cell belt',alpha?[-71,808,118]:[-69,864,108],[-.16,-.42,alpha?-1.06:.17]);
     for(const s of sides) {
       const bag=group(p,'Magazine case',[s*13,0,0]);
       box(bag,m.lining,[0,0,0],[25,90,21],2.33);
@@ -148,7 +181,13 @@ export function equipment(root,m,config) {
   }
   if(add('beacon')) {
     const comm=group(g,'Shoulder antenna',[129,925,14],[0,0,-.36]);
-    box(comm,m.stripe,[0,0,0],[22,16,24],2.7);
+    const guard=waist==='patrol';
+    if(guard) {
+      comm.scale.setScalar(.83);
+      comm.position.set(134,919,-22);
+      comm.rotation.z=-.69;
+    }
+    box(comm,guard?m.moulding:m.stripe,[0,0,0],[22,16,24],2.7);
     cylinder(comm,m.graphite,[0,14,0],5,18);
     cylinder(comm,m.alloy,[0,49,0],2.4,64);
     cylinder(comm,m.gun,[0,81,0],3.75,10);

@@ -130,7 +130,7 @@ const fragmentShader=`
     if(lens>1.5) {
       diffuse=base*.96;
       specular*=vec3(.36,.47,.6);
-    } else if(helmetKind==3 && vLocal.w>.5 && vLocal.w<1.5 && vLocal.z>24.) {
+    } else if(visorBounce && vLocal.w>.5 && vLocal.w<1.5 && vLocal.z>24.) {
       // Local bounce from the visor onto the brow and cheek bevels.
       float ax=abs(vLocal.x);
       float hot=falloff(vLocal.y-120.-.00144*ax*ax,10.)*falloff(max(ax-45.,0.),10.);

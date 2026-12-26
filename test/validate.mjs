@@ -10,7 +10,8 @@ for(const path of process.argv.slice(2)) {
   console.log(info.images);
   assert.equal(issues.numErrors,0);
   assert.equal(issues.numWarnings,0);
-  assert.ok(json.nodes[0].extras.configuration.helmet);
+  const spec=json.nodes[0].extras.configuration;
+  assert.ok(spec.helmet||spec.machine,'export must identify a trooper or a machine');
   assert.equal(json.images.length,2);
   for(const mat of json.materials){
     assert.ok(mat.pbrMetallicRoughness.baseColorTexture);

@@ -2,29 +2,27 @@ import {machineBadge} from './machineBadge.js';
 import {chassis} from './machines.js';
 // Compact, hand-drawn indexing symbols for the variant list.
 // No thumbnails or reference images are loaded by the app.
-import {baseColor} from './catalog.js';
+import {ivory} from './catalog.js';
 
 export function badge(spec) {
   if(spec.machine) return machineBadge(spec,chassis[spec.machine].vehicle);
   const h=spec.helmet;
-  const accent=spec.pattern==='plain'?'#adb6bf':spec.color;
-  const base=baseColor(spec.base);
+  const accent=spec.color;
+  const base=ivory;
   const apparatus=['p2','hybrid'].includes(h);
   const pilot=['pilot','driver','gunner','spec'].includes(h);
   const winter=['marine','desert','snow'].includes(h);
   const lens=h==='katarn'?'#13cfff':h==='purge'?'#ee3021':h==='flight'?'#cc7922':'#111820';
   const arc=spec.optic==='finder';
   const para=h==='air'||h==='purge';
-  const scout=['arf','scout','barc'].includes(h);
+  const scout=['arf','arf2','scout','barc','arcGunner'].includes(h);
   const fin=arc||['p1','hybrid','pilot','scuba'].includes(h);
-  const marking=['rank','arc','veteran','legion','shock','attack','division','air','commando','star','wolf'].includes(spec.pattern);
   const colors=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>';
   return `<svg class="badge" viewBox="0 0 56 54" aria-hidden="true">
     ${arc?colors('M5 27V3H2V0H11V4H7V27Z','#c8cfd6'):''}
     <path fill="${base}" stroke="#77818a" stroke-width=".65" d="M9 24Q9 5 28 5T47 24H49V41L37 49H19L7 41V24Z"/>
     ${pilot?colors('M8 27Q7 5 28 5T48 27H43Q28 20 13 27L13 38H7V25Z',accent):''}
     ${fin?colors('M25 2H31V14H25Z',base):''}
-    ${marking?colors('M25 5H31V24H25ZM25 40H31V49H25Z',accent):''}
     ${winter?colors('M5 37Q9 21 10 16H46L51 37L29 51Z',h==='marine'?accent:base):''}
     ${para?colors('M6 29L50 29L50 35H6ZM6 37H50V42H6Z','#909ba5'):''}
     ${colors('M11 22H45V26L37 28L33 29L30 41H26L23 29L19 28L11 26Z',lens)}

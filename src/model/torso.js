@@ -1,3 +1,4 @@
+import {scoutTorso} from './scoutArmor.js';
 import {group,loft,box,panel,cylinder,ring,tube,surface,sides,tau,insetScrew,bell,clamp,mix,signedPow} from './geometry.js';
 
 // The breastplate is a single continuous shell between the neck opening
@@ -38,32 +39,73 @@ function breastplate(g,m) {
   }
 }
 
-function backplate(g,m) {
-  const pack=group(g,'Life support unit',[0,828,-89],[-.045,Math.PI,0]);
-  panel(pack,m.edging,[[-71,-24],[-74,36],[-54,57],[54,57],[74,36],[71,-24],[54,-49],[-54,-49]],21,3);
-  panel(pack,m.armor,[[-64,-22],[-67,32],[-51,49],[51,49],[67,32],[64,-22],[49,-42],[-49,-42]],14,2,[0,0,14]);
-  panel(pack,m.inlay,[[-52,-22],[-52,27],[-42,35],[42,35],[52,27],[52,-22],[42,-31],[-42,-31]],6,1,[0,0,21]);
-  const rotor=group(pack,'Ventilator',[-19,1,25]);
-  cylinder(rotor,m.gasket,[0,0,0],25,3,'z');
-  ring(rotor,m.armor,[0,0,2],23,2.2,'z');
-  cylinder(rotor,m.edging,[0,0,2],20.2,5,'z');
-  ring(rotor,m.inlay,[0,0,5],15,1.3,'z');
-  for (let i=0;i<8;i++) {
-    const s=group(rotor,'Vent',[0,0,5],[0,0,i*Math.PI/4]);
-    box(s,m.graphite,[0,16,0],[3,7,1],.4);
+function discInsert(unit,m) {
+  const plate=group(unit,'Disc insert',[0,0,17]);
+  box(plate,m.armor,[0,0,-2],[117,73,4],1.1);
+  const rotor=group(plate,'Ventilator',[-26,0,0]);
+  cylinder(rotor,m.inlay,[0,0,1],22,3,'z');
+  ring(rotor,m.edging,[0,0,3],20,1.4,'z');
+  cylinder(rotor,m.armor,[0,0,4],18.5,4,'z',17.6);
+  for(const x of [13,38]) {
+    box(plate,m.inlay,[x,0,1],[15,44,3],1.5);
+    box(plate,m.armor,[x,0,4],[13,41,5],1.2);
   }
-  cylinder(rotor,m.armor,[0,0,5],10,3,'z');
-  for (let i=0;i<2;i++) {
-    box(pack,m.graphite,[18+i*17,3,25],[11,35,3],1.4);
-    box(pack,m.edging,[18+i*17,3,27],[8,30,5],1.2);
-    box(pack,m.armor,[18+i*17,13,30],[6,9,3],.7);
+}
+
+// Battlefront II Assault turnaround. The shallow drafted
+// walls meet the curved back at the base and a flat gasket at the aperture.
+function backPlate(g,m,config) {
+  const unit=group(g,'Life support unit',[0,841,-97],[-.072,Math.PI,0]);
+  unit.scale.set(1.065,1.055,1);
+  const rim=(w,h,z)=>[[-w,-h,z],[w,-h,z],[w,h,z],[-w,h,z]];
+  const bottom=rim(81,56,-10), top=rim(63,41,21), inside=rim(58,36,21);
+  const draw=(a,b,mat)=>{
+    for(let i=0;i<4;i++) {
+      const j=(i+1)%4;
+      surface(unit,mat,16,4,(u,v)=>a[i].map((n,k)=>{
+        const p=mix(n,a[j][k],u), q=mix(b[i][k],b[j][k],u);
+        const seat=a===bottom&&k===2?-.0046*mix(a[i][0],a[j][0],u)**2:0;
+        return mix(p+seat,q,v);
+      }));
+    }
+  };
+  draw(bottom,top,m.armor);
+  draw(top,inside,m.edging);
+  draw(inside,rim(58,36,17),m.inlay);
+  if(config.backplate==='disc')return discInsert(unit,m);
+  const slots=config.backplate==='slots';
+  const plate=group(unit,'Four-port insert',[0,0,17]);
+  box(plate,m.gasket,[0,0,-2],[117,73,3],1);
+  box(plate,m.shell,[0,0,-.8],[114,70,2],.9);
+  for(const x of [-39,-13,13,39]) {
+    const port=group(plate,'Breather',[x,18,.25]);
+    cylinder(port,m.recess,[0,0,0],8.35,1.2,'z',8.5,32);
+    ring(port,m.edging,[0,0,.55],8.5,.82,'z',32);
+    if(slots)continue;
+    for(let i=-3;i<=3;i++) {
+      const h=2*Math.sqrt(65-4*i*i);
+      box(port,m.gun,[2*i,0,.85],[.66,h,.53]);
+      box(port,m.gun,[0,2*i,1],[h,.62,.46]);
+    }
   }
-  for(const x of [-58,58]) for(const y of [-21,26]) insetScrew(pack,m,[x,y,23.2]);
-  for(const x of [-45,45]) {
-    box(pack,m.edging,[x,-63,-1],[17,31,13],2);
-    box(pack,m.gasket,[x,-62,6],[13,19,3],1);
-    for(let y=-69;y<=-54;y+=4) box(pack,m.inlay,[x,y,8],[13,2,2],.4);
+  if(slots) {
+    for(const x of [-25,25]) {
+      const count=x<0?2:3;
+      for(let i=0;i<count;i++)box(plate,m.moulding,[x,-4-26*(i+.5)/count,.71],[42,22/count,1.7],.7);
+    }
+    return;
   }
+  for(const y of [-10,-25]) {
+    box(plate,m.recess,[-27,y,.53],[39,11,1.28],.55);
+    for(const x of [-46.5,-7.5])cylinder(plate,m.recess,[x,y,.53],5.5,1.23,'z',5.5,18);
+    for(let i=-5;i<=5;i++)box(plate,m.edging,[-27+i*3.56,y,1.47],[2.35,11,1.3],.39);
+  }
+  for(const x of [12,45]) {
+    box(plate,m.recess,[x,-17,.54],[11,29,1.32],.5);
+    for(let i=0;i<7;i++)box(plate,m.edging,[x,-29+i*4,1.32],[11,1.87,1.37],.32);
+  }
+  for(const y of [-27,-17,-7])
+    panel(plate,m.edging,[[-10,-4],[-5,3],[5,3],[10,-4]],2,.72,[28.5,y,1.6]);
 }
 
 function abdomen(g,m) {
@@ -94,7 +136,21 @@ function abdomen(g,m) {
   loft(g,m.armor,[
     [705,94,77],[710,101,84],[713,103,87],[730,106,91],
     [758,109,95],[786,110,97],[811,106,97],[846,100,92],[886,83,68],[908,58,50]
-  ],([x,y,z],{j,s,c})=>[x,y+clamp(1-j/4)*(13*s*s+6*c),z+3*c],84);
+  ],([x,y,z],{j,s,c})=>{
+    const front=clamp(c),rear=clamp(-c);
+    const lip=clamp(1-j/5);
+    // The second chest shell runs to the waist on both flanks. It opens
+    // higher under the sternum and is relieved under the life support unit.
+    const arch=36*front**4+12*rear**4;
+    const relief=clamp((rear-.54)*3)*clamp((805-y)/32);
+    return [x,y+lip*(arch-9*s*s),z+3*c+8*relief];
+  },108);
+  // Curved rear return beneath the life-support unit.
+  surface(g,m.armor,64,9,(u,v)=>{
+    const a=(2*u-1)*1.26,c=Math.cos(a),s=Math.sin(a);
+    const bottom=697+92*clamp((c-.3)*1.54)**.82;
+    return [111*s,mix(bottom,810,v),-(90+12*v)*c-4*(1-v)*c];
+  });
   const tabs=group(g,'Torso controls',[82,743,66],[0,.82,0]);
   for (let j=0;j<2;j++) {
     box(tabs,m.inlay,[j*11,0,0],[5,25,3],.8);
@@ -165,16 +221,20 @@ function pelvis(parent,m) {
   }
 }
 
-export function torso(root,m,upperOnly=false) {
+export function torso(root,m,upperOnly=false,config={}) {
   const core=group(root,'Body armor',[0,0,-2],[0,-.106,0]);
   loft(core,m.fabric,[[747,97,72],[849,121,78],[899,88,58],[912,46,38],[952,40,38]]);
   for(let i=0;i<7;i++) {
     const y=901+i*6;
     loft(core,m.gasket,[[y,44,41],[y+1.3,46,43],[y+4.8,46,43],[y+6.2,44,41]],null,48);
   }
+  if(config.body==='scout') {
+    scoutTorso(core,m,config.pack,upperOnly,config.seated);
+    return core;
+  }
   breastplate(core,m);
   abdomen(core,m);
-  backplate(core,m);
+  if(!['flight','cold','desert','scuba','marine'].includes(config.body)) backPlate(core,m,config);
   if(!upperOnly) {
     pelvis(core,m);
     belt(core,m);

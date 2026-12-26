@@ -119,7 +119,8 @@ function start() {
   const studio=makeStudio(canvas,batchModel(trooper.model),trooper.config);
   const camera=createCamera(studio,canvas,showState,trooper.config);
   let nextFrame;
-  armory({
+  const editor=armory({
+    getModel:()=>({id,trooper}),
     change(spec,nextID) {
       const weapon=spec.machine?machineDescription(spec):equipment.weapon.find(([code])=>code===spec.weapon)[1];
       canvas.setAttribute('aria-label',byVariant[nextID].name+', '+weapon+'. Drag to rotate, scroll to zoom, right-drag to pan. Use arrows to rotate and R to reset.');
@@ -130,6 +131,7 @@ function start() {
         studio.replace(batchModel(next.model),next.config);
         trooper=next;
         id=nextID;
+        editor.inspect();
         camera.configure(next.config);
         camera.invalidate();
       });

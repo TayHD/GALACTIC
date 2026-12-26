@@ -1,3 +1,4 @@
+import {scoutBell,scoutSleeve,scoutGlove} from './scoutArmor.js';
 import {katarnBell,katarnBicep,katarnForearm} from './katarnArms.js';
 import {sidearm} from './rifle.js';
 import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,span,sides,bell,clamp,signedPow,mix,insetScrew,V,tau} from './geometry.js';
@@ -10,8 +11,10 @@ export function shoulder(g,m) {
   const shape=(a,j,offset=0)=>{
     const [r,d,h]=bellSections[j],c=Math.cos(a),s=Math.sin(a);
     const t=h/64.4;
-    const x=(r+offset)*s,y=866+h-26*(1-t)*s-3*(1-t)*Math.abs(c);
-    return [x+126-24*t,y,(d+offset)*c];
+    const x=(r+offset)*s;
+    // Round the leading edge and pull the trailing point down and aft.
+    const y=866+h-(1-t)*(27*s+3*Math.abs(c)-11*c+9*c*c);
+    return [x+126-24*t,y,(d+offset)*c*(.80+.10*t)-6*(1-t)];
   };
   surface(g,m.armor,68,bellSections.length-1,(u,v,i,j)=>shape(tau*u,j),{wrap:true});
   surface(g,m.edging,68,2,(u,v,i,j)=>{
@@ -49,13 +52,18 @@ export function forearm(elbow,wrist,root,m,detailed) {
     z+clamp(c)*3*bell(x,9)];
   loft(arm,m.armor,sections,cut,60);
   if(detailed) {
-    const pad=group(arm,'Wrist comm',[5,l*.46,36],[.09,0,0]);
-    box(pad,m.inlay,[0,0,0],[23,54,6],1.7);
-    box(pad,m.armor,[0,0,3],[19,49,4.8],1.2);
-    box(pad,m.graphite,[0,-10,5.5],[15,16,2.1],.6);
-    for(const x of [-4.5,0,4.5]) box(pad,m.edging,[x,-10,7],[2.3,12,1],.3);
-    for(const y of [3,11,19]) box(pad,m.edging,[0,y,6],[16,5,2.4],.45);
-    box(pad,m.bolt,[0,3,7.3],[8,2,.45],.2);
+    const pad=group(arm,'Wrist comm',[3,l*.39,35],[.08,0,0]);
+    box(pad,m.edging,[0,0,0],[27,68,6.6],1.5);
+    box(pad,m.inlay,[0,-1,3.1],[23,62,2.4],.85);
+    for(let x of [-5,5]) for(let i=0;i<4;i++) {
+      const key=box(pad,m.armor,[x,-24+i*9,5.3],[8.75,7.75,3.2],.62);
+      key.name='Key';
+    }
+    box(pad,m.armor,[0,14.6,5.2],[20,12,3.5],.7);
+    box(pad,m.gasket,[0,17,7.1],[14,1.9,.59],.24);
+    box(pad,m.armor,[0,26.1,5.1],[18,8,3],.66);
+    box(pad,m.edging,[-14.5,4,.6],[3.4,52,3.2],.75);
+    box(pad,m.alloy,[-14.6,19,2.3],[1.4,25,1.5],.34);
   }
   loft(arm,m.gasket,[[l-5,38.6,38.5],[l+3,39,39],[l+5,38,38]]);
   // Flared endcap covering the elbow without pinching the inner joint.
@@ -127,7 +135,8 @@ function relaxed(g,m) {
 
 export function arms(root,m,weapon,config) {
   const pistols=config.weapon==='pistols',bare=config.weapon==='unarmed', free=pistols||bare;
-  const rc=config.body==='katarn', modular=config.weapon==='dc17m';
+  const rc=config.body==='katarn',scout=config.body==='scout',modular=config.weapon==='dc17m';
+  const gloves=scout?{...m,armor:m.glove}:m;
   const {pose,trigger}=weapon.userData;
   const launcher=pose==='shoulder';
   const grip=(x,y,z)=>V(x,y,z).applyQuaternion(weapon.quaternion).add(weapon.position).toArray();
@@ -139,13 +148,13 @@ export function arms(root,m,weapon,config) {
     if(rest) {
       const pose=group(launcher?root:weapon,'Wrist',wrist);
       pose.scale.x=s;
-      if(!pistols) relaxed(pose,m);
+      if(!pistols) relaxed(pose,gloves);
       else {
         const aim=group(pose,'Sidearm angle');
         aim.rotation.set(0,-1.06,-.895,'YXZ');
         const grip=group(aim,'Grip',[72,50,0]);
         grip.scale.z=-1;
-        triggerHand(grip,m);
+        triggerHand(grip,gloves);
         sidearm(grip,m);
       }
     }
@@ -153,19 +162,22 @@ export function arms(root,m,weapon,config) {
     const sh=group(g,'Pauldron',[0,0,s*12]);
     sh.scale.x=s;
     if(rc)katarnBell(sh,m);
+    else if(scout)scoutBell(sh,m);
     else shoulder(sh,m);
     const [upper,length]=span(g,'Upper arm',elbow,shoulderJoint);
     if(rc)katarnBicep(upper,m,length,s);
+    else if(scout)scoutSleeve(upper,m,length,s);
     else upperArm(upper,m,length);
     ellipsoid(g,m.gasket,elbow,[35,35,35]);
     if(rc)katarnForearm(g,m,wrist,elbow,s);
+    else if(scout)scoutGlove(g,m,wrist,elbow,s);
     else forearm(elbow,wrist,g,m,s<0);
   }
   if(free) return;
   const hands=group(root,'Gloves');
   hands.position.copy(weapon.position);
   hands.quaternion.copy(weapon.quaternion);
-  triggerHand(trigger?group(hands,'Primary grip',trigger):hands,m,rc);
+  triggerHand(trigger?group(hands,'Primary grip',trigger):hands,gloves,rc);
   if(launcher)return;
-  supportingHand(modular?group(hands,'Lowered handguard',[0,-23,0]):hands,m,rc);
+  supportingHand(modular?group(hands,'Lowered handguard',[0,-23,0]):hands,gloves,rc);
 }

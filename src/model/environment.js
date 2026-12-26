@@ -129,7 +129,7 @@ function desertFront(g,m) {
 
 export function environmentHelmet(g,m,type) {
   const marine=type==='marine',snow=type==='snow';
-  const mat=marine?m.stripe:m.armor;
+  const mat=m.armor;
   bell(g,m,mat,marine);
   loft(g,m.gasket,[[3,53,57],[19,58,64],[91,61,74],[113,65,79,0,1,.93]]);
   if(marine) {

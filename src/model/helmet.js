@@ -12,15 +12,18 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false) {
   ],null,88);
   // The raised central dorsal fin is a tapered extrusion in the YZ plane.
   if(!smooth) {
-  const finProfile=[[-59,147],[-58,163],[-48,180],[-36,191],[-23,201],[-14,204],
-    [19,204],[34,202],[43,197],[50,189],[62,168],[63,164],[57,163],
-    [22,176],[-24,171],[-46,148]];
-  const fin=panel(shell,m.armor,finProfile,14,1.2,[0,0,0],[0,-Math.PI/2,0],
-    (z,y,x)=>[z,y,x*(.89+.11*(y-155)/49)]);
-  fin.name='Rangefinder fin';
-  for(const s of sides) {
-    tube(shell,m.edging,[[7.5*s,165,61],[7.5*s,177,55],[7.5*s,195,44],[7.5*s,202,31],[7.5*s,203,19],[7.5*s,203,-10],[7.5*s,199,-24],[7.5*s,188,-38],[7.5*s,175,-49]],.82);
-  }
+    // The aft end projects well past the dome, with a small lamp under
+    // the lip. The front edge follows the dome down to the brow.
+    const edge=[[-81,201],[-47,201],[-15,202],[10,202],[25,200],[38,195],
+      [49,186],[57,175],[63,161],[64,155]];
+    const fin=panel(shell,m.armor,[...edge,[52,156],[30,174],[1,181],[-29,174],
+      [-55,159],[-58,183],[-61,190],[-67,194],[-81,195]],14,.9,[0,0,0],[0,-Math.PI/2,0]);
+    fin.name='Dorsal fin';
+    for(const s of sides) tube(shell,m.edging,edge.map(([z,y])=>[s*6.87,y+.74,z]),.79);
+    const brake=group(shell,'Rear fin lamp',[0,196.6,-81.8],[0,Math.PI,0]);
+    box(brake,m.gasket,[0,0,0],[12.6,5.2,1.9],.8);
+    box(brake,m.light,[0,0,1.02],[10.9,3.5,1.15],.46);
+    for(const x of [-3.5,0,3.5]) cylinder(brake,m.red,[x,0,1.63],1.29,.55,'z',1.2,12);
   }
   // A separate trim and a deeply tinted optical insert beneath the brow.
   loft(shell,m.edging,[[124,62.3,74.3],[125.5,62.6,74.5],[127.2,61.7,73.6]],null,88);
@@ -106,11 +109,13 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false) {
       insetScrew(ear,m,[-3,56,8],'z',2.4);
     }
     tube(h,m.inlay,backRim.slice(2),.62);
-    if(!arc) for(let i=0;i<6;i++) {
-      const a=.47+i*.107;
-      const x=Math.cos(a)*70,z=-Math.sin(a)*76;
-      const vent=group(h,'Heat louvre',[x,81,z],[0,a+Math.PI/2,0]);
-      box(vent,m.graphite,[0,0,0],[3.1,11,3.4],.4,[0,0,-.25]);
+    if(!arc && !scuba) for(let i=0;i<6;i++) {
+      // Recessed slots run under the ear, across the rolled lower rim.
+      const z=18-i*6.45;
+      const x=71.75-.0042*(z+1)**2;
+      const vent=group(h,'Heat louvre',[x,40.4+.065*(18-z),z],[0,Math.PI/2-z*.0085,-.1]);
+      panel(vent,m.moulding,[[-1.27,-5.4],[1.27,-5.4],[1.27,5.4],[-1.27,5.4]],1.31,.29,
+        [0,0,0],null,(u,v,d)=>[u-.19*v,v,d+.85-.12*Math.abs(v)]);
     }
   }
   const mouth=group(head,'Vocoder',[0,20,100],[.17,0,0]);
@@ -118,7 +123,7 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false) {
   for(let i=0;i<4;i++) box(mouth,m.graphite,[0,i*2.2-3.45,1.9],[11.3-i*.5,.95,1.2],.35);
   box(mouth,m.alloy,[0,-2.5,2.45],[6.3,1.2,1.2],.32);
   const back=group(head,'Rear helmet filter',[0,65,-74],[0,Math.PI,0]);
-  if(arc) {
+  if(!smooth&&!scuba) {
     panel(back,m.edging,[[-16,52],[16,52],[10,-41],[-10,-41]],6,1.1);
     panel(back,m.armor,[[-12,40],[12,40],[7,-38],[-7,-38]],5,1,[0,0,3.8]);
     cylinder(back,m.edging,[0,51,4],16,6,'z',15);
@@ -126,8 +131,6 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false) {
     for(const dir of [0,Math.PI/2]) box(back,m.inlay,[0,51,8.3],[24,1.55,1],.4,[0,0,dir]);
     box(back,m.gasket,[0,6,7],[14,35,2],.4);
     for(let i=-3;i<=3;i++) box(back,m.gun,[2*i,6,8],[1,33,1.4],.14);
-    cylinder(head,m.edging,[0,174,-52],8,11,'z');
-    cylinder(head,m.light,[0,174,-58],6.5,3,'z');
     return head;
   }
   box(back,m.inlay,[0,0,0],[52,21,5],2);

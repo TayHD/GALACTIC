@@ -122,17 +122,22 @@ export function katarnPack(g,m,type,number='01') {
     box(end,m.edging,[-17,4,22.6],[18,10,1.4],.7,[0,0,.45]);
     const cell=group(side,'Power cell',[42,-78,32]);
     panel(cell,m.inlay,[[-41,-15],[-41,15],[35,15],[35,-8],[27,-24],[-35,-24]],65,3);
-    box(cell,m.edging,[0,-4,32],[67.5,19,6.2],1.63);
+    const passive=!m.katarnLens.userData.katarn;
+    box(cell,passive?m.stock:m.edging,[0,-4,32],[67.5,19,6.2],1.63);
     box(cell,m.graphite,[0,-16,31],[64,5,6],1.4);
     const handle=group(cell,'Carry handle',[0,-26,31],[-.34,0,0]);
+    box(handle,passive?m.stock:m.moulding,[0,-8,-4],[66,49,14],2);
+    box(handle,m.gasket,[0,-8,3],[54,34,4],1.43);
+    box(handle,m.edging,[0,-9,6],[53,6,3],.91);
     for(const q of sides) {
       box(handle,m.edging,[q*33,-4,1],[6.3,59,16],2);
       cylinder(handle,m.moulding,[q*33,11,8.7],2.7,1.9,'z');
     }
-    box(handle,m.edging,[0,-30,1],[66,12,17],1.76);
-    box(handle,m.inlay,[0,-29,9.5],[54,4,1.3],.28);
+    box(handle,passive?m.stock:m.edging,[0,-30,1],[66,12,17],1.76);
+    box(handle,passive?m.gasket:m.inlay,[0,-29,9.5],[54,4,1.3],.28);
     if(type==='demo') {
-      const rig=group(side,'Demolitions pod',[117,3,23],[0,0,-.082]);
+      const rig=group(side,'Demolitions pod',[117,-16,23],[0,0,-.082]);
+      rig.scale.y=.88;
       box(rig,m.gun,[-14,11,4],[66,58,60],3.96);
       panel(rig,m.edging,[[2,-13],[5,22],[24,28],[24,-19]],5,1.5,[0,11,35]);
       cylinder(rig,m.shell,[1,-40,0],24,86);
@@ -145,7 +150,8 @@ export function katarnPack(g,m,type,number='01') {
       panel(rig,m.red,[[-10,-41],[10,-41],[0,-58]],1,.43,[0,0,24]);
     }
     if(type==='tech') {
-      const rig=group(side,'Communications power module',[102,12,17]);
+      const rig=group(side,'Communications power module',[102,-2,17]);
+      rig.scale.y=.91;
       panel(rig,m.armor,[[-17,-89],[-17,76],[17,76],[22,37],[20,-12],[5,-89]],54,3);
       box(rig,m.inlay,[0,41,0],[41,5,59],.8);
       cylinder(rig,m.alloy,[0,126,0],7.5,117);
@@ -163,9 +169,9 @@ export function katarnPack(g,m,type,number='01') {
     }
   }
   if(type==='tech') {
-    box(g,m.edging,[0,183,17],[231,26,26],2.75);
-    box(g,m.recess,[0,183,30.5],[98,13,2.2],1.32);
-    for(const x of [-38,-18,2,36]) box(g,m.aqua,[x,183,31.7],[10,8,1.2],.42);
+    box(g,m.edging,[0,154,17],[231,26,26],2.75);
+    box(g,m.recess,[0,154,30.5],[98,13,2.2],1.32);
+    for(const x of [-38,-18,2,36]) box(g,m.aqua,[x,154,31.7],[10,8,1.2],.42);
   }
 }
 

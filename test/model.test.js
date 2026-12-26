@@ -6,8 +6,10 @@ import {createTrooper} from '../src/model/index.js';
 import {batchModel} from '../src/model/batch.js';
 import {makeAtlas} from '../src/model/atlas.js';
 import {microSurface} from '../src/model/materials.js';
-import {variants,configuration,equipment,finishOptions,byVariant,categories} from '../src/armory/catalog.js';
-import {referenceIDs,referenceURL} from '../src/armory/sources.js';
+import {variants,configuration,equipment,byVariant,categories} from '../src/armory/catalog.js';
+import {compareProportions} from '../src/references/measure.js';
+import {resolveKit,restoreBuild,savedBuilds,storageKey} from '../src/armory/builds.js';
+import {references,studies,infantry,machines as machineNotes} from '../src/armory/sources.js';
 
 function verifyData(data,id) {
   if(data.machine) assert.ok(validMachine(data),id+' machine configuration');
@@ -16,24 +18,25 @@ function verifyData(data,id) {
     for(const v of values) assert.ok(equipment[k].some(row=>row[0]===v),id+' '+k+' '+v);
   }
   assert.match(data.color,/^#[0-9a-fA-F]{6}$/);
-  assert.ok(finishOptions.some(([id])=>id===data.base));
+  assert.equal(data.base,'white');
+  assert.equal(data.pattern,'plain');
   assert.ok(data.wear>=0&&data.wear<=1);
 }
 
 test('the catalog, parts and variants have reference entries',()=>{
   assert.equal(Object.keys(byVariant).length,variants.length);
   assert.ok(variants.length>=92);
-  for(const choices of [...Object.values(equipment),finishOptions]) {
+  for(const choices of Object.values(equipment)) {
     assert.equal(new Set(choices.map(row=>row[0])).size, choices.length);
-    for(const row of choices) assert.ok(referenceIDs.includes(row.at(-1)),row.join(' '));
+    for(const row of choices) assert.ok(byVariant[row[2]],row.join(' '));
   }
   for(const model of Object.values(chassis)) {
     assert.ok(machines.some(row=>row.spec.machine===model.model),model.model+' no selectable preset');
     for(const {rows} of Object.values(model.slots)) {
       assert.equal(new Set(rows.map(row=>row[0])).size,rows.length);
       for(const row of rows) {
-        assert.ok(referenceIDs.includes(row[2]),model.model+' source '+row[2]);
-        assert.match(referenceURL(row[2]),/^https:\/\//);
+        assert.equal(row.length,2);
+        assert.ok(row.every(value=>typeof value==='string'&&value.length));
       }
     }
     for(let view=0;view<3;view++){
@@ -43,13 +46,26 @@ test('the catalog, parts and variants have reference entries',()=>{
   }
   const seen=new Set();
   for(const v of variants) {
-    assert.ok(referenceIDs.includes(v.source),v.id);
     assert.ok(categories.includes(v.category),v.id);
-    assert.match(referenceURL(v.source),/^https:\/\//);
-    assert.ok(!referenceURL(v.source).includes('undefined'));
     assert.ok(!seen.has(v.name),v.name);
     seen.add(v.name);
     verifyData(v.spec,v.id);
+  }
+});
+
+test('3D references have a credit, view locator and per-kit comparison',()=>{
+  const urls=new Set();
+  for(const [key,source] of Object.entries(studies)) {
+    assert.match(source.url,/^https:\/\//);
+    assert.ok(!urls.has(source.url),key+' repeats an existing project');
+    assert.ok(source.title&&source.credit&&source.focus,key+' missing study detail');
+    urls.add(source.url);
+  }
+  for(const id of [...Object.keys(infantry),...Object.keys(machineNotes)]) {
+    const {keys,note,caveat}=references(id);
+    assert.ok(keys.length>=3,id+' needs three distinct model studies');
+    for(const key of keys)assert.ok(studies[key],id+' unknown source '+key);
+    assert.ok(note&&caveat,id+' incomplete inspection record');
   }
 });
 
@@ -58,7 +74,28 @@ test('the model configuration is independent of preset data',()=>{
   data.wear=.95;
   data.extras.push('pouches');
   assert.equal(configuration('p1').extras.length,0);
-  assert.equal(configuration('p1').wear,.64);
+  assert.equal(configuration('p1').wear,.3);
+});
+
+test('equipment is distinct and retired paint builds retain their gear',()=>{
+  assert.ok(!categories.includes('Units'));
+  assert.ok(!('pattern' in equipment||'base' in equipment));
+  const kits=new Set();
+  for(const {id,spec} of variants) {
+    if(spec.machine)continue;
+    const key=JSON.stringify(Object.keys(equipment).map(k=>k==='extras'?[...spec.extras].sort():spec[k]));
+    assert.ok(!kits.has(key),id+' repeats an equipment set');
+    kits.add(key);
+    assert.deepEqual(restoreBuild({id,spec}),{id,spec});
+  }
+  const old={...configuration('p2'),color:'#ed4556',pattern:'legion',base:'black',pack:'jet',wear:.43};
+  delete old.backplate;
+  const saved=JSON.stringify([{id:'501',spec:old},{id:'212',spec:old}]);
+  const storage={getItem:k=>k===storageKey?null:saved};
+  assert.deepEqual(savedBuilds(storage),[{id:'p2',spec:{...configuration('p2'),pack:'jet',wear:.43}}]);
+  assert.equal(resolveKit('501p1'),'p1');
+  assert.equal(resolveKit('constructor'),undefined);
+  assert.equal(restoreBuild({id:'p2',spec:{...old,helmet:'invalid'}},true),undefined);
 });
 
 test('the micro-surface field is repeatable and all four mask channels have contrast',()=>{
@@ -88,7 +125,15 @@ function checkMesh(g,id,checkUnit=true) {
   }
 }
 function validateModel(spec,id) {
-  const {model}=createTrooper(spec);
+  const subject=createTrooper(spec);
+  const {model}=subject;
+  if(byVariant[id]) {
+    const {rows}=compareProportions(subject);
+    for(const {within,label,value,target,spread,study} of rows) {
+      assert.ok(studies[study],id+' missing comparison source '+study);
+      assert.ok(within,id+' '+label+' '+value.toFixed(2)+' outside '+target+' ± '+spread);
+    }
+  }
   const batch=batchModel(model);
   const b=new Box3().setFromObject(batch);
   assert.ok(spec.machine?b.min.y>-.046&&b.min.y<.42:Math.abs(b.min.y)<.021,id+' ground '+b.min.y);
@@ -120,7 +165,7 @@ test('a mixed configuration and extreme combinations build cleanly',()=>{
     Object.assign(spec,{
       waist:i===1?'canvas':'split',shoulder:i===2?'poncho':'arc',optic:'binocs',helmet:i===1?'katarn':'arf',
       body:i===0?'scout':'katarn',pack:i===1?'scuba':'jet',weapon:['unarmed','pistols','rotary'][i],
-      extras:equipment.extras.map(([v])=>v),pattern:'digital',color:'#0746ab',base:'black'
+      extras:equipment.extras.map(([v])=>v),backplate:i===0?'disc':'slots'
     });
     validateModel(spec,'combination '+i);
   }

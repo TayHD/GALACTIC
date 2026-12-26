@@ -239,11 +239,11 @@ function kneepad(g,m) {
 export function katarnLegs(root,m) {
   for(const s of sides) {
     const g=group(root,s<0?'Right leg':'Left leg');g.scale.x=s;
-    const x=s===1?143:141,z=s===1?11:-20;
-    const foot=group(g,'Boot',[x,0,z],[0,s===1?.47:.39,0]);
+    const x=s===1?111:106,z=s===1?11:-20;
+    const foot=group(g,'Boot',[x,0,z],[0,s===1?.34:.28,0]);
     foot.scale.set(1.105,1.118,1.073);
     boot(foot,{...m,sole:m.gasket,tread:m.stock});
-    const kx=s===1?114:109,kz=s===1?35:12;
+    const kx=s===1?95:91,kz=s===1?35:12;
     const [shin,l]=span(g,'Greave',[x-1,84,z],[kx,294,kz],[.286,0,1]);
     lowerLeg(shin,m,l);
     const patella=group(g,'Knee',[kx,328,kz],[.05,s===1?.33:.26,.045]);

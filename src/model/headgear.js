@@ -23,7 +23,8 @@ function headAccessory(g,m,key) {
     if(key==='finder') {
       const scope=group(stalk,'Finder optics',[-2,120,0],[0,-Math.PI/2,0]);
       const profile=[[-11,1],[-11,10],[-8,12],[32,12],[33,8],[29,2],[12,1],[5,-7],[-6,-7]];
-      panel(scope,m.stock,profile,12,.73);
+      const housing=m.stock;
+      panel(scope,housing,profile,12,.73);
       for(const s of sides) {
         panel(scope,m.moulding,[[-9,2],[-9,9],[-7,10],[25,10],[10,4],[3,-4],[-4,-4]],1,.52,[0,0,s*6.56]);
       }
@@ -40,14 +41,18 @@ function headAccessory(g,m,key) {
   if(key==='binocs'||key==='scope')macroVisor(g,m,key==='binocs');
 }
 
-export function buildHead(parent,m,{helmet:type,optic,pattern}) {
+export function buildHead(parent,m,{helmet,optic}) {
+  const type=helmet==='katarnPassive'?'katarn':helmet;
   const useP1=['p1','arc1','pilot','driver','gunner','spec','scuba'].includes(type);
   const g=useP1?phaseOne(parent,m,type==='arc1',type==='scuba',['pilot','driver','spec'].includes(type)):group(parent,'Helmet',[0,921,6],[.002,.119,0]);
-  if(type==='katarn') g.scale.set(1.05,1,1);
+  if(type==='katarn') {
+    g.scale.set(.99,1.051,1);
+    g.position.y-=4;
+  }
   g.name='Helmet • '+type;
   if(type==='katarn') commando(g,m);
-  else if(['p2','hybrid','welded','barc','engineer','bacara'].includes(type)) phaseTwo(g,m,type);
-  else if(['air','purge'].includes(type)) airborne(g,m,type==='purge',pattern==='air');
+  else if(['p2','hybrid','welded','barc','engineer','bacara','arcGunner'].includes(type)) phaseTwo(g,m,type);
+  else if(['air','purge'].includes(type)) airborne(g,m,type==='purge',type==='air');
   else if(['scout','arf','arf2'].includes(type)) recon(g,m,type);
   else if(['marine','snow','desert'].includes(type)) environmentHelmet(g,m,type);
   else if(['flight','closed','stealth','pilot','driver','spec','gunner'].includes(type)) flightHelmet(g,m,type);
@@ -61,6 +66,10 @@ export function buildHead(parent,m,{helmet:type,optic,pattern}) {
       cylinder(mask,m.moulding,[s*31,0,5],12.6,6,'x');
     }
   }
-  headAccessory(g,m,optic);
+  if(optic!=='none') {
+    const mount=group(g,'Optional optics');
+    if(optic==='aerial'&&['arcGunner','arf2'].includes(type))mount.scale.x=-1;
+    headAccessory(mount,m,optic);
+  }
   return g;
 }

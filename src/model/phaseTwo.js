@@ -3,6 +3,7 @@
 import {group,loft,box,panel,patch,cylinder,ring,tube,surface,through,sides,coons,mix,clamp} from './geometry.js';
 
 import {barcFace, closedValve, chinSections, fieldChin, engineerVisor, marineCommander} from './fieldHelmets.js';
+import {gunnerMask} from './gunnerMask.js';
 
 function dome(g,m,hybrid,smooth) {
   const shell=group(g,'Phase II dome');
@@ -244,7 +245,11 @@ function respirator(h,m,field,type) {
 
 export function phaseTwo(g,m,type) {
   const field=type==='barc'||type==='engineer';
-  dome(g,m,type==='hybrid',type==='engineer'||type==='bacara');
+  dome(g,m,type==='hybrid',['engineer','bacara','arcGunner'].includes(type));
+  if(type==='arcGunner') {
+    gunnerMask(g,m);
+    return;
+  }
   if(type==='bacara') {
     marineCommander(g,m);
     return;

@@ -3,6 +3,7 @@ import {makeMaterials} from '../model/materials.js';
 import {shoulder,upperArm,forearm,finger} from '../model/arms.js';
 import {greave,thigh,knee,boot} from '../model/legs.js';
 import {torso} from '../model/torso.js';
+import {scoutBell,scoutSleeve,scoutGlove,scoutBoot,scoutGreave,scoutKnee,scoutThigh} from '../model/scoutArmor.js';
 import {buildHead} from '../model/headgear.js';
 import {joint} from '../machines/b1Limbs.js';
 import {bar,linkage} from '../machines/hardware.js';
@@ -27,25 +28,25 @@ function hand(g,m,p,s,yaw) {
   return glove;
 }
 
-function seatedLeg(g,m,s,profile) {
+function seatedLeg(g,m,s,profile,scout) {
   const side=group(g,s<0?'Right leg':'Left leg');
   side.scale.x=s;
   // Convert offsets from the seat mounting point into sculpt coordinates.
   const [kx,ky,kz]=profile.knee;
   const [x,y,z]=profile.foot;
   const foot=group(side,'Boot',[x,540+y,z],[profile.rake??0,profile.toe??.115,0]);
-  boot(foot,m);
+  (scout?scoutBoot:boot)(foot,m);
   const cap=[kx,540+ky,kz];
   const start=V(0,86,0).applyQuaternion(foot.quaternion).add(foot.position);
   const end=V(...cap).lerp(start,.102);
   const [shin,sl]=linkage(side,'Greave',start.toArray(),end.toArray(),[.262,0,1]);
-  greave(shin,m,sl);
+  (scout?scoutGreave:greave)(shin,m,sl);
   const pad=group(side,'Knee',cap,[-.393,.22,0]);
-  knee(pad,m);
+  (scout?scoutKnee:knee)(pad,m);
   const hip=V(78,545,7);
   const seat=V(...cap).lerp(hip,.132);
   const [top,ul]=linkage(side,'Thigh',seat.toArray(),hip.toArray(),[.12,.92,.348]);
-  thigh(top,m,ul);
+  (scout?scoutThigh:thigh)(top,m,ul);
 }
 
 // Returns mount points in the local frame of the caller's vehicle. This
@@ -56,10 +57,11 @@ export function cloneCrew(g,c,profile) {
   root.scale.setScalar(scale);
   const body=group(root,'Forward lean',[0,0,0],[lean,0,0]);
   const man=group(body,'Clone',[0,-540,0]);
-  const cfg={...c,pattern:'plain',body:'standard',helmet,optic:'none'};
+  const scout=helmet==='scout';
+  const cfg={...c,pattern:'plain',body:scout?'scout':'standard',helmet,optic:'none',seated:seat,pack:'none'};
   const m=makeMaterials(cfg);
   for(const mat of Object.values(m)) mat.name='Crew '+mat.name;
-  const torsoGroup=torso(man,m,!seat);
+  const torsoGroup=torso(man,m,!seat,cfg);
   torsoGroup.rotation.y=0;
   const helmetGroup=buildHead(man,m,cfg);
   helmetGroup.rotation.set(-lean+.081,profile.look??.034,0);
@@ -79,19 +81,20 @@ export function cloneCrew(g,c,profile) {
     const gl=group(man,s<0?'Right arm':'Left arm');
     const target=V(grip[0]*s,grip[1],grip[2]);
     grips[s]=target.clone().multiplyScalar(scale).applyQuaternion(root.quaternion).add(root.position).toArray();
-    hand(root,m,target.toArray(),s,gauntlet*s);
+    hand(root,scout?{...m,armor:m.glove,inlay:m.gasket}:m,target.toArray(),s,gauntlet*s);
     const wrist=target.add(V(-3*s,2,-32)).applyAxisAngle(V(1,0,0),-lean).add(V(0,540,0)).toArray();
     const shoulderCenter=[119*s,867,0];
     const elbow=joint(shoulderCenter,wrist,161,157,[s*.62,-1,-.24]);
     const socket=group(gl,'Pauldron',shoulderCenter,[.045,0,0]);
     const shell=group(socket,'Shoulder bell',[-s*119,-867,0]);
     shell.scale.x=s;
-    shoulder(shell,m);
+    (scout?scoutBell:shoulder)(shell,m);
     const [upper,L]=linkage(gl,'Upper arm',elbow,shoulderCenter,[0,0,1]);
-    upperArm(upper,m,L);
+    (scout?scoutSleeve:upperArm)(upper,m,L,s);
     ellipsoid(gl,m.gasket,elbow,[35,35,35]);
-    forearm(elbow,wrist,gl,m,s<0);
-    if(seat)seatedLeg(group(root,'Leg mount',[0,-540,0]),m,s,profile);
+    if(scout)scoutGlove(gl,m,wrist,elbow,s);
+    else forearm(elbow,wrist,gl,m,s<0);
+    if(seat)seatedLeg(group(root,'Leg mount',[0,-540,0]),m,s,profile,scout);
   }
   return {root,helmet:helmetGroup,grips};
 }

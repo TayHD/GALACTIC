@@ -3,6 +3,10 @@ import {group,loft,box,panel,patch,cylinder,ring,tube,surface,sides,tau,insetScr
 // Structured overlays fitted to the same underlying skeleton.
 function cuirass(core,m,type) {
   const vest=group(core,'Reinforced cuirass');
+  if(type==='arc') {
+    loft(vest,m.edging,[[684,95,95],[688,101,99],[742,113,108],[781,116,113],[817,113,111]],
+      ([x,y,z],{c,j})=>[x,y-10*c*c*clamp(1-j/2),z+clamp(c)*5],64);
+  }
   for(const s of sides) {
     const side=group(vest,'Chest flange'); side.scale.x=s;
     const plate=type==='gunner'?m.inlay:m.edging;
@@ -19,7 +23,7 @@ function cuirass(core,m,type) {
 }
 
 function paddedLeg(g,m,type) {
-  const fabric=type==='scout'?m.duck:type==='scuba'||type==='desert'?m.fabric:type==='flight'?m.graphite:m.insulated;
+  const fabric=type==='scuba'||type==='desert'?m.fabric:type==='flight'?m.graphite:m.insulated;
   const thigh=g.getObjectByName('Thigh');
   for(const o of thigh.children) o.visible=false;
   const rows=[];
@@ -32,7 +36,7 @@ function paddedLeg(g,m,type) {
     const rib=cold?1.76*Math.cos(24*a+.11*Math.sin(j*.39)):0;
     return [x+rib*s,y+5*Math.sin(j*1.58+c*3+s),z+rib*c];
   },cold?100:40);
-  if(type==='scout'||type==='desert') {
+  if(type==='desert') {
     box(thigh,fabric,[48,114,14],[30,78,75],6);
     box(thigh,m.canvas,[61,141,14],[13,26,75],3);
   }
@@ -126,37 +130,21 @@ function insulatedChest(core,m,type) {
 
 export function suit(root,core,m,config) {
   const type=config.body;
-  const pack=core.getObjectByName('Life support unit');
-  if(type==='standard'&&config.pack==='none') {
-    // Circular indicators above the twin heat sinks on the Phase I back.
-    for(const obj of [...pack.children]) if(obj.name==='Ventilator'||(obj.isMesh&&obj.position.z>=25)) obj.visible=false;
-    for(let j=0;j<4;j++) {
-      cylinder(pack,m.graphite,[-35+j*23,16,25],8.5,4,'z');
-      ring(pack,m.edging,[-35+j*23,16,27],8.5,1,'z');
-    }
-    for(let i=0;i<2;i++) {
-      box(pack,m.gasket,[-30,-7-11*i,26],[31,7,4],1);
-      for(let j=0;j<4;j++) box(pack,m.inlay,[-40+j*7,-7-11*i,28],[2,7,2],.4);
-      box(pack,m.graphite,[35,-7-12*i,26],[17,7,4],1);
-    }
-    box(pack,m.shell,[12,-13,27],[15,21,4],1.5);
-  }
   if(['arc','gunner'].includes(type)) cuirass(core,m,type);
   for(const s of sides) {
     const leg=root.getObjectByName(s===1?'Left leg':'Right leg');
     const arm=root.getObjectByName(s===1?'Left arm':'Right arm');
-    const shoulder=arm.getObjectByName('Pauldron');
-    if(['scout','flight','cold','marine','desert','scuba'].includes(type)) {
+    if(['flight','cold','marine','desert','scuba'].includes(type)) {
       paddedLeg(leg,m,type);
       if(type==='scuba') diver(leg,arm,m);
-      if(type!=='marine') coldSleeve(arm,m,type==='cold'?m.insulated:type==='scout'?m.duck:m.fabric,type==='cold');
+      if(type!=='marine') coldSleeve(arm,m,type==='cold'?m.insulated:m.fabric,type==='cold');
     }
-    if(['arc','phase2'].includes(type)) {
+    if(type==='arc') {
       const upper=leg.getObjectByName('Thigh');
       box(upper,m.edging,[59,115,8],[13,38,27],3);
       box(upper,m.inlay,[66,115,8],[3,27,18],1.4);
     }
   }
-  if(['cold','scout','desert','marine'].includes(type)) insulatedChest(core,m,type);
+  if(['cold','desert','marine'].includes(type)) insulatedChest(core,m,type);
   if(config.helmet==='scuba') diveHoses(root,m,config.pack==='scuba');
 }

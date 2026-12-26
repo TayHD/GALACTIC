@@ -3,10 +3,11 @@ import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,span,sid
 // The saddle and raised band share one ellipsoidal coordinate system.
 // This keeps the buckle flush on the shoulder as it curves outwards.
 export function katarnBell(root,m) {
-  const g=group(root,'Katarn shoulder',[160,851,0],[0,0,-.496]);
+  const g=group(root,'Katarn shoulder',[152,854,0],[0,0,-.775]);
+  g.scale.set(.99,.73,.93);
   const shell=(a,b,lift=0)=>[
     (79+lift)*Math.sin(a)*Math.cos(b),
-    (62+lift)*Math.cos(a)*Math.cos(b)-12*Math.sin(b)**2,
+    (62+lift)*Math.cos(a)*Math.cos(b)-12*Math.sin(b)**2+4*Math.sin(a)**2,
     (73+lift)*Math.sin(b)
   ];
   const apex=1.572;
@@ -57,7 +58,7 @@ export function katarnBicep(g,m,length,s) {
       10+7*c-19*bell(x-.91,.211)-23*bell(x+.91,.19)-6*c*c +
       13*bell(c,.149)*x*x) : Math.max(0,u-.58)*(-19*c+16*x);
   };
-  const rows=[[12,45,46],[14,48,49],[21,48.4,49.4],[53,51,52],[83,52,53],[116,51,52],[121,48,50]];
+  const rows=[[35,45,46],[37,48,49],[42,48.4,49.4],[53,51,52],[83,52,53],[116,51,52],[121,48,50]];
   loft(sleeve,m.armor,rows,([x,y,z],{a,v,s,c})=>{
     const e=clamp((y-76)/35)*clamp(c);
     return [x,y+cut(a,v),z+e*1.8];

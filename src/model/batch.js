@@ -33,7 +33,7 @@ export function batchModel(root,byPart=false) {
     const transform=new T.Matrix4();
     const regions={'Body armor':2,'Pauldron':3,'Upper arm':4,'Forearm':5,'Dorsal glove plate':6,
       'Thigh':7,'Knee':8,'Greave':9,'Boot':10,'Equipment belt':11,'Hip protection':12,
-      'Reinforced cuirass':2,'Katarn shoulder':3};
+      'Reinforced cuirass':2,'Katarn shoulder':3,'Katarn backpack':13};
     let vo=0,io=0;
     const ranges=[];
     for(const obj of objects) {

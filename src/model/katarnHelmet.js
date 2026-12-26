@@ -199,7 +199,7 @@ export function commando(g,m) {
     const h=group(g,s<0?'Right cheek':'Left cheek');h.scale.x=s;
     mask(h,m);
     jaw(h,m);
-    ears(h,m,s<0);
+    ears(h,m,s<0&&m.katarnLens.userData.katarn);
   }
   const v=group(g,'Katarn vocoder',[0,15.6,109],[.54,0,0]);
   box(v,m.recess,[0,0,0],[21.6,11.5,10.7],1.98);

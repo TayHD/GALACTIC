@@ -1,5 +1,5 @@
-// Costume references separate sewn radial panels from the rigid segmented
-// plates. The opposite shoulders of the same design can differ in width.
+// Sewn radial panels and rigid segmented plates have different profiles.
+// The opposite shoulders of the same design can differ in width.
 import {group,box,panel,patch,cylinder,tube,surface,sides,tau,through,mix,clamp} from './geometry.js';
 
 function pad(g,m,point,material,width=.04,height=3.4) {
@@ -38,7 +38,7 @@ function fan(g,m,alpha) {
   const shape=(a,t,h)=>{
     const s=Math.sin(a),c=Math.cos(a),side=s*s,w=clamp((s+.28)/.96);
     const tip=clamp((s-.56)/.32);
-    const reach=134+w*(alpha?57:62);
+    const reach=alpha?104+w*97:134+w*62;
     const x=s*mix(53,reach,t)+s*tip*t*c*c*33;
     const z=c*mix(52,117+w*22,Math.pow(t,.78))+h*.59*c;
     const y=920+17*side+25*side*Math.sin(t*Math.PI)+
@@ -51,7 +51,13 @@ function fan(g,m,alpha) {
     pad(g,m,(u,v,h)=>shape(mix(a,b,u),v,h),color?m.stripe:m.graphite,alpha?.045:.03,2.09);
   }
   for(const v of [0,1]) tube(g,m.lining,Array.from({length:77},(_,i)=>shape(i*tau/76,v,.12)),2.71);
-  if(alpha) cylinder(g,m.alloy,shape(-1.1,.82,3),3.6,2);
+  if(alpha) {
+    const bracket=group(g,'Shoulder case',[-132,893,48],[.16,-.26,.77]);
+    box(bracket,m.lining,[0,0,0],[106,48,41],4.2);
+    box(bracket,m.graphite,[0,0,21],[87,31,6],2.3);
+    box(bracket,m.gun,[0,0,24],[72,4,3],.48);
+    for(const s of sides) cylinder(bracket,m.alloy,[s*38,-8,25],2.2,3,'z');
+  }
 }
 
 // Hinged wing with independently deflected fore and aft flaps. The

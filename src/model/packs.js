@@ -1,3 +1,4 @@
+import {scoutRadio} from './scoutArmor.js';
 import {group,box,loft,panel,patch,cylinder,ring,tube,surface,through,sides,tau,insetScrew,mix,clamp,signedPow} from './geometry.js';
 import {katarnPack} from './commandoKit.js';
 
@@ -141,17 +142,56 @@ function marinePack(p,m) {
     insetScrew(bag,m,[0,8,23],'z',2.11);
   }
 }
+function twinArc(p,m) {
+  p.position.y=765;
+  p.scale.y=.907;
+  const frame=group(p,'ARC twin pod frame',[0,13,0]);
+  box(frame,m.gasket,[0,0,-5],[193,192,75],6);
+  box(frame,m.inlay,[0,0,37],[161,178,18],3.1);
+  box(frame,m.gun,[0,9,47],[116,157,13],4);
+  box(frame,m.edging,[0,32,67],[64,255,42],4);
+  box(frame,m.shell,[0,22,87],[34,231,8],2);
+  cylinder(frame,m.shell,[0,157,65],29,68);
+  loft(frame,m.shell,[[186,29],[204,25],[235,8],[239,3]],([x,y,z])=>[x,y,z+65],38);
+  cylinder(frame,m.gun,[0,185,65],30,7);
+  for(const s of sides) {
+    const pod=group(frame,'ARC outrigger',[114*s,0,38]);
+    box(pod,m.edging,[0,0,0],[56,177,58],6);
+    cylinder(pod,m.graphite,[0,92,0],24,31);
+    loft(pod,m.shell,[[107,22],[114,22],[131,11],[135,5]],null,32);
+    for(let j=-1;j<=1;j++) {
+      box(pod,m.inlay,[0,39*j,29],[48,33,7],1.4,[0,0,-s*.5]);
+      box(pod,m.shell,[0,39*j,32],[43,29,4],.83,[0,0,-s*.5]);
+    }
+    box(pod,m.graphite,[-s*33,4,-14],[23,132,18],1.28);
+  }
+}
 function arcPack(p,m,early) {
+  // The aerial and tank rise to the underside of the shoulder wings.
+  p.position.y=803;
+  p.scale.set(1.07,1.17,1);
   const cap=early?m.shell:m.gun;
   const main=early?m.stripe:m.gasket;
+  // Rails bridge the gap between the flat pack and curved shoulder blades.
+  for(const s of sides) {
+    box(p,m.moulding,[42*s,4,-24],[22,117,54],3.6);
+    box(p,m.lining,[42*s,4,-14],[27,131,11],1.8);
+    for(const y of [-46,54])box(p,m.edging,[42*s,y,-21],[30,15,38],1.92);
+    box(p,m.inlay,[49*s,-12,-27],[22,20,39],1.72);
+  }
   box(p,m.lining,[-7,0,9],[132,174,48],5);
   box(p,main,[-39,0,39],[86,167,33],4);
   box(p,m.stock,[-38,0,56],[72,150,4],1.42);
   cylinder(p,m.gun,[-49,42,60],21,12,'z');
   ring(p,m.bolt,[-49,42,66],17.3,2.04,'z');
   cylinder(p,m.canvas,[-49,42,66],15,3,'z');
-  if(!early)for(const y of [34,53])box(p,m.canvas,[-16,y,61],[19,14,7],1.8);
-  box(p,m.canvas,[-40,-32,61],[56,65,9],2.2);
+  for(const y of [34,56])box(p,early?m.moulding:m.canvas,[-16,y,61],[17,18,7],1.8);
+  box(p,early?m.graphite:m.canvas,[-40,-32,61],[56,65,9],2.2);
+  if(early) {
+    for(const y of [-44,-58])box(p,m.moulding,[-49,y,66],[33,11,5],1.03);
+    box(p,m.moulding,[-23,-42,66],[11,41,5],1.03);
+    cylinder(p,m.alloy,[-34,-17,66],5.6,4,'z');
+  }
   if(!early)for(const s of sides)for(const k of sides) box(p,m.glove,[-39+s*14,-31+k*14,66],[24,24,6],2);
   const tubeBox=group(p,'Pressure cylinder',[28,1,47]);
   cylinder(tubeBox,m.stock,[0,0,0],15,142);
@@ -241,15 +281,20 @@ function diveRig(p,m) {
 
 export function fieldPack(root,m,type,config) {
   const p=group(root,'Backpack • '+type,[0,792,-121],[0,Math.PI,0]);
-  if(['katarn','tech','demo'].includes(type)) {
-    p.position.set(0,802,-116);
-    katarnPack(p,m,type,({commando:'38',tech:'40',demo:'62',sniper:'07'})[config.pattern]);
+  if(type==='radio') {
+    p.position.set(0,826,config.body==='scout'?-101:-127);
+    scoutRadio(p,m);
+  } else if(['katarn','tech','demo'].includes(type)) {
+    p.position.set(0,846,-116);
+    p.scale.set(1.061,1.185,1);
+    katarnPack(p,m,type);
   } else if(type==='jet') jet(p,m);
   else if(type==='scuba') diveRig(p,m);
   else if(type==='marine')marinePack(p,m);
   else if(type==='snow')survival(p,m,false);
   else if(type==='sand')desertPack(p,m);
   else if(type==='marshal')attenuator(p,m);
+  else if(type==='twinArc') twinArc(p,m);
   else if(type==='arc'||type==='earlyArc') arcPack(p,m,type==='earlyArc');
   else supply(p,m,type);
   return p;

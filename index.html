@@ -15,6 +15,7 @@
     <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
     <symbol id="source" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14m9 0v6H4V5h6"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
     <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5Z"/></symbol>
     <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 1 1 1h14q1 0 1-1v-4"/></symbol>
@@ -61,10 +62,6 @@
       <section id="identity" aria-label="Unit configuration">
         <div class="eyebrow"><span class="line"></span><span id="series">Phase I</span></div>
         <h1>Clone<br>Trooper</h1>
-        <div class="palette" id="ranks">
-          <div class="legend"><span id="swatch-label">Rank</span><span class="slash">/</span><span id="rank-name">Trooper</span></div>
-          <div id="swatches" role="group" aria-label="Rank markings"></div>
-        </div>
         <div class="palette equipment-picker" id="cycler" hidden>
           <div class="legend"><span id="cycle-label"></span></div>
           <div class="selection">
@@ -74,45 +71,47 @@
           </div>
         </div>
         <div class="edit-actions">
-          <button id="browse" aria-controls="drawer"><svg><use href="#grid"/></svg>Variants<span id="count"></span></button>
+          <button id="browse" aria-controls="drawer"><svg><use href="#grid"/></svg>Loadouts<span id="count"></span></button>
           <button id="edit" aria-controls="drawer"><svg><use href="#sliders"/></svg>Customize</button>
         </div>
       </section>
 
       <aside id="drawer" aria-label="Ground force builder" hidden>
         <div class="draw-head">
-          <button id="tab-browse"><svg><use href="#grid"/></svg>Variants</button>
-          <button id="tab-edit"><svg><use href="#sliders"/></svg>Customize</button>
+          <button id="tab-browse"><svg><use href="#grid"/></svg>Loadouts</button>
+          <button id="tab-edit"><svg><use href="#sliders"/></svg>Gear</button>
+          <button id="tab-refs"><svg><use href="#book"/></svg>Sources</button>
           <button id="close" aria-label="Close builder"><svg><use href="#cross"/></svg></button>
         </div>
         <section id="library">
           <div class="search-line">
-            <label><svg><use href="#search"/></svg><input type="search" id="search-input" placeholder="Find a unit…" aria-label="Search variants"></label>
-            <select id="category" aria-label="Variant group"></select>
+            <label><svg><use href="#search"/></svg><input type="search" id="search-input" placeholder="Find a unit…" aria-label="Search loadouts"></label>
+            <select id="category" aria-label="Equipment group"></select>
           </div>
           <div id="list" class="scroller" role="group" aria-label="Ground force presets"></div>
         </section>
         <section id="custom" hidden class="scroller">
           <div id="finish">
             <label class="wear-row" for="wear">Surface wear <output for="wear" id="wear-value"></output></label>
-            <input id="wear" type="range" min="0" max="100" step="1" value="64">
+            <input id="wear" type="range" min="0" max="100" step="1" value="30">
             <div class="range-key"><span>Factory</span><span>Battle-worn</span></div>
           </div>
           <div id="machine-gear" hidden></div>
           <div id="clone-gear">
             <h2>Loadout</h2><div id="build"></div>
             <h2>Accessories</h2><div id="extras"></div>
-            <h2>Finish</h2>
-            <div id="paint"></div>
-            <div id="paint-color">
-              <label for="tint">Marking color</label>
-              <div id="samples"></div>
-              <input id="tint" type="color" aria-label="Custom marking color">
-            </div>
           </div>
         </section>
+        <section id="study-panel" hidden aria-label="Reference library">
+          <div class="study-nav">
+            <button id="previous-kit" aria-label="Previous loadout"><svg><use href="#down"/></svg></button>
+            <span id="kit-position"></span>
+            <button id="next-kit" aria-label="Next loadout"><svg><use href="#down"/></svg></button>
+          </div>
+          <div id="studies" class="scroller" tabindex="0"></div>
+        </section>
         <div class="draw-foot">
-          <div><strong id="selected"></strong><a id="reference" rel="noopener noreferrer" target="_blank">View reference <svg><use href="#source"/></svg></a></div>
+          <div><strong id="selected"></strong><button id="reference" aria-controls="study-panel"></button></div>
           <button id="undo" aria-label="Restore preset" title="Restore preset"><svg><use href="#reset"/></svg></button>
           <button id="save"><svg><use href="#bookmark"/></svg><span>Save</span></button>
         </div>

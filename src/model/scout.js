@@ -1,4 +1,4 @@
-// ARF I, ARF II and 41st Elite scout have related sun peaks but
+// ARF I, ARF II and the swamp scout have related sun peaks but
 // different skulls, snout lengths, face apertures and side protection.
 import {group,box,surface,loft,cylinder,ring,tube,through,patch,panel,sides,tau,mix,clamp,ellipsoid,insetScrew,coons,signedPow} from './geometry.js';
 
@@ -123,8 +123,8 @@ function arfMuzzle(h,m,start,wet) {
       [[19,53,106],[43,54,90],[60,54,71],[70,51,58],[69,47.5,40]],
       [[17,67,106],[34,67,87],[52,66,69],[62,67,51],[65,69,38]]
     ];
-    patch(h,m.canvas,cloth,.83,6);
-    for(const row of [cloth[0],cloth.at(-1)])tube(h,m.canvas,row,1.4);
+    patch(h,m.canvas,cloth,.83,7);
+    for(const edge of [cloth[0],cloth.at(-1)])tube(h,m.canvas,edge,1.4);
     for (const [x,y,z] of [[22,61,103],[48,61,77],[28,-11,98]]) {
       const pivot=group(h,'Stud',[x,y,z],[0,.41,0]);
       cylinder(pivot,m.alloy,[0,0,-1],2.31,6,'z');
@@ -174,12 +174,13 @@ function scoutMuzzle(h,m,start) {
 
 export function recon(g,m,type) {
   const k=type==='scout',wet=type==='arf2';
+  if(k)g.scale.set(.95,.93,.985);
   g.position.y+=wet?14:k?9:2;
   loft(g,m.gasket,[[4,45,53],[7,51,58],[19,59,62],[58,59,66],[112,61,70]],null,68);
   if(k) {
     loft(g,m.armor,[[16,51,57],[19,56,66],[26,66,70],[38,76,80],[49,76,83],
       [61,72.5,80],[69,71,77],[95,68,79],[118,68,81],[124,68,79],[128,63,75],
-      [131,61,73],[153,56,64],[166,51,58],[169,49,57],[170,48,55]],([x,y,z],{j,c})=>[
+      [131,61,73],[153,56,64],[158,53,61],[161,47,56],[163,40,49],[164,24,30],[164.4,4,5]],([x,y,z],{j,c})=>[
         x,y,z-4-10*clamp(c)*clamp(1-j/12)],84);
     box(g,m.gasket,[0,46,108],[26,41,9],7);
     for(let i=-2;i<=2;i++) {
@@ -202,7 +203,21 @@ export function recon(g,m,type) {
     panel(scoop,m.armor,[[-30,137],[-18,154],[0,165],[18,154],[30,137]],53,1.3,[0,0,-13]);
     panel(scoop,m.gasket,[[-26,138],[-16,151],[0,160],[16,151],[26,138]],2,.6,[0,0,14.8]);
     for(let i=0;i<4;i++) box(scoop,m.gun,[0,140+5*i,16],[43-9*i,1.86,4],.55);
-    panel(scoop,m.edging,[[-19,132],[19,132],[0,105]],3,.72,[0,0,4.3]);
+    panel(scoop,m.edging,[[-19,132],[19,132],[0,105]],3,.72,[0,0,8.7]);
+    // The peak continues into the air scoop in a ridge down the top.
+    for(const sign of sides) {
+      const ridge=group(g,'ARF crown ridge');
+      ridge.scale.x=sign;
+      patch(ridge,m.armor,[
+        [[0,165,-88],[12,158,-88],[23,147,-88],[30,137,-88]],
+        [[0,171,-66],[13,165,-66],[22,153,-66],[30,138,-66]],
+        [[0,186,-35],[14,182,-35],[23,174,-35],[34,159,-35]],
+        [[0,195,0],[15,190,0],[26,185,0],[39,174,0]],
+        [[0,186,37],[13,182,37],[24,172,37],[37,154,37]],
+        [[0,162,61],[11,159,61],[22,150,61],[31,138,61]],
+        [[0,142,71],[10,142,71],[21,141,71],[31,140,71]]
+      ],.86,7);
+    }
     const snout=group(g,'ARF respirator',[0,0,103]);
     panel(snout,m.gun,[[-14,13],[-13,43],[0,46],[13,43],[14,13]],5,.69);
     box(snout,m.graphite,[0,35,4],[1.61,21,2],.53);

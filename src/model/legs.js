@@ -1,3 +1,4 @@
+import {scoutBoot,scoutGreave,scoutKnee,scoutThigh} from './scoutArmor.js';
 import { group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,span,sides,bell,clamp,signedPow,mix,insetScrew } from './geometry.js';
 
 export function boot(g,m) {
@@ -51,22 +52,24 @@ export function greave(g,m,l) {
   const cut=([x,y,z],{s,c,j})=>{
     const tail=clamp(1-j/4);
     const ridge=bell(x,6.4)*clamp(c)*clamp((j-1)*.5)*clamp((13-j)*.6);
-    return [x,y+tail*(c*6-4*s*s)+clamp((j-9)/3)*(5*c+4*c*c),z+ridge*7.8];
+    const back=clamp(-c);
+    const relief=back**4*clamp((j-6)/3);
+    return [x,y+tail*(c*6-4*s*s)+clamp((j-9)/3)*(9*c-17*back**2),z+ridge*7.8+relief*4.6];
   };
   const sections=[
-    [-1,29,34],[.2,31,36],[3,31.25,36.3],[17,30,35.5],[36,29.8,35.45],
-    [74,30.4,37.5,0,-1],[107,34,42,0,-3],[142,40.6,46.5,0,-5],
-    [171,45.9,51,0,-7],[196,47.3,52,0,-6],[l-12,45,49,0,-4],[l,44,47,0,-2],
-    [l+1.3,43,46,0,-2],[l+.7,40.5,43.5,0,-2]
+    [-1,29,34],[.2,31,36],[3,31.25,36.3],[17,29.8,35.5],[36,28.8,35.45],
+    [74,30.4,37.5,0,-1],[107,34,42,0,-3],[142,39.6,46.5,0,-5],
+    [l*.724,42,49,0,-7],[l*.798,42.7,49,0,-6],[l-27,41,46,0,-4],[l,40,44,0,-2],
+    [l+1.3,39,43,0,-2],[l+.7,37,41,0,-2]
   ];
   loft(g,m.armor,sections,cut,68);
-  const line=sections.slice(1,12).map(([y,r,d,a,z=0],j)=>[0,y,z-d-.1]);
-  tube(g,m.inlay,line,.86);
-  // Thin hinged closure in the rear of each greave.
-  for(const j of [4,8,10]) {
-    const [y,r,d,,z=0]=sections[j];
-    box(g,m.edging,[0,y,z-d-.35],[13,5,3],.65);
-  }
+  loft(g,m.fabric,[[l-59,32,39],[l-22,36,40],[l+17,34,38]],null,40);
+  // The calf has an arched return above the ankle, without a vertical clasp.
+  surface(g,m.edging,40,3,(u,v)=>{
+    const a=(u-.5)*1.58,c=Math.cos(a),s=Math.sin(a);
+    const y=73+30*Math.sqrt(Math.max(0,1-(2*u-1)**2))+v*3;
+    return [(30.5+(y-74)*.104)*s,y,-(37.7+(y-74)*.14)*c-1-(y-74)*.063-v*1.42];
+  });
 }
 
 export function knee(g,m) {
@@ -76,6 +79,11 @@ export function knee(g,m) {
     loft(g,m.gasket,[[y-3,39,42],[y,42,44],[y+5,42,44],[y+8,39,42]],null,40);
   }
   loft(g,m.edging,[[-12,40,44],[-10,43,47],[10,43,47],[12,40,44]],null,48);
+  for(const y of [-10,10]) loft(g,m.armor,[[y-2,43,47],[y-1,44,48],[y+1,44,48],[y+2,43,47]],null,48);
+  for(const x of [-43,43]) {
+    box(g,m.armor,[x,0,-1],[6,25,15],1.25);
+    for(const y of [-3.2,3.2])box(g,m.inlay,[x*1.07,y,-2],[1.4,2.1,10],.41);
+  }
   for(const s of sides) {
     const side=group(g,'Knee shell');
     side.scale.x=s;
@@ -106,31 +114,58 @@ export function thigh(g,m,l) {
     [77,57.9,61.5],[118,62.5,67],[143,64.5,70],[163,64,71],
     [l-11,62.5,68.5],[l-1,62,67.7],[l+1,61,66.7],[l+.75,58,63]
   ];
-  loft(g,m.armor,sections,([x,y,z],{j,c,s})=>{
+  const cut=([x,y,z],{j,c,s})=>{
     const outer=clamp((s+.87)/1.13);
     const cutTop=clamp((j-5)/4);
     const bottom=clamp(1-j/3);
     const crease=bell(s-.255,.095)*clamp(c)*5.5;
-    return [x+cutTop*2,y+cutTop*(-44+87*outer-22*Math.max(0,s-.22)+12*c)-bottom*(13*s+9*bell(c-.55,.39)),z+crease];
-  },72);
-  tube(g,m.inlay,sections.slice(1,10).map(([y,r,d],i)=>[5*clamp((i-4)/4),y,-d-.3]),.8);
+    const relief=bottom*clamp(-c)**2;
+    const rise=clamp(-c)**2*clamp((y-36)/100);
+    const arc=51+67*Math.sqrt(clamp(1-(Math.acos(clamp(-c,-1,1))/.96)**2));
+    const bevel=clamp((arc-y)/7)*clamp((-c-.57)*9);
+    return [x+cutTop*2,y+cutTop*(-44+87*outer-22*Math.max(0,s-.22)+12*c)+21*rise
+      -bottom*(13*s+9*bell(c-.55,.39))+19*relief,z+crease+5*relief+4.6*bevel];
+  };
+  // Subdivide the shell behind the knee so the relief is geometric from
+  // the side too. Retain the original row indices at the sculpted ends.
+  const rows=sections.map((row,i)=>[...row,i]);
+  for(let j=4;j>=3;j--) {
+    const strip=Array.from({length:9},(_,k)=>rows[j].map((x,i)=>mix(x,rows[j+1][i],(k+1)/10)));
+    rows.splice(j+1,0,...strip);
+  }
+  loft(g,m.armor,rows.map(row=>row.slice(0,3)),(p,d)=>cut(p,{...d,j:rows[d.j][3]}),84);
+  // High arched relief on the hamstring, with a narrow bevel at the lip.
+  const returnEdge=(u,v)=>{
+    const a=(u-.5)*1.92, c=-Math.cos(a),s=Math.sin(a);
+    const y=51+67*Math.sqrt(Math.max(0,1-(2*u-1)**2));
+    const j=y<77?0:1;
+    const a0=sections[j+3],a1=sections[j+4];
+    const t=(y-a0[0])/(a1[0]-a0[0]);
+    const r=k=>mix(a0[k],a1[k],t);
+    const [x,h,z]=cut([r(1)*s,y,r(2)*c],{j:4,c,s});
+    return [x+s*(v*2+.36),h+4.7*v,z+c*(v*2+.36)];
+  };
+  surface(g,m.edging,60,3,returnEdge);
+  tube(g,m.inlay,Array.from({length:61},(_,i)=>returnEdge(i/60,0)),.7);
+  loft(g,m.fabric,[[-14,35,38],[27,40,42],[50,43,45]],null,36);
   // Flexible connection to the hip, visible above the angled cut.
   loft(g,m.fabric,[[125,58,62],[182,59,65],[218,53,57],[245,41,45]],null,48);
 }
 
-export function legs(root,m) {
+export function legs(root,m,body) {
+  const scout=body==='scout';
   for(const s of sides) {
     const leg=group(root,s<0?'Right leg':'Left leg');
     leg.scale.x=s;
-    const x=s===1?145:136,z=s===1?13:-19;
-    const foot=group(leg,'Boot',[x,0,z],[0,s===1?.47:.39,0]);
-    boot(foot,m);
-    const kx=s===1?113:108,kz=s===1?32:12;
+    const x=s===1?106:101,z=s===1?13:-19;
+    const foot=group(leg,'Boot',[x,0,z],[0,s===1?.35:.31,0]);
+    (scout?scoutBoot:boot)(foot,m);
+    const kx=s===1?88:84,kz=s===1?32:12;
     const [shin,sl]=span(leg,'Greave',[x-1,86,z],[kx,305,kz],[.274,0,1]);
-    greave(shin,m,sl);
-    const kneecap=group(leg,'Knee',[kx,329,kz],[.04,s===1?.37:.34,0]);
-    knee(kneecap,m);
+    (scout?scoutGreave:greave)(shin,m,sl);
+    const kneecap=group(leg,'Knee',[kx,329,kz],[.04,s===1?.29:.26,0]);
+    (scout?scoutKnee:knee)(kneecap,m);
     const [upper,ul]=span(leg,'Thigh',[kx-1,353,kz-3],[76,546,s*4],[.25,0,1]);
-    thigh(upper,m,ul);
+    (scout?scoutThigh:thigh)(upper,m,ul);
   }
 }
