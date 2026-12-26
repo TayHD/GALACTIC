@@ -2,6 +2,7 @@ import {chassis,byArmy,machineLabel,machineDescription,cleanMachine} from './mac
 import {savedBuilds,storageKey,resolveKit} from './builds.js';
 import {variants,byVariant,configuration,equipment,categories} from './catalog.js';
 import {references,partStudy} from './sources.js';
+import {handheld} from '../references/handheld.js';
 import {showReferences} from './library.js';
 import {badge} from './insignia.js';
 
@@ -11,7 +12,7 @@ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;');
 const slotNames={backplate:'Backplate',helmet:'Helmet',body:'Armor',weapon:'Weapon',optic:'Headgear',shoulder:'Shoulders',waist:'Waist',pack:'Backpack'};
 const label=(slot,key)=>equipment[slot].find(entry=>entry[0]===key)?.[1];
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
-const shortWeapon={rifle:'DC-15A',carbine:'DC-15S',rotary:'Z-6',pistols:'Dual DC-17',dc17m:'DC-17m',westar:'WESTAR-M5',rps6:'RPS-6',unarmed:'Unarmed'};
+const shortWeapon={rifle:'DC-15A',carbine:'DC-15S',rotary:'Z-6',pistols:'Dual DC-17',dc17m:'DC-17m',dc17mSniper:'DC-17m marksman',westar:'WESTAR-M5',rps6:'RPS-6',unarmed:'Unarmed'};
 
 function identity(variant,spec,custom) {
   const type=chassis[spec.machine];
@@ -197,8 +198,9 @@ export function armory({change,wear,drawerChanged,toast,getModel}) {
       partLink(el('ref-'+key),key,spec[key]);
     }
     for(const [code] of equipment.extras) el('add-'+code).checked=spec.extras.includes(code);
-    const count=references(id).keys.length;
-    el('reference').textContent=count?count+' model references':'Reference review';
+    const extra=spec.machine?[]:handheld[spec.weapon]?.[0].split(' ')||[];
+    const count=new Set([...references(id).keys,...extra]).size;
+    el('reference').textContent=count?count+' total 3D studies':'Reference review';
     setWearUI();
     if(updateResults)showList();
     else for(const b of list.querySelectorAll('button')) b.setAttribute('aria-pressed',b.dataset.variant===id);

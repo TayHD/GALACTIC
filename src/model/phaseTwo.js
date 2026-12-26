@@ -5,7 +5,7 @@ import {group,loft,box,panel,patch,cylinder,ring,tube,surface,through,sides,coon
 import {barcFace, closedValve, chinSections, fieldChin, engineerVisor, marineCommander} from './fieldHelmets.js';
 import {gunnerMask} from './gunnerMask.js';
 
-function dome(g,m,hybrid,smooth) {
+function dome(g,m,hybrid,smooth,gunner=false) {
   const shell=group(g,'Phase II dome');
   // One continuous crown. The dark insert beneath it is exposed only
   // within the notches running back from the temples.
@@ -29,6 +29,7 @@ function dome(g,m,hybrid,smooth) {
     tube(shell,m.edging,rail,1.12,true);
   }
   }
+  if(gunner)return; // The peak wraps around the whole gunner helmet.
   // Brow seal and a much finer white lip immediately below it.
   loft(shell,m.gasket,[[116,62,76,0,2,.87],[116.5,64.3,78,0,2,.83],[117.2,64.55,78.3,0,2,.83],
     [121.1,64.2,77.5,0,2,.83],[122.2,62.9,76.5,0,2,.86]],null,96);
@@ -245,8 +246,11 @@ function respirator(h,m,field,type) {
 
 export function phaseTwo(g,m,type) {
   const field=type==='barc'||type==='engineer';
-  dome(g,m,type==='hybrid',['engineer','bacara','arcGunner'].includes(type));
+  dome(g,m,type==='hybrid',['engineer','bacara','arcGunner'].includes(type),type==='arcGunner');
   if(type==='arcGunner') {
+    // The smooth crown and faceplate share a shorter front-to-back axis
+    // than a standard Phase II shell. Keep the rim and lenses together.
+    g.scale.z=.91;
     gunnerMask(g,m);
     return;
   }

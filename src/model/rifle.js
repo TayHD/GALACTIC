@@ -1,4 +1,6 @@
 import {rps6} from './specialWeapons.js';
+import {rotary} from './rotary.js';
+import {westar} from './westar.js';
 import {dc17m} from './commandoKit.js';
 import {group,box,panel,cylinder,ring,tube,sides,insetScrew} from './geometry.js';
 
@@ -6,6 +8,7 @@ import {group,box,panel,cylinder,ring,tube,sides,insetScrew} from './geometry.js
 // two reference grips in this same coordinate system.
 function stock(g,m) {
   const butt=group(g,'Shoulder stock');
+  butt.scale.y=.756;
   const profile=[[-191,-43],[-183,-20],[-181,0],[-183,23],[-188,48],[-176,45],
     [-164,39],[-141,27],[-121,20],[-104,16],[-81,15],[-73,11],[-73,-13],
     [-101,-13],[-123,-14],[-146,-19],[-164,-27],[-178,-37]];
@@ -55,7 +58,7 @@ function triggerGroup(g,m) {
 }
 
 function receiver(g,m) {
-  const frame=group(g,'Power cell and cooling jacket');
+  const frame=group(g,'Power cell and cooling jacket',[25,0,0]);
   cylinder(frame,m.gun,[157,0,0],16,225,'x',16,56);
   for(const x of [50,96,122,197,240,256,265])
     cylinder(frame,m.metal,[x,0,0],17.25,4,'x');
@@ -75,28 +78,51 @@ function receiver(g,m) {
     for(const x of [72,104,156,211,234])
       insetScrew(side,m,[x,-11,x>160?23:17],'z',2.6);
   }
-  const mag=group(frame,'Power pack',[189,-5,-21],[0,0,-.16]);
+  const mag=group(frame,'Power pack',[225,-5,-21],[0,0,-.16]);
+  mag.scale.set(.85,.88,.85);
   box(mag,m.gun,[0,0,0],[52,38,34],2.8);
   box(mag,m.metal,[0,0,-17],[48,34,6],1.7);
   box(mag,m.stock,[0,-6,-27],[45,43,20],2);
   for(let i=0;i<4;i++) box(mag,m.metal,[i*9-14,-6,-37],[4,32,2],.5);
-  // Underbarrel optical module with separate collars and an inset lens.
-  cylinder(frame,m.metal,[147,-38,0],14,88,'x');
-  cylinder(frame,m.alloy,[149,-38,0],14.2,57,'x');
-  for(const x of [105,114,181,188]) cylinder(frame,m.gun,[x,-38,0],15,6,'x');
-  cylinder(frame,m.stock,[101,-38,0],11.5,8,'x');
-  cylinder(frame,m.graphite,[192,-38,0],10,4,'x');
-  cylinder(frame,m.lens,[194,-38,0],7.3,1,'x');
-  for(const x of [118,176]) box(frame,m.gun,[x,-22,0],[11,18,16],1.5);
-  const sight=group(frame,'Range setting');
+// Optical tube in its parked position. The forward and rear sections
+  // meet in a narrow collar beneath the slotted rail.
+  const optic=group(frame,'DC-15A optical tube',[160,-44,0]);
+  cylinder(optic,m.metal,[0,0,0],8.5,89,'x');
+  cylinder(optic,m.metal,[-25,0,0],15.6,41,'x',14.4);
+  cylinder(optic,m.alloy,[-12,0,0],15.8,23,'x',9.1);
+  cylinder(optic,m.alloy,[30,0,0],13.7,25,'x',14.9);
+  for(const x of [-47,-31,16,41])cylinder(optic,m.gun,[x,0,0],15.6,4.7,'x');
+  for(const x of [-1,10])cylinder(optic,m.graphite,[x,0,0],12.4,4,'x');
+  cylinder(optic,m.gun,[44,0,0],9,12,'x');
+  cylinder(optic,m.lens,[50,0,0],6.7,2,'x');
+  ring(optic,m.metal,[51,0,0],7.4,1.2,'x');
+  ring(optic,m.graphite,[-50,0,0],13,1.49,'x');
+  cylinder(optic,m.tinted,[-50,0,0],12.5,1.4,'x');
+  box(frame,m.metal,[164,-19,0],[170,3.5,13],.86);
+  box(frame,m.stock,[165,-35,0],[13,32,21],1.5);
+  for(const s of sides) {
+    box(frame,m.gun,[165,-39,s*11],[14,32,5],.8);
+    insetScrew(frame,m,[165,-48,s*13.65],'z',2.7);
+  }
+  // Raked rear irons and a shallow ventilation bank behind the hood.
+  panel(frame,m.gun,[[38,15],[45,26],[62,26],[62,15]],18,1);
+  for(let i=0;i<4;i++)box(frame,m.metal,[71+6*i,20,0],[2.2,7.6,16],.6);
+  for(let j=0;j<6;j++) {
+    const x=185+j*9;
+    box(frame,m.recess,[x,34,0],[5,2.8,15],.76);
+  }
+  const sight=group(frame,'Range setting',[71,0,0]);
+  sight.scale.set(.815,1.03,1);
   panel(sight,m.gun,[[84,13],[93,24],[122,32],[225,31],[241,26],[252,14]],18,1);
   box(sight,m.metal,[177,32,0],[119,4,19],1);
   box(sight,m.stock,[176,34,0],[109,3,14],.86);
-  panel(sight,m.stock,[[87,18],[108,42],[118,47],[128,45],[161,31],[163,16]],20,1);
+  panel(sight,m.stock,[[78,16],[105,42],[115,47],[130,47],[172,18],[172,14]],20,1);
   for(const s of sides) {
     const side=group(sight,'Sight dials');
     side.scale.z=s;
-    tube(side,m.metal,[[101,35,11],[117,44,11],[126,43,11],[152,31,11]],1.6);
+    tube(side,m.metal,[[116,43,11],[124,44,11],[137,34,11],[152,22,11]],1.6);
+    insetScrew(side,m,[121,41,11.6],'z',4.47);
+    box(side,m.recess,[114,30,12.2],[4.3,17,1.4],.55,[0,0,-.42]);
     for(const [x,y,r] of [[106,9,6.8],[124,22,8.3]]) {
       cylinder(side,m.gun,[x,y,15],r,13,'z');
       cylinder(side,m.metal,[x,y,22],r-.9,3,'z');
@@ -105,13 +131,15 @@ function receiver(g,m) {
       cylinder(side,m.light,[x,y,25.9],1.45,.65,'z');
     }
   }
-  box(sight,m.metal,[57,18,0],[16,13,17],1);
+  box(sight,m.stock,[53,21,0],[57,9,19],1.28);
+  box(sight,m.metal,[57,22,0],[16,7,17],1);
   box(sight,m.gasket,[57,25,0],[12,5,13],.7);
   box(sight,m.alloy,[58,28,0],[5,1.6,10],.4);
 }
 
 function barrel(g,m) {
-  const b=group(g,'Barrel');
+  const b=group(g,'Barrel',[87,0,0]);
+  b.scale.x=.812;
   cylinder(b,m.gun,[353,0,0],14.5,190,'x');
   cylinder(b,m.metal,[359,0,0],13,201,'x');
   for(const x of [267,275,431,445,452]) cylinder(b,m.gun,[x,0,0],16.5,6,'x');
@@ -151,7 +179,9 @@ function barrel(g,m) {
 export function rifle(root,m) {
   const blaster=group(root,'DC-15A blaster rifle',[-54,766,161],[0,-.092,-.51]);
   stock(blaster,m);
-  triggerGroup(blaster,m);
+  blaster.userData.trigger=[11,0,0];
+  triggerGroup(group(blaster,'Rifle action',blaster.userData.trigger),m);
+  cylinder(blaster,m.gun,[63,0,0],15.7,26,'x');
   receiver(blaster,m);
   barrel(blaster,m);
   return blaster;
@@ -160,105 +190,150 @@ export function rifle(root,m) {
 // The common two-handed grip fixes the stock at the trigger hand and
 // the forward handguard below the receiver at x=154, y=-38.
 function carbine(g,m) {
-  box(g,m.gun,[-73,1,0],[84,30,31],3);
-  box(g,m.stock,[-106,1,0],[28,24,29],2.6);
-  cylinder(g,m.metal,[138,2,0],17,196,'x');
-  for(const x of [58,92,129,166,214,232]) cylinder(g,m.gun,[x,2,0],20,7,'x');
-  box(g,m.gun,[159,20,0],[174,13,23],2.7);
-  box(g,m.metal,[140,24,0],[57,13,17],2);
-  cylinder(g,m.gun,[249,2,0],12,49,'x');
-  cylinder(g,m.metal,[267,2,0],16,20,'x');
-  cylinder(g,m.recess,[277.5,2,0],11,2,'x');
-  panel(g,m.graphite,[[209,18],[218,45],[232,45],[237,18]],7,1);
-  box(g,m.stock,[225,32,0],[7,15,11],.5);
-  box(g,m.metal,[105,-27,0],[160,8,13],1.4);
-  box(g,m.stock,[156,-36,0],[102,24,30],3);
-  box(g,m.gun,[201,-24,0],[29,33,32],3);
+  // The folded stock doubles back under the jacket. Its hinge sits
+  // behind the trigger, leaving an open triangle over the front shoe.
+  const breech=group(g,'Stepped receiver');
+  box(breech,m.gun,[-73,1,0],[83,29,30],2.6);
+  box(breech,m.metal,[-105,-2,0],[27,21,28],2);
+  box(breech,m.graphite,[-98,12,0],[34,9,30],1.4);
+  panel(breech,m.gun,[[-69,15],[-51,18],[0,18],[27,21],[47,19],[48,13],[-69,12]],23,.87);
+  box(breech,m.stock,[-22,21,0],[86,4,12],.76);
+  box(breech,m.gun,[40,4,0],[62,36,38],2.8);
   for(const s of sides) {
-    box(g,m.graphite,[123,3,18*s],[90,18,6],1.1);
-    for(let j=0;j<8;j++) box(g,m.gasket,[90+j*9,3,22*s],[5,13,2],.72);
-    for(const x of [53,191]) cylinder(g,m.bolt,[x,5,20*s],4,5,'z');
-  }
-}
-
-function westar(g,m) {
-  panel(g,m.gun,[[-184,-62],[-159,-44],[-137,-15],[-145,19],[-112,18],[-110,-7],[-120,-44],[-134,-58]],23,1.8);
-  box(g,m.gun,[-99,6,0],[129,27,23],2.2);
-  box(g,m.graphite,[-88,-61,0],[173,8,15],1.4);
-  box(g,m.gun,[85,1,0],[133,52,38],3.2);
-  cylinder(g,m.metal,[155,4,0],15,135,'x');
-  cylinder(g,m.gun,[250,5,0],12,110,'x');
-  cylinder(g,m.metal,[297,5,0],14,26,'x');
-  cylinder(g,m.recess,[311,5,0],10,3,'x');
-  box(g,m.stock,[137,-32,0],[114,25,28],2.7);
-  cylinder(g,m.gun,[80,-19,0],42,53,'z');
-  for(const s of sides) {
-    cylinder(g,m.metal,[80,-19,27*s],36,5,'z');
-    ring(g,m.gun,[80,-19,s*30],31,2,'z');
-    cylinder(g,m.graphite,[80,-19,s*31],9,4,'z');
-    for(let j=0;j<8;j++) {
-      const a=j*Math.PI/4;
-      cylinder(g,m.gun,[80+21*Math.cos(a),-19+21*Math.sin(a),s*30],2.6,3,'z');
+    const side=group(breech,'Vent plate');
+    side.scale.z=s;
+    box(side,m.metal,[41,7,20],[62,26,5],1.37);
+    box(side,m.stock,[39,8,22.8],[52,17,1.5],.58);
+    for(let i=0;i<8;i++) {
+      const x=17+6.5*i;
+      box(side,m.recess,[x,8,23.7],[3.5,13,1.28],1,[0,0,-.16]);
+      box(side,m.metal,[x+1.9,8,24],[1.08,13,1.3],.36,[0,0,-.16]);
     }
+    box(side,m.graphite,[-76,2,15],[35,8,5],.86);
+    insetScrew(side,m,[-90,-4,16],'z',2.7);
   }
-  box(g,m.graphite,[42,31,0],[60,22,20],1.5);
-  cylinder(g,m.gun,[50,48,0],9,128,'x');
-  for(const x of [-13,5,98,113]) cylinder(g,m.metal,[x,48,0],12,9,'x');
-  cylinder(g,m.tinted,[118,48,0],9.5,3,'x');
-}
 
-function rotary(g,m) {
-  box(g,m.stock,[-74,0,0],[69,45,39],5.4);
-  cylinder(g,m.gun,[65,1,0],35,95,'x');
-  cylinder(g,m.metal,[69,0,0],37,66,'x');
-  box(g,m.stock,[153,-35,0],[113,26,29],3.5);
-  box(g,m.gun,[143,13,0],[107,55,48],4);
-  for(let i=0;i<6;i++) {
-    const a=i*Math.PI/3;
-    const tube=group(g,'Rotating barrel',[0,Math.sin(a)*28,Math.cos(a)*28]);
-    cylinder(tube,m.metal,[300,0,0],8,255,'x');
-    for(const x of [197,246,372,420]) cylinder(tube,m.gun,[x,0,0],10,14,'x');
-    cylinder(tube,m.recess,[428,0,0],6,2,'x');
+  const jacket=group(g,'Fluted jacket');
+  cylinder(jacket,m.gun,[148,1,0],16,162,'x');
+  for(let i=0;i<12;i++) {
+    const rail=group(jacket,'Cooling rib',[0,1,0],[i*Math.PI/6,0,0]);
+    box(rail,m.metal,[148,0,16],[150,3.7,2.9],1);
   }
-  cylinder(g,m.gun,[305,0,0],10,242,'x');
-  for(const x of [35,102,173,218,287,398]) {
-    cylinder(g,m.gun,[x,0,0],38,13,'x');
-    ring(g,m.metal,[x,0,0],38,2,'x');
+  for(const [x,r,w,mat] of [[72,19,6,m.stock],[77,18.7,4,m.metal],
+    [220,18,5,m.metal],[230,19.5,14,m.gun],[239,20,5,m.metal],[250,19,17,m.gun],
+    [260,19.4,4,m.metal],[267,15,9,m.gun],[273,13.8,5,m.metal]]) {
+    cylinder(jacket,mat,[x,1,0],r,w,'x');
   }
-  tube(g,m.graphite,[[91,31,0],[115,57,0],[124,58,0],[181,58,0],[203,30,0]],6.6);
-  box(g,m.gun,[157,58,0],[74,18,24],3.6);
+  cylinder(jacket,m.recess,[276,1,0],10.7,1.7,'x');
+  ring(jacket,m.gun,[276,1,0],11.7,1.42,'x');
+  ring(jacket,m.metal,[277,1,0],7.5,.67,'x');
   for(const s of sides) {
-    for(let j=0;j<8;j++) box(g,m.gun,[46+j*7,0,s*36],[4,20,5],1);
-    for(let j=0;j<5;j++) box(g,m.bolt,[124+j*8,17,s*24],[4,10,3],.6);
+    tube(jacket,m.metal,[[227,14,s*12],[226,24,s*11],[230,35,s*7],
+      [238,39,s*5],[246,38,s*5],[254,31,s*7],[261,14,s*11]],1.66,false,10);
+    box(jacket,m.stock,[140,1,s*16],[49,14,5],1.53);
+    for(const x of [126,152]) {
+      cylinder(jacket,m.gun,[x,1,s*19],6.4,4,'z');
+      cylinder(jacket,m.bolt,[x,1,s*21.4],4,1.7,'z');
+    }
+    insetScrew(jacket,m,[139,1,s*19],'z',3.3);
   }
+  box(jacket,m.graphite,[245,23,0],[4,9,4],1.2);
+  const rail=group(g,'Folded shoulder rail');
+  for(const s of sides) {
+    panel(rail,m.gun,[[28,-14],[38,-13],[60,-20],[258,-18],[263,-27],
+      [246,-30],[58,-30],[39,-27]],4,1,[0,0,s*12]);
+    panel(rail,m.metal,[[142,-38],[252,-27],[263,-25],[262,-42],
+      [244,-44],[149,-47]],5,1.2,[0,0,s*11.6]);
+    cylinder(rail,m.gun,[249,-33,s*14],8,5,'z');
+    cylinder(rail,m.bolt,[249,-33,s*17],4.6,2,'z');
+    insetScrew(rail,m,[43,-21,s*15],'z',4.2);
+  }
+  box(rail,m.stock,[201,-43,0],[116,6,26],1.65,[0,0,.04]);
+  box(rail,m.gun,[145,-42,0],[5,12,31],.93);
+  box(rail,m.gun,[260,-34,0],[8,20,29],1.34);
 }
 
+
+
+
+
+// Keep the sight line above the bore and leave clearance around the
+// trigger finger. The carried pair use the same grip as the single prop.
 export function sidearm(g,m) {
   const p=group(g,'DC-17 sidearm');
-  panel(p,m.stock,[[-46,0],[-14,0],[-21,-66],[-49,-66],[-41,-24]],24,2);
-  box(p,m.gun,[7,1,0],[148,32,24],3.8);
-  box(p,m.graphite,[10,17,0],[129,10,22],1.6);
-  cylinder(p,m.gun,[88,0,0],10,28,'x');
-  cylinder(p,m.recess,[103,0,0],6,3,'x');
-  box(p,m.gun,[-40,24,0],[15,7,17],1);
+  const slide=group(p,'Sidearm slide');
+  const grip=group(p,'Sidearm grip');
+  panel(grip,m.gun,[[-53,-4],[-9,-4],[-7,-24],[-13,-39],[-21,-73],[-23,-78],
+    [-56,-78],[-55,-68],[-42,-26],[-43,-15]],22,1.8);
+  panel(grip,m.stock,[[-43,-23],[-18,-26],[-16,-33],[-25,-73],[-54,-73]],25,1.1);
+  panel(grip,m.graphite,[[-54,-71],[-20,-71],[-18,-78],[-23,-81],[-57,-79]],27,1.1);
+  box(grip,m.gasket,[-38,-80.2,0],[34,2,22],.56);
+  const guard=[[0,-7],[4,-8],[30,-9],[32,-14],[32,-35],[31,-38],
+    [27,-37],[25,-34],[19,-33],[-13,-33],[-15,-30],[22,-30],[28,-27],[28,-14],[21,-11],[0,-10]];
+  panel(grip,m.metal,guard,9,.85);
+  tube(grip,m.graphite,[[9,-8,0],[6,-13,0],[4,-19,0],[5,-24,0],[10,-27,0]],1.96);
+  // Lower frame and pencil-thin inset under the upper body.
+  panel(slide,m.gun,[[-52,8],[84,8],[83,-4],[79,-8],[37,-8],[30,-11],[-46,-10],[-53,-6]],27,1.36);
+  box(slide,m.recess,[14,5.2,0],[137,4.6,31],.71);
+  panel(slide,m.stock,[[-54,7],[-54,22],[-43,34],[-34,37],[37,37],[41,34],
+    [64,34],[74,22],[84,20],[84,7]],30,1.54);
   for(const s of sides) {
-    box(p,m.metal,[30,0,s*13],[59,7,3],.5);
-    for(let j=0;j<4;j++) box(p,m.gasket,[-39+j*9,5,s*13],[4,19,3],.7,[0,0,.35]);
+    const skin=group(slide,'Slide shoulder');
+    skin.scale.z=s;
+    panel(skin,m.metal,[[-52,7],[-52,19],[81,19],[84,17],[84,7]],2,.67,[0,0,16.45]);
+    panel(skin,m.recess,[[-10,25],[-6,31],[55,31],[61,25]],1.8,.37,[0,0,15.93]);
+    tube(skin,m.metal,[[-10,24.4,16.9],[61,24.4,16.9]],.63,true);
+    tube(skin,m.graphite,[[-6,31.6,16.75],[55,31.6,16.75]],.61,true);
+    panel(skin,m.graphite,[[-53,0],[-53,2],[40,2],[46,-3],[-49,-3]],2,.46,[0,0,13.75]);
+    // Three rear diagonal flutes separated by unbroken slide surface.
+    for(let j=0;j<3;j++) {
+      const x=-40+j*9;
+      panel(skin,m.recess,[[x-4,9],[x+5,31],[x+9,31],[x,9]],3.1,.37,[0,0,16.3]);
+      tube(skin,m.metal,[[x+.5,10,18],[x+9,30,17]],.62);
+    }
+    for(const [x,y] of [[-12,22],[-12,17],[28,-6],[58,-4],[77,14]])insetScrew(skin,m,[x,y,y>8?17.5:14],'z',2.1);
+    const cheek=group(grip,'Grip inset');cheek.scale.z=s;
+    cylinder(cheek,m.gun,[-31,-44,12.5],6.6,1.7,'z');
+    ring(cheek,m.graphite,[-31,-44,13.36],6.3,.59,'z');
+    insetScrew(cheek,m,[-44,-67,13]);
+    insetScrew(cheek,m,[-22,-33,13]);
   }
-  tube(p,m.graphite,[[-18,-41,0],[7,-39,0],[14,-30,0],[14,-9,0]],3.3);
+  panel(slide,m.graphite,[[44,-7],[62,-7],[58,-13],[51,-15],[46,-13]],16,1);
+  box(slide,m.metal,[-6,37.6,0],[66,1.5,9],.53);
+  box(slide,m.graphite,[57,35.6,0],[4.6,3.6,13],.74);
+  // Short emitter with stepped lip, concentric knurled rear dial.
+  const muzzle=group(p,'Sidearm emitter',[84,7,0]);
+  cylinder(muzzle,m.stock,[4,0,0],7.6,10,'x');
+  cylinder(muzzle,m.alloy,[9.6,0,0],6.4,2.3,'x');
+  cylinder(muzzle,m.recess,[10.9,0,0],5.43,.91,'x');
+  const dial=group(p,'Rear adjuster',[-54,5,0]);
+  cylinder(dial,m.metal,[-3.5,0,0],10.8,8,'x');
+  cylinder(dial,m.gun,[-10,0,0],13,8,'x');
+  cylinder(dial,m.stock,[-14.2,0,0],11.6,1,'x');
+  for(let j=0;j<32;j++) {
+    const rib=group(dial,'Adjuster rib',[0,0,0],[Math.PI*j/16,0,0]);
+    box(rib,m.graphite,[-10,13,0],[6.2,1.23,1],.26);
+  }
+  p.userData.grip=[-34,-43,0];
+  return p;
 }
 
 export function armament(root,m,key,config={}) {
+  if(key==='rotary')return rotary(root,m);
   if(key==='rps6')return rps6(root,m,config);
   if(key==='rifle') return rifle(root,m);
   if(['pistols','unarmed'].includes(key)) return group(root,'Sidearms');
-  if(key==='dc17m') {
-    const weapon=group(root,'DC-17m ICWS',[-26,741,184],[0,-.105,-.589]);
-    dc17m(weapon,m);
+  if(key==='dc17m'||key==='dc17mSniper') {
+    const long=key==='dc17mSniper';
+    const weapon=group(root,long?'DC-17m marksman':'DC-17m ICWS',[-26,741,184],[0,-.105,long?-.491:-.589]);
+    dc17m(weapon,m,long);
     return weapon;
   }
-  const weapon=group(root,'Primary • '+key,[-54,766,key==='rotary'?182:171],[0,-.092,-.51]);
-  triggerGroup(weapon,m);
-  ({carbine,rotary,westar})[key](weapon,m);
+  const weapon=group(root,'Primary • '+key,[-54,766,171],[0,-.092,-.51]);
+  if(key==='westar')westar(weapon,m);
+  else {
+    triggerGroup(weapon,m);
+    carbine(weapon,m);
+  }
   return weapon;
 }

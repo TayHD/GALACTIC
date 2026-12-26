@@ -17,6 +17,10 @@ function crest(g,m,p,d,mat=m.graphite) {
 function supply(pack,m,type) {
   const medic=type==='medic',bomb=type==='bomb';
   const top=medic?m.shell:bomb?m.canvas:m.duck;
+  if(type==='heavy') {
+    pack.scale.set(1.27,1.31,1.38);
+    pack.position.set(0,806,-112);
+  }
   if(medic)pack.scale.set(.87,.9,.81);
   // The bowed pack front and its fabric flap use the same profile.
   const path=[[-89,34],[-83,46],[-63,60],[-35,69],[-9,72],[20,70],[47,65],[72,54],[87,41],[92,12]];

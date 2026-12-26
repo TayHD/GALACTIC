@@ -78,4 +78,39 @@ export const studies={
   rainFold: art("EzV3w0","Chase Johnson","Poncho · Blender model","The armed stance shows shoulder width, raised folds around the glove and the diagonal fall toward the shin."),
   rainShort: art("RYAboy","Ethan Brown","Hooded cape · front and back","Use the two clothing renders to locate the angular center drop, high elbow openings and folded hood below the helmet."),
   rainCloth: art("eg0d0D","Ahmed A","Short cape · garment mesh","Front and rear views isolate the curved upper flaps, collar thickness and seam where the hood drapes over the back."),
+
+  // Standard shoulder arms
+  dc15a: art("mAwo6d","Peter Francis Howell","DC-15A · rifle assembly","Inspect the first three complete views for the flared stock and upper sight. Renders 4 to 9 isolate the action and cylindrical underslung module."),
+  dc15aSide: model("1c56e12c74e746b3b88b2ef972dec06a","Dunkan_404","DC-15A · side elevation","Compare the width of the butt, lower lens housing and receiver break against overall rifle length."),
+  dc15aRibs: model("9ac0bc0cb2b240f3a149ca405512fd33","KO71K","DC-15A · barrel ribs","Oblique front view shows the radial vanes, rail overhang and depth of the circular lens housing."),
+  dc15s: art("Pm8Kr4","G. De Lange","DC-15S · folded stock","The third and fourth renders separate the two lower rails from the fluted tube. Use the stepped rear housing as the grip landmark."),
+  dc15sStock: art("zAb8wZ","Scott Colverson","DC-15S · stock pivot","See renders 4 and 6 for the closed and extended rail, hinge, vents and two wire sight guards."),
+  dc15sDetail: model("1c4286ceb6ca4596bdc333b1f48d41ef","Marr Velz","DC-15S · forward detail","Front quarter angle shows the paired sight loops, axial flutes and the narrow support under the barrel."),
+  dc15sField: art("Ya4vAb","Artur Rosário","DC-15S · remastered carbine","Muzzle and breech close-ups show the raised rings and side buttons. The removable lower module differs from the reference build."),
+  z6Coil: art("YBGOYX","Ian Kennaley","Z-6 · side and muzzle","First plate shows the recessed, ochre central spindle, the relief behind the forward ring and two separated grips."),
+  z6Drum: model("a9db2e46c4b2479996561fa423aeb44d","KO71K","Z-6 · vented drum","Compare the forward and rear collars, perforated drive casing, tall bridge and projecting muzzle group."),
+  z6Trigger: model("9b6736b4b5274421b088ef80f3eac050","Grady","Z-6 · support frame","The handle spans the body across the bore. The angled rear control rises above a narrow return under the motor."),
+  rocket: art("q82RN","David Short","RPS-6 · launcher views","Compare the tube lengths, lower box, optical block and position of the grip. Ignore painted unit markings."),
+  rocketModel: art("VJPgnP","Djordje Milivojevic","RPS-6 · digital model","Read the stepped rear casing and front collar sequence against the whole assembly."),
+  rocketCAD: art("Zex298","Sergey Kolesnik","RPS-6 · CAD study","Use the silhouette and diameter changes in the turned tube to check the two ends."),
+
+  // Infantry load bearing equipment
+  heavyA: model("389e6a9e46404c6f8b4492f7edea7a5e","InterGalacticSupplyYard","Heavy trooper · slung equipment","Phase I gear shows the offset shoulder, diagonal webbing and the attachment on the hip."),
+  heavyB: model("471764b159d3486c88272c28fc326e1d","InterGalacticSupplyYard","Heavy trooper · Phase II helmet","Use the game model for helmet clearance and the width of the carrying straps. The large launcher is a different loadout."),
+
+  // Sidearms
+  dc17: art("14eWr2","Djordje Milivojevic","DC-17 · side and top","Use the first model plate. Overall height is about 73% of length. Three upper flutes separate the rear adjuster from the long slot."),
+  dc17Slide: art("WBKXRQ","Peter Francis Howell","DC-17 · receiver","The second view shows the thicker rim at the back, side recesses, trigger guard and taper of the grip."),
+  dc17Dial: art("18q1aZ","Guillermo Sánchez","DC-17 · controls","The third and fifth rendered views show the short emitter, knurling on the rear dial and guard in profile. The rear screw is a separate fitting."),
+  dc17Grip: art("b5e8gG","Marko Makaj","DC-17 · grip assembly","Compare the first shaded view and the 3D breakdown of the lower frame, charge cell, stepped slide and guard."),
+  dc15aBody: art("mDN48E","Kuba Mazur","DC-15A · side view","Use the last render, aligned to the stock and muzzle, for the grip, triangle over the sight and lower optical tube."),
+  dc15aScope: model("20c236a9db504eb0b365b9c65f374f3f","Facundo.Olmedo","DC-15A · optical tube","The broadside digital model gives an independent position for the asymmetric parked optic and the break from receiver to barrel."),
+
+  // Commando attachments
+  icws: art("Je4l20","Djordje Milivojevic","DC-17m · attachment elevations","Use plates 2 and 7 for the standard and long side projections. Plate 10 isolates the auxiliary grip, forward housing and raised optical markers."),
+  icwsBody: art("8bePyR","Peter Francis Howell","DC-17m · stock","The rear three-quarter render shows the break behind the counter, the grip angle and the lower ribbed casing."),
+  icwsCell: art("4bBJa8","Isaak Anderson","DC-17m · side cell","First render shows a separate cell and three narrow rails under the counter. The tubular lower assembly terminates in a tapered fitting."),
+  icwsKit: art("B3P0bA","Tyler Broyles","DC-17m · paired builds","First three renders show the shared receiver and long attachment relative to the pistol grip. Look at the underside and extended barrel in renders 6 and 10."),
+  icwsScope: art("nJ248O","Scott Webber","DC-17m · remaster study","Check the extended front end and slotted muzzle. The circular holographic sights and side cell are an alternate design."),
+  icwsCarry: art("X12JJ0","Aviator","DC-17m · Battlefront II mod","The first and last game views establish the size of the long attachment relative to a commando and the hand position."),
 };

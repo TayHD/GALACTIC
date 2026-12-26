@@ -27,6 +27,7 @@ export function createTrooper(options={},bindPose=null) {
   if(special) katarnLegs(model,m,bindPose);
   else legs(model,m,config.body,bindPose);
   const weapon=armament(model,m,bindPose?'unarmed':config.weapon,config);
+  if(!bindPose&&config.weapon!=='unarmed')weapon.userData.handheld=true;
   arms(model,m,weapon,config,bindPose);
   if(!special) suit(model,core,m,config);
   equipment(model,m,config);

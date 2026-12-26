@@ -15,18 +15,20 @@ function numerals(g,m,value,position,scale=1) {
   }
 }
 
-export function dc17m(g,m) {
+export function dc17m(g,m,long=false) {
+  g.userData.grip=[-34,-44,0];
   const stock=group(g,'Angled rear stock');
   panel(stock,m.gun,[[-114,23],[-101,46],[-53,47],[-50,51],[37,51],[37,-10],[15,-10],[6,-6],[-21,-7],[-70,-18],[-98,-15]],41,1.65);
   panel(stock,m.metal,[[-120,23],[-107,47],[-99,47],[-110,23],[-99,-15],[-106,-15]],45,1.65);
   panel(stock,m.stock,[[-122,23],[-111,47],[-105,47],[-117,22],[-105,-16],[-110,-16]],46,1.25);
   for(let i=0;i<7;i++) box(stock,m.gasket,[-120+i*1.8,22-5.5*i,0],[3.5,2.2,41],.52,[0,0,.29]);
   panel(stock,m.alloy,[[-74,-12],[-67,-24],[-47,-15],[29,-11],[29,-6],[-59,-7]],25,1);
-  panel(stock,m.stock,[[-53,-16],[-29,-13],[-13,-14],[-32,-78],[-56,-91],[-60,-86],[-54,-76],[-66,-24]],23,1.9);
-  panel(stock,m.gun,[[-60,-86],[-55,-92],[-30,-80],[-32,-76],[-55,-84]],25,1);
+  panel(stock,m.stock,[[-48,-12],[-29,-13],[-5,-10],[-39,-83],[-33,-96],
+    [-44,-99],[-69,-79],[-68,-72],[-52,-42]],23,1.9);
+  panel(stock,m.gun,[[-68,-81],[-48,-97],[-42,-103],[-35,-102],[-33,-96],[-54,-83]],25,1.1);
   for(const s of sides) {
     const side=group(stock,'Stock armor');side.scale.z=s;
-    for(let i=0;i<15;i++) box(side,m.graphite,[-37.7-i*1.24,-23-i*3.9,13.7],[20,1.7,1],.4,[0,0,.08]);
+    for(let i=0;i<15;i++)box(side,m.graphite,[-33-i*1.48,-23-i*3.9,13.7],[20,1.7,1],.4,[0,0,.08]);
     panel(side,m.gasket,[[-107,17],[-96,44],[-59,44],[-55,39],[-55,-9],[-96,-12]],2,1.15,[0,0,22]);
     panel(side,m.metal,[[-48,20],[-48,47],[17,47],[31,22],[27,17],[-41,17]],2,.93,[0,0,22.3]);
     panel(side,m.gun,[[-48,17],[28,14],[29,-6],[-48,-7]],2,.94,[0,0,22.3]);
@@ -49,7 +51,7 @@ export function dc17m(g,m) {
     box(side,m.recess,[52,27.6,29],[29,11.5,1.3],.55);
     const readout=group(side,'Charge counter',[52,27.6,29.95]);
     if(s<0)readout.scale.x=-1;
-    numerals(readout,m,'300',[0,0,0],.85);
+    numerals(readout,m,long?'015':'300',[0,0,0],.85);
     box(side,m.gasket,[54,9,28.1],[51,21,4],1.9);
     box(side,m.gun,[53.9,9,30],[46,18.7,2.5],1.35);
     box(side,m.metal,[53,18.4,30.6],[25,3.1,2],.7);
@@ -66,28 +68,99 @@ export function dc17m(g,m) {
       box(side,m.metal,[108+i*21,2.3,31.1],[14,1.15,.91],.37);
     }
   }
-  // Elongated handguard and its three-tier latch.
-  const grip=group(g,'Forward guard');
-  panel(grip,m.gun,[[80,-19],[178,-20],[169,-32],[83,-33]],40,1.4);
-  panel(grip,m.alloy,[[83,-33],[165,-33],[165,-41],[85,-41]],35,.74);
-  panel(grip,m.stock,[[82,-41],[165,-41],[171,-46],[187,-48],[185,-66],[82,-66]],34,2.4);
-  box(grip,m.gun,[91,-54,0],[21,27,40],2.3);
+// The handguard and side feed stay attached when changing the top module.
+  const grip=group(g,'Forward guard',[154,-61,0]);
+  panel(grip,m.gun,[[-64,43],[36,43],[25,30],[-63,30]],39,1.4);
+  box(grip,m.stock,[-13,28,0],[93,12,36],1.47);
+  box(grip,m.gun,[-13,21,0],[89,8,36],1.34);
+  cylinder(grip,m.gun,[-2,0,0],18.3,114,'x');
+  cylinder(grip,m.stock,[0,0,0],17.9,84,'x');
+  cylinder(grip,m.metal,[55,0,0],17,12,'x',11);
+  cylinder(grip,m.graphite,[62,0,0],10,7,'x',6);
+  cylinder(grip,m.stock,[-58,0,0],15,9,'x');
+  for(let i=0;i<6;i++)cylinder(grip,m.graphite,[-35+i*11,0,0],20.4,4.2,'x');
   for(const s of sides) {
-    for(let i=0;i<6;i++) box(grip,m.gasket,[93+i*11.5,-39,s*18],[8,6.1,3],.66);
-    box(grip,m.aqua,[91,-47,s*20],[9,1.8,1],.4);
+    box(grip,m.gun,[-8,10,s*16],[66,14,6],1.33);
+    cylinder(grip,m.metal,[29,28,s*20],6.4,8,'z');
+    insetScrew(grip,m,[29,28,s*24.3],'z',3.1);
   }
-  const muzzle=group(g,'Emitter',[233,31,0]);
-  cylinder(muzzle,m.gun,[0,0,0],12.8,41,'x',11.9);
-  cylinder(muzzle,m.bolt,[17,0,0],13.9,6,'x',13);
-  cylinder(muzzle,m.metal,[34,0,0],13.8,29,'x',10.3);
-  cylinder(muzzle,m.gun,[48.5,0,0],10.5,6,'x',9.35);
-  cylinder(muzzle,m.recess,[51.5,0,0],7.1,1,'x');
-  ring(muzzle,m.graphite,[52,0,0],6.7,.96,'x');
-  box(g,m.gun,[185,54,0],[37,7,31],2.4);
+  const cell=group(g,'Side energy cell',[54,8,29]);
+  box(cell,m.gun,[0,-1,26],[40,17,54],1.61);
+  for(const s of sides)box(cell,m.metal,[s*17.8,8,26],[3.5,3,53],.6);
+  box(cell,m.gasket,[0,7.8,26],[28,2,53],.62);
+  box(cell,m.aqua,[0,9,27],[3,1.3,43],.31);
+  box(cell,m.stock,[0,-1,55],[39,17,8],1.11);
+  box(cell,m.recess,[0,0,59],[32,11,2],.8);
+  box(cell,m.aqua,[0,0,60.2],[26,7,1.38],.51);
   box(g,m.graphite,[-36,52,0],[29,8,24],1.7);
   cylinder(g,m.gun,[45,51,0],5,41,'x');
   cylinder(g,m.aqua,[62,51,0],5.3,3,'x');
-  panel(g,m.gun,[[88,50],[83,57],[89,60],[125,56],[119,54],[96,54],[98,50]],18,1.16);
+  if(long) {
+    marksman(g,m);
+  } else {
+    const muzzle=group(g,'Emitter',[233,31,0]);
+    cylinder(muzzle,m.gun,[0,0,0],12.8,41,'x',11.9);
+    cylinder(muzzle,m.metal,[17,0,0],13.9,6,'x',13);
+    cylinder(muzzle,m.metal,[34,0,0],13.8,29,'x',10.3);
+    cylinder(muzzle,m.gun,[48.5,0,0],10.5,6,'x',9.35);
+    cylinder(muzzle,m.recess,[51.5,0,0],7.1,1,'x');
+    ring(muzzle,m.graphite,[52,0,0],6.7,.96,'x');
+    box(g,m.gun,[185,54,0],[37,7,31],2.4);
+    panel(g,m.gun,[[88,50],[83,57],[89,60],[125,56],[119,54],[96,54],[98,50]],18,1.16);
+    for(const s of sides)box(g,m.aqua,[155,50.4,s*26],[40,1.76,1.1],.45);
+  }
+}
+
+// DC-17m long attachment. The reference has two vertical optical blades,
+// a forward grip and a flat slotted end, all on the same base receiver.
+function marksman(g,m) {
+  const rail=group(g,'Marksman upper');
+  panel(rail,m.graphite,[[44,51],[78,61],[96,58],[136,61],[246,61],[253,69],
+    [321,69],[328,46],[325,23],[212,18],[176,45]],39,1.5);
+  panel(rail,m.gun,[[209,18],[220,36],[311,38],[315,63],[325,66],
+    [328,33],[318,18],[270,15],[260,12]],43,1.52);
+  box(rail,m.metal,[277,16,0],[133,5,32],.94);
+  box(rail,m.stock,[178,61,0],[139,5,25],1.1);
+  for(const s of sides) {
+    const plate=group(rail,'Long barrel cheek');plate.scale.z=s;
+    panel(plate,m.gun,[[98,53],[116,63],[249,63],[253,68],[256,67],
+      [252,58],[219,23],[171,18],[196,25],[212,50]],4,1.22,[0,0,22.3]);
+    box(plate,m.metal,[174,58,25.5],[84,3,2],.63);
+    box(plate,m.recess,[278,28,23],[65,11,3],1.3);
+    box(plate,m.graphite,[278,26,24.7],[58,5,2],.65);
+    tube(plate,m.metal,[[218,23,25],[236,39,25],[260,64,25]],1.75);
+    for(const x of [260,299,314])insetScrew(plate,m,[x,55,21.3],'z',2.88);
+  }
+  for(const [x,y] of [[62,57],[252,68]]) {
+    const optic=group(rail,'Holographic sight',[x,y,0]);
+    optic.scale.y=.76;
+    box(optic,m.gun,[0,4,0],[16,11,33],1.21);
+    for(const s of sides)box(optic,m.metal,[0,15,s*12],[6,22,4],.65);
+    box(optic,m.tinted,[0,16,0],[3,18,22],.67);
+    box(optic,m.aqua,[0,26,0],[3.7,2.1,26],.5);
+    for(const s of sides)box(optic,m.aqua,[0,16,s*14],[2.3,19,1.5],.5);
+  }
+  const barrel=group(g,'Marksman barrel',[326,45,0]);
+  cylinder(barrel,m.graphite,[19,0,0],15.5,47,'x',12);
+  cylinder(barrel,m.gun,[77,0,0],8.4,103,'x');
+  for(const x of [18,36,44,100,122])cylinder(barrel,m.metal,[x,0,0],x<44?13.52:9.24,3,'x');
+  const cap=group(barrel,'Slotted muzzle',[129,0,0]);
+  cylinder(cap,m.gun,[0,0,0],10,11,'x',13.1);
+  box(cap,m.graphite,[15,0,0],[26,20,18],1.6);
+  for(const s of sides) {
+    panel(cap,m.gun,[[2,9],[31,13],[32,-13],[2,-9]],4,.9,[0,0,s*10.7]);
+    for(const y of [-4,4])box(cap,m.recess,[17,y,s*13],[21,4.5,2.6],.9);
+  }
+  cylinder(cap,m.stock,[28,0,0],9.75,4,'x');
+  cylinder(cap,m.recess,[30.4,0,0],7.3,1.2,'x');
+  const handle=group(g,'Forward vertical grip',[313,15,0],[0,0,.11]);
+  cylinder(handle,m.metal,[0,-6,0],14,12);
+  panel(handle,m.gun,[[-13,-13],[12,-13],[13,-74],[17,-78],[15,-88],
+    [7,-91],[-10,-88],[-14,-79]],18,1.12);
+  for(const s of sides)for(let i=0;i<3;i++) {
+    box(handle,m.recess,[0,-28-i*18,s*10],[9.6,12.1,2],.81);
+  }
+  box(handle,m.metal,[0,-82,0],[32,4.2,22],1.06);
 }
 
 export function katarnPack(g,m,type,number='01') {

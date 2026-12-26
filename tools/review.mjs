@@ -2,6 +2,7 @@ import {variants,configuration} from '../src/armory/catalog.js';
 import {byArmy} from '../src/armory/machines.js';
 import {references,studies,infantry,machines} from '../src/armory/sources.js';
 import {compareProportions} from '../src/references/measure.js';
+import {handheld,compareHandheld} from '../src/references/handheld.js';
 import {createTrooper} from '../src/model/index.js';
 import {profileFor} from '../src/rig/index.js';
 
@@ -19,8 +20,18 @@ for(const v of selection) {
   const {id}=v,spec=configuration(id);
   const {keys,note,caveat}=references(id);
   const urls=new Set(keys.map(key=>studies[key]?.url).filter(Boolean));
-  const {rows}=compareProportions(createTrooper(spec));
+  const subject=createTrooper(spec);
+  const {rows}=compareProportions(subject);
   const missing=[];
+  if(!spec.machine&&spec.weapon!=='unarmed') {
+    const record=handheld[spec.weapon];
+    const props=new Set(record?.[0].split(' ').map(key=>studies[key]?.url).filter(Boolean));
+    for(const url of props)urls.add(url);
+    if(props.size<3||!record?.[1]||!record?.[2])missing.push('handheld review');
+    const measurements=compareHandheld(subject);
+    if(measurements?.rows.length)rows.push(...measurements.rows);
+    else missing.push('handheld measurements');
+  }
   if(urls.size<3)missing.push('three independent 3D studies');
   if(!(spec.machine?machines:infantry)[id]||!note||!caveat)missing.push('individual review');
   if(!rows.length)missing.push('measurement');

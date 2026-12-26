@@ -9,29 +9,33 @@ import {group,loft,box,panel,patch,cylinder,ring,tube,surface,sides,tau,insetScr
 // Cut and piping follow the same parameterized cloth surface.
 function kama(g,m,{waist:style,shoulder,helmet,body}) {
   const field=style==='canvas', insulated=style==='snow', marine=style==='marine';
-  const long=style==='long', guard=style==='patrol';
+  const long=style==='long', guard=style==='patrol', support=style==='support';
   const arc=body==='arc'&&style==='split';
   const tight=shoulder==='null'||helmet==='arcGunner';
   const para=field&&helmet==='air';
   const mat=para?m.duck:field?m.canvas:insulated||guard||arc?m.insulated:marine||tight?m.lining:m.duck;
-  const trim=field||long||arc?m.lining:insulated||guard?m.edging:marine?m.graphite:m.stripe;
-  const split=['split','patrol','long','marine','canvas'].includes(style);
+  const trim=field||long||arc||support?m.lining:insulated||guard?m.edging:marine?m.graphite:m.stripe;
+  const split=['split','patrol','long','marine','canvas','support'].includes(style);
   const cloth=group(g,'Kama');
   function point(a,t,lift=0) {
     const s=Math.sin(a),c=Math.cos(a),x=Math.abs(s);
     const flare=Math.min(1,Math.pow(t,.58)*1.26);
     const pleats=t*(Math.sin(a*19+t*.7)*2.1+Math.sin(a*9+t)*2.9)+1.3*Math.sin(a*5);
     const ease=arc?Math.sin(t*Math.PI):0;
-    const rx=para?109+42*(1-Math.exp(-19*t))+lift+pleats:arc?111+38*(1-Math.exp(-14*t))+6*ease+lift+pleats:
+    const rx=support?109+34*(1-Math.exp(-20*t))+lift+pleats:para?109+42*(1-Math.exp(-19*t))+lift+pleats:arc?111+38*(1-Math.exp(-14*t))+6*ease+lift+pleats:
       long?111+44*(1-Math.exp(-24*t))+12*t+pleats+lift:106+54*flare+pleats+lift;
     const rz=89+(arc?26:20)*flare+pleats+lift+6*ease;
     const hem=split?clamp(1-x*6)*(tight?55:32)*clamp(-c):0;
-    const cut=long?284:para?144:field?48:insulated?-15:tight?41:arc?42:15;
+    const cut=long?284:support?126:para?144:field?48:insulated?-15:tight?41:arc?42:15;
     return [rx*signedPow(s,.8),634-t*(265+cut-hem+7*Math.sin(a*2)-13*c),rz*signedPow(c,.66)+10*flare];
   }
   for(const s of sides) {
     const half=group(cloth,'Side panel'); half.scale.x=s;
     const coord=(u,t,offset=0)=>{
+      if(support) {
+        const notch=.122*clamp((t-.571)/.429);
+        return point(mix(1.058+.336*t,Math.PI-notch,u),t,offset);
+      }
       const from=para?.814+.52*t:arc?.106+.114*t:long?1.02+.31*t:(guard?.385:field?.62:insulated?.55:.61)+(guard?.24:.48+.07*+field)*t+.032*Math.sin(t*Math.PI);
       const notch=para?.11*clamp((t-.67)/.33):long?.075*clamp((t-.24)/.76):arc?.046*clamp((t-.45)/.55)**2:tight?.085*clamp((t-.8)*5):.034*t;
       return point(mix(from,Math.PI-(split?notch:0),u),t,offset);
@@ -206,11 +210,16 @@ export function equipment(root,m,config) {
       for(let i=-2;i<=2;i++) cylinder(cell,m.stock,[i*10,0,0],5.28,1.4,'x',5.28,16);
     }
   }
-  if(add('canisters')) for(const s of sides) {
-    const rounds=group(g,'Shoulder rounds',[s*151,895,29],[-.39,0,-s*.61]);
-    for(let j=-3;j<=3;j++) {
-      cylinder(rounds,m.gun,[0,6-j*j*.55,j*10],4.7,26);
-      cylinder(rounds,m.alloy,[0,18-j*j*.55,j*10],4.82,5);
+  if(add('canisters')) {
+    const rounds=group(g,'Shoulder rounds',[151,920,12],[0,0,-.729]);
+    for(let j=-5;j<=5;j++) {
+      const cell=group(rounds,'Shoulder cell',[0,2-.94*j*j,j*10.65],[-.165*j,0,0]);
+      box(cell,m.lining,[0,-4.7,0],[41,7.2,11],.82);
+      cylinder(cell,m.gun,[0,0,0],5.18,54,'x',5.18,14);
+      for(const s of sides) {
+        cylinder(cell,m.metal,[s*26.6,0,0],5.05,3.1,'x',5.05,14);
+        cylinder(cell,m.alloy,[s*28.7,0,0],3,1.3,'x',3,12);
+      }
     }
   }
   if(add('insignia')) {

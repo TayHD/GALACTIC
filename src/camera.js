@@ -1,4 +1,4 @@
-import {fitGeometry} from './framing.js';
+import {fitGeometry,fitPositions} from './framing.js';
 import {useField} from './machines/deflector.js';
 import {chassis} from './armory/machines.js';
 import {Vector3} from 'three';
@@ -60,6 +60,13 @@ export function preset(id,w,h,spec,drawer,model) {
     return {a,b,x,y,z,sx:center,sy:zoom&&!bottomPanel&&!mobile?.471:sy,
       r:Math.max(height*h/fh,width*h/fw)/focal+clearance};
   }
+  if(id===0&&model&&['rotary','rifle','rps6','dc17mSniper','pistols'].includes(spec.weapon)) {
+    const left=drawer&&!bottomPanel?space:tablet?9:w*.24;
+    const right=bottomPanel?9:mobile?42:landscape?58:83;
+    const room=w-left-right;
+    return fitGeometry(model,{a:-.055,b:.04,x:0,y:.94,z:0,
+      sx:(left+room*.5)/w,sy},room*.952,subjectHeight*.978,h,focal);
+  }
   switch(id) {
     case 1: {
       const range=tall?1.78:1.54;
@@ -68,16 +75,21 @@ export function preset(id,w,h,spec,drawer,model) {
         sy:bottomPanel?sy:mobile?.447:tablet?.42:.43};
     }
     case 2: {
-      if(spec.weapon==='rps6')return {a:-1.051,b:.117,r:Math.max(2.57/viewport,1.521/(aspect*focal)),
-        x:-.231,y:1.484,z:.107,sx:drawer?sx:tablet?.48:.59,sy:bottomPanel?sy:mobile?.455:.45};
-      const dual=spec.weapon==='pistols';
-      const rifle=['rifle','rotary'].includes(spec.weapon);
-      const width=dual?1.02:rifle?1.48:1.22;
-      return {a:dual?-.12:.235,b:.095,
-        r:Math.max((dual?1.87:rifle?2.36:1.94)/viewport,
-          (tablet?Math.min(width,.735):width)/(aspect*focal)),
-        x:dual?0:rifle?.113:.046,y:dual?.925:1.151,z:dual?.14:.27,
-        sx:drawer?sx:tablet?.485:.598,sy:bottomPanel?sy:mobile?.46:.45};
+const handheld=model?.userData.handheld;
+      if(handheld) {
+        const [a,b]=({rps6:[-1.08,.115],rotary:[.297,.164],pistols:[-.105,.08]})[spec.weapon]||[.226,.095];
+        const left=drawer&&!bottomPanel?space+9:tablet?11:w*.27;
+        const right=bottomPanel?10:mobile?44:landscape?62:99;
+        const room=w-left-right;
+        const cy=bottomPanel?sy:mobile?.46:.457;
+        const pose={a,b,x:0,y:1.11,z:.15,sx:(left+.5*room)/w,sy:cy};
+        const frame=fitPositions(handheld,pose,room*.916,available*.636,h,focal);
+        // Short carbines and dual handguns need some context around the grip.
+        frame.r=Math.max(frame.r,1.72/viewport);
+        return frame;
+      }
+      return {a:.235,b:.095,r:Math.max(1.94/viewport,(tablet?.735:1.22)/(aspect*focal)),
+        x:.046,y:1.151,z:.27,sx:drawer?sx:tablet?.485:.598,sy:bottomPanel?sy:mobile?.46:.45};
     }
     default:
       return {a:-.055,b:.04,r:(tall?1.93:1.858)*h/(subjectHeight*focal)+.112,

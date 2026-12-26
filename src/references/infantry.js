@@ -30,8 +30,8 @@ export const infantry={
     "A shortened radial collar, paired front cases and low pistols leave the outer shoulder shells visible.",
     "The two modeled shoulder designs differ in flare. The current collar follows the narrower opening."],
   arcHeavy:["gunMask heavy rotary plates assault",
-    "A separate face guard, an offset aerial and a rotary blaster change the outline at both head and hands.",
-    "The gunner sculpt has a deeper cheek enclosure. Recheck the breather and antenna against the profile."],
+    "A sloped jaw encloses the recessed filter. The brow, compact dome and rear vent were fitted to the side and rear sculpt views.",
+    "One dedicated helmet sculpt sets these heights. The carry angle of the rotary blaster and clearance with a lowered finder still need a matching view."],
 
   // Katarn armor
   rc:["plates delta remake katarn rcTorso",
@@ -52,9 +52,9 @@ export const infantry={
   rcLeader:["plates delta katarn remake",
     "The additional rigid shoulder shell follows the cant of the underlying segmented cap.",
     "The overlay is asymmetric. The far arm is obscured in several rendered poses."],
-  rcSniper:["plates delta foxtrot sniperBrow",
+  rcSniper:["plates delta foxtrot sniperBrow icws icwsKit icwsCarry",
     "A raised shoulder fitting and the strapped shin carrier sit on opposite sides of the silhouette.",
-    "The base blaster does not yet show the extended marksman assembly."],
+    "The long attachment keeps the support hand on the lower pod. The alternate forward-grip hold and the stance in the mod still need validation."],
 
   // Reconnaissance
   arf:["plates arfHelmet arfPeak assault",
@@ -84,4 +84,15 @@ export const infantry={
   mud:["rainShort rainCloth rainUE assault",
     "A triangular front, raised sleeve openings and folded hood distinguish this shorter cape. The back corners hang below the rear center.",
     "The front reference is cropped above the feet. The exact point height comes from how it clears the knees in the test poses."],
+
+  // Support infantry
+  heavy:["heavy assault plates heavyA airborne rotary z6Coil z6Drum",
+    "The added left satchel hangs below three pairs of power cells. The padded shoulder and cartridge strip sit on opposite sides. The cloth is split below the rear of the pack.",
+    "Sheet 8 of the heavy project constrains the helmet and satchel, sheet 9 the split and pack. The game model carries a different primary weapon. Use the Z-6 studies for the low carry."],
+  heavy2:["heavy assault phase2 heavyB airborne rotary z6Coil z6Drum",
+    "The wide field pack, fabric flap, hip case and separate rear panels now follow the game turnaround. The low Z-6 uses the two visible handle centers.",
+    "The slung case is attached to the thigh for motion checks. Test very high steps and twisting poses with the intended clips."],
+  rps:["rocketModel rocket rocketCAD plates assault",
+    "The shoulder rest sits below the broad tube. The angled grip now lies around 64% of the way from the slotted tail to the front lip, matching the model elevation.",
+    "The Phase I carrier and the launcher are separate digital studies. Recheck eye relief and the shoulder fit in a game rig before approving this pose."],
 };

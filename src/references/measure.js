@@ -2,14 +2,16 @@ import {Box3,Vector3} from 'three';
 
 // Only measure geometry that contributes to the surface. The hierarchy
 // retains hidden stock parts, for example under the insulated trousers.
-export function extent(root,ignore=()=>false) {
+export function extent(root,ignore=()=>false,frame=null) {
   const bounds=new Box3(),p=new Vector3();
+  const inverse=frame?.matrixWorld.clone().invert();
   function visit(part) {
     if(!part.visible||ignore(part))return;
     if(part.isMesh) {
       const positions=part.geometry.attributes.position;
+      const transform=inverse?inverse.clone().multiply(part.matrixWorld):part.matrixWorld;
       for(let i=0;i<positions.count;i++) {
-        bounds.expandByPoint(p.fromBufferAttribute(positions,i).applyMatrix4(part.matrixWorld));
+        bounds.expandByPoint(p.fromBufferAttribute(positions,i).applyMatrix4(transform));
       }
     }
     for(const child of part.children)visit(child);
@@ -76,6 +78,18 @@ function trooperChecks({model,head,config}) {
     add('Helmet width',size.x,visor?13.6:source==='plates'?13.7:13.3,1.3,source);
     add('Helmet height',size.y,visor?13.7:source==='plates'?17.9:16.8,1.6,source);
   }
+  if(config.helmet==='arcGunner') {
+    // Smith's side view, from the mask tip at y=438 to the crown at
+    // y=116. Compare in the helmet frame so head yaw cannot add depth.
+    const unit='% of helmet height';
+    const local=part=>extent(part,o=>o.name==='Optional optics',head);
+    const bounds=local(head),size=bounds.getSize(new Vector3());
+    const at=(label,dist,target,spread)=>rows.push({label,value:100*dist/size.y,
+      target,spread,study:'gunMask',unit});
+    at('Shell depth',size.z*head.scale.z/head.scale.y,90,5);
+    at('Visor peak',local(head.getObjectByName('Gunner visor shield')).max.y-bounds.min.y,68,4);
+    at('Filter top',local(head.getObjectByName('Angled respirator')).max.y-bounds.min.y,40,3);
+  }
   const back=model.getObjectByName('Four-port insert');
   if(back&&config.pack==='none') {
     add('Back insert width',extent(back).getSize(new Vector3()).x,11.4,1,'assault');
@@ -92,6 +106,14 @@ function trooperChecks({model,head,config}) {
   if(config.waist==='long') {
     add('Kama hem',extent(model.getObjectByName('Kama')).min.y-sole,6.7,1.4,'plates');
   }
+  if(config.waist==='support') {
+    add('Infantry hem',extent(model.getObjectByName('Kama')).min.y-sole,20.6,1.5,'heavy');
+  }
+  if(config.pack==='heavy') {
+    const pack=extent(model.getObjectByName('Backpack • heavy')).getSize(new Vector3());
+    add('Pack width',pack.x,19.6,1.5,'heavy');
+    add('Pack height',pack.y,23.2,1.6,'heavy');
+  }
   if(config.shoulder==='poncho') {
     add('Front hem',extent(model.getObjectByName('Front drape')).min.y-sole,40.5,2,'rainFull');
     add('Back corner',extent(model.getObjectByName('Back drape')).min.y-sole,22.3,2,'rainFull');
@@ -104,7 +126,7 @@ function trooperChecks({model,head,config}) {
   }
   if(config.extras.includes('bag')) {
     const bag=model.getObjectByName('Paratrooper satchel');
-    add('Satchel center',level(bag),45,1.5,'airborne');
+    add('Satchel center',level(bag),45,1.5,config.waist==='support'?'heavy':'airborne');
     add('Satchel height',extent(bag).getSize(new Vector3()).y,19.5,1.5,'airborne');
   }
   if(config.pack==='twinArc') {

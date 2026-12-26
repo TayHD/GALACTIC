@@ -48,13 +48,24 @@ function bindGear(rig,model,config) {
       rig.attach(part,'thigh_'+side);
     }
     switch(part.name) {
+      case 'Sling carrier':
+      case 'Sling adjuster': {
+        const influence=sling(origin(part));
+        rig.attach(part,()=>influence);
+        break;
+      }
       case 'Kama':rig.attach(part,fabricKama);break;
       case 'Kama buckle':
       case 'ARC drop case':rig.attach(part,'thigh_'+(origin(part).x<0?'r':'l'));break;
       case 'Cross-body harness':
-      case 'Shoulder sling':
       case 'Recon Y harness':
       case 'Officer webbing':rig.attach(part,sling);break;
+      case 'Shoulder sling':
+        // The two ends of the satchel webbing meet the rings carried
+        // by the left thigh. Keep them together during a knee lift.
+        rig.attach(part,p=>p.y<611&&config.extras.includes('bag')?
+          blend('thigh_l','pelvis',smooth(p.y,584,611)):sling(p));
+        break;
       case 'Air supply':rig.attach(part,p=>blend('spine_05','head',smooth(p.z,-134,82)));break;
       case 'Medical insignia':
       case 'Airborne shoulder band':rig.attach(part,'upperarm_l');break;

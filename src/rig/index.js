@@ -30,10 +30,11 @@ export function detachedWeapon(config) {
   const model=group(null,'Handheld equipment');
   const m=makeMaterials(config);
   const weapon=armament(model,m,config.weapon,config);
-  if(config.weapon==='pistols')sidearm(weapon,m);
+  if(config.weapon==='pistols')weapon.userData.grip=sidearm(weapon,m).userData.grip;
   const [x,y,z]=weapon.userData.trigger??[0,0,0];
+  const grip=weapon.userData.grip??[x-33,y-41,z];
   weapon.rotation.set(0,0,0);
-  weapon.position.set(33-x,41-y,-z);
+  weapon.position.set(-grip[0],-grip[1],-grip[2]);
   model.scale.setScalar(UNIT);
   model.updateMatrixWorld(true);
   return {model,weapon,m,config};

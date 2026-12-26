@@ -162,6 +162,20 @@ function harness(g,m,command,plain=false,satchel=false) {
   }
   patch(h,m.lining,[[[-86,651,54],[-66,648,69]],[[-88,722,68],[-68,723,78]],
     [[-87,786,68],[-66,789,82]],[[-82,828,83],[-65,838,102]],[[-82,877,71],[-63,887,92]]],.75,5);
+  if(satchel&&plain) {
+    for(const [x,y,z] of [[-7,783,121],[22,749,117],[49,716,111]]) {
+      const pair=group(h,'Sling carrier',[x,y,z],[.012,.136,.693]);
+      box(pair,m.stock,[0,0,4],[41,34,9],2.2);
+      for(const side of sides) {
+        const cell=group(pair,'Power cell',[side*10,0,13]);
+        cylinder(cell,m.gun,[0,0,0],8.8,34);
+        cylinder(cell,m.stock,[0,0,0],9.4,16);
+        for(const y of [-15,15])cylinder(cell,m.edging,[0,y,0],8.6,6);
+        cylinder(cell,m.metal,[0,19,0],5.7,3);
+      }
+    }
+    return;
+  }
   if(satchel) {
     for(const [x,y,z] of [[-17,805,124],[18,765,115],[47,731,110],[68,702,108]]) {
       const clip=group(h,'Sling adjuster',[x,y,z],[.05,.16,.714]);
@@ -218,7 +232,7 @@ export function pauldron(root,m,style,body,bag=false) {
   if(style==='captain') {captainCollar(g,m);return;}
   if(style==='arc'||style==='alpha')fan(g,m,style==='alpha');
   else if(['recon','airborne','single'].includes(style)) {
-    harness(g,m,false,style!=='airborne',style==='airborne'&&bag);
+    harness(g,m,false,style!=='airborne',style!=='recon'&&bag);
     if(style!=='single')guard(g,m);
   }
   else {

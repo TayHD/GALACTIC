@@ -1,6 +1,7 @@
 import {references,studies} from './sources.js';
 import {compareProportions} from '../references/measure.js';
-import {byVariant} from './catalog.js';
+import {handheld,compareHandheld} from '../references/handheld.js';
+import {byVariant,equipment} from './catalog.js';
 
 // Build from text nodes. Artist names and titles may contain punctuation.
 function node(parent,tag,text,css) {
@@ -18,7 +19,13 @@ function link(parent,study,text) {
   return a;
 }
 
-function dimensions(parent,measurement,sourceKeys) {
+function dimensions(parent,{unit,rows},sourceKeys) {
+  for(const basis of new Set(rows.map(row=>row.unit||unit))) {
+    dimensionTable(parent,{unit:basis,rows:rows.filter(row=>(row.unit||unit)===basis)},sourceKeys);
+  }
+}
+
+function dimensionTable(parent,measurement,sourceKeys) {
   const {unit,rows}=measurement;
   if(!rows.length)return;
   const section=node(parent,'section',null,'ratios');
@@ -45,15 +52,41 @@ function dimensions(parent,measurement,sourceKeys) {
 }
 
 export function showReferences(root,id,subject,custom) {
-  const {keys,note,caveat}=references(id);
   root.replaceChildren();
   root.scrollTop=0;
   node(root,'h2',byVariant[id].name);
+  const key=subject?.config.weapon;
+  const prop=subject&&!subject.config.machine&&handheld[key];
+  const preset=references(id);
+  if(!prop) {
+    inspection(root,preset,subject&&compareProportions(subject),custom);
+    return;
+  }
+  const toggle=node(root,'div',null,'study-switch');
+  toggle.setAttribute('role','group');
+  toggle.setAttribute('aria-label','Inspect model references');
+  const parts=['Armor',equipment.weapon.find(row=>row[0]===key)[1]];
+  const buttons=parts.map(text=>node(toggle,'button',text));
+  const body=node(root,'div');
+  function select(i) {
+    buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
+    body.replaceChildren();
+    if(i) {
+      const [keys,note,caveat]=prop;
+      inspection(body,{keys:keys.split(' '),note,caveat},compareHandheld(subject));
+    } else inspection(body,preset,compareProportions(subject),custom);
+    root.scrollTop=0;
+  }
+  buttons.forEach((button,i)=>button.onclick=()=>select(i));
+  select(0);
+}
+
+function inspection(root,{keys,note,caveat},checks,custom=false) {
   if(custom)node(root,'p','Sources describe the base kit. Measurements use your current equipment.','attention');
   node(root,'p',note||'Gathering the model views for this configuration.');
   if(caveat)node(root,'p',caveat,'limit');
   if(keys.length<3)node(root,'p','Open review · Fewer than three 3D references.','attention');
-  if(subject&&keys.length)dimensions(root,compareProportions(subject),keys);
+  if(checks)dimensions(root,checks,keys);
   if(!keys.length)return;
   const section=node(root,'section');
   node(section,'h3','3D references · '+keys.length);

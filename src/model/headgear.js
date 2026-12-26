@@ -70,6 +70,13 @@ export function buildHead(parent,m,{helmet,optic}) {
     const mount=group(g,'Optional optics');
     if(optic==='aerial'&&['arcGunner','arf2'].includes(type))mount.scale.x=-1;
     headAccessory(mount,m,optic);
+    if(type==='arcGunner'&&optic==='finder') {
+      const stalk=mount.getObjectByName('Helmet rangefinder');
+      stalk.rotation.z=.014;
+      stalk.position.set(-77,109,1);
+      stalk.scale.y=1.012;
+      stalk.getObjectByName('Finder optics').scale.set(1.26,1.07,1.42);
+    }
   }
   return g;
 }

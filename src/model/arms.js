@@ -122,6 +122,29 @@ function supportingHand(g,m,rc=false) {
   }
 }
 
+// The Z-6 hangs from an angled rear handle and an overhand bridge grip.
+// Both hands are authored around the same landmarks as the detached prop.
+function rotaryHands(g,m,{grip,support}) {
+  const rear=group(g,'Trigger hand',grip,[0,0,.55]);
+  ellipsoid(rear,m.glove,[-23,0,3],[19,31,19]);
+  ellipsoid(rear,m.glove,[-39,18,4],[24,26,24],[0,0,-.29]);
+  finger(rear,m,[[-26,21,-5],[-11,28,-15],[8,27,-14],[12,16,-10]],8.1);
+  for(let i=0;i<4;i++) {
+    const y=20-i*13.17;
+    finger(rear,m,[[-19,y,14],[3,y,16],[15,y,10],[17,y,-2],[11,y,-13]],7.35-i*.26);
+  }
+  box(rear,m.armor,[-26,2,23],[27,44,6],2,[.075,-.17,.04]);
+  const bar=group(g,'Support hand',support);
+  ellipsoid(bar,m.glove,[3,21,-4],[22,14,32],[.06,.09,.07]);
+  ellipsoid(bar,m.glove,[4,31,-31],[26,22,27],[.32,0,.16]);
+  for(let i=0;i<4;i++) {
+    const z=-23+13.8*i;
+    finger(bar,m,[[10,23,z],[17,10,z],[17,-4,z],[9,-14,z],[0,-17,z]],7.35-i*.23);
+  }
+  finger(bar,m,[[-11,18,-22],[-16,4,-29],[-16,-8,-26],[-11,-12,-13]],8.7);
+  box(bar,m.armor,[4,36,2],[38,6,42],2.91,[.11,.1,.13]);
+}
+
 function relaxed(g,m) {
   ellipsoid(g,m.glove,[0,-30,0],[23,36,32]);
   panel(g,m.armor,[[-22,-8],[-12,-5],[19,-10],[21,-48],[10,-56],[-20,-53]],5,1.8,
@@ -135,16 +158,23 @@ function relaxed(g,m) {
 
 export function arms(root,m,weapon,config,bindPose=null) {
   const pistols=config.weapon==='pistols',bare=config.weapon==='unarmed', free=pistols||bare;
-  const rc=config.body==='katarn',scout=config.body==='scout',modular=config.weapon==='dc17m';
+  const rc=config.body==='katarn',scout=config.body==='scout',modular=['dc17m','dc17mSniper'].includes(config.weapon);
   const gloves=scout?{...m,armor:m.glove}:m;
   const {pose,trigger}=weapon.userData;
-  const launcher=pose==='shoulder';
+  const launcher=pose==='shoulder',rotary=config.weapon==='rotary';
   const grip=(x,y,z)=>V(x,y,z).applyQuaternion(weapon.quaternion).add(weapon.position).toArray();
   for(const s of sides) {
     const shoulderJoint=[s*(rc?146:120),867,s*12];
     const rest=free||(launcher&&s>0);
     const elbow=rest?[s*(rc?196:175),717,s*10]:launcher?[-207,748,99]:rc?(s<0?[-197,717,4]:[193,719,57]):s<0?[-195,739,-1]:[175,732,40];
-    const wrist=rest?[s*(rc?216:193),566,60]:launcher?grip(trigger[0]-75,trigger[1]-49,0):modular?(s<0?grip(-77,-50,1):grip(171,-52,-34)):(s<0?[-143,745,weapon.position.z+2]:[98,665,weapon.position.z-37]);
+    const wrist=rest?[s*(rc?216:193),566,60]:launcher?grip(trigger[0]-75,trigger[1]-49,0):modular?(s<0?grip(-77,-50,1):grip(165,-71,-35)):(s<0?[-143,745,weapon.position.z+2]:[98,665,weapon.position.z-37]);
+    if(!bindPose&&s>0&&config.weapon==='westar')wrist.splice(0,3,...grip(145,-28,-36));
+    if(!bindPose&&s>0&&config.weapon==='rifle')wrist.splice(0,3,...grip(161,-69,-35));
+    if(!bindPose&&rotary) {
+      V(s<0?-211:199,s<0?755:766,s<0?0:26).toArray(elbow);
+      const offset=s<0?[-78,8,3]:[163,112,-43];
+      wrist.splice(0,3,...grip(...offset));
+    }
     if(bindPose) {
       const pose=bindPose.arm(s);
       pose.shoulder.toArray(shoulderJoint);
@@ -187,7 +217,11 @@ export function arms(root,m,weapon,config,bindPose=null) {
   const hands=group(root,'Gloves');
   hands.position.copy(weapon.position);
   hands.quaternion.copy(weapon.quaternion);
+  if(rotary)return rotaryHands(hands,gloves,weapon.userData);
   triggerHand(trigger?group(hands,'Primary grip',trigger):hands,gloves,rc);
   if(launcher)return;
-  supportingHand(modular?group(hands,'Lowered handguard',[0,-23,0]):hands,gloves,rc);
+  const support=modular?group(hands,'Lowered handguard',[0,-37,0]):
+    config.weapon==='rifle'?group(hands,'Optic support',[9,-14,0]):
+    config.weapon==='westar'?group(hands,'Shroud grip',[-7,25,0]):hands;
+  supportingHand(support,gloves,rc);
 }

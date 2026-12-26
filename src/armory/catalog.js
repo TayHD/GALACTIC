@@ -19,7 +19,8 @@ export const equipment = {
     ['desert','Desert fatigues','sand'],['scuba','Diving suit','scuba'],['gunner','Gunner plates','gunner']
   ],
   weapon:[
-    ['rifle','DC-15A rifle','p1'],['carbine','DC-15S carbine','p2'],['dc17m','DC-17m ICWS','rc'],
+    ['rifle','DC-15A rifle','p1'],['carbine','DC-15S carbine','engineer'],['dc17m','DC-17m ICWS','rc'],
+    ['dc17mSniper','DC-17m marksman','rcSniper'],
     ['pistols','Dual DC-17s','arcPhase'],['westar','WESTAR-M5','arc1'],['rotary','Z-6 rotary cannon','arcHeavy'],
     ['rps6','RPS-6 rocket launcher','rps'],['unarmed','Unarmed','p2']
   ],
@@ -36,7 +37,7 @@ export const equipment = {
   ],
   waist:[
     ['none','Standard belt','p1'],['kama','Trimmed kama','arc1'],['split','Split kama','arcPhase'],['long','Long kama','arcAlpha'],
-    ['patrol','Patrol panels','arfPatrol'],
+    ['patrol','Patrol panels','arfPatrol'],['support','Infantry kama','heavy'],
     ['canvas','Field kama','airborne'],['snow','Thermal kama','snow'],['marine','Marine kama','marine']
   ],
   pack:[
@@ -88,14 +89,14 @@ add('arc2','ARC trooper · Phase II','ARC',{...advanced,helmet:'p2',backplate:'p
 add('arcAlpha','ARC trooper · extended collar','ARC',{...arc,shoulder:'alpha',pack:'twinArc',waist:'long',extras:'holsters pouches'});
 add('arcNull','ARC trooper · segmented plates','ARC',{...arc,weapon:'pistols',waist:'split',shoulder:'null',extras:'holsters pouches'});
 add('arcCaptain','ARC trooper · short collar','ARC',{...arc,shoulder:'captain',backplate:'slots',weapon:'pistols'});
-add('arcHeavy','ARC heavy gunner','ARC',{...p2,helmet:'arcGunner',color:blue,optic:'aerial',weapon:'rotary',waist:'split'});
+add('arcHeavy','ARC heavy gunner','ARC',{...p2,helmet:'arcGunner',optic:'finder',weapon:'rotary',waist:'split'});
 
 add('rcModern','Commando · passive optics','Commandos',{...rc,helmet:'katarnPassive'});
 add('rcRecon','Commando · recon','Commandos',{...rc,extras:'beacon'});
 add('rcTech','Commando · technician','Commandos',{...rc,pack:'tech',optic:'dual'});
 add('rcDemo','Commando · demolitions','Commandos',{...rc,pack:'demo',extras:'charges'});
 add('rcLeader','Commando · command shell','Commandos',{...rc,extras:'bossPad'});
-add('rcSniper','Commando · marksman','Commandos',{...rc,extras:'sniperKit'});
+add('rcSniper','Commando · marksman','Commandos',{...rc,weapon:'dc17mSniper',extras:'sniperKit'});
 
 const arf=add('arf','ARF trooper · Phase I','Recon',{helmet:'arf',weapon:'carbine',backplate:'disc'});
 const arf2=add('arf2','ARF trooper · Phase II','Recon',{...arf,helmet:'arf2',backplate:'slots',optic:'aerial'});
@@ -108,7 +109,8 @@ add('scoutLead','Scout trooper · radio','Recon',{...scout,pack:'radio'});
 
 add('engineer','Combat engineer','Specialists',{...p2,helmet:'engineer',weapon:'carbine'});
 add('special','Clone specialist','Specialists',{...p2,optic:'scope'});
-const heavy=add('heavy','Heavy trooper · Phase I','Infantry',{shoulder:'single',extras:'canisters',pack:'heavy',weapon:'rotary'});
+const heavy=add('heavy','Heavy trooper · Phase I','Infantry',{shoulder:'single',waist:'support',
+  extras:'canisters bag',pack:'heavy',weapon:'rotary'});
 add('heavy2','Heavy trooper · Phase II','Infantry',{...heavy,helmet:'p2',body:'phase2'});
 add('rps','Rocket trooper','Infantry',{weapon:'rps6',backplate:'disc'});
 add('eod','Bomb disposal','Specialists',{color:orange,pack:'bomb',weapon:'carbine'});

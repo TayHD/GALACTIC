@@ -19,6 +19,11 @@ the original views until the comparison is finished.
    `["studyA studyB studyC", "finding", "remaining limitation"]`.
    Share a study only where it actually shows the same part. Give variants
    a specific finding even when they inherit the chassis studies.
+   For detachable Republic props use [handheld.js](../src/references/handheld.js).
+   Check the selected part in its own frame in the Sources tab. The overall
+   length includes the sight overhang if it projects past the muzzle.
+   Positions run from the back end toward the front. The grip measurement
+   is the hand socket. Recheck its placement visually whenever the grip changes.
 3. Establish scale using a projected orthographic or long-lens view. Record
    the endpoints and uncertainty. Use floor to crown for a standing figure.
    For vehicles separate hull, tracks or stance, weapon travel and antennae.

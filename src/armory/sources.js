@@ -2,6 +2,7 @@ import {byVariant,equipment} from './catalog.js';
 import {studies} from '../references/studies.js';
 import {infantry} from '../references/infantry.js';
 import {machines} from '../references/machines.js';
+import {handheld} from '../references/handheld.js';
 
 export {studies,infantry,machines};
 
@@ -21,6 +22,7 @@ export function references(id) {
 // When a configurable part has a more specific study, prefer that study.
 // Otherwise link to the primary 3D model of a kit using that part.
 export function partStudy(slot,code) {
+  if(slot==='weapon')return studies[handheld[code]?.[0].split(' ')[0]];
   const kit=equipment[slot].find(([part])=>part===code)?.[2];
   return studies[references(kit)?.keys[0]];
 }
