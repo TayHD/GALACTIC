@@ -8,8 +8,8 @@ export function barcFace(g,m,kind,outline,hollow) {
   const inner=[[0,105.8,80.2],[6.6,103.4,80.2],[13.7,96,79],[20,93.5,77],
     [28,93.6,74],[36,95.4,70],[43,98,64],[48,102.5,58.8],[51.4,107,54],[53,112,48.5]];
   if(deep) {
-    for(const p of inner) p[1]-=7.7;
-    inner.at(-1)[1]=111.5;
+    for(const p of inner)p[1]-=6.1;
+    inner.at(-1)[1]=108;
   } else {
     // The rider's lens narrows in a straight line to the temple. Keep a
     // tight bend at the nose instead of borrowing the deep engineer cups.
@@ -51,15 +51,14 @@ export function barcFace(g,m,kind,outline,hollow) {
     [edge[7],[56.4,95,47],[58,97,31],[60,95,22]],
     [edge[8],[57,104,42],[59,101,29],[60,100,22]]
   ],.48,5);
-  const port=group(g,'Recessed cheek microphone',deep?[47.5,67,53]:[44,68,55],[.07,1.06,-.06]);
-  if(!deep)port.scale.set(.73,.88,.65);
+  if(deep)return; // Smooth cheek plane on the engineering mask.
+  const port=group(g,'Recessed cheek microphone',[44,68,55],[.07,1.06,-.06]);
+  port.scale.set(.73,.88,.65);
   cylinder(port,m.inlay,[0,0,0],6.7,11,'z',5.6);
   cylinder(port,m.gun,[0,0,5.7],4.58,1.6,'z');
   cylinder(port,m.recess,[0,0,6.6],3.3,.76,'z');
   ring(port,m.metal,[0,0,6.9],3.65,.45,'z',20);
-  if(!deep) {
-    panel(g,m.gun,[[-6,93.5],[0,94.2],[6,93.5],[3.3,95],[0,95.6],[-3.3,95]],.91,.3,[0,0,87.9]);
-  }
+  panel(g,m.gun,[[-6,93.5],[0,94.2],[6,93.5],[3.3,95],[0,95.6],[-3.3,95]],.91,.3,[0,0,87.9]);
 }
 
 export function closedValve(h,m,type,muzzle,jaw) {
@@ -105,10 +104,11 @@ export function fieldChin(g,m,type) {
     box(fin,m.gun,[0,-h*.15,1.54],[.75,h*.62,1],.22);
   }
   if(tech) for(const side of sides) {
-    const filter=group(valve,'Auxiliary filter',[side*20,15,.36],[0,side*.38,0]);
-    cylinder(filter,m.graphite,[0,0,0],6,4,'z');
-    cylinder(filter,m.recess,[0,0,2.2],4.6,2,'z');
-    ring(filter,m.gun,[0,0,3.25],3,.8,'z');
+    const filter=group(valve,'Auxiliary filter',[side*20.5,15,2.4],[0,side*.38,0]);
+    cylinder(filter,m.metal,[0,0,0],8.8,5,'z');
+    cylinder(filter,m.recess,[0,0,2.2],6.7,2,'z');
+    ring(filter,m.edging,[0,0,3.25],7.3,.86,'z');
+    ring(filter,m.gun,[0,0,3.25],4.6,1.1,'z');
   }
   // The flat neck seat meets the flared lower shell at the rear.
   for(const s of sides){
@@ -119,11 +119,18 @@ export function fieldChin(g,m,type) {
 }
 
 export function engineerVisor(g,m) {
+  g.scale.set(1.064,1,.939);
+  const brim=group(g,'Engineering brow');
+  loft(brim,m.edging,[[106,60,75],[109,63,79],[129,63,76],[137,62,74]],([x,y,z],{c,j})=>
+    [x,y+Math.min(0,c)*[4,4,1,1][j],z],96);
+  const spine=group(g,'Engineering back',[0,83,-73],[0,Math.PI,0]);
+  cylinder(spine,m.inlay,[0,22,2],12,6,'z');
+  cylinder(spine,m.armor,[0,22,5],10,2,'z');
   // Twin armored blocks straddle the shielded central camera.
   for(const s of sides) {
     const h=group(g,'Blast guard');h.scale.x=s;
     const rows=[
-      [[8.8,115,91],[16,114,91.1],[27,112,87],[39,109,78],[49,108,64],[59,108,45],[65,110,25]],
+      [[7.6,106,93],[16,106,92.1],[27,106,88],[39,106,79],[49,106,65],[59,106,45],[65,110,25]],
       [[10,137,89],[20,136,87.7],[32,133.5,82.5],[43,131,72],[54,127,57],[62,125,42],[66,124,22]],
       [[11,161,79],[22,160,77.5],[34,157,72.6],[47,155,60.5],[55,151,48.4],[60,148,34],[62.5,145,17]],
       [[16,181,59],[25,180,57],[35,178,52],[44,173,43],[49,169,36],[52,167,24],[54,164,13]],
@@ -134,26 +141,44 @@ export function engineerVisor(g,m) {
       const [x,y,z]=through(rows.map(row=>through(row,u,.95)),v,.93);
       return [x+d*u*.63,y+d*v,z+d*(1-u)*(1-v)];
     };
-    surface(h,m.armor,36,30,(u,v)=>face(u,v));
+    surface(h,m.armor,36,30,(u,v)=>face(u,v)).name='Brow shell';
     for(const e of [0,1]) {
       surface(h,m.edging,30,4,(u,v)=>face(u,e,-18*v));
       surface(h,m.edging,4,30,(u,v)=>face(e,v,-23*u));
     }
     for(const t of [.112,.6,.83])surface(h,m.inlay,2,30,(u,v)=>face(t+u*.012,v,.31));
-    const sensor=group(h,'Sensor',[25,136,86.3],[-.37,.39,-.11]);
+    const sensor=group(h,'Sensor',[29.3,128,86],[-.28,.43,-.08]);
     cylinder(sensor,m.edging,[0,0,-1],11.4,4.7,'z');
-    cylinder(sensor,m.moulding,[0,0,1],9.8,2,'z');
-    ring(sensor,m.inlay,[0,0,2],9.7,.54,'z');
+    cylinder(sensor,m.inlay,[0,0,1],10.6,2,'z');
+    ring(sensor,m.edging,[0,0,2],9.7,.54,'z');
     for(const i of [-1,1]) insetScrew(sensor,m,[i*8,0,2.1],'z',1.27);
+    // Raised crescent around the ear, terminating in a dark rear return.
+    const ear=group(h,'Engineering headset',[60,98,2],[0,-Math.PI/2,0]);
+    panel(ear,m.edging,[[-31,-38],[-26,5],[-22,18],[-17,25],[-7,30],
+      [8,28],[19,23],[25,13],[28,2],[27,-27],[22,-41],[-4,-49]],6,1.39);
+    panel(ear,m.armor,[[-24,-33],[-22,3],[-18,17],[-7,23],
+      [4,23],[16,16],[22,3],[19,-31],[10,-37],[-11,-39]],5,1.2,[0,0,-3.7]);
+    tube(ear,m.inlay,[[-26,-25,-5],[-25,3,-5],[-20,19,-5],[-8,26,-5],[8,25,-5],
+      [21,15,-5],[25,3,-5],[24,-19,-5]],1.51);
+    const well=group(h,'Engineering vent',[55.2,45,-50],[0,2.89,0]);
+    loft(well,m.armor,[[-18,20.2],[-7,20.4],[6,19.6],[8,19],[9,18],[8,16.6],[7,16.4]],null,60,false).rotation.x=Math.PI/2;
+    loft(well,m.stock,[[7,16.42],[4,16.24],[-2,15.83],[-5,15.4]],null,60,false).rotation.x=Math.PI/2;
+    cylinder(well,m.recess,[0,0,-4],15.9,2,'z');
+    for(let i=-3;i<=3;i++)box(well,m.graphite,[0,4.1*i,-2.6],[Math.sqrt(235-16.8*i*i)*2,1,.83],.27);
+    const hatch=group(h,'Engineering hatch',[29,76,-66],[0,2.77,0]);
+    panel(hatch,m.edging,[[-13,-6],[-13,4],[12,7],[11,-6]],3,.75);
+    panel(hatch,m.armor,[[-11,-5],[-11,3],[11,6],[10,-5]],2,.61,[0,0,1.6]);
   }
-  const camera=group(g,'Engineering optics',[0,0,85],[-.0,.0,.0]);
-  panel(camera,m.gun,[[-8,114],[8,114],[16,164],[-16,164]],21,1.4,[0,0,-14],[0,0,0],(x,y,z)=>[x,y,z-.23*(y-114)]);
-  const lens=group(camera,'Scanner',[0,141,-8],[-.29,0,0]);
-  cylinder(lens,m.graphite,[0,0,0],14,8,'z');
-  cylinder(lens,m.recess,[0,0,4],12.4,2,'z');
-  cylinder(lens,m.lens,[0,0,5],11,1.3,'z');
-  box(camera,m.recess,[0,122,.7],[12,11,4],1);
-  for(let j=-1;j<=1;j++) box(camera,m.gun,[j*3.5,122,3],[1.24,10,1.8],.45);
+  const camera=group(g,'Engineering optics',[0,0,0]);
+  panel(camera,m.edging,[[-7,107],[7,107],[16,167],[-16,167]],17,1.5,[0,0,-8],null,
+    (x,y,z)=>[x,y,z+90-.0043*(y-107)**2]);
+  const lens=group(camera,'Scanner',[0,154,82],[-.421,0,0]);
+  const frame=[[-9,-8],[9,-8],[11,8],[6,10],[-6,10],[-11,8]];
+  panel(lens,m.inlay,frame,4,.91);
+  panel(lens,m.gasket,frame.map(([x,y])=>[x*.95,y*.95]),3,.62,[0,0,1.7]);
+  panel(lens,m.tinted,frame.map(([x,y])=>[x*.85,y*.85]),2,.54,[0,0,2.72]);
+  box(camera,m.inlay,[0,125,88],[14,22,3],1.43,[-.17,0,0]);
+  box(camera,m.armor,[0,125,89.6],[12,18,2],.93,[-.17,0,0]);
 }
 
 // Marine command cowl. The cheek fairing rolls backward into a skirt

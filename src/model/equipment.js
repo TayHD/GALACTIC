@@ -2,6 +2,7 @@ import {rainCape} from './rainGear.js';
 import {pilotSupport} from './pilot.js';
 import {pauldron} from './pauldrons.js';
 import {fieldPack} from './packs.js';
+import {medallion} from './rescueGear.js';
 import {katarnAttachments} from './commandoKit.js';
 import {group,loft,box,panel,patch,cylinder,ring,tube,surface,sides,tau,insetScrew,bell,clamp,mix,signedPow,through} from './geometry.js';
 
@@ -163,6 +164,26 @@ export function equipment(root,m,config) {
   katarnAttachments(root,m,extras);
   if(add('strap')) bandolier(g,m);
   if(add('holsters')) for(const s of sides) pistolHolder(g,m,s,waist==='patrol');
+  if(add('fieldCases')) {
+    for(const s of sides) {
+      const support=group(g,'Field belt case',[142*s,541,15],[.069,s*.17,s*.19]);
+      box(support,m.lining,[-8*s,41,0],[17,57,31],2.1,[0,0,.21*s]);
+      box(support,m.inlay,[0,0,0],[23,77,51],2.1);
+      box(support,m.armor,[s*3,7,0],[23,60,49],2.2);
+      box(support,m.edging,[s*4,-28,0],[21,13,48],1.71);
+      box(support,m.gasket,[s*4,-35,0],[19,8,41],1.1);
+      box(support,m.stock,[12*s,28,0],[6,10,22],.94);
+    }
+    const bicep=root.getObjectByName('Right arm').getObjectByName('Upper arm');
+    const band=group(bicep,'Range band',[0,42,0]);
+    loft(band,m.lining,[[-12,47,50],[-10,49,51],[9,49,51],[12,47,50]]);
+    for(const a of [-.39,-1.22,-2.05]) {
+      const caseMount=group(band,'Arm case',[0,0,0],[0,a,0]);
+      box(caseMount,m.inlay,[0,0,48],[33,34,13],1.28);
+      box(caseMount,m.shell,[0,1,56],[31,28,6],1.07);
+      box(caseMount,m.edging,[0,10,59],[28,6,3],.82);
+    }
+  }
   if(add('bag'))jumpBag(g,m);
   if(add('pair')) {
     const alpha=shoulder==='alpha';
@@ -223,9 +244,10 @@ export function equipment(root,m,config) {
     }
   }
   if(add('insignia')) {
-    const emblem=group(g,'Medical insignia',[152,876,55],[.18,.49,0]);
-    cylinder(emblem,m.shell,[0,0,1],18,5,'z');
-    for(let j=0;j<4;j++) box(emblem,m.red,[0,0,4],[25,4,2],.65,[0,0,j*Math.PI/4]);
+    const bell=root.getObjectByName('Left arm').getObjectByName('Pauldron');
+    const emblem=group(bell,'Medical insignia',[152,878,38.5],[-.48,.652,0]);
+    cylinder(emblem,m.edging,[0,0,-1.5],17.7,7.7,'z');
+    medallion(emblem,m,[0,0,3],16);
   }
   if(add('hoses')) pilotSupport(g,m,config.helmet);
 }

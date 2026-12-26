@@ -78,17 +78,32 @@ function trooperChecks({model,head,config}) {
     add('Helmet width',size.x,visor?13.6:source==='plates'?13.7:13.3,1.3,source);
     add('Helmet height',size.y,visor?13.7:source==='plates'?17.9:16.8,1.6,source);
   }
-  if(config.helmet==='arcGunner') {
-    // Smith's side view, from the mask tip at y=438 to the crown at
-    // y=116. Compare in the helmet frame so head yaw cannot add depth.
+  if(['arcGunner','engineer'].includes(config.helmet)) {
+    // Use helmet coordinates. This cancels the carrier's stance and the
+    // turn of the head. Restore any non-uniform scale of the local model.
     const unit='% of helmet height';
     const local=part=>extent(part,o=>o.name==='Optional optics',head);
     const bounds=local(head),size=bounds.getSize(new Vector3());
-    const at=(label,dist,target,spread)=>rows.push({label,value:100*dist/size.y,
-      target,spread,study:'gunMask',unit});
-    at('Shell depth',size.z*head.scale.z/head.scale.y,90,5);
-    at('Visor peak',local(head.getObjectByName('Gunner visor shield')).max.y-bounds.min.y,68,4);
-    at('Filter top',local(head.getObjectByName('Angled respirator')).max.y-bounds.min.y,40,3);
+    const at=(label,dist,target,spread,study)=>rows.push({label,value:100*dist/size.y,
+      target,spread,study,unit});
+    const width=size.x*head.scale.x/head.scale.y;
+    const depth=size.z*head.scale.z/head.scale.y;
+    const part=name=>local(head.getObjectByName(name));
+    const level=name=>part(name).getCenter(new Vector3()).y-bounds.min.y;
+    if(config.helmet==='arcGunner') {
+      // Smith, side view, mask tip y=438 to crown y=116.
+      at('Shell depth',depth,90,5,'gunMask');
+      at('Visor peak',part('Gunner visor shield').max.y-bounds.min.y,68,4,'gunMask');
+      at('Filter top',part('Angled respirator').max.y-bounds.min.y,40,3,'gunMask');
+    } else {
+      // Pawlowski front view, lower filters y=198 to crown y=59.
+      const gap=2*Math.abs(part('Sensor').getCenter(new Vector3()).x);
+      at('Shell width',width,85.6,3,'engPlates');
+      at('Brow discs',gap*head.scale.x/head.scale.y,34.5,2.4,'engPlates');
+      at('Scanner center',level('Scanner'),80.6,2.7,'engPlates');
+      const edge=part('Brow shell');
+      at('Brow edge',edge.min.y-bounds.min.y,54,2.5,'engPlates');
+    }
   }
   const back=model.getObjectByName('Four-port insert');
   if(back&&config.pack==='none') {
@@ -113,6 +128,41 @@ function trooperChecks({model,head,config}) {
     const pack=extent(model.getObjectByName('Backpack • heavy')).getSize(new Vector3());
     add('Pack width',pack.x,19.6,1.5,'heavy');
     add('Pack height',pack.y,23.2,1.6,'heavy');
+  }
+  if(['bomb','medic'].includes(config.pack)) {
+    // CGI pack, back and left orthographic. Crown at y=128, sole at
+    // y=1777. Include the bottom cell but exclude the belt cylinder.
+    const field=extent(model.getObjectByName('Tapered carrier'));
+    const size=field.getSize(new Vector3());
+    add('Carrier height',size.y,21.6,1.3,'rescueShell');
+    add('Carrier top',field.max.y-sole,83.7,1.2,'rescueShell');
+    if(config.pack==='bomb') {
+      add('Split brace span',size.x,19.5,1.1,'rescueShell');
+      add('Shell depth',size.z,10.5,1.1,'rescueShell');
+    } else {
+      // Rear medical model. Use the outermost side plates for the span.
+      rows.push({label:'Medical shell width',value:100*size.x/size.y,
+        target:63,spread:3,unit:'% of pack height',study:'medPack'});
+    }
+  }
+  if(config.pack==='specialist') {
+    // Arvidsson, Specialist sheet 10, y=46 to 420. The guard and the
+    // belt cylinder are separate from the narrow vertical cell carrier.
+    const size=extent(model.getObjectByName('Backpack • specialist')).getSize(new Vector3());
+    add('Cell carrier width',size.x,10.9,1.1,'specialist');
+    add('Cell carrier height',size.y,20.3,1.2,'specialist');
+  }
+  if(config.optic==='scope') {
+    const lens=extent(head.getObjectByName('Optical bridge'),undefined,head);
+    add('Optical bridge',lens.getSize(new Vector3()).x*head.scale.x*model.scale.x,10.8,1,'specialist');
+  }
+  if(config.shoulder==='specialist') {
+    add('Collar hem',extent(model.getObjectByName('Specialist yoke')).min.y-sole,76.7,1.5,'specialist');
+  }
+  if(config.extras.includes('fieldCases')) {
+    const cases=model.getObjectsByProperty('name','Field belt case');
+    add('Hip case spacing',position(cases[1])-position(cases[0]),24.9,1.5,'specialist');
+    add('Hip case pivot',cases[0].getWorldPosition(new Vector3()).y-sole,48.2,1.5,'specialist');
   }
   if(config.shoulder==='poncho') {
     add('Front hem',extent(model.getObjectByName('Front drape')).min.y-sole,40.5,2,'rainFull');

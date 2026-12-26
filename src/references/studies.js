@@ -113,4 +113,19 @@ export const studies={
   icwsKit: art("B3P0bA","Tyler Broyles","DC-17m · paired builds","First three renders show the shared receiver and long attachment relative to the pistol grip. Look at the underside and extended barrel in renders 6 and 10."),
   icwsScope: art("nJ248O","Scott Webber","DC-17m · remaster study","Check the extended front end and slotted muzzle. The circular holographic sights and side cell are an alternate design."),
   icwsCarry: art("X12JJ0","Aviator","DC-17m · Battlefront II mod","The first and last game views establish the size of the long attachment relative to a commando and the hand position."),
+
+  // Specialist helmets and field equipment
+  engPlates: art("8wqQ2n","Zachary Pawlowski","Combat engineer · six views","Measure across the center front render from lower ports to crown. The second sheet shows the two dark openings, curved ear inserts and raised back band."),
+  engFull: art("q9GRmN","Ritter Thomas Adam","Engineer · Phase II","First and second full figure renders show the two brow discs, the helmet against the torso and the treatment of the upper back."),
+  engSockets: model("058657f239d14791a1eccb3bf72f3ff7","Outworld Studios","Engineer · lens opening","Three-quarter model shows the lens enclosure, continuous white cheek and recessed pair of lower filters."),
+  engRim: model("7ab0b3eb9ba8479ba5e95a0dfc3a95a1","Grady","Engineer · cowl","Inspect the stepped crown, twin circular sensors, lower white lip of the shield and angular opening below the eye."),
+  rescueShell: art("YBxqmX","cgi_sw_reference","Infantry pack · orthographic","Back and left elevations on sheets 5 and 6 establish the depth of the bowed front, split side braces, flap, lower buckle and separate cylinder."),
+  rescueRibs: art("DAbOg9","ASM Print","Rigid carrier · shell","The first two digital renders show the unladen shell from both ends. Use the side piece gap, taper and upper return only."),
+  disposal: model("9a214cf7f77e4c2ab361bdc9c1315f9d","reizer","Disposal equipment · retention clips","In the 3D front oblique, repeated bright fittings cross the two dark shoulder straps. Only the hardware informs the build."),
+  disposalBase: art("AZ6JVm","Kyle Marhem","Disposal kit · sculpt","Sheets 2, 4 and 5 locate the Phase I fins, bell rim and rear vents. The torso has no pack in these views."),
+  disposalBody: model("e7a5d66e23c245e4810a6fc53daa3dc4","Tony Hawk","Disposal kit · Phase I","Front A-pose. Check the width of the shoulders against the ridge and the exposed body between the hip plates."),
+  medPack: model("a74ecb6ece844a22b9c88013f62cc8f4","StarWarsEnjoyer","Medical pack · rear","Use the outermost points of the side braces and the bottom cylinder. The colored trapezoid ends above the circular marking."),
+  medCap: model("95f17aa62ea948c2b9dee29edfb0461b","StarWarsEnjoyer","Medical pack · rigid cover","View the sloping lid edge, lower canister and taper. This is an alternate construction by the same artist."),
+  medCarry: model("e7f2a1fbfdcd41f59ba03fe48ae39004","Marr Velz","Medic · Phase II","Front of the standing model. Isolate the shape of the Phase II face, arm plates and upper leg coverage."),
+  fieldGroup: model("b7ee78b9cfc14062b0bca5545e28b80c","Outworld Studios","Field packs · three assemblies","Compare the flap, mounting rails and bottom canister of the first pack to the radio-equipped variant at the right."),
 };

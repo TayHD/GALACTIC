@@ -1,7 +1,7 @@
 import {box,group,surface,through,patch,panel,sides,cylinder,ring,tube,insetScrew,mix,loft} from './geometry.js';
 
-// A single hinged electrobinocular housing shown deployed on the
-// specialist and parked above the brow on the Star Corps commander.
+// The same pivot can carry the specialist's compact range finder or
+// the raised command electrobinocular housing.
 export function macroVisor(g,m,raised) {
   const cradle=group(g,raised?'Stowed binoculars':'Specialist viewer',[0,103,1],[raised?-.812:0,0,0]);
   for(const s of sides) {
@@ -16,16 +16,21 @@ export function macroVisor(g,m,raised) {
     tube(h,m.moulding,[[69,11,2],[68,11,59],[65,13,83],[64,16,93]],1.75);
   }
   const casing=group(cradle,'Optical bridge',[0,0,102]);
+  if(!raised) {
+    casing.scale.set(.867,.87,1.29);
+    casing.position.set(0,8,109);
+  }
+  const shell=raised?m.armor:m.graphite;
   const edge=[[-63,-12],[-13,-12],[-9,-7],[9,-7],[14,-12],[63,-12],[69,-6],[69,11],[63,15],[-63,15],[-69,11],[-69,-6]];
-  panel(casing,m.edging,edge,24,1.78);
+  panel(casing,raised?m.edging:m.gun,edge,24,1.78);
   const face=[[-65,-5],[-65,11],[65,11],[65,-5],[59,-9],[16,-9],[11,-5],[-11,-5],[-16,-9],[-59,-9]];
-  panel(casing,m.armor,face,4,1.42,[0,0,13]);
+  panel(casing,shell,face,4,1.42,[0,0,13]);
   box(casing,m.inlay,[0,5,15.8],[127,9,2.9],1.36);
   box(casing,m.recess,[0,6,17.4],[124,4.8,1.46],1.12);
   box(casing,m.tinted,[0,6,18.3],[120,3,1.2],.59);
   box(casing,m.metal,[0,6.8,18.99],[109,.61,.28],.1);
   box(casing,m.gun,[0,13,-3],[120,4,19],.7);
-  box(casing,m.armor,[0,15,-5],[114,2,17],.8);
+  box(casing,shell,[0,15,-5],[114,2,17],.8);
   for(const s of sides) {
     box(casing,m.inlay,[38*s,-3,16.3],[44,1.51,1],.71);
     insetScrew(casing,m,[60*s,-2,16.1],'z',1.36);

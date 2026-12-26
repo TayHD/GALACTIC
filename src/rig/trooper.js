@@ -58,6 +58,7 @@ function bindGear(rig,model,config) {
       case 'Kama buckle':
       case 'ARC drop case':rig.attach(part,'thigh_'+(origin(part).x<0?'r':'l'));break;
       case 'Cross-body harness':
+      case 'Field harness':
       case 'Recon Y harness':
       case 'Officer webbing':rig.attach(part,sling);break;
       case 'Shoulder sling':

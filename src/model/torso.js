@@ -57,6 +57,15 @@ function discInsert(unit,m) {
 function backPlate(g,m,config) {
   const unit=group(g,'Life support unit',[0,841,-97],[-.072,Math.PI,0]);
   unit.scale.set(1.065,1.055,1);
+  if(config.pack==='specialist') {
+    // The vertical cell replaces the raised back unit. The scalloped
+    // mounting plate seats against the cuirass, below the pack cutout.
+    panel(unit,m.armor,[[-64,26],[-48,46],[47,46],[63,26],[55,-26],
+      [39,-48],[-38,-48],[-55,-26]],23,2.5,[0,0,-4],null,
+      (x,y,z)=>[x,y,z-.0041*x*x]);
+    box(unit,m.edging,[0,-14,11],[83,91,26],4.1);
+    return;
+  }
   const rim=(w,h,z)=>[[-w,-h,z],[w,-h,z],[w,h,z],[-w,h,z]];
   const bottom=rim(81,56,-10), top=rim(63,41,21), inside=rim(58,36,21);
   const draw=(a,b,mat)=>{

@@ -31,6 +31,7 @@ export const equipment = {
   ],
   shoulder:[
     ['none','None','p1'],['arc','ARC pauldron','arc1'],['double','Split pauldron','arcPhase'],
+    ['specialist','Specialist collar','special'],
     ['officer','Officer pauldron','visor'],['single','Single shoulder','airborne'],['marine','Marine mantle','marine'],
     ['alpha','Extended collar','arcAlpha'],['null','Segmented plates','arcNull'],
     ['captain','Short collar','arcCaptain'],['recon','Recon harness','barc'],['airborne','Airborne harness','airborne'],['poncho','Rain poncho','hawk'],['mud','Short rain cloak','mud']
@@ -43,6 +44,7 @@ export const equipment = {
   pack:[
     ['none','Standard backplate','p2'],['earlyArc','Transitional ARC pack','arcPhase'],['arc','ARC field pack','arc2'],
     ['twinArc','Twin pod rig','arcAlpha'],['katarn','Katarn pack','rc'],
+    ['specialist','Recessed cell carrier','special'],
     ['tech','Communications rig','rcTech'],['demo','Demolitions rig','rcDemo'],['jet','Jetpack','jet'],
     ['marshal','Low-profile jetpack','officer2'],['heavy','Infantry pack','heavy'],['medic','Medical kit','medic'],['bomb','EOD pack','eod'],
     ['snow','Survival pack','snow'],['sand','Desert pack','sand'],['scuba','Dive thrusters','scuba'],['marine','Marine pack','marine'],
@@ -53,6 +55,7 @@ export const equipment = {
   ],
   extras:[
     ['holsters','Thigh holsters','arc1'],['pouches','Ammo pouches','arcPhase'],
+    ['fieldCases','Hip and arm cases','special'],
     ['strap','Cross-body harness','airborne'],['bag','Satchel','airborne'],
     ['hoses','Life support','pilot1'],['beacon','Shoulder antenna','officer2'],
     ['insignia','Medical insignia','medic'],['canisters','Shoulder rounds','heavy'],
@@ -108,7 +111,7 @@ const scout=add('scout','Scout trooper','Recon',{helmet:'scout',body:'scout',wea
 add('scoutLead','Scout trooper · radio','Recon',{...scout,pack:'radio'});
 
 add('engineer','Combat engineer','Specialists',{...p2,helmet:'engineer',weapon:'carbine'});
-add('special','Clone specialist','Specialists',{...p2,optic:'scope'});
+add('special','Clone specialist','Specialists',{...p2,optic:'scope',pack:'specialist',shoulder:'specialist',extras:'fieldCases'});
 const heavy=add('heavy','Heavy trooper · Phase I','Infantry',{shoulder:'single',waist:'support',
   extras:'canisters bag',pack:'heavy',weapon:'rotary'});
 add('heavy2','Heavy trooper · Phase II','Infantry',{...heavy,helmet:'p2',body:'phase2'});

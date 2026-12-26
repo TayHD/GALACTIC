@@ -105,6 +105,7 @@ export function makeMaterials(config) {
     duck:surface('Canvas',0x413e3d,.87,0,.95),
     canvas:surface('Field webbing',0x8a7b64,.8,0,1.16),
     insulated:surface('Thermal fabric',0xc9c9c6,.92,.01,1.21),
+    medCover:surface('Waxed cloth',0x983d34,.71,0,1.05),
     red:surface('Red enamel',0xa5251b,.42,.1,.88),
     aqua:surface('Ion display',0x077dab,.18,.55),
     katarnLens:surface('Katarn visor',0x04141d,.145,.32),
@@ -148,11 +149,13 @@ export function makeMaterials(config) {
     mats.tinted.color.setHex(0x81420a);
   } else if(config.helmet==='scout') {
     mats.tinted.color.setHex(0x294322);
+  } else if(config.helmet==='engineer') {
+    mats.tinted.color.setHex(0x145364);
   }
   mats.light.emissive.setHex(0xff4008);
   mats.light.emissiveIntensity=.82;
   for(const mat of [mats.armor,mats.edging,mats.inlay]) mat.userData.armor=true;
   for(const mat of [mats.paint,mats.stripe,mats.red]) mat.userData.enamel=true;
-  for(const mat of [mats.insulated,mats.canvas,mats.duck,mats.fabric,mats.glove]) mat.userData.cloth=true;
+  for(const mat of [mats.insulated,mats.medCover,mats.canvas,mats.duck,mats.fabric,mats.glove]) mat.userData.cloth=true;
   return mats;
 }

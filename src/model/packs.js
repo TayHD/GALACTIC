@@ -1,3 +1,4 @@
+import {rescuePack} from './rescueGear.js';
 import {scoutRadio} from './scoutArmor.js';
 import {group,box,loft,panel,patch,cylinder,ring,tube,surface,through,sides,tau,insetScrew,mix,clamp,signedPow} from './geometry.js';
 import {katarnPack} from './commandoKit.js';
@@ -14,14 +15,10 @@ function crest(g,m,p,d,mat=m.graphite) {
   }
 }
 
-function supply(pack,m,type) {
-  const medic=type==='medic',bomb=type==='bomb';
-  const top=medic?m.shell:bomb?m.canvas:m.duck;
-  if(type==='heavy') {
-    pack.scale.set(1.27,1.31,1.38);
-    pack.position.set(0,806,-112);
-  }
-  if(medic)pack.scale.set(.87,.9,.81);
+function supply(pack,m) {
+  const top=m.duck;
+  pack.scale.set(1.27,1.31,1.38);
+  pack.position.set(0,806,-112);
   // The bowed pack front and its fabric flap use the same profile.
   const path=[[-89,34],[-83,46],[-63,60],[-35,69],[-9,72],[20,70],[47,65],[72,54],[87,41],[92,12]];
   function shell(u,v,d=0) {
@@ -44,7 +41,7 @@ function supply(pack,m,type) {
   const flap=(u,v,h=0)=>{
     const x=2*u-1;
     const [a,y,z]=shell(u,mix(.672-.045*(1-x*x),.995,v),4);
-    const wrinkle=medic?0:1.76*Math.sin(12*x+v*2)+1.4*Math.cos(7*x-v);
+    const wrinkle=1.76*Math.sin(12*x+v*2)+1.4*Math.cos(7*x-v);
     return [a*(.94+v*.23),y+v*(6+wrinkle*.52)+h*.78,z+h+wrinkle+6*v+5*x*x];
   };
   surface(pack,top,50,24,(u,v)=>flap(u,v));
@@ -54,29 +51,10 @@ function supply(pack,m,type) {
     surface(pack,top,40,2,(u,v)=>flap(u,t,-6*v));
     surface(pack,top,4,18,(u,v)=>flap(t,v,-6*u));
   }
-  if(!medic) {
-    const p=flap(.5,.062,1);
-    cylinder(pack,bomb?m.bolt:m.stock,p,4.85,5.4,'z');
-    ring(pack,m.alloy,[p[0],p[1],p[2]+2.9],3.49,.56,'z');
-  }
-  if(bomb) {
-    surface(pack,m.stripe,32,17,(u,v)=>shell(u,mix(.005,.17+Math.abs(u-.5)*.54,v),.71));
-    cylinder(pack,m.gasket,[0,-3,74],30,3,'z');
-    cylinder(pack,m.paint,[0,-3,76],27.5,2,'z');
-    box(pack,m.gasket,[0,-4,78],[11,29,3],5);
-    box(pack,m.gasket,[0,15,78],[10,6,3],1.14);
-    for(const s of sides) {
-      panel(pack,m.red,[[5,-28],[16,-23],[25,-14],[24,-2],[20,-11],[16,-4],[12,-16],[9,-14]],1.5,.4,[0,0,78.4],null,(x,y,z)=>[x*s,y,z]);
-      const strap=group(pack,'EOD clip',[s*76,-70,9],[0,0,s*.22]);
-      box(strap,m.duck,[0,-14,0],[9,71,27],3);
-      box(strap,m.alloy,[0,-33,0],[14,16,31],3);
-      box(strap,m.gasket,[0,-33,1],[15,10,20],2);
-    }
-    box(pack,m.edging,[0,-90,10],[84,32,67],5);
-  } else {
-    crest(pack,m,[0,-4,72.6],medic?31:35);
-    if(medic)cylinder(pack,m.inlay,[0,-96,8],13.4,126,'x');
-  }
+  const p=flap(.5,.062,1);
+  cylinder(pack,m.stock,p,4.85,5.4,'z');
+  ring(pack,m.alloy,[p[0],p[1],p[2]+2.9],3.49,.56,'z');
+  crest(pack,m,[0,-4,72.6],35);
 }
 
 function survival(p,m,desert) {
@@ -283,12 +261,38 @@ function diveRig(p,m) {
   for(let j=-1;j<=1;j++)panel(p,m.gun,[[-12,-9],[0,11],[12,-9]],4,.77,[j*24,-79,69]);
 }
 
+function specialistPack(p,m) {
+  p.position.set(0,813,-121);
+  box(p,m.gasket,[0,2,3],[86,181,26],5.1);
+  box(p,m.edging,[0,51,7],[100,77,30],7);
+  const cell=group(p,'Recessed cell',[0,-29,27]);
+  cylinder(cell,m.moulding,[0,0,0],12,121);
+  cylinder(cell,m.inlay,[0,1,0],12.5,76);
+  for(const y of [-55,-45,-39,43,48,56])cylinder(cell,m.graphite,[0,y,0],13,3.2);
+  for(const s of sides) {
+    const half=group(p,'Tapered pack fin');
+    half.scale.x=s;
+    loft(half,m.armor,[
+      [-111,3,6,30,20],[-107,8,10,30,21],[-94,15,17,31,20],
+      [-64,18,19,33,18],[40,22,22,36,15],[67,22,22,36,14],
+      [84,20,21,34,13],[99,13,18,27,13],[109,5,11,18,13]
+    ],null,52);
+    box(half,m.edging,[9,72,22],[16,73,21],3.5);
+    box(half,m.inlay,[9,58,33],[12,24,2],1);
+    tube(half,m.shell,[[16,36,25],[17,13,25],[17,-49,25],[19,-91,24]],1.1);
+    box(half,m.moulding,[49,40,9],[10,53,25],3);
+  }
+  box(p,m.gun,[0,87,28],[29,34,11],2.2);
+  box(p,m.shell,[0,87,32],[26,31,13],2.32);
+}
+
 export function fieldPack(root,m,type,config) {
   const p=group(root,'Backpack • '+type,[0,792,-121],[0,Math.PI,0]);
   if(type==='radio') {
     p.position.set(0,826,config.body==='scout'?-101:-127);
     scoutRadio(p,m);
-  } else if(['katarn','tech','demo'].includes(type)) {
+  } else if(type==='specialist')specialistPack(p,m);
+  else if(['katarn','tech','demo'].includes(type)) {
     p.position.set(0,846,-116);
     p.scale.set(1.061,1.185,1);
     katarnPack(p,m,type);
@@ -300,6 +304,7 @@ export function fieldPack(root,m,type,config) {
   else if(type==='marshal')attenuator(p,m);
   else if(type==='twinArc') twinArc(p,m);
   else if(type==='arc'||type==='earlyArc') arcPack(p,m,type==='earlyArc');
-  else supply(p,m,type);
+  else if(type==='medic'||type==='bomb')rescuePack(p,m,type,root);
+  else supply(p,m);
   return p;
 }

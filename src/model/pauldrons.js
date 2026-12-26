@@ -17,17 +17,26 @@ function pad(g,m,point,material,width=.04,height=3.4) {
   }
 }
 
-function collar(g,m,{radius=114,depth=95,n=10,fall=48,mid=false}={}) {
+function collar(g,m,{radius=114,depth=95,n=10,fall=48,mid=false,yoke=false}={}) {
   const shape=(a,t,lift)=>{
     const s=Math.sin(a),c=Math.cos(a);
-    const roll=19*Math.sin(t*Math.PI)*s*s;
-    return [s*mix(52,radius,t),920+20*s*s+roll-t*(fall*c*c+11*s*s)+lift,
+    const roll=(yoke?8:19)*Math.sin(t*Math.PI)*s*s;
+    const drop=yoke?mix(15,fall,1-s**4):fall*c*c+11*s*s;
+    return [s*mix(52,radius,t),920+20*s*s+roll-t*drop+lift,
       c*mix(53,depth,Math.pow(t,.7))+lift*.35*c];
   };
   surface(g,m.lining,84,12,(u,v)=>shape(u*tau,v,-4),{wrap:true});
   for(let i=0;i<n;i++) {
-    const a=(i+.5)*tau/n;
+    const a=(i+(yoke?0:.5))*tau/n;
     pad(g,m,(u,v,lift)=>shape(a+(u-.5)*(tau/n-.006),v,lift),mid?m.stock:m.graphite,.032,2.11);
+  }
+  if(yoke) {
+    // The front is a single plate. The double seams sit at the sides
+    // where the straps feed under the two shoulder wings.
+    for(const s of sides)for(const a of [.684,Math.PI-.684]) {
+      pad(g,m,(u,v,lift)=>shape(s*(a+u*.098),v,2.7+lift),m.graphite,.045,1.28);
+    }
+    tube(g,m.lining,Array.from({length:97},(_,i)=>shape(i*tau/96,.99,-.8)),1.75);
   }
 }
 
@@ -229,6 +238,34 @@ function guard(g,m) {
 export function pauldron(root,m,style,body,bag=false) {
   const g=group(root,'Shoulder mantle');
   if(body==='katarn')g.scale.x=1.154;
+  if(style==='specialist') {
+    const yoke=group(g,'Specialist yoke');
+    collar(yoke,m,{radius:108,depth:127,fall:57,n:4,yoke:true});
+    for(const side of sides) {
+      const broad=side>0;
+      const wing=group(g,'Hinged wing');wing.scale.x=side;
+      const outer=broad?180:138;
+      for(const face of sides) {
+        const seam=[[[68,941,0],[98,939,0],[outer-13,932,0],[outer,924,0]],
+          [[65,935,38],[103,931,39],[outer-18,916,32],[outer,910,27]],
+          [[62,912,86],[104,895,92],[outer-17,876,73],[outer,880,64]],
+          [[63,906,92],[broad?121:91,broad?840:884,107],
+            [outer-16,broad?852:889,92],[outer,broad?865:899,72]]];
+        pad(wing,m,(u,v,d)=>{
+          const [x,y,z]=through(seam.map(row=>through(row,u,.28)),v,.35);
+          return [x+d*u*.42,y+d*(1-v*.6),face*(z+d*v)];
+        },m.graphite,.037,2.5);
+      }
+    }
+    const strap=group(g,'Specialist chest strap',[-88,850,95],[-.32,-.52,-.39]);
+    box(strap,m.lining,[0,0,0],[30,106,7],2.41);
+    for(const [y,mat] of [[24,m.edging],[-18,m.moulding]]) {
+      box(strap,m.stock,[0,y,6],[33,33,12],1.59);
+      box(strap,mat,[0,y,14],[31,27,6],.92);
+      box(strap,m.metal,[0,y+5,17.3],[11,2.6,1],.41);
+    }
+    return;
+  }
   if(style==='captain') {captainCollar(g,m);return;}
   if(style==='arc'||style==='alpha')fan(g,m,style==='alpha');
   else if(['recon','airborne','single'].includes(style)) {

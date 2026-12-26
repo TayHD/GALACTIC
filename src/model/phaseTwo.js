@@ -36,13 +36,14 @@ function dome(g,m,hybrid,smooth,gunner=false) {
   loft(shell,m.armor,[[113.3,62.3,78.3,0,2.65,.82],[113.9,63,78.7,0,2.6,.81],[116.6,63.4,77.9,0,2.5,.84]],null,96);
 }
 
-function backPlate(h,m) {
+function backPlate(h,m,engineer) {
   const rows=[
     [[60,64,22],[62,65,5],[62,65,-17],[57,65,-36],[46,66,-54],[29,67,-68],[14,68,-71.4],[0,68,-72.2]],
     [[60,94,22],[62,94,5],[62,94,-17],[57,94,-36],[46,94,-54],[29,94,-68],[14,94,-71.4],[0,94,-72.2]],
     [[60,114,22],[62,114,5],[62,114,-17],[57,114,-36],[46,114,-54],[29,114,-68],[14,114,-71.4],[0,114,-72.2]]
   ];
   patch(h,m.armor,rows,.94,6);
+  if(engineer)return;
   // Stepped spine and vertical channels visible from behind.
   patch(h,m.armor,[
     [[8,24,-69],[10,25,-69.4],[10.7,25,-68],[12,25,-65]],
@@ -185,7 +186,17 @@ function respirator(h,m,field,type) {
       [62,65,5],[62,65,-17],[57,65,-36],[46,66,-54],[29,67,-68],[14,68,-71.4],[0,68,-72.2]]
   ];
   if(field) chinSections(type).forEach((points,i)=>lines[i].splice(0,8,...points));
-  const cross=(u,v)=>through(lines.map(row=>through(row,u/19,.88)),v,.91);
+const cross=(u,v)=>{
+    const p=through(lines.map(row=>through(row,u/19,.88)),v,.91);
+    if(type==='engineer'&&p[2]<-34) {
+      // Shape the return after interpolation. Every sample inside the
+      // opening has to clear the recessed louvers, including the corners.
+      const radius=Math.hypot(p[0]-54,p[1]-45);
+      const recess=clamp((27-radius)/7);
+      p[2]+=recess*Math.max(0,-33-p[2]);
+    }
+    return p;
+  };
   surface(cheek,m.armor,114,30,(u,v)=>cross(19*u,v));
   for(let i=0;type!=='barc'&&i<9;i++) {
     // The sealed rider jaw is uninterrupted at the sides.
@@ -246,7 +257,8 @@ function respirator(h,m,field,type) {
 
 export function phaseTwo(g,m,type) {
   const field=type==='barc'||type==='engineer';
-  dome(g,m,type==='hybrid',['engineer','bacara','arcGunner'].includes(type),type==='arcGunner');
+  const engineer=type==='engineer';
+  dome(g,m,type==='hybrid',engineer||['bacara','arcGunner'].includes(type),type==='arcGunner'||engineer);
   if(type==='arcGunner') {
     // The smooth crown and faceplate share a shorter front-to-back axis
     // than a standard Phase II shell. Keep the rim and lenses together.
@@ -262,7 +274,7 @@ export function phaseTwo(g,m,type) {
   loft(g,m.edging,[[9,47,52],[11,50.2,55],[20,51.8,57],[31,54,58]],null,76);
   for(const s of sides) {
     const h=group(g,s<0?'Right faceplate':'Left faceplate');h.scale.x=s;
-    backPlate(h,m);
+    backPlate(h,m,engineer);
     if(field) {
       barcFace(h,m,type,jaw,hollow);
       closedValve(h,m,type,muzzle,jaw);
@@ -272,6 +284,11 @@ export function phaseTwo(g,m,type) {
     }
     respirator(h,m,field,type);
   }
+  if(engineer) {
+    fieldChin(g,m,type);
+    engineerVisor(g,m);
+    return;
+  }
   const grid=group(g,'Rear helmet grid',[0,68,-76.3],[0,Math.PI,0]);
   panel(grid,m.edging,[[-8,-31],[8,-31],[16,44],[-16,44]],4,.97);
   box(grid,m.gasket,[0,4,3.7],[13,48,1.8],.6);
@@ -280,7 +297,6 @@ export function phaseTwo(g,m,type) {
   box(grid,m.inlay,[0,49,4.5],[26,1,.7],.3);
   if(field) {
     fieldChin(g,m,type);
-    if(type==='engineer')engineerVisor(g,m);
     return;
   }
   const v=group(g,'Recessed vocoder',[0,20.35,98],[.39,0,0]);
