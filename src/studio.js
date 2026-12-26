@@ -7,11 +7,14 @@ import {studioMaterials} from './lighting.js';
 
 const fragment = `
 varying vec2 vUv;
-uniform sampler2D frame, aura, floorDepth;
+uniform sampler2D frame, aura, floorDepth, keyDepth;
 uniform bool useAura,fieldActive;
 uniform sampler2D depth;
 uniform mat4 projectionInv;
 uniform mat4 cameraWorld;
+uniform mat4 keyView;
+uniform vec3 focus;
+uniform float floorSize;
 uniform vec2 size;
 uniform float aoPower,stage;
 
@@ -53,34 +56,55 @@ float oval(vec2 q,vec2 scale) {
 }
 
 float contact(vec2 p) {
-  if(max(abs(p.x),abs(p.y))>1.79) return 1.;
+  if(max(abs(p.x),abs(p.y))>floorSize) return 1.;
   float angle=hash(gl_FragCoord.xy)*6.28318;
-  vec2 dir=vec2(cos(angle),sin(angle)), mid=.5+p/3.7;
+  vec2 dir=vec2(cos(angle),sin(angle)), mid=.5+p/(floorSize*2.);
   float sum=0.;
-  for(int i=0;i<21;i++){
-    float u=(float(i)+.5)/21.;
-    float r=.0035+.197*u*u;
-    float h=max(texture2D(floorDepth,mid+dir*r/3.7).r*3.-.19,0.);
-    sum+=(1.-smoothstep(0.,.036+2.8*r,h))*(1.-u*.38);
+  for(int i=0;i<32;i++){
+    float u=(float(i)+.5)/32.;
+    float r=.002+.324*u*u;
+    float h=max(texture2D(floorDepth,mid+dir*r/(floorSize*2.)).r*3.-.19,0.);
+    sum+=(1.-smoothstep(.0,.024+2.7*r,h))*(1.-u*.27);
     dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
   }
-  return exp(-sum*.233);
+  return exp(-sum*.201);
+}
+
+// Project the key-light shadow onto the floor. A hovering hull casts a
+// broad soft pool, while blocks in contact keep a short sharp penumbra.
+float pool(vec2 p) {
+  vec3 k=(keyView*vec4(p.x,0.,p.y,1.)).xyz*.5+.5;
+  vec2 edge=abs(k.xy-.5);
+  if(max(edge.x,edge.y)>.499)return 1.;
+  float a=hash(gl_FragCoord.xy)*6.28318;
+  vec2 q=vec2(cos(a),sin(a));
+  float sum=0.;
+  for(int i=0;i<18;i++) {
+    float t=(float(i)+.5)/18.;
+    float z=texture2D(keyDepth,k.xy+q*(.003+t*.065)).r;
+    float sep=k.z-z;
+    sum+=smoothstep(.001+t*.039,.014+t*.043,sep)*(1.-step(.99999,z));
+    q=mat2(-.73737,.67549,-.67549,-.73737)*q;
+  }
+  return 1.-.46*(sum/18.)*(1.-smoothstep(.36,.5,max(edge.x,edge.y)));
 }
 
 vec3 background() {
   vec2 q=(vUv-.5)*vec2(size.x/size.y,1.);
-  float glow=oval(q-vec2(.04,.025),vec2(.525,.66));
-  vec3 color=mix(vec3(.047,.055,.066),vec3(.28,.307,.336),glow);
-  color+=vec3(.065,.049,.028)*oval(q-vec2(-.09,.22),vec2(.31,.43));
+  float glow=oval(q-vec2(.04,.025),vec2(.68,.72));
+  vec3 color=mix(vec3(.04,.047,.057),vec3(.235,.248,.267),glow);
+  color+=vec3(.056,.041,.021)*oval(q-vec2(-.15,.19),vec2(.37,.48));
+  color+=vec3(.019,.033,.055)*oval(q-vec2(.32,-.035),vec2(.26,.37));
 
   vec4 viewRay=projectionInv*vec4(vUv*2.-1.,.5,1.);
   vec3 ray=mat3(cameraWorld)*viewRay.xyz;
   vec3 eye=cameraWorld[3].xyz;
   vec2 p=eye.xz-ray.xz*(eye.y/min(-.000001,ray.y));
   float distanceToCenter=length(p);
-  if(ray.y<0. && eye.y>0. && distanceToCenter<5.) {
-    vec3 ground=vec3(.178,.194,.218)+.069*oval(p,vec2(.88,1.06));
-    ground*=mix(.34,1.,oval(p,vec2(1.02,1.25)));
+  float footprint=max(1.,floorSize*.83);
+  if(ray.y<0. && eye.y>0. && distanceToCenter<4.5*footprint) {
+    vec3 ground=vec3(.144,.154,.17)+.113*oval(p,vec2(.91,1.07)*footprint);
+    ground*=mix(.47,1.,oval(p,vec2(1.34,1.42)*footprint));
     // Survey rings and azimuth ticks lie on the actual ground plane.
     float aa=max(.0006,fwidth(distanceToCenter));
     float ring=1.-smoothstep(.0001,aa,abs(distanceToCenter-.574));
@@ -92,10 +116,9 @@ vec3 background() {
     float accent=1.-smoothstep(.035,.043,abs(fract(phase+.5)-.5));
     ground+=stage*(vec3(.13,.14,.155)*(ring*.62+band*.29+marks*.94)+
       vec3(.62,.345,.12)*accent*ring)*clamp(.016/aa,.05,1.);
-    ground*=1.-.37*oval(p-vec2(.05,-.09),vec2(.48,.33));
-    ground*=1.-.28*oval(p-vec2(.32,-.22),vec2(.46,.3));
-    ground*=contact(p);
-    color=mix(color,ground,(1.-smoothstep(.45,3.5,distanceToCenter)));
+    ground*=1.-.16*oval(p-vec2(.05,-.09),vec2(.48,.36)*footprint);
+    ground*=contact(p)*pool(p);
+    color=mix(color,ground,(1.-smoothstep(.62,3.9,distanceToCenter/footprint)));
   }
   return color;
 }
@@ -111,8 +134,12 @@ void main() {
     vec3 p=viewPosition(vUv);
     float ao=1.;
     if(rgba.a>.94 && aoPower>0.) ao=cavity(p);
-    vec3 exposed=rgba.rgb/rgba.a*ao*.75;
+    vec3 exposed=rgba.rgb/rgba.a*ao*.683;
     vec3 shaded=sRGBTransferOETF(vec4(filmic(exposed),1.)).rgb;
+    float mid=dot(cameraWorld[3].xyz-focus,cameraWorld[2].xyz);
+    float path=max(0.,-p.z-mid+.28);
+    float haze=1.-exp(-.051*path);
+    shaded=mix(shaded,vec3(.385,.433,.493),haze);
     finalColor=mix(finalColor,shaded,rgba.a);
   }
   if(useAura) {
@@ -149,6 +176,8 @@ export function makeStudio(canvas,model,config) {
     useAura:{value:false},aura:{value:null},
     fieldActive:{value:useField(config)},stage:{value:1},floorDepth:{value:rig.floor.depthTexture},
     frame:{value:target.texture},depth:{value:target.depthTexture},
+    keyDepth:{value:rig.shadow.depthTexture},keyView:{value:rig.vp},
+    floorSize:{value:rig.floorSize},focus:{value:rig.center},
     projectionInv:{value:camera.projectionMatrixInverse},cameraWorld:{value:camera.matrixWorld},
     size:{value:new T.Vector2(1,1)},aoPower:{value:5.0}
   };
@@ -201,6 +230,10 @@ export function makeStudio(canvas,model,config) {
     rig.shadow.dispose();
     rig.floor.dispose();
     uniforms.floorDepth.value=next.floor.depthTexture;
+    uniforms.keyDepth.value=next.shadow.depthTexture;
+    uniforms.keyView.value=next.vp;
+    uniforms.floorSize.value=next.floorSize;
+    uniforms.focus.value=next.center;
     rig=next;
   }
   return {renderer,camera,scene,resize,render,software,replace,

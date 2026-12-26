@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {microSurface} from './model/materials.js';
+import {surfaceMaps} from './model/finishMaps.js';
+import {reflectance} from './reflectance.js';
 import {finishFragment,finishVertex,wearFragment,finishUniforms} from './finish.js';
 
 // The geometry stays still. Render the view from the key light only once,
@@ -17,7 +18,7 @@ function shadowFromKey(renderer,scene) {
   const large=extent.x>1.7||extent.z>1.67||bounds.max.y>2.045;
   const r=large?Math.max(1.16,extent.length()*.513):1.03;
   const target=large?bounds.getCenter(new T.Vector3()):new T.Vector3(0,.96,0);
-  const light=new T.OrthographicCamera(-r,r,r,-r,.6,large?2*r+2:3.4);
+  const light=new T.OrthographicCamera(-r,r,r,-r,.6,large?3*r+2:4.65);
   light.position.copy(key).multiplyScalar(large?r+1:2).add(target);
   light.lookAt(target);
   const n=large?2048:1536;
@@ -29,11 +30,15 @@ function shadowFromKey(renderer,scene) {
   renderer.setRenderTarget(null);
   // Orthographic depth from just under the plinth gives a height field for
   // contact occlusion. Its X/Y axes correspond to world +X and +Z.
-  const floorCamera=new T.OrthographicCamera(-1.85,1.85,1.85,-1.85,.01,3.01);
+  const footprint=Math.max(Math.abs(bounds.min.x),Math.abs(bounds.min.z),
+    Math.abs(bounds.max.x),Math.abs(bounds.max.z));
+  const floorSize=Math.max(1.08,footprint+.47);
+  const floorCamera=new T.OrthographicCamera(-floorSize,floorSize,floorSize,-floorSize,.01,3.01);
   floorCamera.position.set(0,-.2,0);
   floorCamera.up.set(0,0,1);
   floorCamera.lookAt(0,0,0);
-  const floor=new T.WebGLRenderTarget(768,768,{depthTexture:new T.DepthTexture(768,768)});
+  const res=large?1024:768;
+  const floor=new T.WebGLRenderTarget(res,res,{depthTexture:new T.DepthTexture(res,res)});
   depthMat.side=T.DoubleSide;
   depthMat.needsUpdate=true;
   renderer.setRenderTarget(floor);
@@ -42,7 +47,7 @@ function shadowFromKey(renderer,scene) {
   for(const o of shadowless)o.visible=true;
   depthMat.dispose();
   const vp=new T.Matrix4().multiplyMatrices(light.projectionMatrix,light.matrixWorldInverse);
-  return {shadow,floor,vp};
+  return {shadow,floor,vp,floorSize,center:bounds.getCenter(new T.Vector3())};
 }
 
 const vertexShader=`
@@ -50,7 +55,7 @@ const vertexShader=`
   varying vec3 nWorld, pWorld, keyPos;
   uniform mat4 lightVP;
   void main() {
-    vLocal=stencil; vMargin=margin;
+    vLocal=stencil; vMargin=margin; vBox=boxEdge;
     vec4 world=modelMatrix*vec4(position,1.);
     nWorld=mat3(modelMatrix)*normal;
     pWorld=world.xyz;
@@ -67,7 +72,7 @@ const fragmentShader=`
   ${finishFragment}
   ${wearFragment}
   float shadow(float facing) {
-    float slope=.00056+.0006*(1.-facing);
+    float slope=.00038+.00051*(1.-facing);
     float blocker=keyPos.z-slope-texture2D(shadowMap,keyPos.xy).r;
     float width=.009+clamp(blocker*.14,.0,.011);
     float sum=0.;
@@ -89,59 +94,31 @@ const fragmentShader=`
     vec2 edge=point-size*side;
     return (1.-smoothstep(-blur,blur,max(edge.x,edge.y)))*max(0.,side);
   }
-  float sq(float t){return t*t;}
+  ${reflectance}
   void main(){
-    vec3 n=normalize(nWorld);
-    vec3 v=normalize(cameraPosition-pWorld);
-    if(dot(n,v)<0.) n=-n;
+    vec3 n=normalize(nWorld), v=normalize(cameraPosition-pWorld);
+    if(dot(n,v)<0.)n=-n;
     float facing=max(dot(n,key),0.);
     float visible=quick?1.-.74*step(.0015,keyPos.z-texture2D(shadowMap,keyPos.xy).r):shadow(facing);
-    float lit=facing*visible;
-    vec3 base; float rough,relief;
-    finishSurface(pWorld,n,base,rough,relief);
-    vec3 dx=dFdx(pWorld),dy=dFdy(pWorld);
-    vec3 tx=cross(dy,n),ty=cross(n,dx);
-    float area=dot(dx,tx);
-    vec3 grad=sign(area)*(dFdx(relief)*tx+dFdy(relief)*ty);
-    n=normalize(n-grad*(.00038/max(.00000001,abs(area))));
-    float rim=max(0.,dot(n,normalize(vec3(1.,.43,-.84))));
-    float left=max(0.,dot(n,normalize(vec3(-.7,.6,-1.))));
-    float fill=max(0.,dot(n,normalize(vec3(.6,.14,1.))));
-    vec3 soft=vec3(.174,.183,.205)+.088*n.y+.07*fill;
-    vec3 illumination=soft+vec3(.88,.86,.812)*lit+
-       vec3(.48,.60,.76)*rim+vec3(.47,.49,.54)*left;
-    // Subtle bounce falloff close to the floor.
-    illumination*=.74+.26*smoothstep(.0,.42,pWorld.y);
-    float nv=clamp(dot(n,v),0.,1.);
-    float grazing=pow(1.-nv,4.);
-    vec3 r=reflect(-v,n);
-    float keyHighlight=pow(max(dot(r,key),0.),mix(132.,6.,sqrt(rough)));
-    float tight=pow(max(dot(r,key),0.),148.);
-    float blur=sq(rough)*1.35+.022;
-    float card=strip(r,normalize(vec3(-.79,.42,.55)),vec2(.19,.5),blur)+
-               strip(r,normalize(vec3(.81,.26,.47)),vec2(.115,.58),blur)*.8+
-               strip(r,normalize(vec3(-.2,.98,-.09)),vec2(.53,.24),blur)*.68+
-               strip(r,normalize(vec3(.7,.24,-.65)),vec2(.08,.5),blur)*1.38;
-    float sheen=(card*.87+keyHighlight*visible*.8+tight*visible*.73)*sq(1.-rough);
-    vec3 specular=vec3(.98,1.,1.05)*(sheen*(.39+1.21*metal)+grazing*(.04+.11*metal));
-    // Darker optical coating than the metal parts, with narrow highlights.
-    specular*=1.-min(lens,1.)*.82;
-    vec3 diffuse=base*illumination*(1.-.54*metal);
+    vec3 base; float rough,relief,metallic;
+    finishSurface(pWorld,n,base,rough,relief,metallic);
+    if(!quick)n=shadingNormal(pWorld,n,relief,base,rough);
+    float grazing=pow5(1.-max(0.,dot(n,v)));
+    vec3 diffuse=studioLight(n,v,base,rough,metallic,visible);
     if(lens>1.5) {
       diffuse=base*.96;
-      specular*=vec3(.36,.47,.6);
     } else if(visorBounce && vLocal.w>.5 && vLocal.w<1.5 && vLocal.z>24.) {
       // Local bounce from the visor onto the brow and cheek bevels.
       float ax=abs(vLocal.x);
       float hot=falloff(vLocal.y-120.-.00144*ax*ax,10.)*falloff(max(ax-45.,0.),10.);
       diffuse+=vec3(.002,.117,.171)*hot;
     }
-    gl_FragColor=vec4(diffuse+specular+glow,opacity+(1.-opacity)*grazing*.48);
+    gl_FragColor=vec4(diffuse+glow,opacity+(1.-opacity)*grazing*.48);
   }
 `;
 
-export function studioMaterials(renderer,scene,config,map=microSurface()) {
-  const {shadow,floor,vp}=shadowFromKey(renderer,scene);
+export function studioMaterials(renderer,scene,config,map=surfaceMaps()) {
+  const {shadow,floor,vp,floorSize,center}=shadowFromKey(renderer,scene);
   const quick={value:false};
   const cache=new Map();
   scene.traverse(obj=>{
@@ -160,5 +137,5 @@ export function studioMaterials(renderer,scene,config,map=microSurface()) {
   function wear(value) {
     cache.forEach(material=>material.uniforms.amount.value=value);
   }
-  return {quick,shadow,floor,map,wear};
+  return {quick,shadow,floor,vp,floorSize,center,map,wear};
 }

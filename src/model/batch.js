@@ -28,6 +28,7 @@ export function batchModel(root,byPart=false,binding=null) {
     const norm=new T.BufferAttribute(new Float32Array(nv*3),3);
     const coords=new T.BufferAttribute(new Float32Array(nv*4),4);
     const margins=new T.BufferAttribute(new Float32Array(nv*2),2);
+    const sides=new T.BufferAttribute(new Float32Array(nv*4),4);
     const index=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
     const v=new T.Vector3(), matrix=new T.Matrix3();
     const transform=new T.Matrix4();
@@ -42,6 +43,7 @@ export function batchModel(root,byPart=false,binding=null) {
       while(anchor!==root && !regions[anchor.name] && !anchor.name.startsWith('Helmet •')) anchor=anchor.parent;
       const region=regions[anchor.name]??(anchor===root?0:1);
       const cut=obj.geometry.attributes.cut;
+      const half=obj.geometry.userData.box;
       transform.copy(anchor.matrixWorld).invert().multiply(obj.matrixWorld);
       const idx=obj.geometry.index;
       const flip=obj.matrixWorld.determinant()<0;
@@ -49,7 +51,10 @@ export function batchModel(root,byPart=false,binding=null) {
       for(let j=0;j<position.count;j++) {
         v.fromBufferAttribute(position,j).applyMatrix4(transform);
         coords.setXYZW(vo+j,v.x,v.y,v.z,region);
-        if(cut) margins.setXY(vo+j,cut.getX(j),cut.getY(j));
+        if(half) {
+          margins.setXY(vo+j,half[0],half[1]);
+          sides.setXYZW(vo+j,position.getX(j),position.getY(j),position.getZ(j),half[2]);
+        } else if(cut) margins.setXY(vo+j,cut.getX(j),cut.getY(j));
         else margins.setXY(vo+j,32,32);
         v.fromBufferAttribute(position,j).applyMatrix4(obj.matrixWorld);
         pos.setXYZ(vo+j,v.x,v.y,v.z);
@@ -69,7 +74,7 @@ export function batchModel(root,byPart=false,binding=null) {
       vo+=position.count;
     }
     const geo=new T.BufferGeometry().setAttribute('position',pos).setAttribute('normal',norm);
-    geo.setAttribute('stencil',coords).setAttribute('margin',margins);
+    geo.setAttribute('stencil',coords).setAttribute('margin',margins).setAttribute('boxEdge',sides);
     geo.setIndex(new T.BufferAttribute(index,1));
     if(binding)binding.assign(geo,objects);
     if(byPart) geo.userData.ranges=ranges;

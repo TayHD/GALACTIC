@@ -26,7 +26,8 @@ Open the URL printed by Vite. Append `#b1`, `#b2`, `#droideka` or `#rc` to open 
 
 - `src/armory` contains the catalog, equipment options, editor and reference links.
 - `src/model`, `src/machines` and `src/vehicles` generate meshes in code.
-- `src/finish.js` and `src/model/materials.js` handle weathering and surface details.
-- `src/bake.js` prepares textures for export.
+- `src/finish.js`, `src/reflectance.js` and `src/model/finishMaps.js` handle material response, wear and surface details.
+- `src/visibility.js` and `src/bake.js` prepare occlusion, roughness, metallic, tangent normal and base color for export.
+- `src/rig` and `tools/ue_fbx.py` handle skeletal profiles, skinning and the Blender interchange check.
 
 This fan project interprets visual references. Rig export is available on supported builds. Some combinations of oversized equipment can overlap. Third-party reference images are excluded from the repository.

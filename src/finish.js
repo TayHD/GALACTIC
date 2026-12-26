@@ -3,18 +3,29 @@
 import {UNIT} from './model/materials.js';
 
 export function finishUniforms(mat,config,map) {
+  const lens=mat.userData.katarn?2:/visor|optics|glass|lens|transparen/i.test(mat.name)?1:0;
+  const rubber=/rubber|seals|leather|tread|boot welt/i.test(mat.name);
+  const kind=rubber?'rubber':mat.userData.cloth?'weave':
+    mat.metalness>.55&&!lens?'brushed':'sprayed';
+  const [tile,strength]={
+    rubber:[.055,.32],weave:[.047,.55],brushed:[.096,.155],sprayed:[.088,.142]
+  }[kind];
   return {
     albedo:{value:mat.color},metal:{value:mat.metalness},roughness:{value:mat.roughness},
     glow:{value:mat.emissive.clone().multiplyScalar(mat.emissiveIntensity)},
-    wearLevel:{value:mat.userData.wear},lens:{value:mat.userData.katarn?2:/visor|optics/i.test(mat.name)?1:0},
+    wearLevel:{value:mat.userData.wear??0},lens:{value:lens},
     surfaceType:{value:mat.userData.armor?1:mat.userData.enamel?2:mat.userData.cloth?3:mat.userData.chitin?4:mat.userData.film?5:0},
-    wearMap:{value:map},amount:{value:config.wear},visorBounce:{value:config.helmet==='katarn'}
+    stock:{value:map.detail(kind)},spacing:{value:tile},
+    grainStrength:{value:lens?.019:strength},wearMap:{value:map.wear},
+    amount:{value:config.wear},visorBounce:{value:config.helmet==='katarn'}
   };
 }
 
 export const finishVertex=`
   attribute vec4 stencil;
   attribute vec2 margin;
+  attribute vec4 boxEdge;
+  varying vec4 vBox;
   varying vec4 vLocal;
   varying vec2 vMargin;
 `;
@@ -23,7 +34,9 @@ export const finishFragment=`
   varying vec4 vLocal;
   varying vec2 vMargin;
   uniform vec3 albedo,glow;
-  uniform sampler2D wearMap;
+  varying vec4 vBox;
+  uniform sampler2D wearMap,stock;
+  uniform float spacing,grainStrength;
   uniform int surfaceType;
   uniform float wearLevel,amount,roughness,metal,lens;
   uniform bool quick,visorBounce;
@@ -34,12 +47,43 @@ export const finishFragment=`
   }
   float square(float x){return x*x;}
   float falloff(float d,float r){return exp(-square(d/r));}
+
+  // Distance to an exposed return on a plate, turned part or box. A face
+  // point touches one plane, a sharp edge touches at least two planes.
+  float edgeDistance() {
+    if(vBox.w<=0.)return min(vMargin.x,vMargin.y);
+    vec3 q=max(vec3(0.),vec3(vMargin,vBox.w)-abs(vBox.xyz));
+    return min(max(q.x,q.y),min(max(q.x,q.z),max(q.y,q.z)));
+  }
+
+  // Blend height gradients in the shared surface plane. Using the XY
+  // slopes avoids a flipped bump when a part is mirrored to the other side.
+  vec3 stockNormal(vec3 p,vec3 n,inout vec3 base,inout float rough) {
+    vec3 q=p/spacing;
+    vec3 w=n*n; w*=w*w; w/=max(.01,w.x+w.y+w.z);
+    vec4 a=texture2D(stock,q.yz),b=texture2D(stock,q.xz),c=texture2D(stock,q.xy);
+    vec2 grain=a.ba*w.x+b.ba*w.y+c.ba*w.z-.5;
+    rough=clamp(rough+grain.x*min(.34,grainStrength*1.15),.065,.99);
+    base*=1.+grain.y*grainStrength*(surfaceType==3?.72:.33);
+    vec3 s=vec3(0.,a.xy-.502)*w.x+vec3(b.x-.502,0.,b.y-.502)*w.y+
+           vec3(c.xy-.502,0.)*w.z;
+    return (s-n*dot(s,n))*2.*grainStrength;
+  }
+
+  vec3 shadingNormal(vec3 p,vec3 n,float relief,inout vec3 base,inout float rough) {
+    vec3 dx=dFdx(p),dy=dFdy(p),tx=cross(dy,n),ty=cross(n,dx);
+    float det=dot(dx,tx);
+    vec3 grad=sign(det)*(dFdx(relief)*tx+dFdy(relief)*ty);
+    vec3 perturb=grad*(.00032/max(.000000001,abs(det)));
+    perturb/=max(1.,length(perturb)*2.6);
+    return normalize(n-perturb+stockNormal(p,n,base,rough));
+  }
 `;
 
 export const wearFragment=`
   // chip mask, paint, scuffing and dust sediment are separate layers.
-  void finishSurface(vec3 point, vec3 normalW, out vec3 base, out float rough, out float relief) {
-    base=albedo; rough=roughness; relief=0.;
+  void finishSurface(vec3 point, vec3 normalW, out vec3 base, out float rough, out float relief, out float metallic) {
+    base=albedo; rough=roughness; relief=0.; metallic=metal;
     vec3 p=point/${UNIT.toFixed(9)};
     vec3 w=normalW*normalW;
     w*=w; w/=max(.01,w.x+w.y+w.z);
@@ -76,49 +120,54 @@ export const wearFragment=`
       rough=clamp(rough+pores*.23+scale*.16+dust*.29,.21,.91);
       return;
     }
-    if(quick||wearLevel<.001||amount<.002) return;
+    if(wearLevel<.001||amount<.002) return;
 
     vec4 specks=field((p+vec3(7.8,-31.,5.))/73.,w);
     vec4 micro=field(p/35.6,w);
-    float dist=min(vMargin.x,vMargin.y);
-    float edge=exp(-dist/2.55);
-    float lip=exp(-dist/.91);
+    float dist=max(0.,edgeDistance());
+    float edge=exp(-dist/3.05);
+    float lip=exp(-dist/1.12);
     float grit=micro.r-.5;
     float cloudy=broad.g*.53+specks.g*.32+micro.g*.15;
     float spots=smoothstep(.63,.89,specks.a+.37*grit);
     float hit=falloff(p.y-327.,49.)*smoothstep(36.,110.,p.z)+.41*falloff(p.y-851.,41.);
     float ground=1.-smoothstep(28.,305.,p.y);
     float heel=ground*ground;
-    float use=wearLevel*amount*(.9+.49*hit+.44*ground);
+    float use=wearLevel*amount*(.94+.68*hit+.52*ground);
     float stain=smoothstep(.48,.81,1.-cloudy+.15*grit);
     float soil=clamp(.22+stain*.67+edge*.45+.38*ground,.0,1.);
     float scar=max(broad.b,specks.b*.72);
     float sanding=clamp(specks.r*.55+micro.g*.6+grit*.21,0.,1.);
-    float fractures=broad.a*(.3+.9*specks.g)+specks.a*.41+edge*(.3+.67*grit);
-    float flakes=smoothstep(.56,.79,fractures+.34*amount);
-    float graze=smoothstep(.15,.72,scar);
-    float damage=clamp(use*(graze*1.6+flakes*.86+spots*.88+lip*sanding*.48),0.,1.);
-    float chipped=clamp((surfaceType==2?1.:0.)*damage*1.27,0.,1.);
+    float fractures=broad.a*(.4+.95*specks.g)+specks.a*.42+edge*(.38+.67*grit);
+    float flakes=smoothstep(.51,.7,fractures+.32*amount);
+    float graze=smoothstep(.104,.55,scar);
+    float broken=smoothstep(.43,.68,cloudy*.66+.51*specks.g+.09*grit-.36*micro.g);
+    float exposed=(.5*edge+.91*lip)*(.28+1.45*broken);
+    float damage=clamp(use*(graze*1.8+flakes*1.3+spots*.98+exposed*sanding*1.5),0.,1.);
+    float chipped=smoothstep(.39,.87,damage+edge*amount*.25);
     bool cloth=surfaceType==3;
     float lightness=dot(base,vec3(.3,.6,.1));
-    vec3 undercoat=mix(vec3(.16,.157,.15),vec3(.039,.037,.033),smoothstep(.35,.84,lightness));
-    if(metal>.45)undercoat=vec3(.29,.30,.31);
-    float patina=use*(.075+stain*.33+spots*.23+edge*(.15+.24*soil));
+    vec3 undercoat=mix(vec3(.126,.122,.117),vec3(.031,.029,.026),smoothstep(.31,.76,lightness));
+    bool alloy=metal>.28||surfaceType==2;
+    if(alloy)undercoat=mix(vec3(.069,.06,.047),vec3(.21,.224,.234),smoothstep(.36,.83,metal));
+    float patina=use*(.05+stain*.44+spots*.32+edge*(.18+.24*soil));
     base*=1.-clamp(patina,.0,.87);
     base*=1.+use*(grit*.22+(micro.g-.5)*.15+(broad.g-.5)*.23);
     if(!cloth) {
-      base=mix(base,undercoat,damage*.88);
-      base=mix(base,vec3(.69,.65,.57),chipped*.92);
-      base+=max(0.,grit)*lip*use*.13;
-    } else {
-      vec2 stitch=(p.xy+p.z*.6)*3.7;
-      base*=.94+.06*sin(stitch.x)*sin(stitch.y);
+      base=mix(base,undercoat,damage*.94);
+      if(alloy) {
+        base=mix(base,vec3(.51,.49,.44),chipped*(.61+.39*cloudy));
+        metallic=mix(metallic,.9,chipped);
+      }
+      base+=max(0.,grit)*lip*use*.14;
     }
     // Earth collects in the boot welt, under armor lips and in depressions.
     float mud=clamp((ground*.31+heel*.27+edge*.15+hit*.06+stain*.23)*
       (stain+.23+specks.a)*amount*wearLevel,0.,.87);
-    base=mix(base,vec3(.126,.093,.064),mud);
-    rough=clamp(rough+(soil-.4)*.24*use+grit*.14*use+mud*.31+damage*.13,.13,.98);
-    relief=use*(grit*.16+specks.g*.12+mud*.32-damage*.47);
+    base=mix(base,vec3(.118,.088,.061),mud);
+    metallic*=1.-mud;
+    rough=clamp(rough+(soil-.4)*.31*use+grit*.21*use+
+      (specks.g-.5)*.19+(broad.g-.5)*.18+mud*.35+damage*.16-(alloy?.21:.035)*chipped,.12,.98);
+    relief=use*(grit*.19+specks.g*.12+mud*.34)-damage*.59-flakes*use*.2;
   }
 `;

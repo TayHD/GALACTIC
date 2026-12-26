@@ -32,7 +32,9 @@ export function mesh(parent,geo,material,pos,rot) {
 }
 
 export function box(g,m,p,d,r=0,rot) {
-  return mesh(g,r ? new RoundedBoxGeometry(...d, r>2.5 ? 3:1,r) : new T.BoxGeometry(...d),m,p,rot);
+  const geo=r?new RoundedBoxGeometry(...d,r>2.5?3:1,r):new T.BoxGeometry(...d);
+  geo.userData.box=d.map(n=>Math.abs(n)*.5);
+  return mesh(g,geo,m,p,rot);
 }
 
 export function ellipsoid(g,m,p,d,rot,N=32) {
@@ -41,6 +43,16 @@ export function ellipsoid(g,m,p,d,rot,N=32) {
 
 export function cylinder(g,m,p,r,h,axis='y',r2=r,n=40) {
   const geo = new T.CylinderGeometry(r2,r,h,n);
+  const {position:v}=geo.attributes;
+  const edge=new T.BufferAttribute(new Float32Array(2*v.count),2);
+  // Cap centres are duplicated per triangle on a Three cylinder. Measure
+  // their radial distance before rotating it onto the machine's axis.
+  for(let i=0;i<v.count;i++) {
+    const cap=i>=2*(n+1);
+    const d=cap?Math.max(0,(v.getY(i)>0?r2:r)-Math.hypot(v.getX(i),v.getZ(i))):0;
+    edge.setXY(i,h/2-v.getY(i)+d,h/2+v.getY(i)+d);
+  }
+  geo.setAttribute('cut',edge);
   if (axis==='x') geo.rotateZ(-Math.PI/2);
   if (axis==='z') geo.rotateX(Math.PI/2);
   return mesh(g,geo,m,p);
@@ -122,6 +134,10 @@ export function surface(g,m,nu,nv,evalPoint,{wrap=false,reverse=false,caps=false
     edge[k*2]=distance(k,i);
     edge[k*2+1]=distance(k,nv*stride+i);
   }
+  for(let i=(nv+1)*stride;i<verts.length/3;i+=nu+1) {
+    const radius=distance(i,i+nu);
+    edge[(i+nu)*2]=edge[(i+nu)*2+1]=radius;
+  }
   geo.setAttribute('cut',new T.BufferAttribute(edge,2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
@@ -147,6 +163,16 @@ export function panel(g,m,coords,thickness,bevel=0,pos,rot,warp) {
     bevelSegments:2,curveSegments:6,steps:1
   });
   geo.translate(0,0,-thickness/2);
+  if(bevel>0) {
+    const {position:v,normal:n}=geo.attributes;
+    const edge=new T.BufferAttribute(new Float32Array(2*v.count),2);
+    for(let i=0;i<v.count;i++) {
+      const face=Math.abs(n.getZ(i))>.999;
+      const d=thickness*.5+bevel;
+      edge.setXY(i,face?32:d-v.getZ(i),face?32:d+v.getZ(i));
+    }
+    geo.setAttribute('cut',edge);
+  }
   if(warp) {
     const p=geo.attributes.position;
     for(let i=0;i<p.count;i++) p.setXYZ(i,...warp(p.getX(i),p.getY(i),p.getZ(i)));

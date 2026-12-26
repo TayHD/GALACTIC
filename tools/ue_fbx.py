@@ -58,6 +58,48 @@ def bone_frames(data):
     return result
 
 
+def texture_files(path, data, destination):
+    """Keep the original bytes. FBX cannot express a packed ORM connection."""
+    if not data.get("images"):
+        return []
+    atlas = next(m for m in data["materials"] if m.get("normalTexture"))
+    pbr = atlas["pbrMetallicRoughness"]
+    maps = {
+        "BaseColor": pbr["baseColorTexture"]["index"],
+        "NormalGL": atlas["normalTexture"]["index"],
+        "ORM": pbr["metallicRoughnessTexture"]["index"]
+    }
+    if atlas["occlusionTexture"]["index"] != maps["ORM"]:
+        raise ValueError("Expected a single occlusion, roughness, metallic map")
+    folder = destination.parent / "Textures"
+    folder.mkdir(exist_ok=True)
+    prefix = "T_" + destination.stem.replace("-", "_") + "_"
+    files = []
+    with path.open("rb") as stream:
+        stream.seek(12)
+        json_length, = struct.unpack("<I", stream.read(4))
+        stream.seek(20 + json_length)
+        length, tag = struct.unpack("<2I", stream.read(8))
+        if tag != 0x004E4942:
+            raise ValueError("Missing GLB binary chunk")
+        start = stream.tell()
+        for key, texture in maps.items():
+            image = data["images"][data["textures"][texture]["source"]]
+            ext = {"image/jpeg": ".jpg", "image/png": ".png"}[image["mimeType"]]
+            view = data["bufferViews"][image["bufferView"]]
+            offset, size = view.get("byteOffset", 0), view["byteLength"]
+            if offset < 0 or size < 1 or offset + size > length or view["buffer"] != 0:
+                raise ValueError("Invalid texture data range")
+            stream.seek(start + offset)
+            content = stream.read(size)
+            if len(content) != size:
+                raise ValueError("Truncated texture data")
+            output = folder / (prefix + key + ext)
+            output.write_bytes(content)
+            files.append(output.name)
+    return files
+
+
 def objects():
     # The glTF importer may add a hidden icosphere for bone display.
     arm, = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
@@ -116,6 +158,7 @@ def centimeters():
 def convert(path, destination, check):
     data = glb_header(path)
     expected = bone_frames(data)
+    maps = texture_files(path, data, destination)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(path), bone_heuristic="BLENDER", import_pack_images=True)
     arm, mesh = objects()
@@ -165,6 +208,9 @@ def convert(path, destination, check):
                                  ignore_leaf_bones=False, use_anim=False)
         arm, mesh = objects()
         after = check_skin(arm, mesh, expected)
+        if not mesh.data.uv_layers:
+            raise ValueError("Missing FBX texture coordinates")
+        after["maps"] = maps
         if before["faces"] != after["faces"] or (dims - mesh.dimensions).length > .02:
             raise ValueError(f"FBX changed topology or dimensions {dims} -> {mesh.dimensions}")
         print("Verified", destination.name, json.dumps(after))

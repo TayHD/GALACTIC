@@ -35,6 +35,29 @@ origin and the bore along local +X. Use one instance per hand for pistols.
    hand with IK. A matching skeleton alone cannot determine those offsets,
    accessory clearance, or the physics of soft equipment.
 
+## Surface maps
+
+Every opaque exported surface uses UV 0 and three embedded textures. The
+FBX converter also puts the original image bytes under `Textures` so that
+the material can be rebuilt reliably if the importer drops a connection.
+On desktop the texture atlas is 4096 square. Touch devices use 2048 where
+supported. A GPU's texture limit can further restrict these sizes.
+
+| File suffix | Unreal import | Connections |
+| --- | --- | --- |
+| BaseColor.jpg | Color, sRGB on | RGB to Base Color |
+| NormalGL.png | Normalmap, sRGB off | Tangent space RGB to Normal. For a manual Unreal import enable Flip Green Channel once to convert the glTF +Y convention to DirectX. |
+| ORM.png | Masks, sRGB off | Red to Ambient Occlusion, green to Roughness, blue to Metallic |
+
+The base color has no studio illumination. The red channel stores visibility
+sampled around the assembled model in its bind pose. The normal map is
+computed in the same tangent frame supplied with the GLB. Retain imported
+normals and tangents where the importer supports them. Do not invert the
+green channel a second time when an importer already handled that conversion.
+For luminous lenses or indicators, retain the source material's emissive
+factor or recreate it on that slot. Set two-sided shading on thin panels
+and cloth where applicable. Ground shadows and haze belong to the scene.
+
 ### Coordinate checks
 
 The authored subject faces glTF +Z with +Y up, anatomical left at +X. glTF

@@ -6,6 +6,7 @@ import {createTrooper} from '../src/model/index.js';
 import {batchModel} from '../src/model/batch.js';
 import {makeAtlas} from '../src/model/atlas.js';
 import {microSurface} from '../src/model/materials.js';
+import {detailMap} from '../src/model/finishMaps.js';
 import {variants,configuration,equipment,byVariant,categories} from '../src/armory/catalog.js';
 import {compareProportions} from '../src/references/measure.js';
 import {resolveKit,restoreBuild,savedBuilds,storageKey} from '../src/armory/builds.js';
@@ -66,6 +67,18 @@ test('3D references have a credit, view locator and per-kit comparison',()=>{
     assert.ok(keys.length>=3,id+' needs three distinct model studies');
     for(const key of keys)assert.ok(studies[key],id+' unknown source '+key);
     assert.ok(note&&caveat,id+' incomplete inspection record');
+  }
+});
+
+test('surface stocks produce independent tangent gradients and roughness',()=>{
+  const stocks=['sprayed','brushed','weave','rubber'].map(name=>detailMap(name));
+  for(const [i,texture] of stocks.entries()) {
+    const {data}=texture.image;
+    const range=[0,0,0,0];
+    for(let k=0;k<data.length;k++)range[k%4]=Math.max(range[k%4],Math.abs(data[k]-128));
+    assert.ok(range.every(r=>r>16),texture.name+' has an empty detail channel');
+    for(const other of stocks.slice(i+1))assert.notDeepEqual(data,other.image.data);
+    texture.dispose();
   }
 });
 
@@ -172,7 +185,7 @@ test('a mixed configuration and extreme combinations build cleanly',()=>{
 });
 
 test('atlas coverage, geometry and texture coordinates',()=>{
-  for(const [id,size] of [['p1',4096],['arcPhase',2048],['rc',4096],['droideka',4096],['b1',2048]]) {
+  for(const [id,size] of [['p1',4096],['p2',4096],['arcPhase',2048],['rc',4096],['droideka',4096],['b1',2048]]) {
     const mesh=batchModel(createTrooper(configuration(id)).model,true);
     const {coverage,charts}=makeAtlas(mesh,size);
     assert.ok(coverage>.60&&coverage<=1, id+' coverage '+coverage);
@@ -181,6 +194,15 @@ test('atlas coverage, geometry and texture coordinates',()=>{
       const g=m.geometry;
       checkMesh(g,id+' export '+m.name);
       assert.equal(g.attributes.position.count,g.attributes.uv.count);
+      const {normal,tangent}=g.attributes;
+      assert.equal(normal.count,tangent.count);
+      for(let i=0;i<tangent.count;i++){
+        const x=tangent.getX(i),y=tangent.getY(i),z=tangent.getZ(i);
+        const dot=x*normal.getX(i)+y*normal.getY(i)+z*normal.getZ(i);
+        if(!(Math.abs(dot)<1e-5&&Math.abs(x*x+y*y+z*z-1)<1e-5&&Math.abs(tangent.getW(i))===1)) {
+          assert.fail(id+' '+m.name+' invalid tangent frame '+i);
+        }
+      }
       for(const v of g.attributes.uv.array) if(v<0||v>1)assert.fail(id+' bad UV coordinates');
     }
   }

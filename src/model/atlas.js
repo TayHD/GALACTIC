@@ -80,7 +80,29 @@ function unwrap(g,charts,size,pad) {
   }
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   geo.setIndex(new T.BufferAttribute(vertices.length<65535?new Uint16Array(index):index,1));
+  tangentFrames(geo);
   return geo;
+}
+
+// The UV splits preserve handedness. At a pole or a nearly collapsed
+// return, opposing edge tangents can cancel. Construct an orthogonal axis
+// there and use this exact frame in the bake and in glTF.
+function tangentFrames(geo) {
+  geo.computeTangents();
+  const {tangent,normal}=geo.attributes;
+  const t=new T.Vector3(),n=new T.Vector3();
+  for(let i=0;i<tangent.count;i++) {
+    t.fromBufferAttribute(tangent,i);
+    n.fromBufferAttribute(normal,i).normalize();
+    t.addScaledVector(n,-n.dot(t));
+    if(!(t.lengthSq()>1e-12)) {
+      if(Math.abs(n.x)<.8)t.set(1,0,0);
+      else t.set(0,1,0);
+      t.addScaledVector(n,-n.dot(t));
+    }
+    t.normalize();
+    tangent.setXYZW(i,t.x,t.y,t.z,tangent.getW(i)<0?-1:1);
+  }
 }
 
 // Pack an atlas at roughly uniform texel density, with a higher allowance
