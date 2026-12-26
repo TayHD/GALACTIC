@@ -4,14 +4,17 @@
 // thus changes both the required margin and the centre of the silhouette.
 // Only called on a new model or a change in viewport, never per draw call.
 export function fitGeometry(model,pose,width,height,canvasHeight,focal) {
+  return fitPositions(model.children.map(m=>m.geometry.attributes.position.array),pose,width,height,canvasHeight,focal);
+}
+
+export function fitPositions(buffers,pose,width,height,canvasHeight,focal) {
   const {a,b,x,y,z}=pose;
   const sx=Math.sin(a),cx=Math.cos(a),sy=Math.sin(b),cy=Math.cos(b);
   const kx=width*focal/(canvasHeight*2);
   const ky=height*focal/(canvasHeight*2);
   let left=-Infinity,right=-Infinity,top=-Infinity,bottom=-Infinity;
-  for(const mesh of model.children) {
+  for(const p of buffers) {
     // The static draw list already contains world positions in metres.
-    const p=mesh.geometry.attributes.position.array;
     for(let j=0;j<p.length;j+=3) {
       const X=p[j]-x,Y=p[j+1]-y,Z=p[j+2]-z;
       const plane=sx*X+cx*Z;

@@ -4,6 +4,7 @@ import * as T from 'three';
 // groups surfaces by material, avoiding a WebGL draw call per fastener.
 export function batchModel(root,byPart=false,binding=null) {
   const byMaterial=new Map();
+  const handheld=new Set();
 
   const batch=new T.Group();
   batch.name=root.name;
@@ -13,6 +14,7 @@ export function batchModel(root,byPart=false,binding=null) {
     if(!o.isMesh) return;
     let top=o;
     while(top.parent!==root) top=top.parent;
+    if(!byPart&&top.userData.handheld)handheld.add(o);
     const key=byPart&&!binding?top.name+' / '+o.material.name:o.material.name;
     if(!byMaterial.has(key)) byMaterial.set(key,[]);
     byMaterial.get(key).push(o);
@@ -36,7 +38,7 @@ export function batchModel(root,byPart=false,binding=null) {
       'Thigh':7,'Knee':8,'Greave':9,'Boot':10,'Equipment belt':11,'Hip protection':12,
       'Reinforced cuirass':2,'Katarn shoulder':3,'Katarn backpack':13};
     let vo=0,io=0;
-    const ranges=[];
+    const ranges=[],equipment=[];
     for(const obj of objects) {
       const {position,normal}=obj.geometry.attributes;
       let anchor=obj.parent;
@@ -71,6 +73,11 @@ export function batchModel(root,byPart=false,binding=null) {
         index[io++]=vo+(flip?c:b);
         index[io++]=vo+(flip?b:c);
       }
+      if(handheld.has(obj)) {
+        const last=equipment.at(-1);
+        if(last?.[1]===vo)last[1]+=position.count;
+        else equipment.push([vo,vo+position.count]);
+      }
       vo+=position.count;
     }
     const geo=new T.BufferGeometry().setAttribute('position',pos).setAttribute('normal',norm);
@@ -78,6 +85,15 @@ export function batchModel(root,byPart=false,binding=null) {
     geo.setIndex(new T.BufferAttribute(index,1));
     if(binding)binding.assign(geo,objects);
     if(byPart) geo.userData.ranges=ranges;
+    // Keep only the ranges for framing the actual handheld geometry.
+    // Each one is a view onto an existing vertex buffer.
+    if(equipment.length) {
+      const pieces=batch.userData.handheld??=[];
+      for(const [first,end] of equipment) {
+        const array=pos.array.subarray(first*3,end*3);
+        pieces.push(array);
+      }
+    }
     const mesh=new T.Mesh(geo,objects[0].material);
     mesh.name=key;
     mesh.castShadow=true;

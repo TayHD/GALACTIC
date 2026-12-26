@@ -8,6 +8,7 @@ import {finishFragment,finishVertex,wearFragment,finishUniforms} from './finish.
 const key=new T.Vector3(-.63,.75,.58).normalize();
 
 function shadowFromKey(renderer,scene) {
+  const previous=renderer.getRenderTarget();
   const shadowless=[];
   scene.traverse(o=>{ if(o.isMesh && o.visible && o.material.transparent) {
     shadowless.push(o); o.visible=false;
@@ -43,6 +44,7 @@ function shadowFromKey(renderer,scene) {
   depthMat.needsUpdate=true;
   renderer.setRenderTarget(floor);
   renderer.render(scene,floorCamera);
+  renderer.setRenderTarget(previous);
   scene.overrideMaterial=null;
   for(const o of shadowless)o.visible=true;
   depthMat.dispose();
