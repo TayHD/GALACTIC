@@ -73,18 +73,18 @@ function cradle(g,m,p,type) {
   return h;
 }
 
-export function mountWeapon(g,m,type,at,angles,single=false) {
+export function mountWeapon(g,m,type,at,angles,{single=false,side=type==='e5s'?-1:1}={}) {
   const weapon=group(g,type==='e60r'?'Launcher':'Blaster',at,angles);
   const {right,left,rake}=grips[type];
   buildBlaster(weapon,m,type);
   const rocket=type==='e60r';
   // Approach the open stock from behind in the two-handed hold. The
   // shield carrier instead holds it away from the body with one claw.
-  const side=type==='e5s'&&!single?-1:1;
   const trigger=clasp(weapon,m,right,side,type);
   const triggerAxis=rocket?[-30,0,31]:[-34,0,(single||type==='e5c')?52:39*side];
   const supportAxis=rocket?[-15,0,-35]:[0,-30,-39];
-  bar(trigger,m.edge,[-18,0,19*side],triggerAxis,16,25,1.62);
+  const socket=single?[-31,0,44]:triggerAxis;
+  bar(trigger,m.edge,[-18,0,19*side],socket,16,single?19:25,1.62);
   if(type==='e5s'||type==='e5c')trigger.scale.y=type==='e5c'?.8:.84;
   trigger.rotation.z=rake;
   const support=single?null:rocket?clasp(weapon,m,left,-1,type):cradle(weapon,m,left,type);

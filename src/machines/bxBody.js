@@ -110,7 +110,10 @@ export function bxBody(g,m) {
   }
   loft(hip,m.edge,[[561,16,22],[569,20,31,0,-5,.42],[611,23,40,0,-6,.48],[644,39,44,0,-7,.54],[649,36,40,0,-7,.52]],null,32);
   const waist=group(g,'Waist linkage');
-  loft(waist,m.black,[[623,19,24],[663,24,32],[820,47,66],[849,48,66]],null,32);
+  // One ring between each pair of plates gives the spindle enough
+  // sections to bend without softening the rigid outer castings.
+  loft(waist,m.black,[[623,19,24],[642,21,28],[663,24,32],[694,29,39],
+    [725,33,45],[756,38,52],[787,42,59],[820,47,66],[849,48,66]],null,32);
   for(let i=0;i<6;i++) {
     const rib=group(waist,'Waist plate',[0,650+i*31,0]);
     const r=23+6.2*i,d=34+i*8;

@@ -1,10 +1,9 @@
 import {Euler,Quaternion,Vector3} from 'three';
 import {createMachine} from '../machines/index.js';
-import {joint} from '../machines/b1Limbs.js';
+import {bindClaw,orientation,reach} from './manipulator.js';
 import {Binding,child,children,origin} from './skin.js';
 import {controls} from './pose.js';
 
-const orientation=o=>o.getWorldQuaternion(new Quaternion());
 const sides=[['Right','_r'],['Left','_l']];
 
 export function battleDroidProfile(config) {
@@ -36,41 +35,11 @@ function arm(rig,part,claw,suffix,weapon) {
   const upper=rig.add('shoulder'+suffix,'chest',shoulder);
   const lower=rig.add('elbow'+suffix,upper,elbow,orientation(elbow));
   const hand=rig.add('wrist'+suffix,lower,wrist,orientation(wrist));
-  // A grip uses equipment axes, so a separate GLB can be located at
-  // that socket without any additional hand-roll correction.
-  const grip=rig.add('grip'+suffix,hand,claw,orientation(weapon));
   rig.attach(shoulder,upper);
   rig.attach(child(part,'Upper arm'),upper);
   rig.attach(fore,lower);
   rig.attach(wrist,hand);
-  rig.attach(claw,grip);
-  for(const [i,digit] of children(claw,'Finger').entries()) {
-    const name=['index','middle','outer','thumb'][i];
-    const joint=rig.add(name+'_01'+suffix,grip,digit,orientation(digit));
-    const tip=child(digit,'Tip');
-    rig.attach(digit,joint);
-    rig.attach(tip,rig.add(name+'_02'+suffix,joint,tip,orientation(digit)));
-  }
-}
-
-// Use the current elbow as the pole so neither link flips between the
-// display and test poses. The two claws can have different orientations.
-// Transform both wrists with one rigid displacement of the held object.
-function reach(rig,suffix,pivot,rotation,translation) {
-  const shoulder='shoulder'+suffix,elbow='elbow'+suffix,wrist='wrist'+suffix;
-  const a=origin(rig.bone(shoulder)),b=origin(rig.bone(elbow)),c=origin(rig.bone(wrist));
-  const target=c.clone().sub(pivot).applyQuaternion(rotation).add(pivot).add(translation);
-  const q=orientation(rig.bone(wrist)).premultiply(rotation);
-  const upper=b.distanceTo(a),lower=b.distanceTo(c);
-  const distance=target.distanceTo(a);
-  if(distance>=upper+lower||distance<=Math.abs(upper-lower))throw Error('Out of reach '+wrist);
-  const point=new Vector3(...joint(a.toArray(),target.toArray(),upper,lower,b.sub(a).toArray()));
-  const {aim}=controls(rig);
-  aim(shoulder,elbow,point.clone().sub(a).toArray());
-  aim(elbow,wrist,target.sub(point).toArray());
-  const hand=rig.bone(wrist);
-  hand.quaternion.copy(orientation(hand.parent).invert().multiply(q));
-  hand.updateMatrixWorld(true);
+  bindClaw(rig,hand,suffix,claw,weapon);
 }
 
 function check(rig,config,pose) {

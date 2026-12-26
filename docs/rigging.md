@@ -165,6 +165,25 @@ large pack has separate studies. The three-port wrist module remains an
 interpretation. Plate 28 of the Battlefront II study supports the separate
 four-port version.
 
+## BX commandos
+
+All six combinations of the E-5, E-5s or vibrosword with or without
+the guard share a 41-joint mechanical hierarchy. Import the bind pose
+for the selected grip. The waist has six rigid plates over a blended
+spindle. Each elbow turns about its own local X axis. To pose the arms,
+roll the shoulder to set the elbow pin perpendicular to the bend plane, solve both
+links and set the wrist orientation last.
+
+- **Raise weapon** moves both claws together for a two-handed hold.
+  The rifle or sword follows `grip_r`. The separate sword GLB has its
+  origin on the grip with its drive rod along +X and its edge below.
+- **Raise shield** moves the projector, rim, translucent field and hand
+  together on `grip_l`. The weapon can move independently. Check the
+  amber material's translucency and emissive input after engine import.
+- **Open claw** releases the front grip. The bare left hand instead
+  flexes when a blade is fitted. **Knee lift** raises the leg opposite
+  the guard. These individual checks do not supply runtime IK constraints.
+
 ## HMP gunship
 
 The HMP uses a vehicle skeleton. The root stays at the ground origin. The

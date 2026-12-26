@@ -8,6 +8,7 @@ import {tooling} from '../machines/hardware.js';
 import {battleDroidProfile} from './battleDroid.js';
 import {superBattleDroidProfile} from './superBattleDroid.js';
 import {destroyerProfile} from './destroyer.js';
+import {commandoProfile} from './commando.js';
 import {gunshipProfile} from './gunship.js';
 import {rigTrooper} from './trooper.js';
 
@@ -18,7 +19,7 @@ const humanoid={
 };
 
 const mechanical={
-  b1:battleDroidProfile,b2:superBattleDroidProfile,
+  b1:battleDroidProfile,b2:superBattleDroidProfile,bx:commandoProfile,
   droideka:destroyerProfile,ddkSniper:destroyerProfile,hmp:gunshipProfile
 };
 

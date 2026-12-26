@@ -5,16 +5,15 @@ import {digit} from './droidWeapons.js';
 // Both the sword and the shield use a horizontal grip in their local
 // frame. The shield hand closes from behind the guard.
 function clasp(g,m,guard) {
-  const s=guard?-1:1;
   const claw=group(g,'Manipulator',guard?[0,0,-43]:[0,0,0]);
-  const wrist=guard?[0,3,-39]:[0,34,22];
-  box(claw,m.skin,[0,5,s*20.5],[48,31,14],2);
-  bar(claw,m.edge,[0,8,s*20.5],wrist,19,35,2,[1,0,0]);
+  const wrist=guard?[0,3,-39]:[0,25,-42];
+  box(claw,m.skin,[0,5,-20.5],[48,31,14],2);
+  bar(claw,m.edge,[0,8,-20.5],guard?[0,5,-32]:[0,20,-36],17,23,2,[1,0,0]);
   for(let i=-1;i<=1;i++) {
     const x=i*15;
-    digit(claw,m,[[x,-6,s*17],[x,-16.6,s*9],[x,-16.6,-s*9],[x,-9,-s*16.6],[x,-2,-s*16.6]],4.66);
+    digit(claw,m,[[x,-6,-17],[x,-16.6,-9],[x,-16.6,9],[x,-9,16.6],[x,-2,16.6]],4.66);
   }
-  digit(claw,m,[[13,16.6,s*17],[13,16.6,-s*8],[11,10,-s*16.6],[-3,10,-s*16.6]],4.76);
+  digit(claw,m,[[13,16.6,-17],[13,16.6,8],[11,10,16.6],[-3,10,16.6]],4.76);
   return V(...wrist).add(claw.position).applyQuaternion(g.quaternion).add(g.position).toArray();
 }
 function handle(g,m) {

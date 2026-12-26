@@ -1,4 +1,4 @@
-import {group,sides,cylinder,ellipsoid,loft,tube,box,panel,ring,clamp} from '../model/geometry.js';
+import {group,sides,cylinder,ellipsoid,loft,tube,box,panel,ring,clamp,V} from '../model/geometry.js';
 import {linkage,pivot,bar,strut,shaft} from './hardware.js';
 import {joint} from './b1Limbs.js';
 
@@ -27,7 +27,7 @@ export function bxLeg(g,m,s) {
     cylinder(bearing,m.bearing,[s*(w+7)*.5,0,0],r*.59,2,'x',r*.59,26);
   }
   const [upper,l]=linkage(h,'Femoral housing',knee,hip);
-  strut(upper,m,[0,l-4,0],[0,4,0],17,.34,m.under);
+  strut(upper,m,[0,l-4,0],[0,15,0],17,.34,m.under);
   loft(upper,m.skin,[[24,13,22],[36,15,24],[105,17,31],[175,22,41],[l-56,26,47],
     [l-21,28,48],[l+4,25,39],[l+24,21,27],[l+39,12,14]],
     ([x,y,z],{v,c})=>[x+s*clamp((v-.32)*2)*6,y-clamp((v-.68)*4)*Math.abs(c)*7,z],34);
@@ -37,7 +37,7 @@ export function bxLeg(g,m,s) {
   }
   strut(upper,m,[0,l-65,-37],[0,28,-19],6,.57,m.bearing);
   const [lower,L]=linkage(h,'Shin rail',heel,knee);
-  cylinder(lower,m.bearing,[0,L*.5,0],10,L*.96);
+  cylinder(lower,m.bearing,[0,(L-8)*.5,0],10,L-20);
   loft(lower,m.skin,[[21,16,22,0,-1,.54],[34,15,19],[83,16,23],[L-108,27,35,0,-7,.63],
     [L-91,29,39,0,-9,.6],[L-80,27,35,0,-6,.67],[L-42,15,27],[L-24,12,18]],null,16);
   panel(lower,m.edge,[[-10,25],[-24,L-95],[-7,L-44],[0,L-35],[6,L-44],[24,L-95],[11,25]],
@@ -53,7 +53,7 @@ export function bxLeg(g,m,s) {
 
 function openHand(h,m) {
   const hand=group(h,'Claw',[0,0,0],[.023,.35,.21]);
-  box(hand,m.skin,[0,-21,3],[23,39,48],2.3);
+  box(hand,m.skin,[0,-24,3],[23,31,48],2.3);
   for(let j=-1;j<2;j++) {
     const digit=group(hand,'Finger',[0,-39,j*16]);
     box(digit,m.edge,[-3,-15,0],[14,31,12],2,[0,0,-.24]);
@@ -72,22 +72,26 @@ export function bxArm(g,m,s,wrist,open=false) {
   const shoulder=group(h,'Shoulder bearing',a);
   ellipsoid(shoulder,m.bearing,[0,0,0],[22,23,23]);
   const [upper,l]=linkage(h,'Upper arm',b,a);
-  cylinder(upper,m.under,[0,l/2,0],14,l);
-  loft(upper,m.skin,[[14,13,14],[47,16,21],[108,21,27],[l-33,24,33],
-    [l-13,24,34],[l+6,22,30],[l+19,16,21],[l+27,8,12]],
+  cylinder(upper,m.under,[0,l/2+7,0],11,l-14);
+  loft(upper,m.skin,[[18,11,11],[51,16,19],[108,21,27],[l-33,24,33],
+    [l-13,22,31],[l+6,21,30],[l+19,16,21],[l+27,8,12]],
     ([x,y,z],{j,c})=>[x+s*clamp(j*.16)*5,y+(j<2?11*Math.abs(c):j>4?-9*Math.abs(c):0),z],32);
   const exposed=group(upper,'Exposed actuator',[s*17,97,6],[0,0,-s*.076]);
   ellipsoid(exposed,m.under,[0,0,0],[14,51,19]);
   ellipsoid(exposed,m.copper,[s*2,0,1],[14,46,16]);
   strut(upper,m,[-s*13,l-37,0],[-s*12,24,0],5,.5,m.bearing);
-  const [fore,L]=linkage(h,'Forearm',b,wrist,[s,0,0]);
+  // Seat the elbow pin perpendicular to both links, even when the
+  // two hands approach the rifle from different directions.
+  const offset=p=>V(...p).sub(V(...b));
+  const axis=offset(a).cross(offset(wrist)).normalize().multiplyScalar(s);
+  const [fore,L]=linkage(h,'Forearm',b,wrist,axis.toArray());
   pivot(fore,m,[0,0,0],21,33,m.edge,0).rotation.y=Math.PI/2;
   cylinder(fore,m.copper,[0,0,18],15,4,'z');
-  loft(fore,m.edge,[[9,14,14],[46,21,18],[77,16,16],[L-26,12,13],[L,11,11]],null,26);
+  loft(fore,m.edge,[[13,12,12],[28,12,15],[51,19,18],[77,16,16],[L-26,12,13],[L-16,9,9],[L-11,6,6]],null,26);
   ellipsoid(fore,m.under,[0,64,12],[18,46,8]);
   ellipsoid(fore,m.copper,[0,64,14],[15,43,8]);
-  for(const d of sides)shaft(fore,m.skin,[d*18,33,9],[d*11,L-27,7],3.78,2.7);
-  strut(fore,m,[0,28,-14],[0,L-9,-9],6,.5,m.bearing);
+  for(const d of sides)shaft(fore,m.skin,[d*17,42,9],[d*11,L-27,7],3.78,2.7);
+  strut(fore,m,[0,36,-13],[0,L-22,-8],6,.5,m.bearing);
   const end=group(h,'Wrist bearing',wrist);
   ellipsoid(end,m.copper,[0,0,0],[14,14,14]);
   if(open)openHand(end,m);
