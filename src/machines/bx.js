@@ -1,6 +1,6 @@
 import {group,panel,ellipsoid,loft,box,cylinder,ring,tube,sides,clamp,mix,tau,surface,V,through,patch,hose} from '../model/geometry.js';
 import {port,linkage,pivot,bar,strut,shaft,axial,vent,barrel,tooling,metal} from './hardware.js';
-import {mountWeapon,handle,e5} from './droidWeapons.js';
+import {mountWeapon,handle} from './droidWeapons.js';
 import {joint} from './b1Limbs.js';
 
 function head(g,m) {

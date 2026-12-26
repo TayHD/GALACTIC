@@ -65,7 +65,7 @@ export function joint(a,b,l1,l2,pole) {
 }
 
 function wristUnit(fore,m,length) {
-  const h=group(fore,'Rocket droid wrist tool',[0,length-61,22]);
+  const h=group(fore,'Rocket droid wrist tool',[0,length-82,22]);
   box(h,m.under,[0,-9,-8],[42,91,19],3.41);
   box(h,m.skin,[0,3,6],[62,101,23],3.11);
   for(const d of sides) {

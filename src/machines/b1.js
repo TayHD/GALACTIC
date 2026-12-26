@@ -1,4 +1,5 @@
-import {mountWeapon,e5} from './droidWeapons.js';
+import {mountWeapon} from './droidWeapons.js';
+import {buildBlaster} from './blasters.js';
 import {b1Legs,b1Arm} from './b1Limbs.js';
 import {b1Head} from './b1Head.js';
 import {group,box,cylinder,ring,loft,tube,sides,ellipsoid,surface,through,panel} from '../model/geometry.js';
@@ -186,7 +187,7 @@ function survey(g,m,c,shoulders) {
   box(bracket,m.under,[0,0,36],[66,48,44],2.12);
   box(bracket,m.edge,[0,0,26],[72,54,13],2.16);
   for(const s of sides)box(bracket,m.bearing,[s*23,0,14],[13,55,21],1.8);
-  e5(mount,m);
+  buildBlaster(mount,m,'e5');
   return {weapon:viewer};
 }
 export function b1(g,m,config) {
@@ -201,7 +202,7 @@ export function b1(g,m,config) {
   if(config.weapon==='binocs')return {head,...survey(g,m,config,shoulders)};
   const rocket=config.weapon==='e60r';
   const heavy=config.weapon==='e5c';
-  const {weapon,right,left}=mountWeapon(g,m,config.weapon,rocket?[-140,885,170]:heavy?[-78,692,196]:[-72,690,174],rocket?[0,-1.235,.027]:[.032,-.453,heavy?-.151:-.238]);
+  const {weapon,right,left}=mountWeapon(g,m,config.weapon,rocket?[-111,939,196]:heavy?[-78,714,219]:[-72,709,191],rocket?[0,-1.43,.027]:[.032,-.453,heavy?-.151:-.238]);
   b1Arm(g,m,-1,right,undefined,false,shoulders);
   b1Arm(g,m,1,left,undefined,config.tool==='cutter',shoulders);
   return {head,weapon};
