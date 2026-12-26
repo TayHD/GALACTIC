@@ -8,6 +8,7 @@ import {tooling} from '../machines/hardware.js';
 import {battleDroidProfile} from './battleDroid.js';
 import {superBattleDroidProfile} from './superBattleDroid.js';
 import {destroyerProfile} from './destroyer.js';
+import {gunshipProfile} from './gunship.js';
 import {rigTrooper} from './trooper.js';
 
 const humanoid={
@@ -16,7 +17,10 @@ const humanoid={
   hint:'89 joints · Wearable gear included. Export the handheld weapon separately.'
 };
 
-const mechanical={b1:battleDroidProfile,b2:superBattleDroidProfile,droideka:destroyerProfile,ddkSniper:destroyerProfile};
+const mechanical={
+  b1:battleDroidProfile,b2:superBattleDroidProfile,
+  droideka:destroyerProfile,ddkSniper:destroyerProfile,hmp:gunshipProfile
+};
 
 export const profileFor=config=>config.machine?mechanical[config.machine]?.(config):humanoid;
 

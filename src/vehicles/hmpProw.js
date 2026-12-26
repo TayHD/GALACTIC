@@ -2,6 +2,7 @@ import {group,sides,box,panel,tube,cylinder,ring,surface,mix,V} from '../model/g
 import {bar,pivot,port,axial,strut,barrel} from '../machines/hardware.js';
 import {chine,rivet} from './chassis.js';
 import {plating} from './panels.js';
+import {hmpAngles} from './hmpJoints.js';
 
 function boom(g,m) {
   const boom=group(g,'Neck spar');
@@ -91,9 +92,9 @@ function cheekGun(g,m,s,c) {
   axial(cup,m.blue,[[-133,58,74],[-84,84,97],[-48,96,108],[-4,106,111],[7,101,104]],52);
   cylinder(cup,m.under,[0,0,7],104,9,'z',103,56);
   ring(cup,m.edge,[0,0,13],98,4.6,'z',64);
-  const yaw=c.aim==='spread'?.21:0;
-  const turn=group(cup,'Azimuth',[0,0,9],[0,s*yaw,0]);
-  const aim=group(turn,'Gun ball',[0,0,0],[c.aim==='down'?.29:0,0,0]);
+  const angles=hmpAngles(c,s);
+  const turn=group(cup,'Azimuth',[0,0,9],[0,angles.cheekYaw,0]);
+  const aim=group(turn,'Gun ball',[0,0,0],[angles.gunPitch,0,0]);
   axial(aim,m.edge,[[-38,83,83],[-11,94,94],[7,96,96],[32,90,90],[52,80,80],
     [68,67,67],[83,44,44],[90,23,23]],64);
   ring(aim,m.under,[0,0,29],91,1.87,'z',60);
@@ -133,10 +134,11 @@ function jaw(g,m,s) {
 }
 
 function chin(g,m,c) {
-  const turret=group(g,'Chin turret',[0,-226,766],[0,c.aim==='spread'?-.225:0,0]);
+  const angles=hmpAngles(c);
+  const turret=group(g,'Chin turret',[0,-226,766],[0,angles.chinYaw,0]);
   cylinder(turret,m.under,[0,13,0],52,81,'y',57,44);
   ring(turret,m.edge,[0,-19,0],52,5);
-  const gun=group(turret,'Chin trunnion',[0,-12,0],[c.aim==='down'?.383:0,0,0]);
+  const gun=group(turret,'Chin trunnion',[0,-12,0],[angles.chinPitch,0,0]);
   pivot(gun,m,[0,0,0],33,83,m.bearing,2);
   axial(gun,m.gun,[[-47,27,27],[10,31,31],[54,28,26],[81,17,17]],26);
   for(const s of sides) {

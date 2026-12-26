@@ -1,6 +1,7 @@
 import {group,box,cylinder,ring,sides,tube,surface} from '../model/geometry.js';
 import {axial,bar,barrel,strut} from '../machines/hardware.js';
 import {rivet} from './chassis.js';
+import {hmpAngles} from './hmpJoints.js';
 
 export function hmpOutrigger(g,m,s,c) {
   const side=group(g,s<0?'Right outrigger':'Left outrigger',[s*603,22,0]);
@@ -10,7 +11,8 @@ export function hmpOutrigger(g,m,s,c) {
     cylinder(side,m.edge,[0,0,d*124],62,18,'z');
     strut(side,m,[-148*s,38,82*d],[-26*s,13,92*d],12,.32,m.edge);
   }
-  const hinge=group(side,'Folding yoke',[0,0,0],[0,0,s*(c.wings==='level'?.29:0)]);
+  const angles=hmpAngles(c,s);
+  const hinge=group(side,'Folding yoke',[0,0,0],[0,0,angles.hinge]);
   axial(hinge,m.edge,[[-116,47],[-106,65],[-74,82],[-45,86],[45,86],[74,82],[106,65],[116,47]],38);
   for(let i=-2;i<=2;i++)ring(hinge,m.bearing,[0,0,i*13],86,3,'z',38);
   const blade=group(hinge,'Outboard shield');
@@ -37,7 +39,7 @@ export function hmpOutrigger(g,m,s,c) {
   for(const v of [.18,.82])tube(blade,m.bearing,Array.from({length:15},(_,j)=>point(.03+.065*j,v,-12)),6);
   box(blade,m.black,[178,-134,0],[31,35,92],3,[0,0,.33]);
   cylinder(blade,m.under,[170,-136,2],23,28,'x');
-  const trunnion=group(hinge,'Wing pivot',[s*130,-136,2],[c.aim==='down'?.29:0,0,0]);
+  const trunnion=group(hinge,'Wing pivot',[s*130,-136,2],[angles.gunPitch,0,0]);
   cylinder(trunnion,m.bearing,[s*9,0,0],15,51,'x');
   const gun=group(trunnion,'Wing gun',[0,0,0]);
   axial(gun,m.gun,[[-48,12],[-18,21],[24,20],[49,11]],18);

@@ -164,3 +164,32 @@ height. The compact B2-RP pack follows a provisional ImageGen sheet. The
 large pack has separate studies. The three-port wrist module remains an
 interpretation. Plate 28 of the Battlefront II study supports the separate
 four-port version.
+
+## HMP gunship
+
+The HMP uses a vehicle skeleton. The root stays at the ground origin. The
+airframe pivots at the center of the circular hull and includes the hover
+offset. A separate impeller turns under fixed radial braces. The hardpoints,
+cheek cups and outrigger pins travel with the hull.
+
+| Fitting | Joints | Moving equipment |
+| --- | ---: | --- |
+| Empty pylons | 15 | Three yaw and pitch pairs, two wing hinges and two tip guns |
+| Missile clusters | 29 | The same mechanisms plus seven stores under each pylon |
+
+The center barrel and each cheek battery elevate about local X after
+turning about local Y. Each outboard guard turns about its own Z pin.
+Its tip gun pivots about X in that moving frame. The three equipment
+checks reproduce the corresponding gun and wing settings. **Bank left**
+also tests the airframe and impeller. The stores are rigid children of
+the two pylons. The check poses do not release them.
+
+The selected aim and wing settings supply the bind angles. Import a
+separate skeleton when these or the fitted joint hierarchy differ.
+The [Databank](https://www.starwars.com/databank/droid-gunship) gives
+a 9.75 m hull diameter. The studio scales the mesh and all joint offsets
+together for export, leaving unit object and bone scales. In the standard
+stance the tips span 10.58 m and the level gun sets the overall length
+near 12.46 m. Folding the shields out increases the width. Depressing
+the gun increases the height. Both dimensions exclude the hover offset.
+The Sources panel lists the actual dimensions of the selected build.
