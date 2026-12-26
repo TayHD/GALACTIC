@@ -7,6 +7,11 @@ function digit(g,m,knots,r,mat=m.skin) {
   g=group(g,'Finger',start);
   knots=knots.map(p=>p.map((x,i)=>x-start[i]));
   for(let i=1;i<knots.length;i++) {
+    if(i===2) {
+      const pivot=knots[1];
+      g=group(g,'Tip',pivot);
+      knots=knots.map(p=>p.map((x,axis)=>x-pivot[axis]));
+    }
     bar(g,mat,knots[i-1],knots[i],2*r,1.8*r,1.14,[1,0,0]);
     const p=knots[i-1];
     ellipsoid(g,m.edge,p,[r*1.15,r*1.15,r*1.15],null,12);

@@ -78,11 +78,13 @@ function grasp(g,m,s) {
     const d=group(h,'Finger',[s,0,i*14]);
     bar(d,m.skin,[0,0,0],[-s*3,19,0],10,11,1.51);
     cylinder(d,m.under,[-s*3,19,0],5.6,11,'z',5.6,16);
-    bar(d,m.skin,[-s*3,19,0],[-s*26,28.6,0],10,11,1.51);
+    const tip=group(d,'Tip',[-s*3,19,0]);
+    bar(tip,m.skin,[0,0,0],[-s*23,9.6,0],10,11,1.51);
   }
   const thumb=group(h,'Finger',[s*3,-12,-8]);
   bar(thumb,m.edge,[0,0,0],[-s*10,-12,0],12,13,1.51);
-  bar(thumb,m.skin,[-s*10,-12,0],[-s*29,-16,5],11,13,1.51);
+  const tip=group(thumb,'Tip',[-s*10,-12,0]);
+  bar(tip,m.skin,[0,0,0],[-s*19,-4,5],11,13,1.51);
 }
 
 export function observer(g,m) {

@@ -89,3 +89,27 @@ is on top (+Y), and the mesh uses the same meter scale as its carrier.
 This file excludes both claws, the wrist equipment and any shield.
 For the left support point use the difference between the left and right
 anchors in [blasters.js](../src/machines/blasters.js), scaled by `UNIT`.
+
+## B1 linkage
+
+All eight standing B1 and OOM presets share a 35-joint mechanical hierarchy.
+Use a separate skeleton in Unreal. Grip positions, elbow bends and finger
+rest transforms vary with the equipment. Seated crew use their vehicle
+anchors and are outside this profile.
+
+- The hip drum and keel travel together. The waist bearing carries the
+  chest, receiver, stowed rifle and neck. Each leg pivots at its own hip,
+  knee and pedal. The forearm’s tool follows the elbow.
+- The held model is rigidly bound to `grip_r`. Its local axes are the
+  equipment axes. `grip_l` follows the other wrist. Each palm has three
+  fingers and an opposing digit, each with two links. The separate blaster
+  file is for reuse. The rig already includes the held equipment.
+- **Knee lift** keeps the right foot on the floor. **Raise weapon** solves
+  both elbow positions from the same movement of the two grip frames.
+  **Look left** uses the observer’s head pivot and preserves eye relief.
+  **Open claw** moves the support arm and opens its finger links.
+  These are individual check poses. Implement the off-hand target and
+  two-link solve again in the runtime rig before using new poses.
+
+The meter-scale bind and weight checks in Blender do not validate Unreal
+playback, collision throughout a transition or animation retargeting.

@@ -3,6 +3,7 @@ import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
 import {grips,buildBlaster} from '../machines/blasters.js';
 import {tooling} from '../machines/hardware.js';
+import {battleDroidProfile} from './battleDroid.js';
 import {destroyerProfile} from './destroyer.js';
 import {rigTrooper} from './trooper.js';
 
@@ -12,7 +13,7 @@ const humanoid={
   hint:'89 joints · Wearable gear included. Export the handheld weapon separately.'
 };
 
-const mechanical={droideka:destroyerProfile,ddkSniper:destroyerProfile};
+const mechanical={b1:battleDroidProfile,droideka:destroyerProfile,ddkSniper:destroyerProfile};
 
 export const profileFor=config=>config.machine?mechanical[config.machine]?.(config):humanoid;
 

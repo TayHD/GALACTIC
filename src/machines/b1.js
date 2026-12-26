@@ -36,8 +36,9 @@ export function trunk(g,m,standing=false) {
     cylinder(waist,m.bearing,[rail(28),a[1],-16],14,8,'x');
   }
   pivot(waist,m,[0,627,-16],17,51,m.edge,0).name='Waist bearing';
-  panel(waist,m.skin,[[-9,526],[20,539],[31,579],[24,join+15],[4,join+22],[-10,join-8],[-32,581],[-30,548]],31,2.6,[0,0,0],[0,Math.PI/2,0]);
-  panel(waist,m.edge,[[-25,535],[-28,570],[-12,609],[-5,join+9],[8,join+9],[7,594],[-3,541]],20,1.45,[0,0,0],[0,Math.PI/2,0]);
+  const keel=group(waist,'Keel');
+  panel(keel,m.skin,[[-9,526],[20,539],[31,579],[24,join+15],[4,join+22],[-10,join-8],[-32,581],[-30,548]],31,2.6,[0,0,0],[0,Math.PI/2,0]);
+  panel(keel,m.edge,[[-25,535],[-28,570],[-12,609],[-5,join+9],[8,join+9],[7,594],[-3,541]],20,1.45,[0,0,0],[0,Math.PI/2,0]);
   const shell=group(torso,'Chest casting',[0,54,0]);
   shell.scale.x=.84;
   chest(shell,m,true);
