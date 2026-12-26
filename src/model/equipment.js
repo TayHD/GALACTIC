@@ -1,3 +1,4 @@
+import {thermalCoat} from './thermal.js';
 import {marineCoat} from './marineKit.js';
 import {rainCape} from './rainGear.js';
 import {pilotSupport} from './pilot.js';
@@ -10,6 +11,7 @@ import {group,loft,box,panel,patch,cylinder,ring,tube,surface,sides,tau,insetScr
 // The kama hangs from the belt and flares over the splayed thighs.
 // Cut and piping follow the same parameterized cloth surface.
 function kama(g,m,{waist:style,shoulder,helmet,body}) {
+  if(body==='cold'&&style==='snow')return thermalCoat(g,m);
   if(body==='marine'&&style==='marine')return marineCoat(g,m);
   const field=style==='canvas', insulated=style==='snow', marine=style==='marine';
   const long=style==='long', guard=style==='patrol', support=style==='support';

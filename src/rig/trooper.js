@@ -58,7 +58,16 @@ function bindGear(rig,model,config) {
         rig.attach(part,()=>influence);
         break;
       }
-      case 'Kama':rig.attach(part,fabricKama);break;
+      case 'Kama':
+        // The cold coat is continuous across the back. Let its lower
+        // edge swing freely instead of wrapping it around both calves.
+        if(config.body==='cold'&&config.waist==='snow') {
+          rig.attach(part,p=>{
+            const side=p.x<0?'thigh_r':'thigh_l';
+            return blend('pelvis',side,.7*smooth(p.y,612,479)*smooth(Math.abs(p.x),29,135)*smooth(p.z,-146,14));
+          });
+        } else rig.attach(part,fabricKama);
+        break;
       case 'Coat brace': {
         const leg=part.parent.scale.x<0?'thigh_r':'thigh_l';
         rig.attach(part,p=>blend('pelvis',leg,smooth(Math.abs(p.x),0,72)));
@@ -161,7 +170,7 @@ export function rigTrooper(config) {
   const rig=new Binding(model,'UE5 Mannequin Simple');
   mannequin(rig);
   rig.attach(head,'head');
-  const veil=head.getObjectByName('Marine veil');
+  const veil=head.getObjectByName('Marine veil')||head.getObjectByName('Weather shroud');
   if(veil)rig.attach(veil,p=>{
     if(p.y<920)return blend('spine_05','neck_01',smooth(p.y,867,918));
     return blend('neck_01','head',smooth(p.y,920,987));
@@ -176,6 +185,9 @@ export function rigTrooper(config) {
       case 'Equipment belt':
         rig.attach(part,config.body==='flight'&&config.helmet==='stealth'?'spine_03':'pelvis');break;
       case 'Scout belt':rig.attach(part,'pelvis');break;
+      case 'Thermal vest':
+        rig.attach(part,p=>blend('spine_03','spine_05',smooth(p.y,693,848)));
+        break;
       case 'Pressure suit':rig.attach(part,spine);break;
       case 'Scout cummerbund':
       case 'Katarn neck seal':rig.attach(part,spine);break;

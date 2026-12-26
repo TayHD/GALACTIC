@@ -58,9 +58,13 @@ function supply(pack,m) {
   crest(pack,m,[0,-4,72.6],35);
 }
 
-function survival(p,m,desert) {
-  p.position.y=808;
-  const base=desert?m.canvas:m.armor;
+function survival(p,m) {
+  p.position.set(0,797,-108);
+  const base=m.armor;
+  for(const s of sides) {
+    box(p,m.gasket,[s*38,2,-15],[31,162,34],6.2);
+    box(p,m.edging,[s*38,8,-11],[38,89,27],4.1);
+  }
   box(p,m.inlay,[0,0,8],[130,199,52],11);
   box(p,base,[0,0,33],[119,187,40],7);
   box(p,m.stripe,[0,18,54],[18,148,3],.73);
@@ -352,7 +356,7 @@ export function fieldPack(root,m,type,config) {
   else if(type==='lift')liftPack(p,m);
   else if(type==='scuba') diveRig(p,m);
   else if(type==='marine')marinePack(p,m);
-  else if(type==='snow')survival(p,m,false);
+  else if(type==='snow')survival(p,m);
   else if(type==='sand')desertPack(p,m);
   else if(type==='marshal')attenuator(p,m);
   else if(type==='twinArc') twinArc(p,m);

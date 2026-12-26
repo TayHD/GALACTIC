@@ -74,6 +74,8 @@ function trooperChecks({model,head,config}) {
       if(config.body==='marine') {
         // The hanging cases are below the belt centre in the marine kit.
         add('Web belt center',level(belt.getObjectByName('Web belt')),56.9,1.4,'marineSheet');
+      } else if(config.body==='cold') {
+        add('Cold case center',level(belt.getObjectByName('Outer case')),50.1,1.6,'polarSuit');
       } else if(config.body==='flight') {
         const low=config.helmet!=='stealth';
         add('Flight belt',level(belt),low?54.8:62.4,1.9,low?'arcPilotA':'stealthCase');
@@ -268,6 +270,22 @@ function trooperChecks({model,head,config}) {
   }
   // Kidd's front and rear views, reduced to 745 px wide. Sole at 406,
   // crown at 102. The hem is at 355 and the pack spans rows 161–218.
+  // Weren, front T-pose. At 286 px from sole to crown the center
+  // of the controls is 167 px up and the coat reaches about 62 px.
+  if(config.helmet==='snow') {
+    add('Shroud drop',helmet.max.y-extent(head.getObjectByName('Weather shroud')).min.y,24.7,1.8,'polarSuit');
+    add('Cowl width',extent(head,o=>['Weather shroud','Optional optics'].includes(o.name)).getSize(new Vector3()).x,15.2,1.2,'polarSuit');
+  }
+  if(config.body==='cold') {
+    const vest=extent(model.getObjectByName('Thermal vest'));
+    add('Vest width',vest.max.x-vest.min.x,22.4,1.8,'polarSuit');
+    add('Heater switches',level(model.getObjectByName('Heater switches')),58.4,1.4,'polarSuit');
+    if(config.waist==='snow') {
+      const cloth=extent(model.getObjectByName('Kama'));
+      add('Coat hem',cloth.min.y-sole,21.7,1.5,'polarSuit');
+      add('Coat span',cloth.max.x-cloth.min.x,27.6,2.1,'polarSuit');
+    }
+  }
   if(config.helmet==='marine') {
     const sheet=model.getObjectByName('Marine veil');
     add('Veil drop',helmet.max.y-extent(sheet).min.y,23.4,1.6,'marineSheet');

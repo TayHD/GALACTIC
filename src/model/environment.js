@@ -38,16 +38,28 @@ function bell(g,m,mat,marine) {
 function shroud(g,m) {
   const cover=group(g,'Weather shroud');
   const point=(a,t)=>{
-    const s=Math.sin(a),c=Math.cos(a);
-    const nose=clamp((c-.2)/.8)**3;
-    const fold=(.45+.55*t)*(Math.sin(13*a+Math.cos(5*t))*2.3+Math.sin(5*a-t*2)*3.5+Math.sin(22*a-t)*.88);
-    const drop=131+c*7+6*nose+Math.sin(4*a)*3;
-    const radius=50+t*37+1.8*Math.cos(t*6);
-    return [s*(radius+fold),96-t*drop+fold*t,-1+c*(radius*1.02+fold+10)+nose*(16+4*Math.sin(t*6.4))];
+    const s=Math.sin(a),c=Math.cos(a),f=clamp(c);
+    const nose=clamp((c-.2)/.8)**4;
+    const fold=(.45+.55*t)*(Math.sin(12*a+Math.cos(5*t))*2.15+Math.sin(5*a-t*2)*2.1+Math.sin(22*a-t)*.88);
+    const q=t+.017*Math.cos(3*a+7*t)+.049*f*f;
+    const roll=(3*Math.sin(29*q)+1.7*Math.cos(42*q))*(1-.76*nose)*clamp((t-.265)/.33);
+    const drop=114+15*c+39*f*f+Math.sin(4*a)*4.2;
+    const radius=57+t*19+24*t**5+2.1*Math.cos(t*5)+roll+7*f*t**4;
+    const z=c*(radius+13+fold)+nose*(14+2.73*Math.sin(t*6.4)-27*t**6);
+    return [s*(radius+fold),96-t*drop+fold*t,-1+z];
   };
-  surface(cover,m.insulated,128,43,(u,v)=>point(u*tau,v),{wrap:true});
-  tube(cover,m.insulated,Array.from({length:90},(_,i)=>point(i/89*tau,1)),1.69);
+  surface(cover,m.insulated,97,47,(u,v)=>point(u*tau,v),{wrap:true});
+  const path=Array.from({length:90},(_,i)=>point(i/89*tau,1));
+  tube(cover,m.insulated,path,2.07,false,7,1);
+  surface(cover,m.insulated,97,4,(u,v)=>{
+    const [x,y,z]=point(u*tau,1);
+    return [x*(1-v*.24),y+v*5,z*(1-v*.24)];
+  },{wrap:true});
   tube(cover,m.insulated,Array.from({length:22},(_,i)=>point(Math.PI,i/21)),1.85);
+  for(const s of sides)tube(cover,m.insulated,Array.from({length:27},(_,i)=>{
+    const t=i/26,[x,y,z]=point(s*(1.07-.287*t),t);
+    return [x+s*.9,y,z+.6];
+  }),1.05,false,6,1);
 }
 
 function snowFront(g,m) {
@@ -121,7 +133,7 @@ export function environmentHelmet(g,m,type) {
   const marine=type==='marine',snow=type==='snow';
   const mat=m.armor;
   bell(g,m,mat,marine);
-  loft(g,m.gasket,marine?[[7,39,46],[31,45,54],[86,51,65],[110,58,72]]:
+  loft(g,m.gasket,marine||snow?[[7,39,46],[31,45,54],[86,51,65],[110,58,72]]:
     [[3,53,57],[19,58,64],[91,61,74],[113,65,79,0,1,.93]]);
   if(marine) {
     veil(g,m);

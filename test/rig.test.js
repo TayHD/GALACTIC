@@ -186,3 +186,29 @@ test('the marine coat brace lies in front of the trouser panel on the raised leg
   }
   assert.ok(overlap>.5*points.count,'Brace must still cover the raised thigh');
 });
+
+test('cold assault hem stays behind the shin and the outer panel swings with the thigh',()=>{
+  const subject=riggedSubject(configuration('snow'));
+  const side=subject.model.getObjectByName('Kama').children.find(o=>o.scale.x===1);
+  const skirt=side.children[0];
+  skirt.material=skirt.material.clone();
+  skirt.material.name='Thermal side panel';
+  const pose=key=>poseBatch(subject,key).getObjectByName('Thermal side panel').geometry.attributes.position;
+  const a=pose('bind'),b=pose('step');
+  let hem=0,flap=0;
+  const from=new Vector3(),to=new Vector3();
+  for(let i=0;i<a.count;i++) {
+    from.fromBufferAttribute(a,i);
+    if(from.y>.55)continue;
+    to.fromBufferAttribute(b,i);
+    if(from.z<-.161&&from.x<.05) {
+      assert.ok(to.distanceTo(from)<.004,'Rear hem pulled around leg');
+      hem++;
+    }
+    if(from.z>0&&from.x>.214) {
+      assert.ok(to.z>from.z+.12,'Outside panel fails to follow the raised thigh');
+      flap++;
+    }
+  }
+  assert.ok(hem>5&&flap>5,'Sample both sections of the lower hem');
+});

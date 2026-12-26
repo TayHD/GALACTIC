@@ -145,4 +145,7 @@ export const infantry={
   marine:["marineSheet marineKit marineFace assault",
     "The flexible veil meets the eye slit and continues over the breast. The smooth vest has a low regulator. A split coat reaches past the pads. Two lower cases sit below the transverse canister.",
     "The turntable omits the mantle. The shoulder span and the pack cover follow the white game version. The long hem uses skin weights and needs a cloth check against each locomotion set."],
+  snow:["polarSuit polarVest polarPack assault",
+    "The insulated vest continues to the waist and the small three-switch strip flanks its raised cover. The padded collar, shoulder bells, gaiters and cases are separate pieces. The hem reaches below the knee.",
+    "Followed the mod and NSN for the leg panels. The other kit has a segmented belt. The mast follows the field pack. Its exact height and the hidden back fasteners need a rear elevation."],
 };
