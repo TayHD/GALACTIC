@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "review": "node tools/review.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.js"
   },
   "dependencies": {

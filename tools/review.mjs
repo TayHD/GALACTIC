@@ -1,0 +1,37 @@
+import {variants,configuration} from '../src/armory/catalog.js';
+import {byArmy} from '../src/armory/machines.js';
+import {references,studies,infantry,machines} from '../src/armory/sources.js';
+import {compareProportions} from '../src/references/measure.js';
+import {createTrooper} from '../src/model/index.js';
+import {profileFor} from '../src/rig/index.js';
+
+const [scope='all',...ids]=process.argv.slice(2);
+const army={cis:'cis',gar:'republic',all:'all'}[scope.toLowerCase()];
+const selection=variants.filter(v=>(army==='all'||byArmy(v)===army)&&(!ids.length||ids.includes(v.id)));
+if(!selection.length||ids.some(id=>!selection.find(v=>v.id===id))) {
+  console.error('Use npm run review -- <gar|cis|all> [preset IDs in this army]');
+  process.exit(1);
+}
+
+console.log('Preset'.padEnd(19),'3D studies   Ratios   Rig                  Open checks');
+let gaps=0;
+for(const v of selection) {
+  const {id}=v,spec=configuration(id);
+  const {keys,note,caveat}=references(id);
+  const urls=new Set(keys.map(key=>studies[key]?.url).filter(Boolean));
+  const {rows}=compareProportions(createTrooper(spec));
+  const missing=[];
+  if(urls.size<3)missing.push('three independent 3D studies');
+  if(!(spec.machine?machines:infantry)[id]||!note||!caveat)missing.push('individual review');
+  if(!rows.length)missing.push('measurement');
+  for(const row of rows) {
+    if(!row.within)missing.push(row.label+' '+row.value.toFixed(2)+' vs '+row.target+' ± '+row.spread);
+    if(!studies[row.study])missing.push('source for '+row.label);
+  }
+  const rig=profileFor(spec);
+  if(!rig)missing.push('rig');
+  if(missing.length)gaps++;
+  console.log(id.padEnd(19),String(urls.size).padEnd(12),String(rows.length).padEnd(8),
+    (rig?.name||'—').padEnd(20),missing.join(', ')||'visual and export review');
+}
+console.log(selection.length,'presets,',gaps,'with recorded gaps. Coverage alone cannot approve an asset.');
