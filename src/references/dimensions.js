@@ -8,6 +8,10 @@ const standing=(slug,title,height,span,note)=>({
 const destroyer=standing('droideka','Droideka',1.83,1103.91,
   'The deployed shell sets the scale. Folding the droid changes the height. The field is excluded.');
 export const dimensions={
+  tactical:standing('t-series-tactical-droid','T-series Tactical Droid',1.93,1100.57,
+    'Ground to the top of the T-series hood. The hood projects well beyond the face at the front.'),
+  superTac:standing('super-tactical-droid','Super Tactical Droid',1.94,1092.38,
+    'Ground to the top of the three-lens hood. A raised hand or staff can reach past the hood.'),
   b1:standing('battle-droid','Battle Droid',1.93,1108.5,
     'The sole and top of the standard head casting set the shared B1 scale. Receivers, lamps and aerials can extend above it.'),
   b2:standing('super-battle-droid','Super Battle Droid',1.91,1112,

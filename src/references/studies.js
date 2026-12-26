@@ -6,6 +6,15 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  // Separatist command droids
+  tFront: art("q9DaRN","Andrew Clarke","Separatist Crisis · T-series Tactical Droid","Use the front and side views on plate 3 for the head, shoulder axle, fin plate, knees and foot length. Plate 4 shows the rear hatch, hip covers and projecting vent fins. The caption overlaps the ankles."),
+  tEyes: art("YGozod","Ignacio Suarez Mayorga","Tactical Droid · sensor and foot studies","The low view in 2 separates the visor from the two illuminated arrays. Compare the rear hood in 4, the knee fork and open heel in 5, then the full standing version in 6."),
+  tBack: art("wOJn1V","Caden Kennedy","Tactical droid · 3D model","Standing views 2 and 4 show the tapered casing and clasped manipulators. The rear in 5 shows the plate above the hip assembly. The Corroded Films upload of this model counts as the same study."),
+  tRig: model("23e92a8dbf6741f398cd487aedc2fd4d","Eddie Roach","Tactical Droid · rig","Upper body in three-quarter view. Compare the raised side strips, recessed lip, double shoulder disks, neck rods and diagonal edge of the fin plate."),
+  stPose: model("a138edbf833248ccade9f5c885b437a4","Pedro Valim","ST Series Super Tactical Droid","Untextured standing mesh. Compare the head and upper arm shells, broad shoulders, exposed waist ring, curved thighs, outside hip covers and two separate toe blocks. The view looks slightly down."),
+  stFront: model("2fdd461485154153a0191aa4729dd5d3","Hasanovic","Super tactical droid · frontal study","Front-facing render. Use the knee and ankle levels, the inboard bend of the legs and the three optics around a projecting jaw. The long shoulder spars differ from Valim’s mesh. Disregard the paint."),
+  stHood: model("617367b06c9d438d81c6a883df9c4014","Eddie Roach","Super Tactical Droid · cowl and chest","The upper-body T-pose reveals the overhanging brow, recessed triangular optics, short cheek vents and roll joint under the jaw. Two dark cuts in the chest run out from a long central plate."),
+
   // IG-100 bodyguard
   magnaPlate: art("wOJK16","Denys Shulman · Kaktusryak","IG-100 Magnaguard · turnaround","Plate 5 puts the bare figure between opposing profiles. Compare the shoulder and hip bearings, knee height, ankle and long wedge foot. Use the upright staff for emitter spacing and the front view for grip spacing. Plate 3 shows the discharge from above."),
   magnaGame: art("dK4X4W","Eudes de Nanteuil","IG-100 Magnaguard · game model","Compare the unshrouded back in 2, collar axle and upper hand in 3, and thigh pistons in 4. The pair on plate 5 shows how the wrap covers one shoulder and leaves the other arm free. Both show the tapered staff ends."),

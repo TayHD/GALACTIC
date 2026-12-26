@@ -9,6 +9,8 @@ const b2Modules={twin:'b2Twin b2Shell b2Gauntlet',acm:'b2Cannon b2GunArm',
 const staff='magnaPlate magnaGame magnaDrape';
 const hood='magnaDrape magnaGame magnaMask magnaMantle';
 export const fittings={
+  tactical:{weapon:{pistol:''}},
+  superTac:{weapon:{pistol:'',staff}},
   magna:{
     weapon:{active:staff,staff},
     mantle:{cloak:[['Head wrap',hood],['Mantle and cape','magnaDrape magnaGame magnaMantle']],hood}

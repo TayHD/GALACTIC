@@ -1,5 +1,6 @@
 import {Box3,Vector3} from 'three';
 import {dimensions} from './dimensions.js';
+import {commandChecks} from './commandMeasures.js';
 
 // Only measure geometry that contributes to the surface. The hierarchy
 // retains hidden stock parts, for example under the insulated trousers.
@@ -128,6 +129,9 @@ function machineChecks({model,config,exportScale=1}) {
   const size=part=>extent(part).getSize(new Vector3());
   const gap=(a,b)=>Math.abs(pos(a).x-pos(b).x);
   const add=(label,part,whole,target,spread,study)=>rows.push({label,value:100*part/whole,target,spread,study});
+  if(machine==='tactical'||machine==='superTac') {
+    return commandChecks({model,config,find,pos,extent,add,rows});
+  }
   if(machine==='magna') {
     const mask=extent(find('Cranial mask'),o=>o.name==='Head wrapping');
     const foot=find('Walk pad'),floor=extent(foot).min.y,height=mask.max.y-floor;

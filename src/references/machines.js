@@ -1,6 +1,15 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  tactical:["tFront tEyes tBack tRig",
+    "The narrowed sensor hood extends well ahead of two recessed light banks. The rounded vocabulator sits below the lip. The fin plate tapers toward the pelvis. The hip and knee pins nearly align over the walking pads.",
+    "Clarke governs the standing proportions. The ankle is partly obscured in the side view. The rear equipment hatch and hinge travel differ across the studies."],
+  superTac:["stPose stFront stHood",
+    "The hood faces forward above the projecting jaw. The upper arm tapers toward a round elbow. The outside thigh curves inward to a narrow knee track and a high ankle with a separate toe.",
+    "Valim sets the shoulder and chest widths. Hasanovic shows longer spars. Use the less foreshortened front view for the lower legs. Roach sets the sensor recesses. The directing gesture is a pose check."],
+  superTacArmed:["stPose stFront stHood",
+    "The right shoulder turns forward and the elbow folds under the wrist. A separate grip carries the blaster clear of the thigh. The left thumb curls inward beside the thigh plate.",
+    "The standing studies show free hands. The sidearm hold and optional staff mount need their own comparison. Do not treat the shoulder measurements as evidence for either weapon."],
   magna:["magnaPlate magnaGame magnaDrape magnaJoint magnaMask",
     "The heel axle sits high over a long wedge foot. The knees flare outside the hip drums. A narrow neck separates the mask from the collar axle. The mantle crosses the right arm and falls behind the chassis.",
     "Shulman sets the chassis proportions. The drape follows Ramakers. The isolated head wrap reuses the hood from that outfit. The angle of the staff varies across the views, so compare each emitter in the staff’s own frame."],
