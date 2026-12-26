@@ -44,15 +44,17 @@ function dimensions(parent,measurement,sourceKeys) {
   if(rows.some(r=>!r.within))node(section,'p','Highlighted dimensions fall outside the reference range.','attention');
 }
 
-export function showReferences(root,id,subject,custom) {
-  const {keys,note,caveat}=references(id);
+export function showReferences(root,id,subject,custom,spec) {
+  const {keys,note,caveat,parts}=references(id,spec);
   root.replaceChildren();
   root.scrollTop=0;
   node(root,'h2',byVariant[id].name);
-  if(custom)node(root,'p','Sources describe the base kit. Measurements use your current equipment.','attention');
+  if(custom)node(root,'p','Notes describe the base kit. Measurements use your current equipment.','attention');
   node(root,'p',note||'Gathering the model views for this configuration.');
   if(caveat)node(root,'p',caveat,'limit');
   if(keys.length<3)node(root,'p','Open review · Fewer than three 3D references.','attention');
+  const gaps=parts.filter(part=>part.keys.length<3);
+  if(gaps.length)node(root,'p','More 3D studies needed · '+gaps.map(p=>p.label+' '+p.keys.length+'/3').join(' · '),'attention');
   if(subject&&keys.length)dimensions(root,compareProportions(subject),keys);
   if(!keys.length)return;
   const section=node(root,'section');

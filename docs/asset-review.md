@@ -19,6 +19,11 @@ the original views until the comparison is finished.
    `["studyA studyB studyC", "finding", "remaining limitation"]`.
    Share a study only where it actually shows the same part. Give variants
    a specific finding even when they inherit the chassis studies.
+   List direct evidence for interchangeable machine parts in
+   [equipment.js](../src/references/equipment.js) by chassis, slot and value.
+   Use an empty string for a fitted part with no matching study. Leave
+   uninstalled options out. The viewer and review command flag each recorded
+   part with fewer than three sources, independent of the body count.
 3. Establish scale using a projected orthographic or long-lens view. Record
    the endpoints and uncertainty. Use floor to crown for a standing figure.
    For vehicles separate hull, tracks or stance, weapon travel and antennae.

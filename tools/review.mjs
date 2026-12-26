@@ -17,11 +17,15 @@ console.log('Preset'.padEnd(19),'3D studies   Ratios   Rig                  Open
 let gaps=0;
 for(const v of selection) {
   const {id}=v,spec=configuration(id);
-  const {keys,note,caveat}=references(id);
+  const {keys,note,caveat,parts}=references(id);
   const urls=new Set(keys.map(key=>studies[key]?.url).filter(Boolean));
   const {rows}=compareProportions(createTrooper(spec));
   const missing=[];
   if(urls.size<3)missing.push('three independent 3D studies');
+  for(const part of parts) {
+    const count=new Set(part.keys.map(key=>studies[key]?.url).filter(Boolean)).size;
+    if(count<3)missing.push(part.label+' '+count+'/3');
+  }
   if(!(spec.machine?machines:infantry)[id]||!note||!caveat)missing.push('individual review');
   if(!rows.length)missing.push('measurement');
   for(const row of rows) {

@@ -74,7 +74,7 @@ export function armory({change,wear,drawerChanged,toast,getModel}) {
     }
     const loaded=getModel();
     const custom=JSON.stringify(spec)!==JSON.stringify(byVariant[id].spec);
-    showReferences(el('studies'),id,loaded.id===id?loaded.trooper:null,custom);
+    showReferences(el('studies'),id,loaded.id===id?loaded.trooper:null,custom,spec);
   }
   function partLink(anchor,key,code) {
     const study=partStudy(key,code);
@@ -197,7 +197,7 @@ export function armory({change,wear,drawerChanged,toast,getModel}) {
       partLink(el('ref-'+key),key,spec[key]);
     }
     for(const [code] of equipment.extras) el('add-'+code).checked=spec.extras.includes(code);
-    const count=references(id).keys.length;
+    const count=references(id,spec).keys.length;
     el('reference').textContent=count?count+' model references':'Reference review';
     setWearUI();
     if(updateResults)showList();
