@@ -6,6 +6,10 @@ const sharedWeapons={
 };
 export const fittings={
   bx:{weapon:sharedWeapons},
+  b2:{
+    weapon:{twin:'b2Twin b2Shell b2Gauntlet',acm:'b2Cannon b2GunArm',ha:'droidMod b2Launcher',triple:'droidMod'},
+    pack:{jet:'',boost:'droidMod b2Pods'}
+  },
   b1:{
     weapon:{
       ...sharedWeapons,

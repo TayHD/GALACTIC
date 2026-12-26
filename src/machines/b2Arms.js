@@ -1,4 +1,5 @@
 import {bar,port,strut,barrel,axial,vent,pivot,linkage,shaft} from './hardware.js';
+import {shoulderCenter} from './b2Body.js';
 import {box,sides,cylinder,ring,tube,loft,group,ellipsoid,panel,through,surface,patch,clamp,mix,tau,signedPow,V} from '../model/geometry.js';
 
 // The gun frame runs from the elbow (+Y) to the fist. Local +Z is the
@@ -112,39 +113,36 @@ function heavyCannon(h,m,rocket) {
 
 function upperArm(h,m,s,shoulder,elbow) {
   const [arm,len]=linkage(h,'Upper arm',elbow,shoulder);
-  const cap=pivot(h,m,shoulder,63.4,56,m.under,0);
+  const cap=pivot(h,m,shoulder,48,37,m.under,0);
+  cap.name='Shoulder bearing';
   const bell=group(cap,'Shoulder shield');
   bell.scale.x=s;
   // A thin, convex shield wraps around the front and back of the joint,
   // with the bearing disk visible through the central recess.
   const shield=[
-    [-104,34,21,9],[-78,35,40,20],[-38,30,65,33],[0,28,70,37],
-    [34,21,65,36],[58,13,48,32],[73,6,26,21],[79,6,9,9]
+    [-84,21,18,8],[-66,22,36,13],[-33,19,53,21],[0,17,58,24],
+    [29,13,55,23],[48,9,42,19],[62,6,23,13],[66,4,8,6]
   ];
   loft(bell,m.skin,shield.map(([y,x,w,d])=>[y,d,w,x,-4,.86]),
     ([x,y,z],{j,c})=>[x,y+((j<3)?Math.abs(c)*19:0),z],42);
-  cylinder(cap,m.bearing,[s*59,0,0],36.2,11,'x');
-  cylinder(cap,m.edge,[s*63,0,0],32,9,'x');
-  cylinder(cap,m.skin,[s*67,0,0],24.6,3.33,'x');
-  cylinder(cap,m.edge,[s*25,0,0],51,11,'x');
-  cylinder(cap,m.skin,[s*33,0,0],45,7,'x');
-  cylinder(cap,m.under,[s*36,0,0],23,7,'x');
-  cylinder(cap,m.edge,[s*40,0,0],20,5,'x');
+  cylinder(cap,m.under,[s*35,0,0],37.5,9,'x');
+  ring(cap,m.skin,[s*38,0,0],35.5,2.3,'x');
+  ellipsoid(cap,m.bearing,[s*38,0,0],[8,32.5,32.5]);
+  cylinder(cap,m.edge,[s*18,0,0],45,9,'x');
   for(const side of sides) {
-    const x=17*side;
-    strut(arm,m,[x,14,3],[x,len-21,3],15,.49,m.under);
-    strut(arm,m,[0,10,x*1.67],[0,len-17,x*1.67],12.64,.52,m.edge);
+    const x=13*side;
+    strut(arm,m,[x,14,3],[x,len-21,3],12,.49,m.under);
+    strut(arm,m,[0,10,x*1.67],[0,len-17,x*1.67],10.5,.52,m.edge);
   }
   // Rounded upper casting narrows into two visible actuator rails.
-  loft(arm,m.skin,[[36,24,29,0,-3,.69],[60,26,32,0,-3,.78],[98,31,36,0,-4],[len-78,40,47],[len-41,43,57],[len-8,41,62],[len+24,33,56],[len+53,23,37],[len+62,16,16]],
+  loft(arm,m.skin,[[36,20,25,0,-3,.69],[60,21,28,0,-3,.78],[98,24,31,0,-4],[len-78,28,39],[len-41,30,47],[len-8,28,51],[len+24,25,44],[len+42,18,29],[len+49,12,11]],
     ([x,y,z],{j,c})=>[x,y+Math.abs(c)*clamp((len-50-y)/90)*32,z],40);
   for(const z of [-1,1]) {
-    const zz=z*37;
-    bar(arm,m.edge,[s*8,19,zz*.82],[s*16,len-39,zz],16,15,2.41);
-    strut(arm,m,[s*23,29,zz*.685],[s*29,len-62,zz],8,.59,m.under);
+    const zz=z*32;
+    bar(arm,m.edge,[s*8,19,zz*.82],[s*16,len-39,zz],12,12,2.41);
+    strut(arm,m,[s*19,29,zz*.685],[s*23,len-62,zz],6.5,.59,m.under);
   }
-  box(arm,m.edge,[s*24,65,0],[15,58,41],2.34);
-  
+  box(arm,m.edge,[s*21,65,0],[12,58,38],2.34);
 }
 
 export function b2Arm(g,m,s,config) {
@@ -152,14 +150,17 @@ export function b2Arm(g,m,s,config) {
   const armed=s<0||config.posture==='salvo'||config.pack==='boost';
   const heavy=armed&&(config.weapon==='acm'||config.weapon==='ha');
   const h=group(g,s<0?'Right arm':'Left arm');
-  const shoulder=[s*223,954,-4];
-  const elbow=raised?[s*268,823,173]:[s*271,736,14];
+  const shoulder=shoulderCenter(s);
+  // Keep the shoulder-to-elbow casting the same length in every stance.
+  const outward=raised?16:21,advance=raised?200:18;
+  const elbow=[shoulder[0]+s*outward,shoulder[1]-Math.sqrt(235**2-advance**2-outward**2),shoulder[2]+advance];
   upperArm(h,m,s,shoulder,elbow);
-  const aim=raised?[s*232,873,402]:[s*292,533,105];
+  const aim=raised?[s*187,883,422]:[s*228,540,63];
   const [fore]=linkage(h,'Weapon mount',elbow,aim,raised?[0,1,0]:[s*.951,0,.23]);
-  const hinge=pivot(h,m,elbow,45,84,m.edge,0);
-  cylinder(hinge,m.bearing,[s*46,0,0],34.3,7,'x');
-  cylinder(hinge,m.skin,[s*50,0,0],28.3,4,'x');
+  const hinge=pivot(h,m,elbow,39,62,m.edge,0);
+  hinge.name='Elbow bearing';
+  cylinder(hinge,m.bearing,[s*34,0,0],30,7,'x');
+  cylinder(hinge,m.skin,[s*38,0,0],25,4,'x');
   if(heavy) heavyCannon(fore,m,config.weapon==='ha');
   else gauntlet(fore,m,armed,raised,config.weapon==='triple');
   return fore;
@@ -187,8 +188,8 @@ export function b2Jets(g,m,large) {
 // Twin housings from the orthographic rear equipment view in "The Unknown".
 // The common bridge and exhaust rings are visible from below.
 function twinBoosters(g,m) {
-  const booster=group(g,'Twin dorsal boosters',[0,1010,-127]);
-  box(booster,m.under,[0,-61,-13],[152,192,102],12.2,[-.13,0,0]);
+  const booster=group(g,'Twin dorsal boosters',[0,1010,-174]);
+  box(booster,m.under,[0,-61,12],[152,192,126],12.2,[-.13,0,0]);
   box(booster,m.edge,[0,24,-53],[286,97,124],10);
   box(booster,m.skin,[0,38,-66],[352,65,151],7);
   box(booster,m.under,[0,0,-119],[273,17,48],2.37);

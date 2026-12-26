@@ -1,6 +1,21 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  b2:["b2Front b2Side b2Rear b2Shell",
+    "The shoulder bearings sit high beside the fixed brow. The back plates meet at a low point above the waist. The knee and ankle tracks lie just outside the hip disks.",
+    "Juan_gm’s front view sets the leg spacing. The rear camera looks slightly down. The twin barrels and wrist position follow the close views, where the palm hides the hinge."],
+  b2acm:["b2Front",
+    "The cannon replaces the right claw and pivots on the elbow axle. A broad casing surrounds the heavy bore.",
+    "The two arm studies differ at the muzzle. The larger bore on the alternate arm is an artist interpretation. The exact ACM housing remains provisional."],
+  b2ha:["b2Front",
+    "A long narrow tube extends from the lowered arm. A short nose projects beyond the vented sleeve.",
+    "Plate 24 puts the launcher on the right. Duong’s version places it on the left. Use the tube length and step for comparison only. The internal mechanism is hidden."],
+  b2rp:["b2Front",
+    "A low pair of repulsors mounts behind the shoulder blades. A separate wedge carries the two flight optics, leaving the crown and the arm bearings exposed.",
+    "The compact jet assembly and amber visor are provisional. The raised half-shells on the rocket trooper are a separate configuration."],
+  b2Boost:["b2Rear",
+    "The tall housings leave a gap over the crown. The common bridge sits behind the shoulder shields. Each forearm has a bank of three ports.",
+    "Plate 28 shows the exterior of the housings and wrist banks. The rear exhaust geometry and number of internal vanes are provisional. Exclude the pack from chassis height."],
   b1:["b1Plates b1Side b1Detail b1Array",
     "The head sits ahead of the raised shoulder axle. The narrow waist yoke leaves two openings above the hip drum. A tall receiver carries unequal whips behind the head.",
     "Choi’s front view governs the body. The slight head turn and staggered feet change projected widths. The two aerials are excluded from standing height."],

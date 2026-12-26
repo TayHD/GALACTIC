@@ -165,6 +165,27 @@ function machineChecks({model,config}) {
     }
     return {unit:'% of sole-to-crown height',rows};
   }
+  if(machine==='b2') {
+    const left=find('Left leg'),right=find('Right leg');
+    const foot=leg=>leg.getObjectByName('Foot');
+    const floor=Math.min(extent(foot(left)).min.y,extent(foot(right)).min.y);
+    const shoulder=side=>find(side+' arm').getObjectByName('Shoulder bearing');
+    const height=Math.max(extent(find('Arched breastplate')).max.y,
+      extent(find(config.pack==='jet'?'Repulsor flight sensors':'Integrated sensor head')).max.y)-floor;
+    // Juan_gm, sheet 2 scaled to 720 px. Crown/sole y≈63/481,
+    // shoulder centers x≈270/409 at y≈109. Axle y≈249, knees y≈354,
+    // ankles x≈304/377. The dark hinge edges span several pixels.
+    const level=part=>pos(part).y-floor;
+    add('Shoulder height',level(shoulder('Left')),height,89,1.6,'b2Front');
+    add('Shoulder span',gap(shoulder('Left'),shoulder('Right')),height,33.3,1.9,'b2Front');
+    add('Hip axle',level(find('Pelvic axle')),height,55.5,1.6,'b2Front');
+    add('Knee bearing',level(find('Knee bearing')),height,30.4,1.7,'b2Front');
+    add('Ankle spacing',gap(foot(left),foot(right)),height,17.5,1.6,'b2Front');
+    // Batista, rear sheet 3 at 750 px. Crown y≈9, tip y≈112,
+    // heel line y≈393–402. The pack can hide this tip in the viewport.
+    add('Dorsal point',extent(find('Dorsal keel')).min.y-floor,height,73.5,2.1,'b2Rear');
+    return {unit:'% of sole-to-crown height',rows};
+  }
   if(machine==='droideka'||machine==='ddkSniper') {
     const cowl=find('Dorsal carapace');
     if(config.posture==='roll') {
