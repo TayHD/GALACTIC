@@ -205,6 +205,30 @@ links and set the wrist orientation last.
   flexes when a blade is fitted. **Knee lift** raises the leg opposite
   the guard. These individual checks do not supply runtime IK constraints.
 
+## IG-100 MagnaGuards
+
+The bare and head-wrapped builds have 41 joints. The full mantle adds
+four cape joints for a total of 45. The wrap follows the head. The clasp
+and yoke stay with the chest. The cape blends below the yoke, including
+its border threads. Use the four cape joints to adjust the drape.
+No cloth solver or collision volumes ship with the mesh.
+
+- **Knee lift** checks the ankle and toe on the lifted foot. The right
+  heel and toe stay on the floor.
+- **Raise staff** and **Turn to guard** solve both wrists from one shaft
+  transform. The elbows turn on their local X pins. The chest turns on
+  four waist bearings. The cables blend across those bearings.
+- Both staff settings include the weapon on `grip_r`. **Weapon only**
+  exports the same shaft without either claw. Local +X runs from the
+  right hand toward the left hand. The distance between grips is about
+  0.794 m on the 1.95 m chassis. Set the second target at
+  `2 * spacing * UNIT * chassisScale('magna')` on that axis using
+  [electrostaff.js](../src/machines/electrostaff.js).
+
+The discharge is fixed geometry with emissive materials. Check the
+emissive strengths in the target engine. Implement the two-hand reach
+and check the folds at the shoulder before extending the pose range.
+
 ## HMP gunship
 
 The HMP uses a vehicle skeleton. The root stays at the ground origin. The

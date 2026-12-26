@@ -5,11 +5,14 @@ import {chassisScale} from '../model/exportScale.js';
 import {grips,buildBlaster} from '../machines/blasters.js';
 import {bxMaterials} from '../machines/bx.js';
 import {buildBlade} from '../machines/bxEquipment.js';
+import {magnaMaterials} from '../machines/magna.js';
+import {buildStaff,spacing} from '../machines/electrostaff.js';
 import {tooling} from '../machines/hardware.js';
 import {battleDroidProfile} from './battleDroid.js';
 import {superBattleDroidProfile} from './superBattleDroid.js';
 import {destroyerProfile} from './destroyer.js';
 import {commandoProfile} from './commando.js';
+import {magnaProfile} from './magna.js';
 import {gunshipProfile} from './gunship.js';
 import {rigTrooper} from './trooper.js';
 
@@ -20,7 +23,7 @@ const humanoid={
 };
 
 const mechanical={
-  b1:battleDroidProfile,b2:superBattleDroidProfile,bx:commandoProfile,
+  b1:battleDroidProfile,b2:superBattleDroidProfile,bx:commandoProfile,magna:magnaProfile,
   droideka:destroyerProfile,ddkSniper:destroyerProfile,hmp:gunshipProfile
 };
 
@@ -35,6 +38,7 @@ export function riggedSubject(config) {
 export function canDetach(config) {
   if(!config.machine)return config.weapon!=='unarmed';
   if(config.machine==='bx'&&config.weapon==='blade')return true;
+  if(config.machine==='magna')return ['active','staff'].includes(config.weapon);
   return ['b1','bx'].includes(config.machine)&&Object.hasOwn(grips,config.weapon);
 }
 
@@ -45,7 +49,12 @@ export function detachedWeapon(config) {
   const model=group(null,'Handheld equipment');
   const m=makeMaterials(config);
   let weapon;
-  if(config.machine) {
+  if(config.machine==='magna') {
+    magnaMaterials(m);
+    weapon=buildStaff(model,m,config.weapon==='active');
+    weapon.rotation.z=-Math.PI/2;
+    weapon.position.x=spacing;
+  } else if(config.machine) {
     if(config.machine==='bx')bxMaterials(m);
     else tooling(m);
     if(config.weapon==='blade')weapon=buildBlade(model,m);

@@ -9,9 +9,9 @@ function foot(g,m,ankle,s) {
   pivot(pin,m,[0,0,0],18,52,m.bearing,2);
   const sole=group(shoe,'Heel pad');
   box(sole,m.under,[0,-151,16],[66,8,118],1.5);
-  box(sole,m.bearing,[0,-150,84],[61,8,43],1);
-  loft(sole,m.skin,[[-148,35,76,0,30,.38],[-138,37,76,0,29,.36],
-    [-99,34,73,0,27,.39],[-80,31,57,0,24,.52],[-62,28,37,0,24,.48],
+  box(sole,m.bearing,[0,-150,78],[61,8,34],1);
+  loft(sole,m.skin,[[-148,35,70,0,24,.38],[-138,37,71,0,24,.36],
+    [-99,34,71,0,24,.39],[-80,31,57,0,24,.52],[-62,28,37,0,24,.48],
     [-39,26,24,0,18,.48],[-24,24,17,0,15,.5]],null,28);
   bar(sole,m.edge,[0,-15,14],[0,-99,96],51,14,2.4);
   for(const d of sides) {
@@ -39,13 +39,18 @@ export function magnaLeg(g,m,s) {
   const hip=[s*76,636,-12],knee=[s*136,374,40+s*21],ankle=[s*148,155,-23+s*41];
   pivot(group(h,'Hip bearing',hip),m,[0,0,0],39,43,m.bearing,1);
   const [thigh,l]=linkage(h,'Upper leg',knee,hip);
-  shaft(thigh,m.under,[0,23,0],[0,l,0],18,21);
+  shaft(thigh,m.under,[0,23,0],[0,l-22,0],18,18);
   // The two cast thigh sections leave the cylinder visible at midspan.
   loft(thigh,m.skin,[[32,19,29],[54,21,48],[l-153,24,53],[l-121,23,49],[l-105,16,39]],
     ([x,y,z],{j,c})=>[x,y+(j>=3?-36:9)*Math.abs(c),z],38);
   loft(thigh,m.skin,[[l-137,15,22],[l-108,22,34],[l-65,27,43],[l-16,29,51],
     [l+12,27,48],[l+35,21,37],[l+47,12,22]],
-    ([x,y,z],{j,c})=>[x+s*(j<2?6:2),y+(j<=1?22:-7)*(1-Math.abs(c)),z],38);
+    ([x,y,z],{j,c})=>{
+      // Relieve the inside rim where it passes the pelvic wing.
+      const rim=-11+.24*(y-l),offset=s*x+(j<2?6:2)-rim;
+      const lateral=rim+.5*(offset+Math.hypot(offset,3));
+      return [s*lateral,y+(j<=1?22:-7)*(1-Math.abs(c)),z];
+    },38);
   for(const d of sides) {
     strut(thigh,m,[s*12,l-73,d*27],[s*9,50,d*24],7,.56,m.bearing);
     tube(thigh,m.edge,[[s*15,62,d*27],[s*21,103,d*26],[s*23,l-105,d*25]],1.5);

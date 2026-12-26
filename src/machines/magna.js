@@ -31,15 +31,16 @@ function arm(g,m,s,w) {
   ellipsoid(cap,m.bearing,[0,0,0],[31,31,31]);
   guard(cap,m,s);
   const [upper,l]=linkage(h,'Upper arm',b,a);
-  cylinder(upper,m.under,[0,l/2,0],13,l-21);
-  loft(upper,m.skin,[[22,13,12],[54,15,15],[l-73,17,17],[l-32,21,22],[l-21,20,21]],null,24);
+  cylinder(upper,m.under,[0,l/2,0],10.5,l-21,'y',13);
+  loft(upper,m.skin,[[33,13,12],[54,15,15],[l-73,17,17],[l-32,21,22],[l-21,20,21]],null,24);
   for(const d of sides)shaft(upper,m.bearing,[d*12,35,-8],[d*16,l-39,-6],4.71);
   ring(upper,m.under,[0,l-37,0],21,1.92);
   const offset=p=>V(...p).sub(V(...b));
   const axis=offset(a).cross(offset(w)).normalize().multiplyScalar(s);
   const [fore,L]=linkage(h,'Forearm',b,w,axis.toArray());
   pivot(fore,m,[0,0,0],19,39,m.bearing,2).rotation.y=-Math.PI/2;
-  loft(fore,m.skin,[[8,15,21],[25,19,24],[54,21,25],[81,19,20],[98,16,15],[116,13,11]],
+  cylinder(fore,m.bearing,[0,20,0],9,15);
+  loft(fore,m.skin,[[22,14,17],[30,19,23],[54,21,25],[81,19,20],[98,16,15],[116,13,11]],
     ([x,y,z],{j,c})=>[x,y-(j>2?42*(1-Math.abs(c)):0),z],28);
   for(const d of sides) {
     shaft(fore,m.under,[d*12,36,0],[d*9,90,0],6);
