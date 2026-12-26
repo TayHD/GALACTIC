@@ -241,7 +241,27 @@ export function equipment(root,m,config,head) {
       insetScrew(pouch,m,[j*21,12,17],'z',1.7);
     }
   }
-  if(add('beacon')) {
+  if(add('beacon')&&config.optic==='visor') {
+    const guard=root.getObjectByName('Left arm').getObjectByName('Pauldron');
+    const later=config.helmet==='p2';
+    const aerial=group(guard,'Shoulder antenna',[118,914,21],[.07,-.06,later?-.226:-.552]);
+    if(!later)aerial.scale.set(.8,.451,.8);
+    box(aerial,m.stripe,[0,8,0],[23,49,26],3.71);
+    box(aerial,m.edging,[0,11,11],[19,47,12],2.31);
+    box(aerial,m.gun,[0,13,17],[11,42,2.7],1.15);
+    cylinder(aerial,m.gun,[0,31,18],3.45,13);
+    for(const y of [2,12,22])box(aerial,m.alloy,[0,y,18],[4.85,8,3],.52);
+    cylinder(aerial,m.moulding,[0,37,0],5.29,15);
+    cylinder(aerial,m.alloy,[0,72,0],1.95,later?76:66);
+    cylinder(aerial,m.gun,[0,later?109:104,0],2.29,5);
+    if(later) {
+      const tab=group(root.getObjectByName('Body armor'),'Chest transponder',[47,860,100],[-.32,.41,.071]);
+      box(tab,m.edging,[0,0,0],[49,26,8],1.61);
+      box(tab,m.moulding,[0,-7,4],[44,8,5],1.28);
+      box(tab,m.graphite,[0,-8,7],[39,3.81,2],.55);
+      for(let j=0;j<4;j++)box(tab,j===1?m.red:m.indigo,[11*j-16,5,4],[8.84,9,4],.92);
+    }
+  } else if(add('beacon')) {
     const comm=group(g,'Shoulder antenna',[129,925,14],[0,0,-.36]);
     const guard=waist==='patrol';
     if(guard) {

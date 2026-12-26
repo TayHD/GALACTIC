@@ -279,18 +279,62 @@ function jet(p,m) {
   }
 }
 function attenuator(p,m) {
-  // Low, split propulsion pack as worn by the marshal commander.
-  p.position.y=837;
-  box(p,m.inlay,[0,0,0],[134,177,28],12);
-  cylinder(p,m.bolt,[0,1,22],14.7,126);
-  for(const s of sides){
+  // The center channel stays open almost to the belt. Both streamlined
+  // housings narrow just below the shoulder joint before curving inward.
+  p.position.set(0,818,-115);
+  box(p,m.gasket,[0,11,-15],[103,155,44],8.4);
+  box(p,m.inlay,[0,12,-7],[117,182,32],11);
+  const throat=group(p,'Exposed power cell',[0,-5,33]);
+  cylinder(throat,m.gasket,[0,4,0],13.88,180);
+  cylinder(throat,m.alloy,[0,4,0],14.41,175);
+  cylinder(throat,m.bolt,[0,2,5],13.3,153);
+  for(const y of [-74,-64,43,68]) {
+    cylinder(throat,m.gun,[0,y,5],13.75,4.38);
+    ring(throat,m.alloy,[0,y+2.48,5],13.16,.8);
+  }
+  for(const s of sides) {
     const h=group(p,'Paired boosters');h.scale.x=s;
-    const outline=[[14,87],[47,87],[60,81],[69,68],[70,-61],[64,-77],[52,-86],[13,-86]];
-    panel(h,m.edging,outline,24,4,[0,0,9]);
-    panel(h,m.moulding,outline,3,2.71,[0,0,23]);
-    panel(h,m.armor,outline,7,4.2,[0,0,30]);
-    for(const y of [-35,35]) insetScrew(h,m,[55,y,37],'z',2.31);
-    for(const y of [-73,73])box(h,m.shell,[0,y,18],[28,27,29],2.8);
+    const profile=[[-113,39,2,8],[-108,46,4,14],[-92,56,6,31],[-65,69,6,37],
+      [-6,79,4,42],[41,85,1,43],[77,82,-3,41],[101,70,-5,36],[108,57,-6,27],[111,42,-8,19]];
+    const point=(u,t,d=0)=>{
+      const [y,w,z,b]=through(profile,t,.636);
+      const lip=.082*clamp(1-u*6);
+      const x=mix(15,w,u);
+      const ridge=1-.291*u-.54*u**3;
+      return [x,y+(3.2*u-6*u*u)*t,z+d+(ridge+lip)*b];
+    };
+    const wing=group(h,'Booster fairing');
+    surface(wing,m.armor,25,45,(u,v)=>point(u,v));
+    for(const i of [0,1]) {
+      surface(wing,m.edging,25,5,(u,v)=>{
+        const [x,y,z]=point(u,i);
+        return [x,y,mix(z,-12,v)];
+      });
+      surface(wing,i?m.armor:m.moulding,6,45,(u,v)=>{
+        const [x,y,z]=point(i,v);
+        return [x,y,mix(z,-12,u)];
+      });
+      tube(wing,m.edging,Array.from({length:38},(_,j)=>point(i,j/37,.63)),1.79,false,7,1);
+    }
+    surface(wing,m.inlay,23,39,(u,v)=>{
+      const [x,y]=point(u,v);
+      return [x,y,-12];
+    });
+    const edge=(u,v,d=0)=>point(.271+.318*v+.26*u,.18+.68*v,d);
+    surface(wing,m.shell,7,31,(u,v)=>edge(u,v,1.54));
+    for(const u of [0,1])tube(wing,m.inlay,Array.from({length:25},(_,i)=>edge(u,i/24,1.58)),.65,false,5,1);
+    for(const v of [.257,.715])insetScrew(wing,m,edge(.53,v,1.78),'z',2.07);
+    const exhaust=group(wing,'Booster exhaust',[31,-108,14],[0,0,-.16]);
+    cylinder(exhaust,m.gun,[0,0,0],11.6,19,'y',12.39,24);
+    cylinder(exhaust,m.recess,[0,-10,0],10.5,3,'y',10.5,24);
+    ring(exhaust,m.alloy,[0,-11,0],9.94,1.14);
+    cylinder(exhaust,m.gasket,[0,-11,0],6.95,3,'y');
+  }
+  for(const s of sides) {
+    const plug=group(p,'Center latch',[0,s*94,s>0?22:15],[0,0,0]);
+    box(plug,m.edging,[0,0,0],[31,27,25],3.4);
+    box(plug,m.shell,[0,0,9],[23,23,15],2.3);
+    box(plug,m.moulding,[0,0,17],[12,3,3],.78);
   }
 }
 

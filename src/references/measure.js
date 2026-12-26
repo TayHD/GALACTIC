@@ -274,6 +274,22 @@ function trooperChecks({model,head,config}) {
   }
   // Kidd's front and rear views, reduced to 745 px wide. Sole at 406,
   // crown at 102. The hem is at 355 and the pack spans rows 161–218.
+  if(config.optic==='visor'&&['p1','p2'].includes(config.helmet)) {
+    const early=config.helmet==='p1',study=early?'commandEarly':'commandLate';
+    const peaks=extent(head.getObjectByName('Optional optics'));
+    add('Visor width',peaks.max.x-peaks.min.x,early?13.9:14,1.1,study);
+    add('Peak center',level(head.getObjectByName('Sun shield')),early?93.8:94,1.2,study);
+    const radio=model.getObjectByName('Shoulder antenna');
+    if(radio)add('Radio tip',extent(radio).max.y-sole,early?84:92.9,2.1,study);
+    const plate=model.getObjectByName('Chest transponder');
+    if(plate)add('Chest module',level(plate),79,2.6,'commandLate');
+  }
+  if(config.pack==='marshal') {
+    const pack=extent(model.getObjectByName('Backpack • marshal'));
+    add('Pack width',pack.max.x-pack.min.x,15.9,1.4,'commandLate');
+    add('Pack length',pack.max.y-pack.min.y,22.3,1.6,'commandLate');
+    add('Pack base',pack.min.y-sole,62,1.6,'commandLate');
+  }
   if(config.helmet==='scuba') {
     add('Dive face height',helmet.max.y-helmet.min.y,17.9,1.6,'diveJets');
     add('Ear width',helmet.max.x-helmet.min.x,13.2,1.5,'diveJets');

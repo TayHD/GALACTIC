@@ -37,27 +37,55 @@ export function macroVisor(g,m,raised) {
   }
 }
 
-export function commandVisor(g,m) {
+// The later optic shares the side pivot, with two rigid guides
+// following the dome from just behind the brow to the rear seal.
+function guide(h,m) {
+  const path=[[129,77],[149,70],[164,60],[179,42],[188,20],[190,-2],
+    [186,-25],[176,-45],[162,-62],[146,-73],[133,-76]];
+  const point=(u,t,d=0)=>{
+    const x=11.3+26*u;
+    const [y,z]=through(path,t),a=t*Math.PI;
+    const radius=Math.sqrt(1-(x/67.1)**2);
+    return [x,128+(y-128)*radius+(d+4)*Math.sin(a),z*radius+(d+4)*Math.cos(a)];
+  };
+  const rail=group(h,'Dome guide');
+  surface(rail,m.edging,14,38,(u,v)=>point(u,v,0));
+  for(const i of [0,1]) {
+    surface(rail,m.inlay,3,38,(u,v)=>point(i,v,-6*u));
+    surface(rail,m.inlay,14,3,(u,v)=>point(u,i,-6*v));
+    tube(rail,m.moulding,Array.from({length:40},(_,j)=>point(i,j/39,.89)),1.24,false,6,1);
+  }
+  surface(rail,m.shell,11,40,(u,v)=>point(.075+.849*u,.008+.98*v,1.21));
+  surface(rail,m.stripe,5,32,(u,v)=>point(.11+.186*u,.017+.957*v,1.94));
+  tube(rail,m.inlay,Array.from({length:39},(_,j)=>point(.771,j/38,1.56)),.82,false,6,1);
+}
+
+export function commandVisor(g,m,early=false) {
   for(const side of sides) {
     const h=group(g,'Command peak'); h.scale.x=side;
+    const peak=group(h,'Sun shield');
     const shelf=[
       [[0,129,80],[20,129,78],[42,129,68],[58,129,49],[68,128,22],[68,126,-3]],
       [[0,137,101],[20,135,98],[43,132,91],[59,130,78],[69,128,49],[73,125,-4]],
       [[0,137,119],[24,134,117],[43,131,113],[57,129,102],[68,126,80],[75,124,3]]
     ];
-    patch(h,m.stripe,shelf,.83,6);
+    patch(peak,m.stripe,shelf,.83,6);
     const lower=shelf.map(r=>r.map(([x,y,z])=>[x,y-6,z]));
-    patch(h,m.inlay,lower,.83,6);
-    patch(h,m.stripe,[lower[2],shelf[2]],.83,6);
+    patch(peak,m.inlay,lower,.83,6);
+    patch(peak,m.stripe,[lower[2],shelf[2]],.83,6);
     const bottom=[[0,120,120],[22,120,117.5],[43,120,114.2],[57,118,103],[68,118,81],[75,117,4]];
-    patch(h,m.stripe,[bottom,shelf[2]],.45,5);
-    tube(h,m.edging,bottom.slice(0,-1),.91);
+    patch(peak,m.stripe,[bottom,shelf[2]],.45,5);
+    tube(peak,m.edging,bottom.slice(0,-1),.91);
+    const lip=[[0,122,121],[10,122,120],[16,129,119],[32,127,117],[46,124,112]];
+    tube(peak,m.edging,lip,.97,false,6,2);
+    for(let j=0;j<2;j++)box(peak,m.gasket,[32+6*j,128-j,116-1.41*j],[4.47,1.27,1.9],.48,[0,.21,-.16]);
     const flap=[
       [[57,119,103],[61,118,95],[68,118,81],[72,118,45],[75,117,4]],
       [[57,115,101],[61,114,93],[68,114,80],[72,114,45],[75,114,4]],
       [[58,80,89],[62,83,82],[67,88,66],[72,90,36],[74,90,4]],
       [[60,59,77],[64,62,70],[68,67,53],[71,73,31],[72,88,6]]
     ];
+    if(early)for(const [i,p] of flap[3].entries())p[1]-=7*(1-i/4);
     patch(h,m.stripe,flap,.49,6);
     const inside=flap.map(row=>row.map(([x,y,z])=>[x-3.6,y,z]));
     patch(h,m.inlay,inside,.49,6);
@@ -67,31 +95,34 @@ export function commandVisor(g,m) {
     cylinder(h,m.graphite,[71,105,0],14.1,13,'x');
     cylinder(h,m.gun,[77,105,0],11.3,4,'x');
     cylinder(h,m.gasket,[79,105,0],7.1,3,'x');
-    const pad=[
-      [[10,129,80],[22,129,76],[33,129,70],[42,129,63]],
-      [[10,148,73],[22,148,69],[33,148,63],[42,148,54]],
-      [[10,163,64],[22,163,60],[31,163,52],[39,163,44]]
-    ];
-    patch(h,m.stripe,pad,.81,6);
-    tube(h,m.stripe,pad.map(r=>r[3]),1.82);
-    tube(h,m.stripe,pad.map(r=>r[0]),1.41);
-    tube(h,m.stripe,pad[2],1.21);
-    tube(h,m.inlay,pad[0],1.61);
+    box(h,m.moulding,[73,91,-9],[7,45,9],1.13);
+    box(h,m.edging,[76,97,-9],[4,32,6],.94);
+    if(!early)guide(h,m);
   }
-  const beacon=group(g,'Temple lamp',[57,143,53],[-.1,.1,0]);
-  box(beacon,m.edging,[-8,1,-2],[23,20,21],4.32);
+  const beacon=group(g,'Temple lamp',[56,144,53],[-.1,.1,0]);
+  beacon.scale.setScalar(early?.73:.75);
+  box(beacon,m.edging,[-9,0,-5],[29,20,28],3.88);
+  box(beacon,m.moulding,[-7,-12,-10],[21,13,21],1.42);
+  box(beacon,m.stripe,[-7,-21,-9],[19,13,23],1.82);
   cylinder(beacon,m.stripe,[0,0,0],12.2,34,'z');
   cylinder(beacon,m.shell,[0,0,13],11.8,14,'z');
   cylinder(beacon,m.gun,[0,0,21],10.7,4,'z');
   cylinder(beacon,m.lens,[0,0,23],8.9,2,'z');
   ring(beacon,m.alloy,[0,0,24],6.9,.64,'z');
   for(const s of sides) {
-    const antenna=group(g,'Communications whip',[s*70,106,-9],[.015,0,.04*s]);
+    const antenna=group(g,'Communications whip',[s*73,106,-9],[.015,0,.014*s]);
+    if(early)antenna.scale.y=.693;
     cylinder(antenna,m.stock,[0,11,0],3.52,37);
-    if(s<0) cylinder(antenna,m.graphite,[0,43,0],2.75,29,'y',2.1);
+    if(s<0) {
+      cylinder(antenna,m.graphite,[0,48,0],2.66,46,'y',2.91);
+      cylinder(antenna,m.alloy,[0,64,0],3.2,12);
+      cylinder(antenna,m.gun,[0,72,0],2.33,8);
+      ring(antenna,m.edging,[0,72,0],2.91,.58);
+    }
     else {
       cylinder(antenna,m.gun,[0,50,0],.91,73);
-      box(antenna,m.graphite,[0,87,6],[4,4,19],.93);
+      box(antenna,m.graphite,[0,87,6],[early?3:8,4,early?9:21],.93);
+      if(!early)box(antenna,m.moulding,[0,89,6],[12,3,24],.89);
     }
   }
 }

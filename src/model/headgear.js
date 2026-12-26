@@ -12,7 +12,7 @@ import {recon} from './scout.js';
 
 import {environmentHelmet} from './environment.js';
 
-function headAccessory(g,m,key) {
+function headAccessory(g,m,key,helmet) {
   if(key==='dual')techComlink(g,m);
   if(key==='finder'||key==='aerial') {
     const stalk=group(g,'Helmet rangefinder',[-77,104,-1],[.01,-.02,.094]);
@@ -37,7 +37,7 @@ function headAccessory(g,m,key) {
       cylinder(stalk,m.graphite,[-2,125,0],3.8,23);
     }
   }
-  if(key==='visor')commandVisor(g,m);
+  if(key==='visor')commandVisor(g,m,helmet==='p1'||helmet==='arc1');
   if(key==='binocs'||key==='scope')macroVisor(g,m,key==='binocs');
 }
 
@@ -61,7 +61,7 @@ export function buildHead(parent,m,{helmet,optic}) {
   if(optic!=='none') {
     const mount=group(g,'Optional optics');
     if(optic==='aerial'&&['arcGunner','arf2'].includes(type))mount.scale.x=-1;
-    headAccessory(mount,m,optic);
+    headAccessory(mount,m,optic,type);
     if(type==='spec'&&['finder','aerial'].includes(optic)) {
       const stalk=mount.getObjectByName('Helmet rangefinder');
       stalk.position.set(-80,102,-5);

@@ -154,4 +154,10 @@ export const infantry={
   scuba:["diveJets diveArmor diveGear assault",
     "The lens narrows toward the lower mask between two ports. An enclosed chest, low-profile belt and small knee guards leave space for the paired thrusters with swept vanes. The hoses are weighted from pack to head.",
     "The three digital kits differ considerably. Use the first rear view for the long thrusters and the center figure in the other set for the foot blades. Water motion and drag are outside the static pose check."],
+  officer1:["commandEarly commandOptic assault plates",
+    "The short inclined shoulder aerial, bare dome and projecting visor follow the early digital kits. Lower side blades cover more of the exposed cheek than before.",
+    "Two different treatments of the temple lamp are visible. Kept the game optic. Use the bare Phase I sheet for limb and back proportions."],
+  officer2:["commandLate commandRear phase2 assault",
+    "Paired curved guides pass over the dome. A streamlined propulsion pack narrows down to the belt with an open channel and a recessed cell. The shoulder radio and small chest module sit on their carriers.",
+    "The rear elevation governs pack length. The center cylinder is visible on both models. Its concealed attachment and the interior of the casing are inferred."],
 };

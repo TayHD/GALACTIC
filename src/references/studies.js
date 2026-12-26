@@ -190,4 +190,10 @@ export const studies={
   diveJets: study("https://steamcommunity.com/sharedfiles/filedetails/?id=2171280511","MandalorianBusiness / Magma / Dr.Arxangel","Underwater equipment · game mesh","First image, rear projection. Measure the long cylinders and flared vanes against the figure. The second close-up shows the narrow, deep face seal and the two side ports."),
   diveArmor: study("https://steamcommunity.com/sharedfiles/filedetails/?id=2318799659","Grandayen / SaltyArgo / Helios","TC13 diver · player model","Third game view. Compare the shoulder tips, segmented belt, inset seams, shell covering the ribs and fin on the forearm. The back unit is a different design."),
   diveGear: study("https://steamcommunity.com/sharedfiles/filedetails/?id=3471460904","Davy","Phase I diver · 3D kit","Second image, center figure. Check the seal around the ears, high hose routing, open ankle spacing and broad swim fins. Disregard the alternate thigh plates."),
+
+  // Command equipment
+  commandEarly: model("50abdfcefe1147728328b04468beed55","Judge-1964","Phase I · command attachments","The front-facing 3D figure shows a continuous dome, short peak, low side blades with square edges and a short whip on the left shoulder. Use the bare shell and equipment shapes."),
+  commandOptic: study("https://steamcommunity.com/sharedfiles/filedetails/?id=2183404855","Rat Mommy","Phase I · Battlefront II player model","Use the title close-up for the peak, lamp barrel and cheek cover. The last game screenshot shows the short, sharply inclined shoulder antenna."),
+  commandLate: study("https://steamcommunity.com/sharedfiles/filedetails/?id=3601139813","Hazel / Waffular","Phase II · player model","Use the first front and rear pair for the top guides, shoulder radio, chest module, central jetpack opening and taper. The second close-up shows the switch and lamp mount."),
+  commandRear: study("https://steamcommunity.com/sharedfiles/filedetails/?id=1664871153","KérioX / Gorka / DICE","Battlefront II · command pack","The large paired 3D view shows the low curved lobes, exposed center cylinder, upper latch and the four squares on the chest module. Use hardware only."),
 };
