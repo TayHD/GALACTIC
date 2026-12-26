@@ -1,6 +1,18 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  bx:["bxPlate bxRear bxJaw",
+    "A small raked head rides above an open neck. Two straps arch over the high shoulder axle. The chest ends above a stack of tapered plates and a narrow hip drum. Single wedge feet support the long shins.",
+    "LisFOX sets the stance and head size. Lespece gives the back casting and Bennett the shoulder openings. The slight head turn and staggered feet widen the projected profile."],
+  bxblade:["bxHeld bxEdge",
+    "The right claw carries the blade diagonally with the other hand open. The left fingers hang outside the thigh.",
+    "The four blade studies agree on an open grip with a spring along the spine. The simple hilt and tip still need replacing. The free claw is a rest pose."],
+  bxshield:["bxShield bxRim",
+    "The carrier holds a translucent six-panel shield on the left, freeing the right hand for the rifle. The ribs join the rim at its widest points.",
+    "Two direct shield studies. The profile and the center grip remain provisional. The current guard is shorter and narrower than the plate 3 comparison."],
+  bxsniper:["bxPlate",
+    "The longer open stock sits between the right wrist and chest. The left claw supports the barrel. The shield option turns the bore forward to clear the right elbow.",
+    "Use the E-5s studies for the rifle only. The combined sniper hold and shoulder clearance are engineering fits. A matching long-rifle pose is still needed."],
   b2:["b2Front b2Side b2Rear b2Shell",
     "The shoulder bearings sit high beside the fixed brow. The back plates meet at a low point above the waist. The knee and ankle tracks lie just outside the hip disks.",
     "Juan_gm’s front view sets the leg spacing. The rear camera looks slightly down. The twin barrels and wrist position follow the close views, where the palm hides the hinge."],

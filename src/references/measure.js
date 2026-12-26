@@ -127,6 +127,32 @@ function machineChecks({model,config}) {
   const size=part=>extent(part).getSize(new Vector3());
   const gap=(a,b)=>Math.abs(pos(a).x-pos(b).x);
   const add=(label,part,whole,target,spread,study)=>rows.push({label,value:100*part/whole,target,spread,study});
+  if(machine==='bx') {
+    const joint=(side,part)=>find(side+(part==='Shoulder bearing'?' arm':' leg')).getObjectByName(part);
+    const head=extent(find('BX head'));
+    const floor=Math.min(...['Left','Right'].map(side=>extent(joint(side,'Pedal')).min.y));
+    const height=head.max.y-floor;
+    const pin=(name,level,span)=>{
+      const left=joint('Left',name),right=joint('Right',name);
+      add(name.split(' ')[0]+' height',pos(left).y-floor,height,level,1,'bxPlate');
+      add(name.split(' ')[0]+' spacing',gap(left,right),height,span,1.3,'bxPlate');
+    };
+    // LisFOX, sheet 4 at 1024 px. Front crown/sole y=32/552, outer
+    // shoulder centers x=326/434 at y=127, hips 351/410 at y=274,
+    // knees 340/421 at y=402 and ankles 332/430 at y=527.
+    pin('Shoulder bearing',81.7,20.8);
+    pin('Hip bearing',53.5,11.3);
+    pin('Knee bearing',28.8,15.6);
+    pin('Pedal',4.8,18.8);
+    // Head front x=358–402 and grille bottom y=89. Side x=126–186.
+    // Profile shoe x=105–189. Allow for the slight yaw of both parts.
+    const box=head.getSize(new Vector3());
+    add('Head height',box.y,height,11,.75,'bxPlate');
+    add('Head width',box.x,height,8.5,.85,'bxPlate');
+    add('Head depth',box.z,height,11.5,1,'bxPlate');
+    add('Shoe depth',size(joint('Left','Pedal')).z,height,16.2,1,'bxPlate');
+    return {unit:'% of sole-to-crown height',rows};
+  }
   if(machine==='b1') {
     const head=find('Cranial casting');
     const floor=Math.min(...['Left leg','Right leg'].map(side=>extent(find(side).getObjectByName('Pedal')).min.y));

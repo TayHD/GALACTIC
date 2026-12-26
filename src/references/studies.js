@@ -61,6 +61,15 @@ export const studies={
   barcShell: art("Ovm5A6","Garrin Walker","BARC · helmet study","The near profile shows an angular goggle rim, shielded jaw, hollow cheek recess and central grille."),
   barcField: art("8BZqqE","Luna","Battlefront II · BARC","The Frostbite and Blender renders show the sealed chin profile and the collar beside the raised arm."),
 
+  // CIS commando droids
+  bxPlate: art("g0KJKm","LisFOX","BX-series droid commando","Sheet 4 lines up the profile, front and back. Locate the field of view of the split optics, shoulder caps, narrow hip drum, tapered shins and wedge feet. Sheet 5 isolates both blade faces."),
+  bxRear: art("lxWVDV","Ghyslain Lespece","BX commando droid","The rear view on plate 7 separates the center service panel from the shoulder straps. Compare the raised stock in 4, the E-5 in 8 and the blade and open grip in 9."),
+  bxJaw: art("kNXK3z","Jack Bennett","BX · mechanical detail","Plates 2 and 4 show the cut under the ear, open neck, status light, overlapping waist plates and exposed hip bearings."),
+  bxHeld: art("n00Y0r","Ben Chapman","Legion Studios · commando droid","Plates 3 and 5 show the one-handed hold. Plate 8 isolates the stepped tang, open grip, drive rod and wound spring on the blade spine."),
+  bxEdge: art("rAk1be","Novenine","Droid Commando Vibrosword","Both profiles show the position of the grip opening, the notch ahead of the knuckles, the wide edge and the coil near the tip."),
+  bxShield: art("ZeBlaw","Aviator · renders by Rupture13","Battlefront II · commando shield","Plate 3 shows the side pitch, tapered guard, six spokes and center boss with a carrier for scale. View 2 shows the one-handed firing position."),
+  bxRim: model("bfe4724d8b464022a591688fc20a01fa","StarWarsEnjoyer","Droid BX Shield","The isolated front view separates the upper and lower rail lengths, the wide center, the hand opening and the nearly horizontal side ribs."),
+
   // CIS battle droids
   b1Plates: art("Gax98W","Jonathan Choi","B1 · game model turnaround","Plate 3 has a nearly straight front, rear and profile. Compare the narrow face, shoulder axle, waist opening, leg pivots and two whip sockets. Exclude both whips from body height."),
   b1Side: art("ZeyYO8","Tegnemaskin","B1 · bare chassis","Sheet 2 isolates the neck rake, cranial shell, back rails and tapered shins from both sides. The bare back is useful for the pilot."),
