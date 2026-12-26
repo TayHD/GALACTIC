@@ -48,6 +48,9 @@ test('full presets, builder mode and export fit the viewport',t=>{
         const bottom=isBottom&&panel===drawer?drawer.top/h:1;
         const why=id+' '+w+'x'+h+' '+(panel===drawer?'drawer':panel||'regular')+' '+[l,top,rgt,b].map(x=>x.toFixed(3)).join(' ');
         assert.ok(l>=left-.003&&rgt<=1.001&&top>=-.001&&b<=bottom+.001,why);
+        if(!panel&&w<=620&&h>540&&chassis[spec.machine].reserveControls) {
+          assert.ok(l*w>=13.99&&rgt*w<=w-55.99,why+' phone controls');
+        }
         count++;
       }
     }

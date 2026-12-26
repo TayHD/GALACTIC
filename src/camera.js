@@ -51,9 +51,12 @@ export function preset(id,w,h,spec,drawer,model,orbit) {
       // Reserve the caption and side controls. A phone's caption sits
       // above a wide machine, freeing up the full width of the canvas.
       const phone=mobile&&!bottomPanel;
-      const centerX=phone&&wide?.484:center;
+      // A long diagonal handheld can cross the phone controls even
+      // when the rest of the body clears them. Keep both tips visible.
+      const sideMargin=phone&&chassis[spec.machine].reserveControls;
+      const centerX=sideMargin?(w+left-right)/2/w:phone&&wide?.484:center;
       const centerY=phone?Math.max(.499,sy):sy;
-      const allowedWidth=phone&&wide?w*.866:fw*.948;
+      const allowedWidth=sideMargin?w-left-right:phone&&wide?w*.866:fw*.948;
       const allowedHeight=phone?Math.min(fh*.906,Math.max(h*.37,2*(h*(1-centerY)-191))):fh*.949;
       return fitGeometry(useField(spec)?fieldEnvelope():model,
         {a:orbit?.a??a,b:orbit?.b??b,x,y,z,sx:centerX,sy:centerY},allowedWidth,allowedHeight,h,focal,!!orbit);
