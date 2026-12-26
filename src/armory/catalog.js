@@ -43,7 +43,7 @@ export const equipment = {
     ['none','Standard belt','p1'],['kama','Trimmed kama','arc1'],['split','Split kama','arcPhase'],['long','Long kama','arcAlpha'],
     ['patrol','Patrol panels','arfPatrol'],['support','Infantry kama','heavy'],
     ['assault','Open-front assault panels','purge'],
-    ['canvas','Field kama','airborne'],['snow','Thermal kama','snow'],['marine','Marine kama','marine']
+    ['canvas','Field kama','airborne'],['snow','Thermal kama','snow'],['sand','Desert panels','sand'],['marine','Marine kama','marine']
   ],
   pack:[
     ['none','Standard backplate','p2'],['earlyArc','Transitional ARC pack','arcPhase'],['arc','ARC field pack','arc2'],
@@ -139,7 +139,7 @@ add('jetShell','Jet trooper · rounded pack','Flight',{...p2,pack:'lift',color:s
 
 add('marine','Marine field gear','Environments',{helmet:'marine',body:'marine',pack:'marine',waist:'marine',shoulder:'marine'});
 add('snow','Cold weather','Environments',{helmet:'snow',body:'cold',waist:'snow',weapon:'carbine',pack:'snow'});
-add('sand','Desert trooper','Environments',{helmet:'desert',body:'desert',pack:'sand',waist:'snow',weapon:'carbine'});
+add('sand','Desert trooper','Environments',{helmet:'desert',body:'desert',pack:'sand',waist:'sand',weapon:'carbine'});
 add('scuba','SCUBA trooper','Environments',{helmet:'scuba',body:'scuba',pack:'scuba'});
 add('hawk','Rain poncho','Environments',{shoulder:'poncho'});
 add('mud','Rain cloak','Environments',{shoulder:'mud'});

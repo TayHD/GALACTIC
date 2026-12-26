@@ -90,7 +90,12 @@ function survival(p,m) {
 }
 
 function desertPack(p,m) {
-  p.position.y=815;
+  p.position.set(0,802,-116);
+  for(const s of sides) {
+    box(p,m.glove,[s*41,1,-22],[28,128,51],4.68);
+    box(p,m.edging,[s*41,4,-4],[34,107,28],2.56);
+    for(const y of [-29,33])box(p,m.inlay,[s*41,y,-8],[36,13,25],1.43);
+  }
   box(p,m.shell,[0,3,14],[131,135,42],3);
   cylinder(p,m.edging,[0,-54,16],23,136,'x');
   for(const s of sides) {

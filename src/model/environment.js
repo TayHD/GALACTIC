@@ -3,7 +3,7 @@
 import {veil} from './marineKit.js';
 import {box,cylinder,ring,tube,loft,group,sides,tau,surface,patch,through,panel,mix,clamp,signedPow,coons} from './geometry.js';
 
-function bell(g,m,mat,marine) {
+function bell(g,m,mat,marine,desert) {
   const meridian=[[111,71,87],[112,72,88],[118,71,86],[127,69,83],[141,65.6,78],[155,60,71],
     [166,52.9,63],[176,43,51],[184.6,31,36],[189.8,18.3,21.4],[192,5,5.8],[192.25,.6,.7]];
   surface(g,mat,112,33,(u,v)=>{
@@ -13,13 +13,13 @@ function bell(g,m,mat,marine) {
     return [s*r,y+lift,d*c-2];
   },{wrap:true,caps:true});
   const ridge=(a,t,d)=>{
-    const s=Math.sin(a),c=Math.cos(a),flair=t*t*11;
-    const y=mix(marine?110.45:114,marine?34-8*c*c:42-4*c*c,t);
+    const s=Math.sin(a),c=Math.cos(a),flair=desert?t*(10+8*t):t*t*11;
+    const y=mix(marine?110.45:114,marine?34-8*c*c:desert?7-4*c:42-4*c*c,t);
     const gap=marine?15*clamp(-c*3):0;
     return [s*(70+t*4+flair+d),y-gap*(1-t),-2+c*(86+t+flair+d)];
   };
   const coord=(u,v,q=0)=>{
-    const edge=.834-.13*v;
+    const edge=desert?.976-.071*v:.834-.13*v;
     return ridge(mix(edge,tau-edge,u),v,q);
   };
   surface(g,mat,88,22,(u,v)=>coord(u,v));
@@ -96,43 +96,49 @@ function snowFront(g,m) {
 }
 
 function desertFront(g,m) {
-  const high=[[0,113,85],[16,113,82],[38,113,72],[50,113,55],[57,113,47]];
-  const low=[[0,94,89],[17,93,86],[38,96,77],[50,101,59],[56,104,50]];
-  for(const s of sides){
+  // The dome shades two shallow lenses. A raised keystone divides
+  // them and carries the ridge down to the two separate respirators.
+  for(const s of sides) {
     const h=group(g,'Sand mask');h.scale.x=s;
-    patch(h,m.tinted,[low,high],.86,6);
-    const cheek=[
-      [[0,10,103],[16,10,101],[33,14,94],[45,24,81],[56,39,68],[61,45,43],[61,47,26]],
-      [[0,49,101],[17,47,100],[28,48,95],[40,50,85],[51,58,76],[58,65,54],[61,70,30]],
-      [[0,95,92],[17,94,89],[27,95,85],[38,97,80],[50,100,65],[56,104,55],[61,107,39]]
-    ];
-    patch(h,m.armor,cheek,.52,6);
-    patch(h,m.edging,[low,cheek[2].filter((p,i)=>i!==2&&i!==6)],.74,6);
-    patch(h,m.armor,[
-      [[0,4,97],[19,9,94],[33,13,91],[43,24,82],[50,36,75]],
-      [[0,40,108],[16,40,107],[29,35,103],[42,40,87],[52,49,76]],
-      [[0,45,107],[19,44,106],[34,50,98],[44,55,85],[56,69,67]]
-    ],.23,5);
-    const filter=group(h,'Dust filter',[32,22,100],[.32,.39,0]);
-    cylinder(filter,m.armor,[0,0,-7],17.3,18,'z',16.8);
-    cylinder(filter,m.moulding,[0,0,4],15.1,8,'z');
-    cylinder(filter,m.gasket,[0,0,9],13,3,'z');
-    cylinder(filter,m.graphite,[0,0,11],11.61,3,'z');
-    cylinder(filter,m.recess,[0,0,12.4],6.53,2.65,'z');
-    for(let j=0;j<16;j++) {
-      const a=j*tau/16;
-      box(filter,m.gun,[9.46*Math.sin(a),9.46*Math.cos(a),12.5],[1.25,5,1.5],.42,[0,0,-a]);
-    }
+    const brow=[[0,113,85],[9,113,85],[26,113,80],[44,113,68],[54,113,53],[62,113,39]];
+    const eye=[[0,98,93],[10,98,91],[27,99,86],[45,100,73],[55,101,56],[61,103,40]];
+    patch(h,m.tinted,[eye,brow],.8,5);
+    const ridge=[[0,70,111],[9,70,108],[24,55,101],[36,43,94],[56,61,55],[58,66,37]];
+    const cheek=[[0,87,101],[9,86,99],[24,79,92],[40,71,80],[56,89,56],[61,91,39]];
+    patch(h,m.armor,[ridge,cheek,eye],.094,6);
+    patch(h,m.edging,[eye,eye.map(([x,y,z])=>[x,y-2.43,z+2])],.63,5);
+    const nose=[[0,75,114],[8,74,112],[11,72,108],[20,63,103]];
+    patch(h,m.armor,[nose,[[0,94,102],[7,94,100],[11,94,92],[22,85,94]],
+      [[0,111,86],[6,111,86],[9,102,89],[13,99,90]]],.23,5);
+    const lower=[[0,2,105],[17,2,102],[33,4,97],[49,7,86],[54,12,53],[54,18,34]];
+    const relief=ridge.map(([x,y,z],i)=>[x,y-(i<4?4.5:1.1),z+1]);
+    patch(h,m.moulding,[ridge,relief],.14,5);
+    patch(h,m.armor,[lower,[[0,31,117],[15,32,112],[29,27,105],[47,34,90],[55,43,58],[60,48,39]],relief],.21,7);
+    patch(h,m.edging,[lower,lower.map(([x,y,z])=>[x*.89,y+3.17,z*.7])],.26,4);
+    patch(h,m.moulding,[
+      [[39,60,82],[48,66,73],[55,76,59]],
+      [[39,66,82.5],[48,72,73],[55,82,59]]
+    ],.68,5);
+    const filter=group(h,'Dust filter',[37,28,99],[.122,.714,0]);
+    filter.scale.set(.968,1.295,1);
+    cylinder(filter,m.armor,[0,0,-4],14,23,'z',16.4);
+    cylinder(filter,m.gasket,[0,0,7],12.47,4,'z');
+    cylinder(filter,m.moulding,[0,0,9],11,4,'z');
+    cylinder(filter,m.graphite,[0,0,11],9.58,2,'z');
+    ring(filter,m.gun,[0,0,12],8.42,.86,'z',24);
+    for(let j=-2;j<=2;j++)box(filter,m.recess,[j*2.73,0,12],[1.24,13-j*j*.94,1.6],.32);
+    const slot=[[48,131,65],[48,122,68],[50,122,65],[50,131,62],[47,143,57],[45,143,60],[48,131,65]];
+    tube(h,m.inlay,slot,.72,false,5,2);
   }
-  panel(g,m.gun,[[-6,5],[6,5],[14,10],[18,28],[11,38],[-11,38],[-18,28],[-14,10]],8,1.79,[0,0,106]);
-  box(g,m.gasket,[0,24,110],[21,18,3],1.61);
-  for(let i=0;i<5;i++) box(g,m.graphite,[0,18+i*3,112],[16.3,1.8,1.88],.51);
+  panel(g,m.gasket,[[-15,0],[15,0],[10,30],[-10,30]],9,1.09,[0,0,107],null,
+    (x,y,z)=>[x,y,z+y*.276-.017*x*x]);
+  for(const j of [-2,-1,0,1,2])box(g,m.graphite,[j*3.95,15,117-j*j*.243],[2.2,22,2],.52,[.28,0,0]);
 }
 
 export function environmentHelmet(g,m,type) {
   const marine=type==='marine',snow=type==='snow';
   const mat=m.armor;
-  bell(g,m,mat,marine);
+  bell(g,m,mat,marine,!marine&&!snow);
   loft(g,m.gasket,marine||snow?[[7,39,46],[31,45,54],[86,51,65],[110,58,72]]:
     [[3,53,57],[19,58,64],[91,61,74],[113,65,79,0,1,.93]]);
   if(marine) {

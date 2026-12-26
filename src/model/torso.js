@@ -1,3 +1,4 @@
+import {desertVest} from './desert.js';
 import {thermalVest} from './thermal.js';
 import {marineVest} from './marineKit.js';
 import {scoutTorso} from './scoutArmor.js';
@@ -252,6 +253,10 @@ export function torso(root,m,upperOnly=false,config={}) {
     marineVest(core,m);
     return core;
   }
+  if(config.body==='desert') {
+    desertVest(core,m);
+    return core;
+  }
   if(config.body==='cold') {
     thermalVest(core,m);
     if(!upperOnly)pelvis(core,m);
@@ -259,7 +264,7 @@ export function torso(root,m,upperOnly=false,config={}) {
   }
   breastplate(core,m);
   abdomen(core,m);
-  if(!['desert','scuba'].includes(config.body)) backPlate(core,m,config);
+  if(config.body!=='scuba') backPlate(core,m,config);
   if(!upperOnly) {
     pelvis(core,m);
     belt(core,m);

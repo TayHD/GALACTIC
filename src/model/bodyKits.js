@@ -1,5 +1,6 @@
 import {group,loft,box,panel,patch,cylinder,ring,tube,surface,sides,tau,insetScrew,bell,clamp,mix,hose,through} from './geometry.js';
 import {flightLimb} from './flightSuit.js';
+import {desertSuit} from './desert.js';
 import {thermalLeg} from './thermal.js';
 import {marineLeg} from './marineKit.js';
 
@@ -50,29 +51,16 @@ function cuirass(core,m,type) {
   }
 }
 
-function paddedLeg(g,m,type) {
-  const fabric=type==='scuba'||type==='desert'?m.fabric:m.insulated;
+function paddedLeg(g,m) {
   const thigh=g.getObjectByName('Thigh');
   for(const o of thigh.children) o.visible=false;
   const rows=[];
   for(let j=0;j<30;j++) {
-    const r=type==='scuba'?37+13*Math.sin(Math.PI*j/37)+1.4*Math.sin(j*1.33):
-      41+12*Math.sin(Math.PI*j/36)+Math.cos(j*1.38+.22)*1.51;
+    const r=37+13*Math.sin(Math.PI*j/37)+1.4*Math.sin(j*1.33);
     rows.push([-13+j*8,r,r*1.045]);
   }
-  loft(thigh,fabric,rows,([x,y,z],{c,s,j})=>
+  loft(thigh,m.fabric,rows,([x,y,z],{c,s,j})=>
     [x,y+5*Math.sin(j*1.58+c*3+s),z],40);
-  if(type==='desert') {
-    box(thigh,fabric,[43,114,14],[30,78,75],6);
-    box(thigh,m.canvas,[56,141,14],[13,26,75],3);
-  }
-  const shin=g.getObjectByName('Greave');
-  if(type==='scuba')return;
-  for(let j=0;j<3;j++) {
-    const y=31+j*62,r=30+6.24*j;
-    loft(shin,m.lining,[[y,r,41+j*5],[y+3,r+1,41+j*5],[y+17,r+1,42+j*5],[y+19,r,41+j*5]],
-      ([x,y,z],{s})=>[x,y+s*2,z-1.7*j],36);
-  }
 }
 
 function diver(leg,arm,m) {
@@ -119,31 +107,9 @@ function coldSleeve(arm,m,material,full) {
   },full?68:40);
 }
 
-function insulatedChest(core,m,type) {
-  const sand=type==='desert',marine=type==='marine';
-  const canvas=sand?m.fabric:m.insulated;
-  loft(core,canvas,[[823,114,88],[875,111,89],[896,110,81],[925,76,65],[937,62,62]],
+function insulatedChest(core,m) {
+  loft(core,m.insulated,[[823,114,88],[875,111,89],[896,110,81],[925,76,65],[937,62,62]],
     ([x,y,z],{a,j,s,c})=>[x+s*2*Math.cos(21*a),y+3.6*Math.cos(a*3+j),z+c*2*Math.cos(21*a)],88);
-  if(marine)return;
-  for(const s of sides) {
-    const h=group(core,'Insulated chest');h.scale.x=s;
-    patch(h,m.armor,[
-      [[0,770,110],[36,769,108],[81,750,80],[102,729,67],[118,739,40],[119,758,0]],
-      [[0,787,124],[45,782,115],[79,777,100],[104,768,69],[115,775,44],[120,784,0]],
-      [[0,840,130],[44,840,122],[76,840,106],[105,830,77],[118,818,44],[122,819,0]],
-      [[0,883,115],[39,889,112],[66,899,93],[84,884,78],[98,870,52],[104,874,0]],
-      [[0,917,68],[38,921,67],[57,921,62],[74,918,46],[78,912,34],[81,918,0]]
-    ],.86,6);
-  }
-
-  if(sand){
-    for(const s of sides){
-      const bag=group(core,'Field belt case',[s*122,576,24],[.19,s*.62,s*.35]);
-      box(bag,m.duck,[0,0,0],[56,84,48],6.25);
-      box(bag,m.canvas,[0,23,26],[56,32,9],2.5);
-      tube(bag,m.duck,[[-24,10,31],[-19,7,31],[19,7,31],[24,10,31]],1.5);
-    }
-  }
 }
 
 export function suit(root,core,m,config) {
@@ -156,7 +122,8 @@ export function suit(root,core,m,config) {
     if(['cold','marine','desert','scuba'].includes(type)) {
       if(type==='marine')marineLeg(leg,m);
       else if(type==='cold')thermalLeg(leg,m);
-      else paddedLeg(leg,m,type);
+      else if(type==='desert')desertSuit(leg,arm,m);
+      else paddedLeg(leg,m);
       if(type==='scuba') diver(leg,arm,m);
       if(type!=='marine') coldSleeve(arm,m,type==='cold'?m.insulated:m.fabric,type==='cold');
     }
@@ -166,6 +133,6 @@ export function suit(root,core,m,config) {
       box(upper,m.inlay,[58,115,8],[3,27,18],1.4);
     }
   }
-  if(['desert','marine'].includes(type)) insulatedChest(core,m,type);
+  if(type==='marine') insulatedChest(core,m);
   if(config.helmet==='scuba') diveHoses(root,m,config.pack==='scuba');
 }

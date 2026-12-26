@@ -148,4 +148,7 @@ export const infantry={
   snow:["polarSuit polarVest polarPack assault",
     "The insulated vest continues to the waist and the small three-switch strip flanks its raised cover. The padded collar, shoulder bells, gaiters and cases are separate pieces. The hem reaches below the knee.",
     "Followed the mod and NSN for the leg panels. The other kit has a segmented belt. The mast follows the field pack. Its exact height and the hidden back fasteners need a rear elevation."],
+  sand:["aridKit aridMask aridCloth rescueShell assault",
+    "Two filters flank a vent below split lenses. Twin pouches sit high on the cuirass. The belt sits below the exposed pressure suit with an apron between full-length side panels. Added rails between torso and carrier.",
+    "The model by Grady is the main silhouette. The other helmet is a different cut. The left pack elevation constrains the mount. The rear plumbing of the desert version remains provisional."],
 };

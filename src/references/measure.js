@@ -55,7 +55,9 @@ function trooperChecks({model,head,config}) {
   const rc=config.body==='katarn',scout=config.body==='scout',arc=config.body==='arc';
   const study=rc||arc?'plates':scout?'swamp':'assault';
   const knee=left.getObjectByName('Knee');
-  if(knee?.visible) add('Knee center',level(knee),rc?28.2:scout?30.1:29.3,1.7,arc?'assault':study);
+  if(config.body==='desert') {
+    add('Knee center',level(knee.getObjectByName('Knee cover')),26.9,1.7,'aridKit');
+  } else if(knee?.visible)add('Knee center',level(knee),rc?28.2:scout?30.1:29.3,1.7,arc?'assault':study);
   const shell=left.getObjectByName('Thigh').children.find(o=>o.visible&&o.material?.userData.armor);
   if(shell) {
     const compare=rc?'plates':'assault';
@@ -74,6 +76,8 @@ function trooperChecks({model,head,config}) {
       if(config.body==='marine') {
         // The hanging cases are below the belt centre in the marine kit.
         add('Web belt center',level(belt.getObjectByName('Web belt')),56.9,1.4,'marineSheet');
+      } else if(config.body==='desert') {
+        add('Cartridge belt',level(belt),53.6,1.4,'aridKit');
       } else if(config.body==='cold') {
         add('Cold case center',level(belt.getObjectByName('Outer case')),50.1,1.6,'polarSuit');
       } else if(config.body==='flight') {
@@ -270,6 +274,22 @@ function trooperChecks({model,head,config}) {
   }
   // Kidd's front and rear views, reduced to 745 px wide. Sole at 406,
   // crown at 102. The hem is at 355 and the pack spans rows 161–218.
+  // Grady, front view. 410 px tall with an approximately 67 px
+  // flared skirt on the helmet and a 69 px chin-to-crown span.
+  if(config.helmet==='desert') {
+    add('Cowl width',helmet.max.x-helmet.min.x,16.3,1.1,'aridKit');
+    add('Face height',helmet.max.y-helmet.min.y,16.8,1,'aridKit');
+    const filters=head.getObjectsByProperty('name','Dust filter');
+    add('Filter spacing',Math.abs(position(filters[0])-position(filters[1])),6.6,.77,'aridKit');
+  }
+  if(config.body==='desert') {
+    add('Shoulder pouch',level(model.getObjectByName('Chest pouch')),76.4,1.6,'aridKit');
+    add('Cuirass hem',extent(model.getObjectByName('Desert cuirass')).min.y-sole,59.9,1.7,'aridKit');
+  }
+  if(config.waist==='sand') {
+    add('Front apron hem',extent(model.getObjectByName('Desert apron')).min.y-sole,31.1,1.6,'aridKit');
+    add('Side panel hem',extent(model.getObjectByName('Kama')).min.y-sole,20.2,1.7,'aridKit');
+  }
   // Weren, front T-pose. At 286 px from sole to crown the center
   // of the controls is 167 px up and the coat reaches about 62 px.
   if(config.helmet==='snow') {

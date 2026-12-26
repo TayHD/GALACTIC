@@ -68,6 +68,14 @@ function bindGear(rig,model,config) {
           });
         } else rig.attach(part,fabricKama);
         break;
+      case 'Desert apron':
+        // Ease the narrow panel over both thighs. Wide gradients
+        // keep the middle from becoming a sharp crease on a stride.
+        rig.attach(part,p=>{
+          const t=smooth(p.y,588,477),s=smooth(p.x,-94,94);
+          return ['pelvis',1-t,'thigh_r',t*(1-s),'thigh_l',t*s];
+        });
+        break;
       case 'Coat brace': {
         const leg=part.parent.scale.x<0?'thigh_r':'thigh_l';
         rig.attach(part,p=>blend('pelvis',leg,smooth(Math.abs(p.x),0,72)));
