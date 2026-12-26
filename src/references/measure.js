@@ -128,12 +128,32 @@ function machineChecks({model,config}) {
   const add=(label,part,whole,target,spread,study)=>rows.push({label,value:100*part/whole,target,spread,study});
   if(machine==='droideka'||machine==='ddkSniper') {
     const cowl=find('Dorsal carapace');
-    const floor=Math.min(...named('Talon').map(part=>extent(part).min.y));
-    const height=extent(cowl).max.y-floor;
     if(config.posture==='roll') {
-      // The deployed target envelope doesn't apply to a tucked wheel.
+      // Beschet, last motion sheet, zero-based frame 25 at 650 px.
+      // Vertical span 154–463, horizontal 143–455. The broadside
+      // near emitter spans x=144–276. Allow for perspective and yaw.
+      const wheel=size(model);
+      const gun=find('Twin blaster').getObjectByName('Emitter');
+      const axis=new Vector3(0,0,1).transformDirection(gun.matrixWorld);
+      axis.x=0;
+      axis.normalize();
+      const p=new Vector3();
+      let start=Infinity,end=-Infinity;
+      gun.traverseVisible(part=>{
+        if(!part.isMesh)return;
+        const positions=part.geometry.attributes.position;
+        for(let i=0;i<positions.count;i++) {
+          const t=p.fromBufferAttribute(positions,i).applyMatrix4(part.matrixWorld).dot(axis);
+          start=Math.min(start,t);
+          end=Math.max(end,t);
+        }
+      });
+      add('Profile depth',wheel.z,wheel.y,101,5,'ddkTurn');
+      add('Stowed emitter',end-start,wheel.y,42.7,4,'ddkTurn');
       return {unit:'% of wheel height',rows};
     }
+    const floor=Math.min(...named('Talon').map(part=>extent(part).min.y));
+    const height=extent(cowl).max.y-floor;
     const sniper=machine==='ddkSniper';
     // Meysman, front view at 860px. The near and far toes reach y=447
     // and y=357. A tripod-weighted ground center gives y=417, crown 27.
@@ -143,7 +163,7 @@ function machineChecks({model,config}) {
     add('Leg pivots',gap(...named('Coxa').slice(1)),height,29.8,3,'ddkPlates');
     if(sniper) {
       add('Rifle axis',pos(find('Centerline rifle')).y-floor,height,71,3.5,'ddkScope');
-      add('Mantlet width',size(find('Sniper mantlet')).x,height,25,2.5,'ddkScope');
+      if(config.armor!=='open')add('Mantlet width',size(find('Sniper mantlet')).x,height,25,2.5,'ddkScope');
     } else {
       const hinge=side=>find(side+' cannon').children.find(c=>c.name==='Hinge');
       add('Shoulder pivots',gap(hinge('Left'),hinge('Right')),height,56.4,2.5,'ddkPlates');

@@ -83,7 +83,7 @@ export function destroyerBase(g,m,fold) {
     const a=i===0?Math.PI:i===1?-Math.PI/3:Math.PI/3;
     const x=Math.sin(a),z=Math.cos(a);
     if(!fold) {
-      const c=[x*436,5,z*436-20];
+      const c=[x*436,1.88,z*436-20];
       const knee=[x*472,217,z*472-20];
       const socket=[x*188,346,z*188-20];
       shaft(g,m.edge,[x*99,346,z*99-20],socket,38);
@@ -91,8 +91,10 @@ export function destroyerBase(g,m,fold) {
     } else {
       const q=i===0?0:i===1?-1:1;
       const socket=[q*119,337-q*q*6,-268];
-      const knee=[q*161,82+25*q*q,-63];
-      const toe=[q*110,q===0?28:58,137];
+      // Center the curved bearing surface under the roll axis. Leave
+      // space above the outer claws for the stowed blaster muzzles.
+      const knee=[q*161,66.9+25*q*q,-120];
+      const toe=[q*110,39.9+30*q*q,91];
       shaft(g,m.edge,[q*81,372,-219],socket,38);
       claw(g,m,socket,knee,toe,[0,-1,-1]);
     }

@@ -1,8 +1,8 @@
 import {group,panel,ellipsoid,loft,box,cylinder,ring,tube,hose,sides,clamp,mix,tau,surface,V,through} from '../model/geometry.js';
 import {port,linkage,pivot,bar,strut,shaft,axial,vent,barrel} from './hardware.js';
 
-function pair(h,m,fold) {
-  const h0=group(h,'Twin blaster',[0,0,0],[0,0,.318]);
+function pair(h,m,side) {
+  const h0=group(h,'Twin blaster',[0,0,0],[0,0,side*.318]);
   const core=group(h0,'Conduits');
   box(core,m.edge,[0,0,6],[52,59,137],2.33);
   box(core,m.under,[0,0,3],[73,40,124],2.15);
@@ -48,7 +48,7 @@ export function blasterArm(g,m,s,fold) {
   const base=fold?[s*38,585,82]:[s*46,797,31];
   const shoulder=fold?[s*147,617,-91]:[s*303,795,66];
   const elbow=fold?[s*166,451,159]:[s*377,520,113];
-  const firing=fold?[s*160,274,270]:[s*436,475,452];
+  const firing=fold?[s*170,302,264]:[s*436,475,452];
   const tilt=fold?[2.095,-s*.227,.149*s]:[.036,-s*.046,.14*s];
   const gun=group(h,'Blaster mount',firing,tilt);
   const world=p=>V(...p).applyQuaternion(gun.quaternion).add(gun.position).toArray();
@@ -80,7 +80,7 @@ export function blasterArm(g,m,s,fold) {
   }
   cylinder(fore,m.black,[0,l*.5,0],14,l);
   pivot(fore,m,[0,0,0],31.3,54,m.skin,1);
-  pair(gun,m,fold);
+  pair(gun,m,s);
   const top=V(...shoulder).lerp(V(...elbow),.24).toArray();
   strut(h,m,top,brace,17.41,.61,m.under);
   const [link,L]=linkage(h,'Compression fitting',top,brace);
