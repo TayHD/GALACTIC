@@ -1,0 +1,137 @@
+import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,through,sides,tau,insetScrew,mix} from './geometry.js';
+
+// Each row runs from the nose toward the wearer's ear. Neighbouring shells
+// share boundary curves, including the lower lip of the T-shaped lens.
+export function helmet(parent,m,arc=false,scuba=false,smooth=false) {
+  const head=group(parent,'Phase I helmet',[0,921,6],[.002,.119,0],'YXZ');
+  const shell=group(head,'Crown');
+  loft(shell,m.armor,[
+    [118,61.2,73.8],[124,61.8,73.6],[133,61.7,73.0],[144,60,71.4],
+    [154,57,67.5],[162,53,63],[170,47,56],[178,39,47],[184,29,36],
+    [188.3,18,25],[190.4,8,11],[190.8,.5,1]
+  ],null,88);
+  // The raised central dorsal fin is a tapered extrusion in the YZ plane.
+  if(!smooth) {
+  const finProfile=[[-59,147],[-58,163],[-48,180],[-36,191],[-23,201],[-14,204],
+    [19,204],[34,202],[43,197],[50,189],[62,168],[63,164],[57,163],
+    [22,176],[-24,171],[-46,148]];
+  const fin=panel(shell,m.armor,finProfile,14,1.2,[0,0,0],[0,-Math.PI/2,0],
+    (z,y,x)=>[z,y,x*(.89+.11*(y-155)/49)]);
+  fin.name='Rangefinder fin';
+  for(const s of sides) {
+    tube(shell,m.edging,[[7.5*s,165,61],[7.5*s,177,55],[7.5*s,195,44],[7.5*s,202,31],[7.5*s,203,19],[7.5*s,203,-10],[7.5*s,199,-24],[7.5*s,188,-38],[7.5*s,175,-49]],.82);
+  }
+  }
+  // A separate trim and a deeply tinted optical insert beneath the brow.
+  loft(shell,m.edging,[[124,62.3,74.3],[125.5,62.6,74.5],[127.2,61.7,73.6]],null,88);
+  loft(shell,m.gasket,[[116.6,63.2,76.8,0,.6,.88],[117.4,64.3,77.5,0,.7,.87],[124,64,76,0,.6,.91],[125.2,62.6,74.8]],null,96);
+  loft(shell,m.armor,[[114.4,63.4,79.5,0,.6,.82],[115,63.7,79.7,0,.5,.82],[117,63.5,78.6,0,.5,.86]],null,96);
+  loft(head,m.inlay,[[14,53,55,0,-5],[29,64,66,0,-5],[40,66,65,0,-6],[56,64,64,0,-6],[98,62,66,0,-5],[115,62,67,0,-4]],null,72);
+  loft(head,m.gasket,[[3,43,49,0,3],[7,50,58,0,4],[12,54,62,0,3]],null,68);
+
+  for(const side of sides) {
+    const h=group(head,side<0?'Right cheek':'Left cheek');
+    h.scale.x=side;
+    const visorBottom=[[0,71,88],[5.9,71,87.5],[9,82,86],[14.2,96,82.5],[22,103.2,79],[34,107,73],[46,110.1,62],[54.8,111.5,48],[59,113,34]];
+    const visorTop=[[0,116,77],[6,116,76.6],[13,116,75.8],[20,116,75],[28,116,69.5],[38,116,63],[48,116,54],[56,116,43],[61,116,32]];
+    const lens=patch(h,m.lens,[visorBottom,visorTop],.63,6);
+    lens.name='T visor';
+    const rim=[[0,68,92],[6.5,70,91],[10.7,83,89],[15.6,96,85.7],[23,102.6,82.3],[34.7,106.6,76.4],[46.8,109.5,65],[56,111.2,50],[61,112,34]];
+    patch(h,m.gasket,[rim,visorBottom],.56);
+    const high=[[6.4,69,91],[8.4,71,91],[12.1,83,89],[17.3,96,85.7],[24,101.6,82],[35.5,105.4,76],[47.4,108.5,64.8],[56.7,110.4,50],[61.4,112,34]];
+    patch(h,m.edging,[high,rim],.48);
+    const shelf=[[23,50,82],[24.6,55,81],[28,62,78],[32,68,74],[37.6,75,67.5],[44,82,60],[52,89,50],[58,94,42],[62.5,98,32]];
+    const cheekMiddle=[[14,60.4,88.8],[16.2,64,89],[20.3,73,86.8],[25,83,83.5],[31,91,78],[40.5,95.5,70],[49.4,99.6,60],[57.2,102,48],[62.4,104.5,33]];
+    patch(h,m.armor,[shelf,cheekMiddle,high],.68,6);
+    // Sloped hollow below the cheekbone.
+    const valley=[[23,49,81],[27,54,76],[32,60,68.4],[36,66,62],[40,72,54],[45,78,47],[51,84,40],[57,91,34],[62.3,97,31]];
+    const low=[[23,49,81],[28,50,77],[37,53,67.2],[45,55,55.7],[51,56.5,44.6],[55,57.3,37],[58.5,58.7,30],[61,60,24],[63,61,19]];
+    patch(h,m.edging,[low,valley,shelf],.32,4);
+    const chinEdge=[[45,30,65],[49,31.5,62],[55,33,56],[60,34.2,48],[65,36,40],[68,37,34],[70,38,27],[71,39.5,21],[72,41,15]];
+    const edge=[[24.5,49.2,81],[29,51.5,77.6],[38,54.5,68],[46,56.7,56.5],[52,58.5,45],[56,59,37],[59,60.2,30],[62,61,24],[64,62,19]];
+    patch(h,m.armor,[chinEdge,edge,low],.42,4);
+    const seam=[[0,70.5,91.5],[6.5,69.5,91.5],[14,61,88],[23,51,82],[34,40,74],[45,30,65]];
+    const lip=[[0,60.6,94.5],[5,60,93],[14,54.5,89.5],[23,48.5,82.7],[34,38.9,74.2],[45,30.05,65]];
+    if(arc) {
+      const vent=(u,v,d=0)=>{
+        const p=through(lip,u,.39),q=through(seam,u,.39);
+        return p.map((a,i)=>mix(a,q[i],v)+(i===2?d:0));
+      };
+      surface(h,m.metal,40,6,(u,v)=>vent(u,v));
+      for(const t of [.257,.402,.53,.656]) {
+        surface(h,m.recess,4,6,(u,v)=>vent(t+u*.069+(v-.5)*.036,.04+v*.92,.22));
+        for(let j=1;j<5;j++) surface(h,m.gun,4,1,(u,v)=>vent(t+u*.069+(j/5-.5)*.036,.04+j*.18+v*.041,.29));
+      }
+    } else {
+      patch(h,m.gasket,[lip,seam],.3);
+      tube(h,m.graphite,[[0,69,92],[6,68,92],[15,58.5,88],[23,50,82],[34,39.4,74],[45,30,65]],.72);
+    }
+    const face=[[0,18,100.3],[8,18.4,99.4],[17,20,96],[27,23,87.8],[37,26,76],[45,29.8,65]];
+    patch(h,m.armor,[face,[[0,28.5,101.4],[8,29,100],[17,30,96],[27,31,87],[37,30.9,76],[45,29.9,65]],lip],.43,5);
+    const beard=[[0,5.6,74],[10,6,73],[21,8.7,68],[33,13,60],[42,18.6,53],[50,23,46]];
+    patch(h,m.edging,[beard,[[0,13,91],[10,13.8,89],[19,15.2,86],[29,18.4,78],[40,23,68],[48,27,56]],face],.48);
+    // Wrap the lower shell continuously round the back of the helmet.
+    const backRim=[[45,30,65],[63,35,44],[72,41,15],[72,43,-5],[68,42,-32],[56,40,-53],[33,39,-70],[0,39,-76]];
+    const neckRim=[[50,23,46],[57,25,35],[63,26,14],[63,27,-6],[60,26,-27],[48,24,-49],[29,23,-62],[0,23,-68]];
+    patch(h,m.edging,[neckRim,backRim],.67);
+    const nape=[[42,16.5,27],[46,16.5,20],[51,16.5,8],[51,15,-6],[48,15,-22],[40,15,-38],[26,15,-52],[0,15,-57]];
+    patch(h,m.edging,[nape,neckRim],.63);
+    patch(h,m.armor,[
+      [[72,41,15],[72,43,-5],[68,42,-32],[56,40,-53],[33,39,-70],[0,39,-76]],
+      [[64,62,19],[68,62,-5],[65,62,-32],[52,62,-55],[31,62,-69],[0,62,-74]],
+      [[62.5,98,32],[67,97,-5],[65,97,-32],[52,97,-55],[31,97,-69],[0,97,-74]],
+      [[61,115,34],[64,115,-5],[62,115,-32],[51,115,-53],[30,115,-68],[0,115,-73]]
+    ],.54);
+    patch(h,m.edging,[
+      [[42,16.5,27],[46,16.5,20],[51,16.5,8]],
+      [[50,23,46],[57,25,35],[63,26,14]],
+      [[45,30,65],[63,35,44],[72,41,15]]
+    ],.3,3);
+    patch(h,m.edging,[
+      [[33,13,60],[42,18.6,53],[50,23,46]],
+      [[32,14,52],[42,16.5,27],[57,25,35]]
+    ],.5,3);
+    // Ear housings, screw caps and maintenance access seams.
+    const ear=group(h,'Comlink',[65,0,0],[0,Math.PI/2,0]);
+    if(!scuba) {
+    panel(ear,m.armor,[[-23,42],[-21,128],[-7,137],[10,132],[17,112],[17,43]],10,1.8);
+    panel(ear,m.edging,[[-15,49],[-15,121],[-11,126],[8,121],[10,50]],2,.85,[0,0,6]);
+    } else panel(ear,m.shell,[[-15,99],[-17,125],[-5,134],[15,123],[13,96]],7,1.6);
+    cylinder(ear,m.gasket,[-2,112,8],11.5,2,'z');
+    cylinder(ear,m.armor,[-2,112,9],10.3,3,'z');
+    cylinder(ear,m.inlay,[-2,112,10.7],7.9,.9,'z');
+    ring(ear,m.edging,[-2,112,11],7.7,.58,'z');
+    if(!scuba) {
+      box(ear,m.armor,[-3,80,8],[13,39,3],1);
+      insetScrew(ear,m,[-3,56,8],'z',2.4);
+    }
+    tube(h,m.inlay,backRim.slice(2),.62);
+    if(!arc) for(let i=0;i<6;i++) {
+      const a=.47+i*.107;
+      const x=Math.cos(a)*70,z=-Math.sin(a)*76;
+      const vent=group(h,'Heat louvre',[x,81,z],[0,a+Math.PI/2,0]);
+      box(vent,m.graphite,[0,0,0],[3.1,11,3.4],.4,[0,0,-.25]);
+    }
+  }
+  const mouth=group(head,'Vocoder',[0,20,100],[.17,0,0]);
+  panel(mouth,m.recess,[[-7,-5.6],[7,-5.6],[5.6,5.6],[-5.6,5.6]],2,.9);
+  for(let i=0;i<4;i++) box(mouth,m.graphite,[0,i*2.2-3.45,1.9],[11.3-i*.5,.95,1.2],.35);
+  box(mouth,m.alloy,[0,-2.5,2.45],[6.3,1.2,1.2],.32);
+  const back=group(head,'Rear helmet filter',[0,65,-74],[0,Math.PI,0]);
+  if(arc) {
+    panel(back,m.edging,[[-16,52],[16,52],[10,-41],[-10,-41]],6,1.1);
+    panel(back,m.armor,[[-12,40],[12,40],[7,-38],[-7,-38]],5,1,[0,0,3.8]);
+    cylinder(back,m.edging,[0,51,4],16,6,'z',15);
+    cylinder(back,m.shell,[0,51,7],14,2,'z');
+    for(const dir of [0,Math.PI/2]) box(back,m.inlay,[0,51,8.3],[24,1.55,1],.4,[0,0,dir]);
+    box(back,m.gasket,[0,6,7],[14,35,2],.4);
+    for(let i=-3;i<=3;i++) box(back,m.gun,[2*i,6,8],[1,33,1.4],.14);
+    cylinder(head,m.edging,[0,174,-52],8,11,'z');
+    cylinder(head,m.light,[0,174,-58],6.5,3,'z');
+    return head;
+  }
+  box(back,m.inlay,[0,0,0],[52,21,5],2);
+  box(back,m.gasket,[0,0,2.6],[45,14,2],.85);
+  for(let i=-6;i<=6;i++) box(back,m.graphite,[i*3.25,0,4],[1.8,12,1.4],.55);
+  return head;
+}

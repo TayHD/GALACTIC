@@ -1,0 +1,81 @@
+import * as T from 'three';
+import {surface,mesh,V,mix} from '../model/geometry.js';
+
+// Cold-formed panels: subdivide the two flat faces before bending, keep the
+// edge normals crisp, and parallel transport the shape of each exposed edge.
+// Works with concave outlines such as the vents on a tactical droid.
+export function formed(g,mat,outline,depth,warp,position,rotation,n=8) {
+  const loop=outline.map(([x,y])=>new T.Vector2(x,y));
+  if(T.ShapeUtils.isClockWise(loop))loop.reverse();
+  const faces=T.ShapeUtils.triangulateShape(loop,[]);
+  const p=[], normals=[], index=[], trim=[];
+  function point(x,y,z) {
+    return V(...warp(x,y,z));
+  }
+  function vertex(x,y,z,normal) {
+    const base=point(x,y,z);
+    const norm=normal||point(x+.05,y,z).sub(base)
+      .cross(point(x,y+.05,z).sub(base)).normalize().multiplyScalar(Math.sign(z));
+    p.push(...base);normals.push(...norm);
+    trim.push(50,50);
+    return normals.length/3-1;
+  }
+  for(const s of [-1,1]) {
+    for(const face of faces) {
+      const [a,b,c]=face.map(i=>loop[i]),rows=[];
+      for(let i=0;i<=n;i++) {
+        const row=[];
+        rows.push(row);
+        for(let j=0;j<=n-i;j++) {
+          const x=a.x+(b.x-a.x)*i/n+(c.x-a.x)*j/n;
+          const y=a.y+(b.y-a.y)*i/n+(c.y-a.y)*j/n;
+          const k=vertex(x,y,s*depth*.5);
+          row.push(k);
+          if(!i)continue;
+          const prev=rows[i-1];
+          if(s>0)index.push(prev[j],k,prev[j+1]);
+          else index.push(prev[j+1],k,prev[j]);
+          if(j) {
+            if(s>0)index.push(prev[j],row[j-1],k);
+            else index.push(k,row[j-1],prev[j]);
+          }
+        }
+      }
+    }
+  }
+  for(let k=0;k<loop.length;k++) {
+    const a=loop[k],b=loop[(k+1)%loop.length];
+    for(let j=0;j<=n;j++) {
+      const x=mix(a.x,b.x,j/n),y=mix(a.y,b.y,j/n);
+      const face=point(x+(b.x-a.x)*.001,y+(b.y-a.y)*.001,0).sub(point(x,y,0))
+        .cross(point(x,y,depth*.5).sub(point(x,y,-depth*.5))).normalize();
+      const left=vertex(x,y,-depth*.5,face);
+      vertex(x,y,depth*.5,face);
+      trim[left*2]=0;trim[(left+1)*2+1]=0;
+      if(j)index.push(left-2,left,left-1,left-1,left,left+1);
+    }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+  geo.setAttribute('cut',new T.Float32BufferAttribute(trim,2));
+  geo.setIndex(index);
+  return mesh(g,geo,mat,position,rotation);
+}
+
+// Read back a longitude strip from an existing lathe or loft. Offsets follow
+// the finished normals even where the silhouette was sculpted after lofting.
+export function facing(g,mat,parent,count,firstRow,lastRow,path,height=1,steps=3) {
+  const a=parent.geometry.attributes;
+  const sample=(j,x,attr)=>{
+    const i=Math.floor(x),fract=x-i;
+    const vertex=k=>V().fromBufferAttribute(a[attr],j*count+((k%count)+count)%count);
+    return vertex(i).lerp(vertex(i+1),fract);
+  };
+  return surface(g,mat,steps,lastRow-firstRow,(u,v,i,j)=>{
+    const x=path(u,v,j+firstRow);
+    const normal=sample(j+firstRow,x,'normal').normalize();
+    const offset=typeof height==='function'?height(u,v):height;
+    return sample(j+firstRow,x,'position').addScaledVector(normal,offset).toArray();
+  });
+}

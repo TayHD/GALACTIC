@@ -1,0 +1,201 @@
+// Costume references separate sewn radial panels from the rigid segmented
+// plates. The opposite shoulders of the same design can differ in width.
+import {group,box,panel,patch,cylinder,tube,surface,sides,tau,through,mix,clamp} from './geometry.js';
+
+function pad(g,m,point,material,width=.04,height=3.4) {
+  surface(g,m.lining,16,9,(u,v)=>point(u,v,-4));
+  surface(g,m.lining,16,9,(u,v)=>point(u,v,0));
+  for(const edge of [0,1]) {
+    surface(g,m.lining,16,2,(u,v)=>point(u,edge,-4*v));
+    surface(g,m.lining,2,9,(u,v)=>point(edge,v,-4*u));
+  }
+  const inset=(u,v,lift)=>point(mix(width,1-width,u),mix(.058,.942,v),lift);
+  surface(g,material,16,9,(u,v)=>inset(u,v,height+.68*Math.sin(u*Math.PI)*Math.sin(v*Math.PI)));
+  for(const edge of [0,1]) {
+    surface(g,material,16,2,(u,v)=>inset(u,edge,v*height));
+    surface(g,material,2,9,(u,v)=>inset(edge,v,u*height));
+  }
+}
+
+function collar(g,m,{radius=114,depth=95,n=10,fall=48,mid=false}={}) {
+  const shape=(a,t,lift)=>{
+    const s=Math.sin(a),c=Math.cos(a);
+    const roll=19*Math.sin(t*Math.PI)*s*s;
+    return [s*mix(52,radius,t),920+20*s*s+roll-t*(fall*c*c+11*s*s)+lift,
+      c*mix(53,depth,Math.pow(t,.7))+lift*.35*c];
+  };
+  surface(g,m.lining,84,12,(u,v)=>shape(u*tau,v,-4),{wrap:true});
+  for(let i=0;i<n;i++) {
+    const a=(i+.5)*tau/n;
+    pad(g,m,(u,v,lift)=>shape(a+(u-.5)*(tau/n-.006),v,lift),mid?m.stock:m.graphite,.032,2.11);
+  }
+}
+
+// Classic Phase I asymmetric fabric sunburst, with four long radial
+// segments on one shoulder and eight shorter ones on the opposite side.
+function fan(g,m,alpha) {
+  const boundary=[0,.47,.813,1.19,1.58,1.972,2.34,2.81,3.32,3.89,4.41,4.95,5.48,5.93,tau];
+  const shape=(a,t,h)=>{
+    const s=Math.sin(a),c=Math.cos(a),side=s*s,w=clamp((s+.28)/.96);
+    const tip=clamp((s-.56)/.32);
+    const reach=134+w*(alpha?57:62);
+    const x=s*mix(53,reach,t)+s*tip*t*c*c*33;
+    const z=c*mix(52,117+w*22,Math.pow(t,.78))+h*.59*c;
+    const y=920+17*side+25*side*Math.sin(t*Math.PI)+
+      (tip*.24-.64)*Math.pow(t,1.36)*(c*c*103+24*side)-12*t*c*c+4*tip*t+h;
+    return [x,y,z];
+  };
+  for(let i=0;i<boundary.length-1;i++) {
+    const a=boundary[i],b=boundary[i+1];
+    const color=alpha||i>=2&&i<=5;
+    pad(g,m,(u,v,h)=>shape(mix(a,b,u),v,h),color?m.stripe:m.graphite,alpha?.045:.03,2.09);
+  }
+  for(const v of [0,1]) tube(g,m.lining,Array.from({length:77},(_,i)=>shape(i*tau/76,v,.12)),2.71);
+  if(alpha) cylinder(g,m.alloy,shape(-1.1,.82,3),3.6,2);
+}
+
+// Hinged wing with independently deflected fore and aft flaps. The
+// outside ridge rises above the shoulder and the corners taper inward.
+function wing(g,m,s,style) {
+  const marine=style==='marine',legacy=style==='null';
+  const small=style==='single'||(style==='officer'&&s===-1);
+  const lone=style==='single';
+  const reach=small?161:marine?197:legacy?189:196;
+  const inside=small?65:marine?50:55;
+  const front=small?122:marine?161:legacy?165:139;
+  const down=small?892:marine?882:861;
+  const h=small?944:marine?941:948;
+  const assembly=group(g,'Hinged wing');assembly.scale.x=s;
+  const colored=style==='officer'?s>0:legacy?s>0:s<0;
+  const material=marine?m.moulding:colored?m.stripe:style==='double'?m.shell:m.graphite;
+  const root=[[inside,h-12,-32],[inside+2,h-4,-23],[inside+3,h-1,4],[inside+2,h-4,25],[inside,h-11,35]];
+  const tip=[[reach-4,h-8,-44],[reach,h-3,-34],[reach+2,h-1,0],[reach,h-3,35],[reach-4,h-8,46]];
+  const innerFront=[marine?27:30,marine?887:883,marine?91:106];
+  const outerFront=[front,down,small?83:marine?84:105];
+  const cap=(u,v,d)=>{
+    const p=through(root,v,.65),q=through(tip,v,.65);
+    return [mix(p[0],q[0],u),mix(p[1],q[1],u)+5*Math.sin(u*Math.PI)+d,mix(p[2],q[2],u)+d*(v-.5)*.6];
+  };
+  pad(assembly,m,cap,material,.03,2.6);
+  for(const face of sides) {
+    const at=(u,v,d)=>{
+      const a=cap(u,face<0?0:1,0);
+      const b=outerFront;
+      const pos=innerFront.map((p,i)=>mix(p,b[i],u));
+      const curved=legacy?5.5:marine?1.5:3;
+      return [mix(a[0],pos[0],v),
+        mix(a[1],pos[1]+(face<0?7:0),v)+Math.sin(Math.PI*v)*curved+d*(1-v*.5),
+        mix(a[2],face*pos[2],v)+face*(Math.sin(Math.PI*v)*curved+d*(.3+.55*v))];
+    };
+    pad(assembly,m,at,material,.026,2.4);
+    tube(assembly,m.gun,Array.from({length:13},(_,j)=>at(j/12,0,0)),1.72);
+    if(legacy)tube(assembly,m.lining,Array.from({length:12},(_,j)=>at(.2,j/11,2.35)),1.84);
+  }
+  if(lone) {
+    const yoke=group(assembly,'Clip',[80,937,0]);
+    box(yoke,m.lining,[0,0,0],[32,12,75],2);
+  }
+}
+
+// Four broad leather sectors; two narrower folds bridge the back.
+function captainCollar(g,m) {
+  const profile=(a,t,h)=>{
+    const s=Math.sin(a),c=Math.cos(a);
+    const side=s*s,fall=c>0?73:53;
+    return [s*mix(51,163,t),919+side*23+side*17*Math.sin(Math.PI*t)-
+      (c*c*fall+side*19)*t+h,c*mix(52,126,Math.pow(t,.78))+.53*c*h];
+  };
+  const stops=[0,.86,1.69,2.41,Math.PI,3.88,4.59,5.43,tau];
+  for(let i=0;i<stops.length-1;i++) {
+    pad(g,m,(u,v,h)=>profile(mix(stops[i],stops[i+1],u),v,h),i===1||i===2?m.stripe:m.graphite,.015,2.2);
+  }
+  for(const t of [0,1]) tube(g,m.lining,Array.from({length:61},(_,i)=>profile(tau*i/60,t,0)),2.2);
+}
+
+function harness(g,m,command,plain=false) {
+  const h=group(g,command?'Officer webbing':'Recon Y harness');
+  const across=[
+    [[-94,776,80],[-72,787,88]],[[-81,865,103],[-56,871,114]],
+    [[-83,904,93],[-61,914,101]],[[-91,942,37],[-64,944,34]],
+    [[-95,943,-25],[-65,944,-26]],[[-83,901,-76],[-57,902,-79]],
+    [[-85,828,-109],[-65,828,-123]],[[-90,770,-71],[-64,770,-85]]
+  ];
+  if(command) {
+    patch(h,m.lining,across,.71,6);
+    for(let i=0;i<3;i++) {
+      const x=-65-6*i,y=888-i*34,z=112-4*i;
+      const cell=group(h,'Officer case',[x,y,z],[-.26,-.43,-.2]);
+      box(cell,m.edging,[0,0,0],[41,30,22],1.72);
+      box(cell,m.gun,[0,1,11],[29,16,3],1.44);
+      box(cell,m.inlay,[0,-6,12.6],[30,2.1,1],.32);
+      for(const s of sides) box(cell,m.armor,[s*18,0,1],[4,33,24],.45);
+    }
+    return;
+  }
+  patch(h,m.lining,[
+    [[42,658,91],[65,658,79]],[[21,723,98],[37,727,97]],[[-13,788,108],[6,791,110]],
+    [[-31,818,119],[-13,823,122]],[[-51,858,118],[-32,862,118]],
+    [[-64,909,79],[-45,915,76]],[[-71,936,30],[-47,936,33]],
+    [[-71,935,-21],[-46,931,-22]],[[-46,886,-93],[-28,885,-95]],
+    [[-13,838,-119],[6,837,-120]],[[81,663,-62],[98,669,-57]]
+  ],.71,6);
+  patch(h,m.lining,[[[-86,651,54],[-66,648,69]],[[-88,722,68],[-68,723,78]],
+    [[-87,786,68],[-66,789,82]],[[-82,828,83],[-65,838,102]]],.75,5);
+  if(plain) {
+    for(const [x,y,z,angle] of [[-27,831,119,.41],[20,748,104,.42],[-76,756,81,.04]]) {
+      const clasp=group(h,'Slide buckle',[x,y,z],[0,x<-45?-.46:0,angle]);
+      box(clasp,m.alloy,[0,0,0],[25,11,4],1);
+      box(clasp,m.gasket,[0,0,1.6],[20,7,2],.54);
+      box(clasp,m.metal,[0,.6,2.9],[18,2.4,1.1],.21);
+    }
+    return;
+  }
+  const shoulder=group(h,'Harness plate',[-52,852,113],[-.164,-.411,.32]);
+  const outline=[[-47,6],[-24,26],[32,26],[48,16],[40,-12],[23,-17],[-2,-19],[-15,-26],[-45,-27]];
+  panel(shoulder,m.lining,outline,5,1);
+  panel(shoulder,m.moulding,outline.map(([x,y])=>[x*.929,y*.87]),3,.7,[0,0,4]);
+  panel(shoulder,m.stripe,[[-24,19],[-12,19],[12,-15],[0,-15]],1,.19,[0,0,6]);
+  for(const [x,y,z] of [[-22,810,120],[25,734,101]]) {
+    const lock=group(h,'Adjuster',[x,y,z],[0,0,.49]);
+    box(lock,m.alloy,[0,0,0],[26,17,6],1);
+    box(lock,m.gasket,[0,0,2.5],[20,11,3],.61);
+    box(lock,m.metal,[0,0,4],[18,2,1],.24);
+  }
+}
+
+// The light recon guard stands clear of the bell on the right shoulder.
+// It rolls around the armpit in profile, with a pointed forward edge.
+function guard(g,m) {
+  const t=group(g,'Recon half guard');
+  const curves=[
+    [[-74,910,56],[-59,937,34],[-54,942,0],[-56,937,-34],[-78,915,-55]],
+    [[-97,886,78],[-88,933,47],[-79,950,0],[-89,930,-48],[-106,894,-72]],
+    [[-132,881,77],[-126,925,56],[-122,948,1],[-123,920,-55],[-142,891,-73]],
+    [[-182,861,57],[-157,905,51],[-146,930,0],[-161,901,-46],[-180,869,-52]]
+  ];
+  const edge=(u,v,h)=>{
+    const [x,y,z]=through(curves.map(c=>through(c,u,.9)),v,.96);
+    return [x-.36*h,y+h,z+(1-2*u)*h];
+  };
+  pad(t,m,edge,m.lining,.023,2.1);
+  for(const u of [0,1]) tube(t,m.graphite,Array.from({length:14},(_,i)=>edge(u,i/13,1)),2.24,true);
+  tube(t,m.graphite,Array.from({length:20},(_,i)=>edge(i/19,1,1)),1.85);
+}
+
+export function pauldron(root,m,style,body) {
+  const g=group(root,'Shoulder mantle');
+  if(body==='katarn')g.scale.x=1.154;
+  if(style==='captain') {captainCollar(g,m);return;}
+  if(style==='arc'||style==='alpha')fan(g,m,style==='alpha');
+  else if(['recon','airborne','single'].includes(style)) {
+    harness(g,m,false,style!=='airborne');
+    if(style!=='single')guard(g,m);
+  }
+  else {
+    collar(g,m,style==='marine'?{radius:89,depth:96,fall:39,n:6}:
+      style==='officer'?{radius:122,depth:118,fall:54,n:12}:{radius:104,depth:109,fall:39,n:8});
+    if(style==='officer')harness(g,m,true);
+  }
+  if(style==='single')wing(g,m,-1,style);
+  else if(!['arc','alpha','recon','airborne'].includes(style))for(const s of sides)wing(g,m,s,style);
+}

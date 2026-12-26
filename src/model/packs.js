@@ -1,0 +1,256 @@
+import {group,box,loft,panel,patch,cylinder,ring,tube,surface,through,sides,tau,insetScrew,mix,clamp,signedPow} from './geometry.js';
+import {katarnPack} from './commandoKit.js';
+
+function crest(g,m,p,d,mat=m.graphite) {
+  const seal=group(g,'Republic crest',p);
+  ring(seal,mat,[0,0,0],d,.041*d,'z');
+  cylinder(seal,mat,[0,0,.42],d*.22,2,'z');
+  for(let j=0;j<8;j++){
+    const spoke=group(seal,'Ray',[0,0,0],[0,0,j*tau/8]);
+    box(spoke,mat,[0,d*.42,.47],[.098*d,.52*d,1.41],.45);
+    box(spoke,mat,[0,d*.62,.47],[.25*d,.097*d,1.6],.41);
+    surface(spoke,mat,9,2,(u,v)=>[d*(.78+v*.092)*Math.sin(u*.61-.3),d*(.78+v*.092)*Math.cos(u*.61-.3),1]);
+  }
+}
+
+function supply(pack,m,type) {
+  const medic=type==='medic',bomb=type==='bomb';
+  const top=medic?m.shell:bomb?m.canvas:m.duck;
+  if(medic)pack.scale.set(.87,.9,.81);
+  // The bowed pack front and its fabric flap use the same profile.
+  const path=[[-89,34],[-83,46],[-63,60],[-35,69],[-9,72],[20,70],[47,65],[72,54],[87,41],[92,12]];
+  function shell(u,v,d=0) {
+    const [y,z]=through(path,v,.78), x=(u-.5)*142;
+    return [x,y,z-6.4*(x/72)**2+d];
+  }
+  surface(pack,m.shell,32,45,(u,v)=>shell(u,v));
+  for(const s of sides) {
+    const half=group(pack,'Strut');half.scale.x=s;
+    panel(half,m.armor,[[0,-88],[32,-88],[43,-81],[56,-58],[64,-24],[65,21],[60,48],[46,76],[28,91],[0,91]],12,1.66,[66,0,0],[0,-Math.PI/2,0]);
+    const upper=[[0,88],[27,88],[48,76],[56,55],[62,24],[20,11],[0,9]];
+    const lower=[[0,2],[20,5],[63,14],[61,-19],[52,-53],[37,-84],[0,-84]];
+    for(const row of [upper,lower])panel(half,m.edging,row,12,2,[75,0,0],[0,-Math.PI/2,0]);
+    for(const t of [0,1]) surface(half,m.armor,14,2,(u,v)=>{
+      const [x,y,z]=shell(u*.5+.5,t);
+      return [x,y,mix(-6,z,v)];
+    });
+  }
+  box(pack,m.inlay,[0,0,-4],[138,174,22],6);
+  const flap=(u,v,h=0)=>{
+    const x=2*u-1;
+    const [a,y,z]=shell(u,mix(.672-.045*(1-x*x),.995,v),4);
+    const wrinkle=medic?0:1.76*Math.sin(12*x+v*2)+1.4*Math.cos(7*x-v);
+    return [a*(.94+v*.23),y+v*(6+wrinkle*.52)+h*.78,z+h+wrinkle+6*v+5*x*x];
+  };
+  surface(pack,top,50,24,(u,v)=>flap(u,v));
+  for(const t of [0,1]) {
+    tube(pack,top,Array.from({length:39},(_,i)=>flap(i/38,t)),2.22);
+    tube(pack,top,Array.from({length:16},(_,i)=>flap(t,i/15)),2.11);
+    surface(pack,top,40,2,(u,v)=>flap(u,t,-6*v));
+    surface(pack,top,4,18,(u,v)=>flap(t,v,-6*u));
+  }
+  if(!medic) {
+    const p=flap(.5,.062,1);
+    cylinder(pack,bomb?m.bolt:m.stock,p,4.85,5.4,'z');
+    ring(pack,m.alloy,[p[0],p[1],p[2]+2.9],3.49,.56,'z');
+  }
+  if(bomb) {
+    surface(pack,m.stripe,32,17,(u,v)=>shell(u,mix(.005,.17+Math.abs(u-.5)*.54,v),.71));
+    cylinder(pack,m.gasket,[0,-3,74],30,3,'z');
+    cylinder(pack,m.paint,[0,-3,76],27.5,2,'z');
+    box(pack,m.gasket,[0,-4,78],[11,29,3],5);
+    box(pack,m.gasket,[0,15,78],[10,6,3],1.14);
+    for(const s of sides) {
+      panel(pack,m.red,[[5,-28],[16,-23],[25,-14],[24,-2],[20,-11],[16,-4],[12,-16],[9,-14]],1.5,.4,[0,0,78.4],null,(x,y,z)=>[x*s,y,z]);
+      const strap=group(pack,'EOD clip',[s*76,-70,9],[0,0,s*.22]);
+      box(strap,m.duck,[0,-14,0],[9,71,27],3);
+      box(strap,m.alloy,[0,-33,0],[14,16,31],3);
+      box(strap,m.gasket,[0,-33,1],[15,10,20],2);
+    }
+    box(pack,m.edging,[0,-90,10],[84,32,67],5);
+  } else {
+    crest(pack,m,[0,-4,72.6],medic?31:35);
+    if(medic)cylinder(pack,m.inlay,[0,-96,8],13.4,126,'x');
+  }
+}
+
+function survival(p,m,desert) {
+  p.position.y=808;
+  const base=desert?m.canvas:m.armor;
+  box(p,m.inlay,[0,0,8],[130,199,52],11);
+  box(p,base,[0,0,33],[119,187,40],7);
+  box(p,m.stripe,[0,18,54],[18,148,3],.73);
+  for(const s of sides) {
+    cylinder(p,m.stripe,[0,s*88,23],22.4,119,'x');
+    const r=group(p,'Side rail');r.scale.x=s;
+    for(const f of sides) {
+      const block=group(r,'Strap housing',[0,0,0]);block.scale.y=f;
+      panel(block,base,[[48,9],[68,9],[81,15],[66,99],[53,104],[48,104]],57,2.52,[0,0,16]);
+      cylinder(block,m.gasket,[66,84,17],8,5,'x');
+      cylinder(block,m.gun,[69,84,17],6.2,2,'x');
+      ring(block,m.inlay,[70,84,17],6,.81,'x');
+    }
+    box(r,m.edging,[58,0,18],[19,12,51],1.98);
+    const clamp=group(r,'Cartridge strap',[27,18+s*21,55]);
+    box(clamp,m.shell,[0,0,0],[21,s===1?47:75,11],2.51);
+    box(clamp,m.inlay,[0,7,6],[9,s===1?19:44,2],1);
+  }
+  const mast=group(p,'Polar beacon',[-60,93,11],[.19,0,.04]);
+  cylinder(mast,m.inlay,[0,7,0],4.2,19);
+  cylinder(mast,m.alloy,[0,71,0],1.5,114);
+  cylinder(mast,m.edging,[0,128,0],3.8,16);
+}
+
+function desertPack(p,m) {
+  p.position.y=815;
+  box(p,m.shell,[0,3,14],[131,135,42],3);
+  cylinder(p,m.edging,[0,-54,16],23,136,'x');
+  for(const s of sides) {
+    cylinder(p,m.inlay,[s*68,-54,16],19,5,'x');
+    cylinder(p,m.shell,[s*71,-54,16],17,3,'x');
+    ring(p,m.moulding,[s*73,-54,16],16.8,.66,'x');
+    for(let i=0;i<2;i++)box(p,m.edging,[s*66,45,7+i*13],[3,18,9],1);
+  }
+  box(p,m.edging,[0,71,16],[136,12,47],2);
+  box(p,m.inlay,[-21,38,36],[65,42,3],.85);
+  for(let i=0;i<2;i++)box(p,i?m.indigo:m.red,[-42+i*14,42,38],[8,23,2],.61);
+  box(p,m.edging,[16,24,37],[18,52,6],1.5);
+  box(p,m.moulding,[16,33,41],[12,2,2],.54);
+  cylinder(p,m.edging,[16,48,39],10,7,'z');
+  insetScrew(p,m,[16,48,44],'z',3.25);
+  cylinder(p,m.armor,[51,21,40],9,111);
+  for(const y of [-28,61,78])cylinder(p,m.inlay,[51,y,40],10,2.6);
+  tube(p,m.edging,[[51,76,40],[49,101,39],[40,115,38],[25,121,35],[9,119,31],
+    [-3,106,21],[-7,74,21]],4.6,false,12);
+  for(const [x,z] of [[-7,21],[51,40]])cylinder(p,m.shell,[x,76,z],6.35,13);
+}
+
+function marinePack(p,m) {
+  p.position.y=797;
+  loft(p,m.armor,[[-24,63,34,0,21,.21],[-17,69,38,0,21,.2],[10,72,43,0,22,.2],
+    [73,84,41,0,19,.24],[94,82,38,0,16,.21],[99,76,34,0,13,.25]],null,56);
+  panel(p,m.edging,[[-58,-4],[-71,88],[71,88],[58,-4]],4,2.32,[0,0,61],[-.055,0,0]);
+  for(const s of sides)box(p,m.armor,[s*84,39,13],[30,88,56],6,[0,0,s*.18]);
+  cylinder(p,m.moulding,[0,-41,16],22,139,'x');
+  for(const a of [-1.12,-.87,-.6,.6,.87,1.12])box(p,m.gun,[0,-41+22*Math.sin(a),16+22*Math.cos(a)],[128,2,2],.62,[-a,0,0]);
+  for(const s of sides) cylinder(p,m.inlay,[s*69,-41,16],23,4,'x');
+  for(let j=-1.5;j<=1.5;j++) {
+    const bag=group(p,'Field pouch',[j*34,-82,20-8*j*j],[.11,-j*.24,j*.1]);
+    box(bag,m.canvas,[0,0,0],[32,54,40],3);
+    panel(bag,m.duck,[[-16,26],[16,26],[16,11],[0,0],[-16,11]],5,1.51,[0,0,20]);
+    insetScrew(bag,m,[0,8,23],'z',2.11);
+  }
+}
+function arcPack(p,m,early) {
+  const cap=early?m.shell:m.gun;
+  const main=early?m.stripe:m.gasket;
+  box(p,m.lining,[-7,0,9],[132,174,48],5);
+  box(p,main,[-39,0,39],[86,167,33],4);
+  box(p,m.stock,[-38,0,56],[72,150,4],1.42);
+  cylinder(p,m.gun,[-49,42,60],21,12,'z');
+  ring(p,m.bolt,[-49,42,66],17.3,2.04,'z');
+  cylinder(p,m.canvas,[-49,42,66],15,3,'z');
+  if(!early)for(const y of [34,53])box(p,m.canvas,[-16,y,61],[19,14,7],1.8);
+  box(p,m.canvas,[-40,-32,61],[56,65,9],2.2);
+  if(!early)for(const s of sides)for(const k of sides) box(p,m.glove,[-39+s*14,-31+k*14,66],[24,24,6],2);
+  const tubeBox=group(p,'Pressure cylinder',[28,1,47]);
+  cylinder(tubeBox,m.stock,[0,0,0],15,142);
+  loft(tubeBox,cap,[[-89,10],[-86,15],[-76,20],[-55,21],[-44,18],[-37,13]]);
+  loft(tubeBox,cap,[[-4,17],[-2,18],[79,18],[85,16],[86,14]]);
+  for(const y of [-73,-50,64]) cylinder(tubeBox,m.gasket,[0,y,0],y<0?20.63:18.35,1.5);
+  const aerial=group(p,'ARC signal tube',[67,3,22]);
+  cylinder(aerial,m.stock,[0,7,0],11,167);
+  cylinder(aerial,cap,[0,94,0],15,37);
+  cylinder(aerial,m.moulding,[0,102,0],15.5,1.83);
+  tube(aerial,m.gun,[[0,-62,0],[0,-77,0],[7,-84,0],[11,-86,0]],10.86);
+  if(!early) {
+    for(let i=0;i<6;i++) cylinder(tubeBox,m.graphite,[0,17+i*6,0],18.51,1.8);
+    cylinder(aerial,m.alloy,[0,131,1],2,43);
+  }
+}
+function jet(p,m) {
+  p.position.y=797;
+  box(p,m.gasket,[0,7,15],[159,154,56],7);
+  panel(p,m.shell,[[-79,48],[-72,86],[0,123],[72,86],[79,48]],43,3,[0,0,11]);
+  for(const s of sides) {
+    const j=group(p,'Booster',[s*79,4,23]);
+    cylinder(j,m.gun,[0,0,1],17,158);
+    const shoulder=([x,y,z],{j,c,s:i})=>[x,y+(j>1?9*s*i:0),z];
+    loft(j,m.armor,[[-70,15],[-66,21],[42,20],[59,19]],shoulder);
+    cylinder(j,m.stripe,[0,71,0],16.54,28);
+    cylinder(j,m.shell,[0,78,0],16.89,5);
+    loft(j,m.stripe,[[85,16],[90,13.7],[98,9],[105,1]]);
+    cylinder(j,m.gun,[0,-76,0],11.2,26);
+    const bell=group(j,'Exhaust',[0,-84,0],[0,0,s*.15]);
+    loft(bell,m.metal,[[-42,17],[-40,17.26],[-34,15.5],[-20,12.7],[-4,8],[2,9]]);
+    cylinder(bell,m.recess,[0,-42,0],14,2.36);
+    ring(bell,m.alloy,[0,-42,0],15.1,1.09);
+    cylinder(bell,m.red,[0,-34,0],15.8,1.8);
+    box(p,m.inlay,[44*s,1,45],[20,139,8],3);
+    box(p,m.stock,[42*s,2,49],[16,121,6],2);
+  }
+  loft(p,m.stripe,[[-77,32,32,0,45],[-75,34,34,0,45],[62,29,29,0,43],[106,26,26,0,43]]);
+  cylinder(p,m.gun,[0,106,43],26,8);
+  loft(p,m.stripe,[[110,25,25,0,43],[127,20,20,0,43],[144,12,12,0,43],[151,2,2,0,43]]);
+  cylinder(p,m.edging,[0,72,43],29.6,4);
+  box(p,m.shell,[0,19,75],[24,173,10],3.43,[-.039,0,0]);
+}
+function attenuator(p,m) {
+  // Low, split propulsion pack as worn by the marshal commander.
+  p.position.y=837;
+  box(p,m.inlay,[0,0,0],[134,177,28],12);
+  cylinder(p,m.bolt,[0,1,22],14.7,126);
+  for(const s of sides){
+    const h=group(p,'Paired boosters');h.scale.x=s;
+    const outline=[[14,87],[47,87],[60,81],[69,68],[70,-61],[64,-77],[52,-86],[13,-86]];
+    panel(h,m.edging,outline,24,4,[0,0,9]);
+    panel(h,m.moulding,outline,3,2.71,[0,0,23]);
+    panel(h,m.armor,outline,7,4.2,[0,0,30]);
+    for(const y of [-35,35]) insetScrew(h,m,[55,y,37],'z',2.31);
+    for(const y of [-73,73])box(h,m.shell,[0,y,18],[28,27,29],2.8);
+  }
+}
+
+function diveRig(p,m) {
+  box(p,m.inlay,[0,0,5],[144,207,72],11);
+  box(p,m.armor,[0,7,28],[145,199,80],11);
+  panel(p,m.moulding,[[-44,67],[44,67],[37,-44],[-37,-44]],3,1.1,[0,0,69]);
+  panel(p,m.shell,[[-42,47],[0,28],[42,47],[39,17],[10,4],[9,-48],[-9,-48],[-10,4],[-39,17]],3,1.4,[0,0,71]);
+  for(const s of sides) {
+    for(let j=0;j<3;j++) cylinder(p,j===1?m.aqua:m.light,[s*25,5-j*14,72],3,2,'z');
+    cylinder(p,m.gasket,[s*44,100,18],11,19);
+    const side=group(p,'Thruster fairing');side.scale.x=s;
+    panel(side,m.armor,[[65,72],[133,64],[150,41],[150,-1],[76,-23],[64,-22]],27,4,[0,0,11]);
+    crest(side,m,[104,28,27],22);
+    const thruster=group(side,'Torpedo thruster',[152,0,13]);
+    loft(thruster,m.armor,[[-113,15],[-99,25],[-91,26],[65,26],[80,24],[106,24],[119,20],[134,14],[143,7],[146,1]]);
+    cylinder(thruster,m.inlay,[0,74,0],25.5,8);
+    cylinder(thruster,m.edging,[0,-92,0],26.51,5);
+    cylinder(thruster,m.gun,[0,-119,0],12,21);
+    cylinder(thruster,m.armor,[0,-140,0],21,34);
+    cylinder(thruster,m.recess,[0,-157,0],17.6,2);
+    cylinder(thruster,m.inlay,[0,-158,0],7,2);
+    for(let i=0;i<5;i++){
+      const r=group(thruster,'Jet vane',[0,-158,0],[0,tau*i/5,0]);
+      box(r,m.gun,[10,0,0],[15,2.5,5],.56,[.3,0,0]);
+    }
+  }
+  box(p,m.inlay,[0,-78,56],[84,26,22],3);
+  for(let j=-1;j<=1;j++)panel(p,m.gun,[[-12,-9],[0,11],[12,-9]],4,.77,[j*24,-79,69]);
+}
+
+export function fieldPack(root,m,type,config) {
+  const p=group(root,'Backpack • '+type,[0,792,-121],[0,Math.PI,0]);
+  if(['katarn','tech','demo'].includes(type)) {
+    p.position.set(0,802,-116);
+    katarnPack(p,m,type,({commando:'38',tech:'40',demo:'62',sniper:'07'})[config.pattern]);
+  } else if(type==='jet') jet(p,m);
+  else if(type==='scuba') diveRig(p,m);
+  else if(type==='marine')marinePack(p,m);
+  else if(type==='snow')survival(p,m,false);
+  else if(type==='sand')desertPack(p,m);
+  else if(type==='marshal')attenuator(p,m);
+  else if(type==='arc'||type==='earlyArc') arcPack(p,m,type==='earlyArc');
+  else supply(p,m,type);
+  return p;
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+scratch/
+shared/
+library-files/
+*.zip
+*.glb
+*.png
+tmp/
+.env
+.env.*

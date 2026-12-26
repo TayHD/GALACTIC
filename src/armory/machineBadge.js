@@ -1,0 +1,42 @@
+// Small vector silhouettes share the reference of the indexed chassis.
+const b1='<path fill="#d7b991" d="M14 49V25l-5-3v-6l7-6q9-2 15 1l6 5 14 18-4 4-17-7-8-7-3 4v21Z"/><path fill="#94734c" d="m12 17 4 7-3 9-5-3 2-12Zm23 16 12 5-1 2-10-4Z"/><circle fill="#252933" cx="28" cy="17" r="2.6"/><path stroke="#e2c9a5" stroke-width="1.2" d="m24 18 8-2"/>';
+const b2='<path fill="#b0b3b9" d="M5 31v-9l14-8 4-3h10l5 5 13 8v10l-5 5-4-4-2 10-12-7-12 7-3-14-5 4Z"/><path fill="#747881" d="m12 28 9-8 4 7 6 2 5-9 8 10-4 9-11-6-13 7Z"/><path fill="#40444a" d="m22 11 4 19h5l4-19Z"/><ellipse fill="#dfe0e4" cx="28.5" cy="14" rx="4.3" ry="6.3"/><circle fill="#ff4e28" cx="40" cy="22" r="2"/>';
+const dd='<path stroke="#b57454" stroke-width="5" d="M16 33Q6 13 26 9t18 19"/><path stroke="#949ba3" stroke-width="3" d="M28 16v23M7 46l2-6 19-5 18 5 3 7M8 34l5-14 15 4 15-4 5 14"/><path fill="#bb7453" d="m19 16 10-5 9 5-3 3H23Z"/><circle fill="#a7664c" cx="28" cy="36" r="7"/><circle fill="#f45133" cx="28" cy="23" r="2"/>';
+const tank='<path fill="#9ea3ab" d="m10 34 7-12h4l3-6h13l7 15 6 4-1 6H7l-2-5Z"/><path stroke="#d7c09d" stroke-width="4" d="M28 19H6M8 32h37"/><path stroke="#25292c" stroke-width="3" d="M13 36h30"/>';
+const droid='<path fill="#9ba4b1" d="M12 15 21 9h14l9 6-4 14-5 4-3 9-4 3-7-6-2-9-5-3Z"/><path fill="#212630" d="m17 17 9 2v4l-7-2ZM38 17l-9 2v4l7-2Z"/><path stroke="#fa5035" stroke-width="2.5" d="M20 20h4m7 0h4"/>';
+const gray='#aeb4bd',pale='#d2d6da',dark='#616979',steel='#848994',ink='#23262c',
+  rust='#c47a59',red='#f7492b',gold='#f6b043',sand='#d8c9ad';
+const shape=(color,d)=>'<path fill="'+color+'" d="'+d+'"/>';
+const line=(color,width,d)=>'<path stroke="'+color+'" stroke-width="'+width+'" d="'+d+'"/>';
+const spot=(color,x,y,r)=>'<circle fill="'+color+'" cx="'+x+'" cy="'+y+'" r="'+r+'"/>';
+const pair=(color,x,y,r)=>spot(color,x,y,r)+spot(color,56-x,y,r);
+const mirror=mark=>mark+'<g transform="translate(56) scale(-1 1)">'+mark+'</g>';
+const bx=shape(steel,'M13 19Q15 7 28 7t15 12l-3 13-8 15h-8l-8-15z')+
+  shape(dark,'M28 8v23l11 1 3-12Q40 10 28 8M18 33h20l-6 14h-8Z')+
+  line(ink,1.5,'m23 43 1-7h8l1 7')+pair(ink,20,23,4.3)+pair('#c7e5ff',20,23,2.64);
+const magna=shape('#978872','M5 45l5-14 7-21 11-3 12 5 6 19 6 14-11-4-13 4-12-4Z')+
+  shape(ink,'M14 21 27 16l16 5-5 16-10 5-10-5Z')+shape(steel,'M25 23h6v8l4 2-7 6-7-6 4-2Z')+
+  pair(red,19,25,3.65)+line(sand,2.7,'M13 17 29 12l12 7M18 39l11 6 16-7');
+const tactical=shape(sand,'M11 22q0-13 17-13t17 13l-6 9q0 11-11 11T16 31Z')+
+  shape(dark,'M17 22l4-8h14l4 8Z')+shape(ink,'M21 21l2-5h10l2 5Z')+
+  shape(steel,'M5 22h46l-2 8H7Z')+line(pale,2.7,'M5 22h46M14 26h7m14 0h7')+
+  line(ink,1.4,'M17 35q11 3 22 0');
+const superTac=shape(gray,'M10 22 17 9h22l7 13-4 13-7 11H21l-7-11Z')+
+  shape(ink,'M12 22 19 11h18l7 11-5 9-10-9h-3l-8 9Z')+
+  shape(dark,'M25 29h6l4 9-4 8h-6l-4-8Z')+pair(gold,19,24,2.6)+spot(gold,28,17,2.9);
+const aqua=shape(pale,'M10 19L28 12l18 7-18 7Z M4 24l16 2 8 3 8-3 16-2-10 6-7 5-3 8h-8l-3-8-7-5Z')+
+  line(dark,2,'M11 21l10 3m14 0 10-3M24 35h9m-8 5h6')+spot(ink,28,25,5)+line(red,2.8,'M28 23v4');
+const dwarf=line(gray,1.4,'M28 6v8')+shape(steel,'M14 27a14 14 0 0 1 28 0l-3 6-11 2-11-2Z')+
+  mirror(line(gray,3.8,'M21 31l-5 4-8-11-2 12 3 8h-4')+line(dark,2,'M6 34h11')+
+  spot(ink,22,21,3.9)+spot(red,22,21,2.1))+line(pale,3,'M28 27l6 7')+spot(ink,34,34,1.5);
+const homing=mirror(line(gray,2.9,'M4 44l6-27v-6M8 18l16 4M8 22l14 5')+line(steel,2,'M1 44h6'))+
+  line(steel,4,'M28 12v24')+spot(gray,28,24,9)+line(dark,1.5,'M19 24h18')+
+  spot(pale,28,12,3.2)+spot(pale,28,36,3.5)+spot(red,28,12,1.48);
+const tri=spot(steel,28,17,10)+line(dark,3.5,'M28 18v15')+line(pale,1.2,'M19 16h18')+
+  mirror(line(gray,3.33,'M26 32l-5 5-6-12-9 16 2 5')+line(rust,2,'M22 27l-4-1'))+spot(red,28,22,2.2);
+const crab=mirror(line(steel,3,'M25 25l-8 7-7-11M26 20l-4-8')+shape(rust,'M11 18l1 10-1 7-4 9-3-10 2-9Z M28 18l-13 4-4 5 15 2Z'))+
+  shape(dark,'M21 19h14l-7 13Z')+spot(red,28,22,2.24)+pair(gray,24,34,3);
+const badges={b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
+export function machineBadge(spec,vehicle) {
+  return '<svg class="badge" aria-hidden="true" viewBox="0 0 56 56">'+(badges[spec.machine]||(vehicle?tank:droid))+'</svg>';
+}
