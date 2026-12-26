@@ -4,6 +4,7 @@ blender --background --factory-startup --python-exit-code 1 \
     --python tools/ue_fbx.py -- --output Export --check phase-ii-rig.glb
 """
 import argparse
+from hashlib import sha256
 import json
 from math import pi
 from pathlib import Path
@@ -11,6 +12,8 @@ import struct
 import sys
 
 import bpy
+import numpy as np
+from bpy_extras.node_shader_utils import PrincipledBSDFWrapper
 from mathutils import Matrix, Quaternion, Vector
 
 
@@ -113,6 +116,80 @@ def centimeters():
     units.scale_length = .01
 
 
+def split_surface(source, stem, include_metallic):
+    """FBX cannot express the glTF shader's Separate Color node."""
+    width, height = source.size
+    rgba = np.empty((width * height, 4), dtype=np.float32)
+    source.pixels.foreach_get(rgba.ravel())
+    result = {}
+    # Read the two source channels before reusing the RGBA buffer.
+    channels = {"Roughness": rgba[:, 1].copy()}
+    if include_metallic:
+        channels["Metallic"] = rgba[:, 2].copy()
+    rgba[:, 3] = 1
+    for role, channel in channels.items():
+        rgba[:, :3] = channel[:, None]
+        name = f"{stem}_{role}"
+        image = bpy.data.images.new(name, width, height, alpha=False, is_data=True)
+        image.filepath_raw = f"//{name}.png"
+        image.file_format = "PNG"
+        image.pixels.foreach_set(rgba.ravel())
+        image.pack()
+        result[role] = image
+    return result
+
+
+def prepare_textures(mesh, data, stem):
+    """Give each packed image a path and connect single-channel maps directly."""
+    # Blender deduplicates embedded files by path. All GLB images arrive
+    # with an empty path, which would alias the normal map to the albedo.
+    legacy = len(data["images"]) == 2
+    factors = {m["name"]: m["pbrMetallicRoughness"].get("metallicFactor", 1)
+               for m in data["materials"]} if legacy else {}
+    surface = None
+    for mat in mesh.data.materials:
+        wrapper = PrincipledBSDFWrapper(mat)
+        inputs = wrapper.node_principled_bsdf.inputs
+        color = wrapper.base_color_texture.image
+        color.filepath_raw = f"//{stem}_BaseColor.jpg"
+        if not legacy:
+            wrapper.normalmap_texture.image.filepath_raw = f"//{stem}_Normal.png"
+        if surface is None:
+            separator = inputs["Roughness"].links[0].from_node
+            packed = separator.inputs[0].links[0].from_node.image
+            surface = split_surface(packed, stem, not legacy)
+        for role, image in surface.items():
+            image_node = mat.node_tree.nodes.new("ShaderNodeTexImage")
+            image_node.image = image
+            mat.node_tree.links.new(image_node.outputs["Color"], inputs[role])
+        if legacy:
+            # Earlier two-map GALACTIC downloads store a white blue channel
+            # with a different metallic factor for each material.
+            metal = inputs["Metallic"]
+            for link in list(metal.links):
+                mat.node_tree.links.remove(link)
+            metal.default_value = factors[mat.name]
+
+
+def texture_bindings(mesh, legacy):
+    """Compare the embedded bytes actually wired to each material input."""
+    cache, result = {}, {}
+    roles = ("base_color", "roughness") if legacy else ("base_color", "roughness", "metallic", "normalmap")
+    for mat in mesh.data.materials:
+        shader = PrincipledBSDFWrapper(mat)
+        for role in roles:
+            slot = getattr(shader, role + "_texture")
+            image = slot.image if slot else None
+            if not image:
+                raise ValueError(f"Missing {role} map on {mat.name}")
+            if image not in cache:
+                if not image.packed_file or min(image.size) <= 0:
+                    raise ValueError(f"Missing embedded {role} on {mat.name}")
+                cache[image] = sha256(image.packed_file.data).digest()
+            result[mat.name, role] = cache[image]
+    return result
+
+
 def convert(path, destination, check):
     data = glb_header(path)
     expected = bone_frames(data)
@@ -147,7 +224,11 @@ def convert(path, destination, check):
         pose.matrix_basis.identity()
         pose.custom_shape = None
     bpy.context.view_layer.update()
+    prepare_textures(mesh, data, destination.stem)
     before = check_skin(arm, mesh, expected)
+    if check:
+        legacy = len(data["images"]) == 2
+        textures = texture_bindings(mesh, legacy)
     dims = mesh.dimensions.copy()
     activate(arm, mesh)
     bpy.ops.export_scene.fbx(
@@ -156,15 +237,20 @@ def convert(path, destination, check):
         global_scale=1, apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE",
         use_armature_deform_only=False, add_leaf_bones=False,
         use_mesh_modifiers=False, bake_anim=False, bake_space_transform=False,
-        mesh_smooth_type="FACE", path_mode="COPY", embed_textures=True
+        mesh_smooth_type="FACE", use_tspace=True, path_mode="COPY", embed_textures=True
     )
     if check:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         centimeters()
         bpy.ops.import_scene.fbx(filepath=str(destination), automatic_bone_orientation=False,
-                                 ignore_leaf_bones=False, use_anim=False)
+                                 ignore_leaf_bones=False, use_anim=False, use_image_search=False)
         arm, mesh = objects()
         after = check_skin(arm, mesh, expected)
+        imported = texture_bindings(mesh, legacy)
+        if imported != textures:
+            bad = [key for key in textures.keys() | imported.keys() if imported.get(key) != textures.get(key)]
+            raise ValueError(f"FBX changed texture bindings: {bad}")
+        after["embedded_maps"] = len(set(imported.values()))
         if before["faces"] != after["faces"] or (dims - mesh.dimensions).length > .02:
             raise ValueError(f"FBX changed topology or dimensions {dims} -> {mesh.dimensions}")
         print("Verified", destination.name, json.dumps(after))

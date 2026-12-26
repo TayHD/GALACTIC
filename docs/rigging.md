@@ -21,8 +21,9 @@ origin and the bore along local +X. Use one instance per hand for pistols.
    from the source directory run
    `blender --background --factory-startup --python-exit-code 1 --python tools/ue_fbx.py -- --output Export --check path/to/rigged.glb`.
    Multiple GLBs may follow the flags. The check reimports each FBX, tests
-   every joint parent and bind transform, checks bounds and face count and
-   rejects missing, unknown or unnormalized influences.
+   every joint parent and bind transform, checks bounds and face count,
+   rejects missing, unknown or unnormalized influences and compares each
+   embedded surface map with the bytes connected before FBX export.
 2. In Unreal, import the FBX as a skeletal mesh at scale 1. Use the project's
    matching UE5 Mannequin skeleton. Keep scene unit conversion on, leave
    force front X off and leave **Update Skeleton Reference Pose** off.
@@ -34,6 +35,21 @@ origin and the bore along local +X. Use one instance per hand for pistols.
    with the intended pack. Reposition the weapon socket and solve the off
    hand with IK. A matching skeleton alone cannot determine those offsets,
    accessory clearance, or the physics of soft equipment.
+
+### Materials in both armies
+
+The converter gives the packed GLB images unique paths and splits the
+green and blue channels into grayscale roughness and metallic PNGs for
+FBX. A current export embeds four maps. Earlier two-image GLBs keep
+their per-material metallic factors and have no normal texture.
+
+Check the material connections in the target engine. FBX readers differ
+in their handling of shininess and reflection slots. Connect the exported
+`_Roughness` and `_Metallic` maps directly to the corresponding linear
+inputs, with sRGB disabled. Use sRGB for `_BaseColor`. The `_Normal`
+map retains glTF's +Y convention. In Unreal, use normal-map compression
+and flip the green channel once if the importer has preserved +Y.
+Inspect mirrored parts under grazing light.
 
 ### Coordinate checks
 
