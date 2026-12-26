@@ -151,11 +151,11 @@ export function katarnTorso(root,m) {
 }
 
 function thigh(g,m,length) {
-  loft(g,m.fabric,[[81,49,54],[137,59,65],[182,59,62],[221,58,61],[246,47,49]],null,50);
+  loft(g,m.fabric,[[81,43,49],[137,52,57],[182,52,56],[221,50,53],[246,42,45]],null,50);
   // The front rib widens into a flat above the knee. The rear rim forms
   // a high arch over the flexor, with the seam inset into the opening.
-  const profile=[[0,49,51],[1.1,51.3,53.9],[5,52,54],[35,54.3,56],[78,59.8,63.1],
-    [113,65,68],[154,69,73],[181,68.8,73.5],[length+7,67.3,72.6],[length+9,65,70.6],[length+8,62,68]];
+  const profile=[[0,44,46.5],[1.1,46,49],[5,46.5,49.4],[35,48,51],[78,52,55.8],
+    [113,56.2,60.5],[154,60,65],[181,60.2,65.8],[length+7,58.2,64],[length+9,56.5,62.6],[length+8,54,60]];
   const shape=(a,j)=>{
     const [y,w,d]=profile[j],s=Math.sin(a),c=Math.cos(a);
     const outer=clamp((s+.84)*.641),top=clamp((j-5)/3),lower=clamp((4-j)/3);
@@ -174,9 +174,9 @@ function thigh(g,m,length) {
   surface(g,m.armor,108,profile.length-1,(u,v,i,j)=>shape(tau*u,j),{wrap:true,caps:true});
   const back=[];
   for(let j=-10;j<=10;j++) {
-    const t=j/10, x=46.6*Math.sign(t)*Math.sin(Math.abs(t)*1.56);
+    const t=j/10, x=41*Math.sign(t)*Math.sin(Math.abs(t)*1.56);
     const y=34+93*Math.cos(t*Math.PI/2);
-    const w=51+y*.119,z=-(w+3)*Math.sqrt(1-(x/w)**2);
+    const w=45.3+y*.099,z=-(w+4)*Math.sqrt(1-(x/w)**2);
     back.push([x,y,z]);
   }
   tube(g,m.inlay,back,.82);

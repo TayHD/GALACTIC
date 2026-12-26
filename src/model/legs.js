@@ -109,22 +109,25 @@ export function knee(g,m) {
 }
 
 export function thigh(g,m,l) {
+  // At 34% of standing height the Battlefront II plate is about 8% of
+  // height across. Preserve the fullness high on the quadriceps, then
+  // bring both sides in toward the knee. The inner lip clears the pelvis.
   const sections=[
-    [0,47,51],[1,48,53],[5,49.7,53.3],[34,52,56],
-    [77,57.9,61.5],[118,62.5,67],[143,64.5,70],[163,64,71],
-    [l-11,62.5,68.5],[l-1,62,67.7],[l+1,61,66.7],[l+.75,58,63]
+    [0,39.8,44.4],[1,41.4,46.1],[5,42,46.5],[34,43.3,48.5],
+    [77,48.1,53.3],[118,53.1,58.8],[143,55.3,61.3],[163,55.4,62],
+    [l-11,53.1,60.2],[l-1,51,59],[l+1,50.2,58.4],[l+.75,47,55]
   ];
   const cut=([x,y,z],{j,c,s})=>{
     const outer=clamp((s+.87)/1.13);
     const cutTop=clamp((j-5)/4);
     const bottom=clamp(1-j/3);
-    const crease=bell(s-.255,.095)*clamp(c)*5.5;
+    const crease=bell(s-.15,.114)*clamp(c)*4.25;
     const relief=bottom*clamp(-c)**2;
     const rise=clamp(-c)**2*clamp((y-36)/100);
     const arc=51+67*Math.sqrt(clamp(1-(Math.acos(clamp(-c,-1,1))/.96)**2));
     const bevel=clamp((arc-y)/7)*clamp((-c-.57)*9);
-    return [x+cutTop*2,y+cutTop*(-44+87*outer-22*Math.max(0,s-.22)+12*c)+21*rise
-      -bottom*(13*s+9*bell(c-.55,.39))+19*relief,z+crease+5*relief+4.6*bevel];
+    return [x+cutTop*1.6,y+cutTop*(-56+88*outer-21*Math.max(0,s-.22)+9*c)+17*rise
+      -bottom*(7*s+9*bell(c-.55,.39)-7*clamp(c)**3)+19*relief,z+crease+5*relief+4*bevel];
   };
   // Subdivide the shell behind the knee so the relief is geometric from
   // the side too. Retain the original row indices at the sculpted ends.
@@ -147,9 +150,9 @@ export function thigh(g,m,l) {
   };
   surface(g,m.edging,60,3,returnEdge);
   tube(g,m.inlay,Array.from({length:61},(_,i)=>returnEdge(i/60,0)),.7);
-  loft(g,m.fabric,[[-14,35,38],[27,40,42],[50,43,45]],null,36);
+  loft(g,m.fabric,[[-14,33,36],[27,36,40],[50,39,42]],null,36);
   // Flexible connection to the hip, visible above the angled cut.
-  loft(g,m.fabric,[[125,58,62],[182,59,65],[218,53,57],[245,41,45]],null,48);
+  loft(g,m.fabric,[[116,46,51],[156,50,56],[182,48,53],[218,43,48],[245,35,40]],null,48);
 }
 
 export function legs(root,m,body,bindPose=null) {

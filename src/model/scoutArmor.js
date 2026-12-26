@@ -207,14 +207,14 @@ export function scoutGlove(root,m,wrist,elbow,s) {
 export function scoutThigh(g,m,l) {
   const rows=Array.from({length:38},(_,j)=>{
     const v=j/37,y=-36+(l+84)*v;
-    const r=46+13*Math.sin(Math.PI*v*.91)+1.5*Math.sin(j*2.3);
+    const r=40+12*Math.sin(Math.PI*v*.91)+1.5*Math.sin(j*2.3);
     return [y,r,r*1.05];
   });
   loft(g,m.fabric,rows,([x,y,z],{s,c,a,j})=>{
     const r=2.33*Math.sin(a*9+j*.34)+3*Math.cos(2*a+j*1.3)*bell(y-23,43);
     return [x+s*r,y+5*Math.sin(2*a-j*.62),z+c*r];
   },48);
-  satchel(g,m,[53,l*.52,4],[0,1.38,.02],74,96,24,m.duck);
+  satchel(g,m,[47,l*.52,4],[0,1.38,.02],74,96,24,m.duck);
 }
 
 export function scoutKnee(g,m) {

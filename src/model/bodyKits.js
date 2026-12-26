@@ -28,7 +28,8 @@ function paddedLeg(g,m,type) {
   for(const o of thigh.children) o.visible=false;
   const rows=[];
   for(let j=0;j<30;j++) {
-    const r=type==='scuba'?42+15*Math.sin(Math.PI*j/37)+1.4*Math.sin(j*1.33):51+12*Math.sin(Math.PI*j/32)+Math.cos(j*1.38+.22)*1.51;
+    const r=type==='scuba'?37+13*Math.sin(Math.PI*j/37)+1.4*Math.sin(j*1.33):
+      (type==='cold'?45:41)+12*Math.sin(Math.PI*j/36)+Math.cos(j*1.38+.22)*1.51;
     rows.push([-13+j*8,r,r*1.045]);
   }
   const cold=type==='cold';
@@ -37,8 +38,8 @@ function paddedLeg(g,m,type) {
     return [x+rib*s,y+5*Math.sin(j*1.58+c*3+s),z+rib*c];
   },cold?100:40);
   if(type==='desert') {
-    box(thigh,fabric,[48,114,14],[30,78,75],6);
-    box(thigh,m.canvas,[61,141,14],[13,26,75],3);
+    box(thigh,fabric,[43,114,14],[30,78,75],6);
+    box(thigh,m.canvas,[56,141,14],[13,26,75],3);
   }
   const shin=g.getObjectByName('Greave');
   if(type==='scuba')return;
@@ -141,8 +142,8 @@ export function suit(root,core,m,config) {
     }
     if(type==='arc') {
       const upper=leg.getObjectByName('Thigh');
-      box(upper,m.edging,[59,115,8],[13,38,27],3);
-      box(upper,m.inlay,[66,115,8],[3,27,18],1.4);
+      box(upper,m.edging,[51,115,8],[13,38,27],3);
+      box(upper,m.inlay,[58,115,8],[3,27,18],1.4);
     }
   }
   if(['cold','desert','marine'].includes(type)) insulatedChest(core,m,type);

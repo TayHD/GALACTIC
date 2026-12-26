@@ -7,7 +7,7 @@ export const infantry={
     "The narrow brow, raised fin and four-port backplate follow the game model. Check the ankle spread, knee crest and belt in front view.",
     "The long rifle hides the lower chest. Use the unarmed option for an unobstructed view."],
   p2:["assault plates phase2",
-    "The lower filters sit beneath the cheek planes. The rear vent insert has four round ports above recessed banks of slots.",
+    "The thigh plates taper into the kneecaps and clear the hip seal. The lower filters sit beneath the cheek planes. The rear vent insert has four round ports above recessed banks of slots.",
     "The front and back views constrain height and spacing. The inward cheek curve still needs a matching profile."],
 
   // Advanced reconnaissance

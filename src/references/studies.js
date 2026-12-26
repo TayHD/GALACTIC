@@ -7,7 +7,7 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 export const studies={
 
   // Republic armor
-  assault: art("J1x9Z","Björn Arvidsson","Battlefront II · Assault","Standing sheets 9 and 10 give the front and rear landmarks. Sheet 11 isolates the Phase I helmet."),
+  assault: art("J1x9Z","Björn Arvidsson","Battlefront II · Assault","Standing sheets 9 and 10 give the front and rear landmarks. Sheet 9 also sets the thigh widths at 34% and 43% of the figure height. Sheet 11 isolates the Phase I helmet."),
   heavy: art("rNqAe","Björn Arvidsson","Battlefront II · Heavy","Final model sheets show the pack depth, shoulder attachment and waist drop."),
   specialist: art("qmx9R","Björn Arvidsson","Battlefront II · Specialist","The last two sheets show wide optics, shoulder straps and rear cylinders."),
   plates: art("B38nzl","Sparrow","Clone equipment turnarounds","Compare the four orthographic views. Plates 1 and 4 cover line armor, 7 and 8 cover ARC gear, and 9 covers Katarn armor."),

@@ -18,6 +18,25 @@ export function extent(root,ignore=()=>false) {
   return bounds;
 }
 
+// Section the shell itself. The extents of a tilted limb, a case mounted
+// to its side and the pose of the opposite leg would all bias a box fit.
+function plateWidth(shell,y) {
+  const {geometry:g,matrixWorld}=shell;
+  let min=Infinity,max=-Infinity;
+  const a=new Vector3(),b=new Vector3();
+  for(let i=0;i<g.index.count;i+=3) {
+    for(let j=0;j<3;j++) {
+      a.fromBufferAttribute(g.attributes.position,g.index.getX(i+j)).applyMatrix4(matrixWorld);
+      b.fromBufferAttribute(g.attributes.position,g.index.getX(i+(j+1)%3)).applyMatrix4(matrixWorld);
+      if((a.y-y)*(b.y-y)>0||a.y===b.y)continue;
+      const x=a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y);
+      min=Math.min(min,x);
+      max=Math.max(max,x);
+    }
+  }
+  return max-min;
+}
+
 function trooperChecks({model,head,config}) {
   const helmet=extent(head,part=>part.name==='Optional optics');
   const left=model.getObjectByName('Left leg'),right=model.getObjectByName('Right leg');
@@ -34,6 +53,12 @@ function trooperChecks({model,head,config}) {
   const study=rc||arc?'plates':scout?'swamp':'assault';
   const knee=left.getObjectByName('Knee');
   if(knee?.visible) add('Knee center',level(knee),rc?28.2:scout?30.1:29.3,1.7,arc?'assault':study);
+  const shell=left.getObjectByName('Thigh').children.find(o=>o.visible&&o.material?.userData.armor);
+  if(shell) {
+    const compare=rc?'plates':'assault';
+    add('Lower thigh width',plateWidth(shell,sole+height*.34),rc?8.9:8,.78,compare);
+    add('Upper thigh width',plateWidth(shell,sole+height*.43),rc?10.6:9.8,.82,compare);
+  }
   add('Ankle spacing',position(boot)-position(other),rc?18.4:scout?20:arc?18.6:18,2,study);
   if(scout) {
     add('Belt center',level(model.getObjectByName('Scout belt')),59,1.5,'swamp');
