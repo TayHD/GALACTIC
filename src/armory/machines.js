@@ -114,7 +114,10 @@ define('bx',special,'BX series',['Commando','droid'],['Full body','Head','Weapon
 },(s,i)=>[
   [s.offhand==='shield'?.145:-.31,.058,0,.929,.05,s.offhand==='shield'&&s.weapon==='blade'?1.89:1.489,1.91,.147],
   [-.285,.135,0,1.602,.05,.48,.49,.083],
-  s.offhand==='shield'&&s.weapon==='blade'?[-.662,.146,-.45,1.28,.5,1.15,1.116,.15]:s.weapon==='blade'?[-.13,.031,.115,1.285,.349,1.29,1.14,.11]:s.offhand==='shield'?[-.68,.173,-.141,1.21,.465,1.3,1.076,.116]:[.181,.084,.12,1.156,.356,1.281,.734,.124]
+  s.offhand==='shield'&&s.weapon==='blade'?[-.242,.075,-.34,1.337,.456,1.255,1.19,.18]:
+    s.weapon==='blade'?[-.13,.031,.115,1.285,.349,1.29,1.14,.11]:
+    s.offhand==='shield'?[-.91,.16,-.197,1.307,.5,1.32,1.09,.18]:
+    [.181,.084,.12,1.293,.356,1.281,.734,.124]
 ][i]);
 unit('bx','BX commando droid');
 unit('bxblade','BX · vibrosword','bx',{weapon:'blade'});

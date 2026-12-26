@@ -2,7 +2,7 @@ import {group,V,box,ellipsoid} from '../model/geometry.js';
 import {bar} from './hardware.js';
 import {grips,buildBlaster} from './blasters.js';
 
-function digit(g,m,knots,r,mat=m.skin) {
+export function digit(g,m,knots,r,mat=m.skin) {
   const start=knots[0];
   g=group(g,'Finger',start);
   knots=knots.map(p=>p.map((x,i)=>x-start[i]));

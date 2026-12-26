@@ -7,7 +7,7 @@ export function finishUniforms(mat,config,map) {
     albedo:{value:mat.color},metal:{value:mat.metalness},roughness:{value:mat.roughness},
     glow:{value:mat.emissive.clone().multiplyScalar(mat.emissiveIntensity)},
     wearLevel:{value:mat.userData.wear},lens:{value:mat.userData.katarn?2:/visor|optics/i.test(mat.name)?1:0},
-    surfaceType:{value:mat.userData.armor?1:mat.userData.enamel?2:mat.userData.cloth?3:mat.userData.chitin?4:mat.userData.film?5:0},
+    surfaceType:{value:mat.userData.armor?1:mat.userData.enamel?2:mat.userData.cloth?3:mat.userData.chitin?4:mat.userData.film?5:mat.userData.projector?6:0},
     wearMap:{value:map},amount:{value:config.wear},visorBounce:{value:config.helmet==='katarn'}
   };
 }
@@ -50,6 +50,16 @@ export const wearFragment=`
   // chip mask, paint, scuffing and dust sediment are separate layers.
   void finishSurface(vec3 point, vec3 normalW, out vec3 base, out float rough, out float relief) {
     base=albedo; rough=roughness; relief=0.;
+    // Projected light falls off away from the emitter and frame.
+    // Both distances travel with the panels in a posed mesh.
+    if(surfaceType==6) {
+      float border=falloff(vMargin.x,29.);
+      float focus=falloff(1.-vMargin.y,.32);
+      float halo=falloff(vMargin.x,85.);
+      base=mix(vec3(.55,.182,.018),vec3(1.,.627,.165),.62*halo+.38*focus);
+      base+=vec3(.13,.274,.188)*(.68*border+.32*focus);
+      return;
+    }
     vec3 p=point/${UNIT.toFixed(9)};
     vec3 w=normalW*normalW;
     w*=w; w/=max(.01,w.x+w.y+w.z);

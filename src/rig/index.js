@@ -2,6 +2,8 @@ import {armament,sidearm} from '../model/rifle.js';
 import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
 import {grips,buildBlaster} from '../machines/blasters.js';
+import {bxMaterials} from '../machines/bx.js';
+import {buildBlade} from '../machines/bxEquipment.js';
 import {tooling} from '../machines/hardware.js';
 import {battleDroidProfile} from './battleDroid.js';
 import {superBattleDroidProfile} from './superBattleDroid.js';
@@ -26,6 +28,7 @@ export function riggedSubject(config) {
 
 export function canDetach(config) {
   if(!config.machine)return config.weapon!=='unarmed';
+  if(config.machine==='bx'&&config.weapon==='blade')return true;
   return ['b1','bx'].includes(config.machine)&&Object.hasOwn(grips,config.weapon);
 }
 
@@ -37,13 +40,13 @@ export function detachedWeapon(config) {
   const m=makeMaterials(config);
   let weapon;
   if(config.machine) {
-    tooling(m);
-    if(config.machine==='bx') {
-      m.gun.roughness=.404;
-      m.metal.roughness=.389;
+    if(config.machine==='bx')bxMaterials(m);
+    else tooling(m);
+    if(config.weapon==='blade')weapon=buildBlade(model,m);
+    else {
+      weapon=buildBlaster(model,m,config.weapon);
+      weapon.position.fromArray(grips[config.weapon].right).negate();
     }
-    weapon=buildBlaster(model,m,config.weapon);
-    weapon.position.fromArray(grips[config.weapon].right).negate();
   } else {
     weapon=armament(model,m,config.weapon,config);
     if(config.weapon==='pistols')sidearm(weapon,m);

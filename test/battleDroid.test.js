@@ -85,7 +85,7 @@ test('a separate blaster has no fingers, meets the right grip and points down +X
     assert.ok(Math.abs(muzzle.max.x-shape.max.x)<1e-6&&muzzle.min.x>0,id);
     assert.ok(shape.max.x-shape.min.x>.6&&shape.max.x-shape.min.x<1.08);
   }
-  for(const id of ['b1observer','bxblade','ddkSniper','b2'])assert.ok(!canDetach(configuration(id)));
+  for(const id of ['b1observer','ddkSniper','b2'])assert.ok(!canDetach(configuration(id)));
 });
 
 test('observer oculars clear the photoreceptors and both lens pairs remain symmetric',()=>{

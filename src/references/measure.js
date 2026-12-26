@@ -151,6 +151,33 @@ function machineChecks({model,config}) {
     add('Head width',box.x,height,8.5,.85,'bxPlate');
     add('Head depth',box.z,height,11.5,1,'bxPlate');
     add('Shoe depth',size(joint('Left','Pedal')).z,height,16.2,1,'bxPlate');
+    if(config.weapon==='blade'){
+      // LisFOX, sheet 5 at 800 px. Upper profile x=49–485,
+      // y=43–101, grip center about x=102 and spring x=359–431.
+      const blade=find('Vibroblade'),basis=blade.matrixWorld.clone().invert();
+      const bounds=extent(blade,undefined,basis);
+      const length=bounds.max.x-bounds.min.x;
+      const spring=extent(find('Drive spring'),undefined,basis);
+      const measure=(label,x,target,spread)=>rows.push({label,value:100*x/length,
+        target,spread,study:'bxPlate',unit:'% of sword length'});
+      measure('Blade and spring height',bounds.max.y-bounds.min.y,13.3,1.2);
+      measure('Grip from pommel',-bounds.min.x,12.2,1.4);
+      measure('Drive spring',spring.max.x-spring.min.x,16.5,1.4);
+    }
+    if(config.offhand==='shield'){
+      // StarWarsEnjoyer at 560 px. Rail ends y=19–276, width
+      // x=214–344 and center boss about 42 px. Aviator plate 3
+      // places the shield behind the carrier (200/187 at 560 px).
+      // Widen the last interval for perspective and the bent knees.
+      const frame=find('Projector frame'),basis=frame.matrixWorld.clone().invert();
+      const rails=extent(frame,undefined,basis).getSize(new Vector3());
+      const boss=extent(find('Center boss'),undefined,basis).getSize(new Vector3());
+      for(const [label,d,target] of [['Frame width',rails.x,50.6],['Center boss',boss.x,16.3]]) {
+        rows.push({label,value:100*d/rails.y,target,spread:2,study:'bxRim',unit:'% of shield height'});
+      }
+      const scale=new Vector3().setFromMatrixScale(frame.matrixWorld);
+      add('Shield height',rails.y*scale.y,height,107,9,'bxShield');
+    }
     return {unit:'% of sole-to-crown height',rows};
   }
   if(machine==='b1') {

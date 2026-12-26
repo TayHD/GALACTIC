@@ -145,6 +145,7 @@ export async function exportGLB(trooper,studio,description) {
       const mat=source.clone();
       mat.color.set(0xffffff);
       mat.map=paint;
+      if(source.userData.projector)mat.emissiveMap=paint;
       if(source.userData.katarn) {
         mat.emissive.setHex(0xffffff);
         mat.emissiveMap=paint;
