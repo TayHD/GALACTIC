@@ -421,6 +421,8 @@ h1 { font-size:calc(var(--heading,clamp(66px,min(7.55vw,13vh),150px))*var(--type
   #viewer[data-view="1"]::after,#viewer[data-view="2"]::after {
     background:linear-gradient(#12141b66,transparent 25%,transparent 59%,#101319d9 82%);
   }
+  #viewer:is([data-view="1"],[data-view="2"]) #identity { --heading:min(7.1vw,4.6vh) }
+  #viewer:is([data-view="1"],[data-view="2"]) #identity .eyebrow { display:none }
 }
 @media (max-width:920px) and (min-height:541px) {
   #drawer {
