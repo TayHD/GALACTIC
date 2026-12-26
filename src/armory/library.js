@@ -73,9 +73,11 @@ export function showReferences(root,id,subject,custom,spec) {
     if(subject?.exportScale) {
       const bounds=extent(subject.model);
       const size=axis=>((bounds.max[axis]-bounds.min[axis])*subject.exportScale).toFixed(2);
-      node(section,'p','Current build · '+size('z')+' m long · '+size('x')+' m wide · '+size('y')+' m high');
+      node(section,'p','Current build · '+size('y')+' m high · '+size('x')+' m wide · '+size('z')+' m deep');
     }
-    node(section,'p','Published · '+length+' m long · '+diameter+' m diameter · '+height+' m high');
+    const published=[[length,'long'],[diameter,'diameter'],[height,'high']]
+      .filter(([value])=>value).map(([value,axis])=>value+' m '+axis);
+    node(section,'p','Published · '+published.join(' · '));
     node(section,'p',source.note);
     link(section,source,source.credit);
   }
