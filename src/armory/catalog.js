@@ -49,7 +49,7 @@ export const equipment = {
     ['none','Standard backplate','p2'],['earlyArc','Transitional ARC pack','arcPhase'],['arc','ARC field pack','arc2'],
     ['twinArc','Twin pod rig','arcAlpha'],['katarn','Katarn pack','rc'],
     ['specialist','Recessed cell carrier','special'],
-    ['tech','Communications rig','rcTech'],['demo','Demolitions rig','rcDemo'],['jet','Jetpack','jet'],
+    ['tech','Communications rig','rcTech'],['demo','Demolitions rig','rcDemo'],['jet','Twin-cylinder pack','jet'],['lift','Rounded jetpack','jetShell'],
     ['marshal','Low-profile jetpack','officer2'],['heavy','Infantry pack','heavy'],['medic','Medical kit','medic'],['bomb','EOD pack','eod'],
     ['snow','Survival pack','snow'],['sand','Desert pack','sand'],['scuba','Dive thrusters','scuba'],['marine','Marine pack','marine'],
     ['radio','Scout radio','scoutLead']
@@ -134,7 +134,8 @@ add('closedPilot','Clone pilot · enclosed','Flight',{...pilot,helmet:'closed',b
 add('pilotStealth','Stealth pilot','Flight',{...pilot,helmet:'stealth',body:'flight',color:graphite});
 add('driver','AT-TE pilot','Flight',{...pilot,helmet:'driver',backplate:'disc',color:slate});
 add('gunner','Clone gunner','Specialists',{helmet:'gunner',body:'gunner',shoulder:'gunner',backplate:'disc',weapon:'carbine'});
-add('jet','Jet trooper','Flight',{...p2,pack:'jet',color:slate,weapon:'carbine'});
+add('jet','Jet trooper · cylinders','Flight',{...p2,pack:'jet',color:slate,weapon:'carbine'});
+add('jetShell','Jet trooper · rounded pack','Flight',{...p2,pack:'lift',color:slate,weapon:'carbine'});
 
 add('marine','Marine field gear','Environments',{helmet:'marine',body:'marine',pack:'marine',waist:'marine',shoulder:'marine'});
 add('snow','Cold weather','Environments',{helmet:'snow',body:'cold',waist:'snow',weapon:'carbine',pack:'snow'});

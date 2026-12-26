@@ -1,3 +1,4 @@
+import {liftPack} from './jetPack.js';
 import {rescuePack} from './rescueGear.js';
 import {scoutRadio} from './scoutArmor.js';
 import {group,box,loft,panel,patch,cylinder,ring,tube,surface,through,sides,tau,insetScrew,mix,clamp,signedPow} from './geometry.js';
@@ -109,7 +110,8 @@ function desertPack(p,m) {
 }
 
 function marinePack(p,m) {
-  p.position.y=797;
+  p.position.y=799;
+  p.scale.x=.95;
   loft(p,m.armor,[[-24,63,34,0,21,.21],[-17,69,38,0,21,.2],[10,72,43,0,22,.2],
     [73,84,41,0,19,.24],[94,82,38,0,16,.21],[99,76,34,0,13,.25]],null,56);
   panel(p,m.edging,[[-58,-4],[-71,88],[71,88],[58,-4]],4,2.32,[0,0,61],[-.055,0,0]);
@@ -191,7 +193,8 @@ function arcPack(p,m,early) {
   }
 }
 function jet(p,m) {
-  p.position.y=797;
+  p.position.y=799;
+  p.scale.x=.95;
   box(p,m.gasket,[0,7,15],[159,154,56],7);
   panel(p,m.shell,[[-79,48],[-72,86],[0,123],[72,86],[79,48]],43,3,[0,0,11]);
   for(const s of sides) {
@@ -199,8 +202,17 @@ function jet(p,m) {
     cylinder(j,m.gun,[0,0,1],17,158);
     const shoulder=([x,y,z],{j,c,s:i})=>[x,y+(j>1?9*s*i:0),z];
     loft(j,m.armor,[[-70,15],[-66,21],[42,20],[59,19]],shoulder);
-    cylinder(j,m.stripe,[0,71,0],16.54,28);
-    cylinder(j,m.shell,[0,78,0],16.89,5);
+    // The stamped outer cover has two sloping ends and a narrow return.
+    const cover=group(j,'Booster cover',[0,-4,0],[0,.07*s,0]);
+    const cheek=[[-16,43],[-6,59],[11,66],[16,56],[16,-29],[8,-57],[-11,-63],[-16,-52]];
+    for(const [mat,depth,n] of [[m.gun,14,1.067],[m.edging,17,1],[m.armor,20,.94]]) {
+      panel(cover,mat,cheek.map(([x,y])=>[x*s*n,y*n]),4,1,[0,0,depth],null,
+        (x,y,z)=>[x,y,z-.009*x*x-.0019*(y-2)*x*s]);
+    }
+    for(const y of [-42,42])insetScrew(cover,m,[3*s,y,23],'z',2.13);
+    cylinder(j,m.metal,[0,71,0],16.54,28);
+    cylinder(j,m.alloy,[0,81,0],17,4.22);
+    for(const y of [-71,-61,60])ring(j,m.graphite,[0,y,0],y<0?19:17,1.43);
     loft(j,m.stripe,[[85,16],[90,13.7],[98,9],[105,1]]);
     cylinder(j,m.gun,[0,-76,0],11.2,26);
     const bell=group(j,'Exhaust',[0,-84,0],[0,0,s*.15]);
@@ -208,6 +220,9 @@ function jet(p,m) {
     cylinder(bell,m.recess,[0,-42,0],14,2.36);
     ring(bell,m.alloy,[0,-42,0],15.1,1.09);
     cylinder(bell,m.red,[0,-34,0],15.8,1.8);
+    ring(bell,m.gun,[0,-3,0],8.52,1.4);
+    cylinder(j,m.graphite,[s*19,-55,0],5,13,'x',5,16);
+    insetScrew(j,m,[s*26,-55,0],'x',4.45);
     box(p,m.inlay,[44*s,1,45],[20,139,8],3);
     box(p,m.stock,[42*s,2,49],[16,121,6],2);
   }
@@ -216,6 +231,14 @@ function jet(p,m) {
   loft(p,m.stripe,[[110,25,25,0,43],[127,20,20,0,43],[144,12,12,0,43],[151,2,2,0,43]]);
   cylinder(p,m.edging,[0,72,43],29.6,4);
   box(p,m.shell,[0,19,75],[24,173,10],3.43,[-.039,0,0]);
+  cylinder(p,m.graphite,[0,-77,45],25,12);
+  cylinder(p,m.metal,[0,-85,45],17,7);
+  ring(p,m.alloy,[0,-89,45],15,1.8);
+  for(const y of [-61,53,81]) {
+    const bracket=group(p,'Casing band',[0,y,43]);
+    ring(bracket,m.alloy,[0,0,0],y<0?33:29,1.2);
+    insetScrew(bracket,m,[0,0,36-y*.039],'z',2.23);
+  }
 }
 function attenuator(p,m) {
   // Low, split propulsion pack as worn by the marshal commander.
@@ -297,6 +320,7 @@ export function fieldPack(root,m,type,config) {
     p.scale.set(1.061,1.185,1);
     katarnPack(p,m,type);
   } else if(type==='jet') jet(p,m);
+  else if(type==='lift')liftPack(p,m);
   else if(type==='scuba') diveRig(p,m);
   else if(type==='marine')marinePack(p,m);
   else if(type==='snow')survival(p,m,false);

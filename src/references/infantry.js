@@ -136,4 +136,10 @@ export const infantry={
   pilotStealth:["stealthCase stealthCup stealthKit stealthRoom",
     "A single lead runs to a compact panel high on the short vest. A deep central duct, low ventilation slots and square earpieces distinguish this mask.",
     "Check the collar against the actual cockpit restraints. White equipment and the standard belt replace squad colors and unit buckles."],
+  jet:["jetProp jetMounted jetPlan airRig assault",
+    "The center reservoir projects above two narrow cylinders. Angled covers finish their outer faces. The bells sit clear of the belt. Narrowed the pack after comparing it to the hanging game prop.",
+    "The front and side studies use different helmet generations. Compare the pack on its own and the Phase II body against the production trooper."],
+  jetShell:["jetLift jetLegacy jetBells assault",
+    "Two smoothly bulged housings share a shallow raised spine. The curved rear tapers toward the nozzles. The shoulder armor remains visible from behind.",
+    "One mounted view repeats the isolated shell model. It is counted once. The closest pack view is oblique, so the width target allows for perspective."],
 };

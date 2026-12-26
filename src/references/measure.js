@@ -263,6 +263,20 @@ function trooperChecks({model,head,config}) {
     add('Rig width',rig.getSize(new Vector3()).x,25.7,1.5,'plates');
     add('Rig top',rig.max.y-sole,88.1,1.6,'plates');
   }
+  if(config.pack==='jet'||config.pack==='lift') {
+    const rounded=config.pack==='lift';
+    const body=model.getObjectByName('Backpack • '+config.pack);
+    const pack=extent(body),size=pack.getSize(new Vector3());
+    const bells=body.getObjectsByProperty('name','Exhaust');
+    // Wall prop crop: 134 across, 185 top to bell, 100 between axes.
+    // Curved prop: 245 wide over the mean projected height of 327.
+    const reference=rounded?'jetLift':'jetProp';
+    const ratio=(label,n,target,spread)=>rows.push({label,value:100*n/size.y,
+      target,spread,unit:'% of pack height',study:reference});
+    ratio('Pack width',size.x,rounded?74.9:72.4,rounded?4:2);
+    ratio('Exhaust spacing',Math.abs(position(bells[1])-position(bells[0])),rounded?52.6:54.1,rounded?5.3:2);
+    add('Nozzle lip',pack.min.y-sole,60.5,1.6,rounded?'jetBells':'jetMounted');
+  }
   return {unit:'% of sole-to-crown height',rows};
 }
 
