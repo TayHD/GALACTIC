@@ -125,7 +125,10 @@ void main() {
 }
 `;
 
+import {jointOverlay} from './rig/overlay.js';
+
 export function makeStudio(canvas,model,config) {
+  let overlay=jointOverlay(model.userData.joints),bones=false;
   const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'});
   renderer.setClearColor(0,0);
   const scene=new T.Scene();
@@ -179,8 +182,11 @@ export function makeStudio(canvas,model,config) {
     if(uniforms.useAura.value)uniforms.aura.value=glow.render(buffer,camera);
     renderer.setRenderTarget(null);
     quad.render(renderer);
+    if(bones)overlay?.draw(renderer,camera);
   }
   function replace(batch,config) {
+    overlay?.dispose();
+    overlay=jointOverlay(batch.userData.joints);
     uniforms.fieldActive.value=useField(config);
     bloom=config.helmet==='katarn'||!!config.machine;
     const old=scene.children[0];
@@ -198,5 +204,5 @@ export function makeStudio(canvas,model,config) {
     rig=next;
   }
   return {renderer,camera,scene,resize,render,software,replace,
-    wear:value=>rig.wear(value), map:rig.map};
+    showBones:value=>{bones=value;},wear:value=>rig.wear(value), map:rig.map};
 }

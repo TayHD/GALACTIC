@@ -4,6 +4,7 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {batchModel} from './model/batch.js';
 import {makeAtlas} from './model/atlas.js';
 import {finishFragment,finishVertex,wearFragment,finishUniforms} from './finish.js';
+import {writeSkinnedGLB} from './rig/export.js';
 
 const vertexShader=`
   ${finishVertex}
@@ -101,12 +102,18 @@ function bake(batch,studio,config,size,pad) {
 }
 
 // Keep editable source geometry and the display draw list untouched.
-// Output is static, Y-up and in metres, split by body part and material.
+// Both exports use the same baked textures, Y-up coordinates and metres.
 export async function exportGLB(trooper,studio,description) {
-  const batch=batchModel(trooper.model,true);
+  const {rig}=trooper;
+  const batch=batchModel(trooper.model,true,rig);
   const config=structuredClone(trooper.config);
   batch.name=description.name+(description.custom?' · custom':'');
   batch.userData={preset:description.id,configuration:config};
+  if(description.format==='weapon')batch.userData.attachment='Hand grip · +X forward';
+  if(rig&&!config.machine) {
+    batch.userData.detachedWeapon=config.weapon;
+    batch.userData.configuration.weapon='unarmed';
+  }
   const size=Math.min(studio.renderer.capabilities.maxTextureSize,
     matchMedia('(pointer:coarse)').matches?2048:4096);
   const {pad}=makeAtlas(batch,size);
@@ -133,9 +140,10 @@ export async function exportGLB(trooper,studio,description) {
     mesh.geometry.deleteAttribute('stencil');
     mesh.geometry.deleteAttribute('margin');
   }
-  const field=useField(config)?fieldMesh():null;
+  const field=!rig&&useField(config)?fieldMesh():null;
   if(field) batch.add(field);
   try {
+    if(rig)return await writeSkinnedGLB(batch,rig);
     return await new GLTFExporter().parseAsync(batch,{binary:true,onlyVisible:true});
   } finally {
     field?.geometry.dispose(); field?.material.dispose();

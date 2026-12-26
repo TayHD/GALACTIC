@@ -71,4 +71,11 @@ export const studies={
   ddkSingle: model("6a78fde37de94585852cc73f1bf27100","Eddie Roach","Sniper · rigged model","Side view shows the arc of the front shield continuing around the top and the three separate sights."),
   ddkSphere: model("9a1f91e4c4934386820542a7260776d4","Marcus Olsen","Destroyer · tripod","Three-quarter view exposes the three shoulder bearings around the ball and the pronounced inward hook on the feet."),
   ddkTurn: art("Bm1xrA","Etienne Beschet","Redemption · shield and folded rig","The final 3D motion study shows the shrinking deflector, tucked barrel pairs and claw travel through the wheel profile. Use the geometry without the decoration."),
+
+  // Rain and field layers
+  rainFull: art("3114r2","Isaiah Jones","Rain gear · model turnaround","The standing 3D render locates the high arm openings, straight front hem above the knees, folded hood and lower back corners."),
+  rainUE: art("eJPb0b","Swade (Scott Wade)","Phase I · UE4 model","The poncho sheet shows how cloth gathers at the trigger elbow and how a longer rear tail drapes across the belt."),
+  rainFold: art("EzV3w0","Chase Johnson","Poncho · Blender model","The armed stance shows shoulder width, raised folds around the glove and the diagonal fall toward the shin."),
+  rainShort: art("RYAboy","Ethan Brown","Hooded cape · front and back","Use the two clothing renders to locate the angular center drop, high elbow openings and folded hood below the helmet."),
+  rainCloth: art("eg0d0D","Ahmed A","Short cape · garment mesh","Front and rear views isolate the curved upper flaps, collar thickness and seam where the hood drapes over the back."),
 };

@@ -152,20 +152,22 @@ export function thigh(g,m,l) {
   loft(g,m.fabric,[[125,58,62],[182,59,65],[218,53,57],[245,41,45]],null,48);
 }
 
-export function legs(root,m,body) {
+export function legs(root,m,body,bindPose=null) {
   const scout=body==='scout';
   for(const s of sides) {
     const leg=group(root,s<0?'Right leg':'Left leg');
     leg.scale.x=s;
-    const x=s===1?106:101,z=s===1?13:-19;
-    const foot=group(leg,'Boot',[x,0,z],[0,s===1?.35:.31,0]);
+    const legFit=bindPose?.leg(s);
+    const x=legFit?legFit.foot.x:s===1?106:101,z=legFit?legFit.foot.z:s===1?13:-19;
+    const foot=group(leg,'Boot',[x,0,z],[0,legFit?.11:s===1?.35:.31,0]);
     (scout?scoutBoot:boot)(foot,m);
-    const kx=s===1?88:84,kz=s===1?32:12;
-    const [shin,sl]=span(leg,'Greave',[x-1,86,z],[kx,305,kz],[.274,0,1]);
+    const kx=legFit?legFit.knee.x:s===1?88:84,kz=legFit?legFit.knee.z:s===1?32:12;
+    const ky=legFit?.knee.y??329;
+    const [shin,sl]=span(leg,'Greave',[x-1,86,z],[kx,ky-24,kz],[legFit?.1:.274,0,1]);
     (scout?scoutGreave:greave)(shin,m,sl);
-    const kneecap=group(leg,'Knee',[kx,329,kz],[.04,s===1?.29:.26,0]);
+    const kneecap=group(leg,'Knee',[kx,ky,kz],[.04,legFit?.1:s===1?.29:.26,0]);
     (scout?scoutKnee:knee)(kneecap,m);
-    const [upper,ul]=span(leg,'Thigh',[kx-1,353,kz-3],[76,546,s*4],[.25,0,1]);
+    const [upper,ul]=span(leg,'Thigh',[kx-1,ky+24,kz-3],legFit?[69,547,14]:[76,546,s*4],[legFit?.095:.25,0,1]);
     (scout?scoutThigh:thigh)(upper,m,ul);
   }
 }

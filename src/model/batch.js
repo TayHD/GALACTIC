@@ -2,7 +2,7 @@ import * as T from 'three';
 
 // The source model keeps every part editable. A second, static draw list
 // groups surfaces by material, avoiding a WebGL draw call per fastener.
-export function batchModel(root,byPart=false) {
+export function batchModel(root,byPart=false,binding=null) {
   const byMaterial=new Map();
 
   const batch=new T.Group();
@@ -13,7 +13,7 @@ export function batchModel(root,byPart=false) {
     if(!o.isMesh) return;
     let top=o;
     while(top.parent!==root) top=top.parent;
-    const key=byPart?top.name+' / '+o.material.name:o.material.name;
+    const key=byPart&&!binding?top.name+' / '+o.material.name:o.material.name;
     if(!byMaterial.has(key)) byMaterial.set(key,[]);
     byMaterial.get(key).push(o);
   });
@@ -71,6 +71,7 @@ export function batchModel(root,byPart=false) {
     const geo=new T.BufferGeometry().setAttribute('position',pos).setAttribute('normal',norm);
     geo.setAttribute('stencil',coords).setAttribute('margin',margins);
     geo.setIndex(new T.BufferAttribute(index,1));
+    if(binding)binding.assign(geo,objects);
     if(byPart) geo.userData.ranges=ranges;
     const mesh=new T.Mesh(geo,objects[0].material);
     mesh.name=key;

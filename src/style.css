@@ -558,3 +558,41 @@ h1 { font-size:calc(var(--heading,clamp(66px,min(7.55vw,13vh),150px))*var(--type
 #studies li p { margin:6px 0 0; font-size:12px }
 #studies .ordinal { font:500 12px var(--mono); color:var(--amber); margin-top:2px }
 #studies li svg { margin-top:2px }
+
+/* Check the bind, deformation and joint locations independently of gear. */
+.rig-wrap { position:relative; pointer-events:auto }
+#rig { padding:0 14px; font-size:13px; gap:8px; font-weight:530 }
+#rig svg { width:18px; height:18px }
+#rig.inspecting { border-color:var(--amber); color:var(--amber) }
+#poses {
+  position:absolute; top:calc(100% + 8px); right:0; width:min(260px,92vw);
+  padding:15px; border:1px solid var(--border); border-radius:12px;
+  background:rgba(25,27,31,.97); max-height:calc(100dvh - 98px); overflow:auto;
+}
+#poses strong { font-size:14px; font-weight:600 }
+#rig-description { font-size:12px; line-height:1.45; margin:5px 0 12px; color:#c4c8cd }
+#pose-options { display:grid; gap:4px; grid-template-columns:1fr 1fr }
+#pose-options button { font-size:12px; padding:0 6px; min-height:36px; background:#ffffff0b }
+#pose-options button:hover { background:#ffffff1e }
+#pose-options button[aria-pressed=true] { background:#e6e7ea; color:#22252a }
+#poses label { display:flex; align-items:center; gap:8px; font-size:12px; margin-top:10px; min-height:28px; cursor:pointer }
+#show-bones { accent-color:var(--amber); width:16px; height:16px }
+#formats button { width:208px }
+#viewer.focus-mode .rig-wrap { display:none }
+@media(max-width:850px) {
+  #rig { width:42px; padding:0 }
+  #rig span { display:none }
+  #poses { right:-120px }
+}
+@media(max-width:620px),(max-height:540px) {
+  #rig { width:36px; height:36px }
+  #poses { right:-84px }
+  #pose-options button { min-height:42px }
+}
+@media(max-width:400px) {
+  .actions { gap:4px }
+  .brand { gap:6px }
+  .brand button { font-size:9px; gap:3px }
+  .brand #crest,.brand #hex { width:22px; height:22px }
+  #poses { right:-80px }
+}

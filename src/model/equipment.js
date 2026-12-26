@@ -1,3 +1,4 @@
+import {rainCape} from './rainGear.js';
 import {pilotSupport} from './pilot.js';
 import {pauldron} from './pauldrons.js';
 import {fieldPack} from './packs.js';
@@ -75,7 +76,7 @@ function kama(g,m,{waist:style,shoulder,helmet,body}) {
           const end=coord(.48,t);
           const route=[start,[129,start[1],78],[76,start[1],85],[44,start[1],55],
             [43,start[1],-16],[85,end[1],-62],end];
-          patch(half,m.lining,route.map(([x,y,z])=>[[x,y-8,z],[x,y+9,z]]),.86,7);
+          patch(half,m.lining,route.map(([x,y,z])=>[[x,y-8,z],[x,y+9,z]]),.86,7).name='Calf strap';
         }
       }
     }
@@ -84,38 +85,7 @@ function kama(g,m,{waist:style,shoulder,helmet,body}) {
 
 function shoulderGear(root,m,style,body,bag) {
   const g=group(root,'Shoulder mantle');
-  if(style==='poncho'||style==='mud') {
-    const short=style==='mud';
-    const mat=short?m.fabric:m.duck;
-    const curves=[
-      [941,58,58],[934,102,71],[916,149,97],[880,182,123],[824,200,135],[763,210,132],
-      [685,214,133],[606,217,135],[523,224,144],[447,232,153],[371,241,162]
-    ];
-    const mantle=(a,t,heave=0)=>{
-      const c=Math.cos(a),s=Math.sin(a),side=Math.abs(s);
-      const peak=short?450+Math.pow(side,.92)*305:365+36*s+23*side;
-      const [h,rx,rz]=through(curves,t,.9);
-      const drop=941-h;
-      const wave=clamp(drop/190)*((5.6+3.4*t)*Math.sin(13*a-1.77*t)+5.7*Math.cos(19*a+t)+2*Math.cos(30*a-t));
-      const r=heave+wave*(.48+side*.52);
-      const adjusted=mix(h,peak,t**2);
-      return [signedPow(s,.811)*(rx+r),adjusted+4.5*Math.sin(5*a+2*t)*t,
-        signedPow(c,.74)*(rz+r+10*clamp(-c))];
-    };
-    surface(g,mat,136,48,(u,v)=>mantle(u*tau,v),{wrap:true});
-    surface(g,short?m.lining:m.canvas,136,3,(u,v)=>mantle(u*tau,1-.009*v,1.14),{wrap:true});
-    const hood=[
-      [[-67,938,-8],[-66,938,-52],[-45,935,-77],[0,940,-83],[45,931,-74],[67,936,-52],[69,938,-10]],
-      [[-77,918,-41],[-71,909,-84],[-49,909,-98],[0,911,-99],[54,909,-96],[71,909,-82],[80,918,-43]],
-      [[-74,898,-76],[-66,865,-118],[-44,849,-136],[0,848,-142],[46,852,-137],[69,869,-113],[76,898,-73]],
-      [[-72,896,-76],[-61,857,-116],[-33,823,-134],[0,814,-144],[38,825,-137],[61,858,-119],[75,894,-74]]
-    ];
-    patch(g,mat,hood,.93,8);
-    tube(g,mat,hood.at(-1),3.14);
-    tube(g,m.lining,hood.map(r=>r[3]),1.52);
-    for(let i=0;i<3;i++)tube(g,mat,Array.from({length:43},(_,j)=>mantle(j/42*tau,.026+i*.026,.5)),3.29);
-    return;
-  }
+  if(style==='poncho'||style==='mud')return rainCape(g,m,style==='mud');
   pauldron(g,m,style,body,bag);
 }
 

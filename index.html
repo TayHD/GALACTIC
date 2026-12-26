@@ -10,6 +10,7 @@
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true" width="0" height="0">
+    <symbol id="joints" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="4" cy="11" r="1.7"/><circle cx="20" cy="11" r="1.7"/><path d="M12 6v5M5.3 9.9l3.4-2.5h6.6l3.4 2.5M11 14.7 8 18v4m5-7.3 3 3.3v4"/></symbol>
     <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
     <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h8m5 0h5M3 12h3m5 0h10M3 18h10m5 0h3"/><circle cx="13.5" cy="6" r="2.3"/><circle cx="8.5" cy="12" r="2.3"/><circle cx="15.5" cy="18" r="2.3"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
@@ -46,12 +47,25 @@
           <button id="cis" data-army="cis" aria-pressed="false"><svg id="hex" viewBox="-25 -25 50 50" aria-hidden="true"></svg>Separatists</button>
         </div>
         <div class="actions">
+          <div class="rig-wrap" hidden>
+            <button id="rig" class="top-button" aria-expanded="false" aria-controls="poses" aria-label="Inspect rig" title="Inspect rig">
+              <svg><use href="#joints"/></svg><span>Rig</span>
+            </button>
+            <div id="poses" hidden>
+              <strong id="rig-name"></strong>
+              <div id="rig-description"></div>
+              <div id="pose-options" role="group" aria-label="Check poses"></div>
+              <label><input id="show-bones" type="checkbox">Show joint positions</label>
+            </div>
+          </div>
           <div class="export-wrap">
             <button id="export" class="top-button" aria-haspopup="true" aria-controls="formats" aria-expanded="false" aria-label="Export">
               <svg><use href="#download"/></svg><span>Export</span><svg class="chevron"><use href="#down"/></svg>
             </button>
             <div id="formats" hidden>
-              <button data-format="glb"><svg><use href="#cube"/></svg>3D model <small>GLB</small></button>
+              <button data-format="rigged" hidden><svg><use href="#joints"/></svg>Rigged mesh <small>GLB</small></button>
+              <button data-format="weapon" hidden><svg><use href="#blaster"/></svg>Weapon only <small>GLB</small></button>
+              <button data-format="glb"><svg><use href="#cube"/></svg>Static model <small>GLB</small></button>
               <button data-format="png"><svg><use href="#camera"/></svg>Snapshot <small>PNG</small></button>
             </div>
           </div>

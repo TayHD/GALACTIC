@@ -133,7 +133,7 @@ function relaxed(g,m) {
   }
 }
 
-export function arms(root,m,weapon,config) {
+export function arms(root,m,weapon,config,bindPose=null) {
   const pistols=config.weapon==='pistols',bare=config.weapon==='unarmed', free=pistols||bare;
   const rc=config.body==='katarn',scout=config.body==='scout',modular=config.weapon==='dc17m';
   const gloves=scout?{...m,armor:m.glove}:m;
@@ -145,11 +145,17 @@ export function arms(root,m,weapon,config) {
     const rest=free||(launcher&&s>0);
     const elbow=rest?[s*(rc?196:175),717,s*10]:launcher?[-207,748,99]:rc?(s<0?[-197,717,4]:[193,719,57]):s<0?[-195,739,-1]:[175,732,40];
     const wrist=rest?[s*(rc?216:193),566,60]:launcher?grip(trigger[0]-75,trigger[1]-49,0):modular?(s<0?grip(-77,-50,1):grip(171,-52,-34)):(s<0?[-143,745,weapon.position.z+2]:[98,665,weapon.position.z-37]);
-    if(rest&&s>0&&config.extras.includes('bag')) {
-      elbow.splice(0,3,207,717,32);
-      wrist.splice(0,3,241,566,75);
+    if(bindPose) {
+      const pose=bindPose.arm(s);
+      pose.shoulder.toArray(shoulderJoint);
+      pose.elbow.toArray(elbow);
+      pose.wrist.toArray(wrist);
+      bindPose.glove(root,gloves,s,rc);
+    } else if(rest&&s>0&&config.extras.includes('bag')) {
+      V(207,717,32).toArray(elbow);
+      V(241,566,75).toArray(wrist);
     }
-    if(rest) {
+    if(!bindPose&&rest) {
       const pose=group(launcher?root:weapon,'Wrist',wrist);
       pose.scale.x=s;
       if(!pistols) relaxed(pose,gloves);
@@ -163,7 +169,7 @@ export function arms(root,m,weapon,config) {
       }
     }
     const g=group(root,s<0?'Right arm':'Left arm');
-    const sh=group(g,'Pauldron',[0,0,s*12]);
+    const sh=group(g,'Pauldron',[0,0,bindPose?shoulderJoint[2]:s*12]);
     sh.scale.x=s;
     if(rc)katarnBell(sh,m);
     else if(scout)scoutBell(sh,m);
@@ -177,7 +183,7 @@ export function arms(root,m,weapon,config) {
     else if(scout)scoutGlove(g,m,wrist,elbow,s);
     else forearm(elbow,wrist,g,m,s<0);
   }
-  if(free) return;
+  if(bindPose||free) return;
   const hands=group(root,'Gloves');
   hands.position.copy(weapon.position);
   hands.quaternion.copy(weapon.quaternion);

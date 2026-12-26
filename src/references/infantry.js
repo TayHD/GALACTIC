@@ -78,4 +78,10 @@ export const infantry={
   barc:["barcShell barcField plates assault",
     "The front seal has a single recessed grille and a pointed goggle bridge. A narrow webbing harness crosses the vent insert below the shoulder guard.",
     "The helmet and armor proportions follow different 3D studies. The harness is absent from the neutral pose in plate 6."],
+  hawk:["rainFull rainUE rainFold assault",
+    "The front ends above the knees. The back drops farther at the corners. Two open side seams clear the elbows and a folded hood gathers behind the neck.",
+    "The standing turnaround sets the hem targets. The longer gathered fabric in the UE4 render guides the folds only. Heavy bends may need cloth collision."],
+  mud:["rainShort rainCloth rainUE assault",
+    "A triangular front, raised sleeve openings and folded hood distinguish this shorter cape. The back corners hang below the rear center.",
+    "The front reference is cropped above the feet. The exact point height comes from how it clears the knees in the test poses."],
 };

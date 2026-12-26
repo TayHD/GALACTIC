@@ -67,6 +67,10 @@ function trooperChecks({model,head,config}) {
   if(config.waist==='long') {
     add('Kama hem',extent(model.getObjectByName('Kama')).min.y-sole,6.7,1.4,'plates');
   }
+  if(config.shoulder==='poncho') {
+    add('Front hem',extent(model.getObjectByName('Front drape')).min.y-sole,40.5,2,'rainFull');
+    add('Back corner',extent(model.getObjectByName('Back drape')).min.y-sole,22.3,2,'rainFull');
+  }
   if(config.helmet==='air') {
     const size=helmet.getSize(new Vector3());
     add('Helmet width',size.x,15.7,1.2,'airborne');

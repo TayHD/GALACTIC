@@ -12,7 +12,7 @@ import {suit} from './bodyKits.js';
 import {configuration} from '../armory/catalog.js';
 
 export { UNIT };
-export function createTrooper(options={}) {
+export function createTrooper(options={},bindPose=null) {
   if(options.machine) return createMachine(options);
   const config={...configuration('p1'),...options};
   const model=group(null,'Republic trooper');
@@ -20,10 +20,14 @@ export function createTrooper(options={}) {
   const head=buildHead(model,m,config);
   const special=config.body==='katarn';
   const core=special?katarnTorso(model,m):torso(model,m,false,config);
-  if(special) katarnLegs(model,m);
-  else legs(model,m,config.body);
-  const weapon=armament(model,m,config.weapon,config);
-  arms(model,m,weapon,config);
+  if(bindPose) {
+    head.rotation.set(0,0,0);
+    core.rotation.set(0,0,0);
+  }
+  if(special) katarnLegs(model,m,bindPose);
+  else legs(model,m,config.body,bindPose);
+  const weapon=armament(model,m,bindPose?'unarmed':config.weapon,config);
+  arms(model,m,weapon,config,bindPose);
   if(!special) suit(model,core,m,config);
   equipment(model,m,config);
   model.scale.setScalar(UNIT);

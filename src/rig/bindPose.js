@@ -1,0 +1,60 @@
+import {group,loft,ellipsoid,ring,box,panel,span,V} from '../model/geometry.js';
+import {basis,landmark,digits} from './mannequin.js';
+
+const side=s=>s===1?'_l':'_r';
+
+function glove(root,m,s,rc) {
+  const end=side(s);
+  const at=key=>landmark(key+end);
+  const wrist=at('hand');
+  const knuckles=at('middle_01').lerp(at('ring_01'),.48);
+  const across=at('index_01').sub(at('pinky_01')).normalize();
+  const g=group(root,s===1?'Left glove':'Right glove');
+  const [palm,h]=span(g,'Palm',wrist.toArray(),knuckles.toArray(),across.toArray());
+  palm.scale.x=-s;
+  loft(palm,m.glove,[[-7,16,21],[0,17,22],[11,16,23],[h*.57,14,26],[h-4,12,27],
+    [h+2,10,24],[h+6,6,19],[h+7,2,13]],null,30);
+  const plate=group(palm,'Dorsal glove plate',[13,h*.48,0],[0,Math.PI/2,.067]);
+  panel(plate,m.armor,[[-17,-14],[-12,-20],[14,-20],[19,-14],[21,11],[14,19],[-15,18],[-20,10]],
+    5,1.35,[0,0,0],null,(x,y,z)=>[x,y,z-x*x*.008-y*y*.004]);
+  if(rc) {
+    box(plate,m.edging,[0,0,2.5],[31,15,4.6],1.25);
+    box(plate,m.gun,[0,0,5.1],[22,3,1.2],.4);
+  }
+  // The finger centers are the actual metacarpal and phalanx landmarks.
+  // Rounded ends overlap at the pivots when a hand pose closes.
+  for(const digit of digits) {
+    const thumb=digit==='thumb';
+    const names=(thumb?['01','02','03']:['metacarpal','01','02','03']).map(k=>digit+'_'+k+end);
+    const points=names.map(landmark);
+    const r=thumb?7.7:digit==='pinky'?5.95:6.95;
+    points.push(points.at(-1).clone().add(V(s*(thumb?13.5:11),0,0).applyQuaternion(basis(names.at(-1)))));
+    for(let i=0;i<names.length;i++) {
+      const from=points[i],to=points[i+1];
+      const [piece,len]=span(g,'Glove segment',from.toArray(),to.toArray(),[s,0,0]);
+      piece.userData.joint=names[i];
+      const thick=i===0;
+      const cap=r*(thick?1.22:i===names.length-1?.87:1);
+      loft(piece,m.glove,[[-1,cap*.85,cap*.89],[1,cap,cap],
+        [len*.52,cap*1.014,cap*.98],[len-1,cap*.92,cap*.92],[len,cap*.84,cap*.84]],null,14);
+      ellipsoid(piece,m.glove,[0,0,0],[cap,cap,cap],null,14);
+      if(i===names.length-1)ellipsoid(piece,m.glove,[0,len-.7,0],[cap*.94,cap,cap*.94],null,14);
+      if(!thick)ring(piece,m.gasket,[0,2,0],cap*.985,.63,'y',16);
+    }
+  }
+}
+
+export const bindPose={
+  arm(s) {
+    const suffix=side(s);
+    return {shoulder:landmark('upperarm'+suffix),elbow:landmark('lowerarm'+suffix),wrist:landmark('hand'+suffix)};
+  },
+  leg(s) {
+    // Legs are constructed on mirrored parents in positive local X.
+    const knee=landmark('calf'+side(s)),foot=landmark('foot'+side(s));
+    knee.x*=s;
+    foot.x*=s;
+    return {knee,foot};
+  },
+  glove
+};

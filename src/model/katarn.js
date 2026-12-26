@@ -236,19 +236,21 @@ function kneepad(g,m) {
   }
 }
 
-export function katarnLegs(root,m) {
+export function katarnLegs(root,m,bindPose=null) {
   for(const s of sides) {
     const g=group(root,s<0?'Right leg':'Left leg');g.scale.x=s;
-    const x=s===1?111:106,z=s===1?11:-20;
-    const foot=group(g,'Boot',[x,0,z],[0,s===1?.34:.28,0]);
+    const legFit=bindPose?.leg(s);
+    const x=legFit?legFit.foot.x:s===1?111:106,z=legFit?legFit.foot.z:s===1?11:-20;
+    const foot=group(g,'Boot',[x,0,z],[0,legFit?.11:s===1?.34:.28,0]);
     foot.scale.set(1.105,1.118,1.073);
     boot(foot,{...m,sole:m.gasket,tread:m.stock});
-    const kx=s===1?95:91,kz=s===1?35:12;
-    const [shin,l]=span(g,'Greave',[x-1,84,z],[kx,294,kz],[.286,0,1]);
+    const kx=legFit?legFit.knee.x:s===1?95:91,kz=legFit?legFit.knee.z:s===1?35:12;
+    const ky=legFit?.knee.y??328;
+    const [shin,l]=span(g,'Greave',[x-1,84,z],[kx,ky-34,kz],[legFit?.1:.286,0,1]);
     lowerLeg(shin,m,l);
-    const patella=group(g,'Knee',[kx,328,kz],[.05,s===1?.33:.26,.045]);
+    const patella=group(g,'Knee',[kx,ky,kz],[.05,legFit?.1:s===1?.33:.26,.045]);
     kneepad(patella,m);
-    const [upper,ul]=span(g,'Thigh',[kx,351,kz-3],[75,536,s*4],[.247,0,1]);
+    const [upper,ul]=span(g,'Thigh',[kx,ky+23,kz-3],legFit?[72,537,14]:[75,536,s*4],[legFit?.1:.247,0,1]);
     thigh(upper,m,ul);
   }
 }

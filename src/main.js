@@ -7,6 +7,8 @@ import { createCamera } from './camera.js';
 import { armory } from './armory/editor.js';
 import { byVariant, equipment } from './armory/catalog.js';
 import { exportGLB } from './bake.js';
+import { riggedSubject,canDetach,detachedWeapon,profileFor } from './rig/index.js';
+import { poseBatch } from './rig/pose.js';
 
 const byId=id=>document.getElementById(id);
 const canvas=byId('scene');
@@ -73,10 +75,15 @@ function setUpExport(getModel,camera,studio) {
   function open(isOpen) {
     button.setAttribute('aria-expanded',isOpen);
     menu.hidden=!isOpen;
-    if(isOpen) menu.querySelector('button').focus({preventScroll:true});
+    if(isOpen) {
+      const {trooper}=getModel();
+      menu.querySelector('[data-format="rigged"]').hidden=!profileFor(trooper.config);
+      menu.querySelector('[data-format="weapon"]').hidden=!canDetach(trooper.config);
+      menu.querySelector('button:not([hidden])').focus({preventScroll:true});
+    }
   }
   button.onclick=()=>open(menu.hidden);
-  document.addEventListener('pointerdown',e=>{
+  for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{
     if(!e.target.closest('.export-wrap')) open(false);
   });
   document.addEventListener('keydown',e=>{
@@ -91,18 +98,22 @@ function setUpExport(getModel,camera,studio) {
         const {trooper,id}=getModel();
         const name=byVariant[id].name;
         const custom=JSON.stringify(trooper.config)!==JSON.stringify(byVariant[id].spec);
-        const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+(custom?'-custom':'');
-        busy(format==='glb'?'Baking textures…':'Rendering snapshot…');
+        const mode=format==='rigged'||format==='weapon'?'-'+format:'';
+        const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+(custom?'-custom':'')+mode;
+        busy(format==='png'?'Rendering snapshot…':'Baking textures…');
         await afterPaint();
         let file;
-        if(format==='glb') {
-          const buffer=await exportGLB(trooper,studio,{name,id,custom});
+        if(format!=='png') {
+          const subject=format==='rigged'?riggedSubject(trooper.config):
+            format==='weapon'?detachedWeapon(trooper.config):trooper;
+          const title=format==='weapon'?equipment.weapon.find(([w])=>w===trooper.config.weapon)[1]:name;
+          const buffer=await exportGLB(subject,studio,{name:title,id,custom,format});
           file=new Blob([buffer],{type:'model/gltf-binary'});
         } else file=await camera.capture();
         if(!file) throw new Error('Empty file');
         const link=document.createElement('a');
         link.href=URL.createObjectURL(file);
-        link.download=slug+'.'+format;
+        link.download=slug+(format==='png'?'.png':'.glb');
         link.click();
         setTimeout(()=>URL.revokeObjectURL(link.href),30000);
         toast(format==='png'?'Snapshot saved':'Model exported');
@@ -114,10 +125,73 @@ function setUpExport(getModel,camera,studio) {
   }
 }
 
+function poseInspector(studio,camera,getModel) {
+  const open=byId('rig'),menu=byId('poses'),options=byId('pose-options'),toggle=byId('show-bones');
+  let pose='display';
+  function visible(state) {
+    menu.hidden=!state;
+    open.setAttribute('aria-expanded',String(state));
+    if(state)options.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  }
+  function choose(next) {
+    if(next===pose)return;
+    const {trooper}=getModel();
+    const {config,model}=trooper;
+    const original=next==='display';
+    const subject=original?trooper:riggedSubject(config);
+    const mode=original||config.machine?subject.config:{...config,weapon:'unarmed'};
+    const batch=original?batchModel(model):poseBatch(subject,next);
+    studio.replace(batch,mode);
+    pose=next;
+    open.classList.toggle('inspecting',!original);
+    for(const option of options.children)option.setAttribute('aria-pressed',option.dataset.pose===pose);
+    views[2].disabled=mode.weapon==='unarmed';
+    if(original)toggle.checked=false;
+    studio.showBones(toggle.checked);
+    camera.configure(mode);
+    camera.select(0,false);
+  }
+  open.onclick=()=>visible(menu.hidden);
+  toggle.onchange=()=>{
+    if(toggle.checked&&pose==='display')choose('bind');
+    studio.showBones(toggle.checked);
+    camera.invalidate();
+  };
+  for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{
+    if(!e.target.closest('.rig-wrap'))visible(false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!menu.hidden) { visible(false);open.focus(); }
+  });
+  return config=>{
+    visible(false);
+    pose='display';
+    toggle.checked=false;
+    open.classList.remove('inspecting');
+    studio.showBones(false);
+    const profile=profileFor(config);
+    open.parentElement.hidden=!profile;
+    if(!profile)return;
+    byId('rig-name').textContent=profile.name;
+    byId('rig-description').textContent=profile.hint;
+    options.replaceChildren();
+    for(const [key,label] of [['display','Loadout'],...profile.poses]) {
+      const item=document.createElement('button');
+      item.dataset.pose=key;
+      item.textContent=label;
+      item.setAttribute('aria-pressed',key===pose);
+      item.onclick=()=>{choose(key);visible(false);open.focus({preventScroll:true});};
+      options.append(item);
+    }
+  };
+}
+
 function start() {
   let trooper=createTrooper(),id='p1';
   const studio=makeStudio(canvas,batchModel(trooper.model),trooper.config);
   const camera=createCamera(studio,canvas,showState,trooper.config);
+  const resetPose=poseInspector(studio,camera,()=>({trooper,id}));
+  resetPose(trooper.config);
   let nextFrame;
   const editor=armory({
     getModel:()=>({id,trooper}),
@@ -128,6 +202,7 @@ function start() {
       cancelAnimationFrame(nextFrame);
       nextFrame=requestAnimationFrame(()=>{
         const next=createTrooper(spec);
+        resetPose(next.config);
         studio.replace(batchModel(next.model),next.config);
         trooper=next;
         id=nextID;

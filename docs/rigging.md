@@ -1,0 +1,55 @@
+# Skeletal exports
+
+The **Rig** menu generates a separate bind mesh and a joint overlay. Each check
+pose deforms that mesh with the exported weights and inverse bind matrices.
+The **Rigged mesh** download always uses the bind pose. **Static model** keeps
+the displayed equipment selection. A snapshot records the current view.
+Check poses contain no animation clips.
+
+## Republic humanoids
+
+The 89-joint profile targets UE5 Mannequin Simple. It includes five spine
+links, two neck links, fingers with metacarpals, arm and leg twists, foot and
+hand IK chains, the hand goal for the weapon, interaction and center of mass.
+It omits the additional corrective joints on the full Manny mesh. Rigid plate
+weights follow their carrier. Soft seals, sleeves and cloth have up to four
+influences. Export the handheld model separately, with the grip at the
+origin and the bore along local +X. Use one instance per hand for pistols.
+
+1. In **Export**, choose **Rigged mesh**. Use the binary glTF for inspection in
+   a DCC or convert to centimeter FBX with Blender 4.3 or later. For example,
+   from the source directory run
+   `blender --background --factory-startup --python-exit-code 1 --python tools/ue_fbx.py -- --output Export --check path/to/rigged.glb`.
+   Multiple GLBs may follow the flags. The check reimports each FBX, tests
+   every joint parent and bind transform, checks bounds and face count and
+   rejects missing, unknown or unnormalized influences.
+2. In Unreal, import the FBX as a skeletal mesh at scale 1. Use the project's
+   matching UE5 Mannequin skeleton. Keep scene unit conversion on, leave
+   force front X off and leave **Update Skeleton Reference Pose** off.
+   Inspect the root, head height, wrist axes, feet, and finger curls first.
+   If the importer requests changing the existing hierarchy, cancel and
+   import as a separate skeleton. Use IK Rig and IK Retargeter for a pack
+   with a different hierarchy, proportions, or rest pose.
+3. Check a crouch, overhead reach, jog, two-handed grip and foot placement
+   with the intended pack. Reposition the weapon socket and solve the off
+   hand with IK. A matching skeleton alone cannot determine those offsets,
+   accessory clearance, or the physics of soft equipment.
+
+### Coordinate checks
+
+The authored subject faces glTF +Z with +Y up, anatomical left at +X. glTF
+positions are in meters. FBX data is stored in centimeters with Blender +Z
+up and forward −Y. The converter uses the original joint TRS matrices for
+both the component and local axes and applies the change of basis before
+writing bone rolls. No additional leaf joints, animation tracks, or scaling
+on the armature are required.
+
+Technical cross-checks for joint names and rest coordinates
+
+- [UE5 Simple hierarchy](https://github.com/delebash/just-stage/blob/HEAD/docs/plans/2026-10-29-spec-evidence/ue5-mannequin-bones.json)
+- [Component-space joint transforms](https://github.com/j1m5s3/FTO/blob/HEAD/Tools/Blender/data/ue5_mannequin_skeleton.json)
+- [Manny landmark template](https://github.com/lila-3d/Lila/blob/HEAD/extensions/RigTemplates/resources/templates/UE5_Manny.lilarig)
+
+Reference meshes and third-party animation data are not distributed here.
+A Blender round trip checks the exchange files. Actual playback must be
+verified in the target project with the intended animation pack.

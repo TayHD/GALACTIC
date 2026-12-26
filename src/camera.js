@@ -26,6 +26,14 @@ export function preset(id,w,h,spec,drawer,model) {
   const sy=(top+available*.5)/h;
   const sx=drawer?(space+.48*area)/w:tablet?.5:.515;
   const viewport=bottomPanel?available/h:1;
+  if(model?.userData.joints&&id===0) {
+    const left=drawer&&!bottomPanel?space:tablet||mobile?8:w*.287;
+    const right=bottomPanel?8:mobile?54:landscape?65:92;
+    const room=w-left-right;
+    const cx=(left+room*.5)/w;
+    return fitGeometry(model,{a:spec.machine?-.48:-.18,b:.06,x:0,y:.9,z:0,sx:cx,sy},
+      room*.94,available*.95,h,focal);
+  }
   if(spec.machine) {
     const [a,b,x,y,z,width,height,clearance=.09]=chassis[spec.machine].frame(spec,id);
     const wide=width>height*.87;
@@ -248,7 +256,7 @@ export function createCamera(studio,canvas,display,spec) {
       const [,,,,,width,height,clearance=.09]=chassis[spec.machine].frame(spec,view);
       output=Math.max(height,width*h/w)*1.094/focal+clearance;
     }
-    if(spec.machine&&view===0&&!useField(spec)) {
+    if(view===0&&(subject?.userData.joints||spec.machine&&!useField(spec))) {
       const full=fitGeometry(subject,fit,w*.912,h*.91,h,focal);
       current={...current,r:Math.max(.51,current.r*full.r/fit.r),sx:.5,sy:.5,
         x:full.x+current.x-fit.x,y:full.y+current.y-fit.y,z:full.z+current.z-fit.z};

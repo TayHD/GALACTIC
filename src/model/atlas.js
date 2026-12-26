@@ -46,7 +46,7 @@ function projections(mesh,charts) {
 }
 
 function unwrap(g,charts,size,pad) {
-  const {position,normal,stencil,margin}=g.attributes;
+  const {position}=g.attributes;
   const lookup=new Int32Array(position.count), count=charts.reduce((n,c)=>n+c.indices.length,0);
   const vertices=[],uv=[];
   const index=new Uint32Array(count);
@@ -67,14 +67,16 @@ function unwrap(g,charts,size,pad) {
     }
   }
   const geo=new T.BufferGeometry();
-  for(const [name,old] of Object.entries({position,normal,stencil,margin})) {
+  // Skin weights and joint indices must follow every UV seam, including
+  // duplicated vertices. glTF joint accessors must remain unsigned integers.
+  for(const [name,old] of Object.entries(g.attributes)) {
     const k=old.itemSize;
-    const array=new Float32Array(vertices.length*k);
+    const array=new old.array.constructor(vertices.length*k);
     for(let i=0;i<vertices.length;i++) {
       const offset=vertices[i]*k;
       for(let j=0;j<k;j++) array[i*k+j]=old.array[offset+j];
     }
-    geo.setAttribute(name,new T.BufferAttribute(array,k));
+    geo.setAttribute(name,new T.BufferAttribute(array,k,old.normalized));
   }
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   geo.setIndex(new T.BufferAttribute(vertices.length<65535?new Uint16Array(index):index,1));
