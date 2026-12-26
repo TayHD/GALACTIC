@@ -93,8 +93,11 @@ function cheekGun(g,m,s,c) {
   cylinder(cup,m.under,[0,0,7],104,9,'z',103,56);
   ring(cup,m.edge,[0,0,13],98,4.6,'z',64);
   const angles=hmpAngles(c,s);
-  const turn=group(cup,'Azimuth',[0,0,9],[0,angles.cheekYaw,0]);
-  const aim=group(turn,'Gun ball',[0,0,0],[angles.gunPitch,0,0]);
+  // Place yaw at the lower seat of the cup, pitch at the center of
+  // the ball. The vertical axis is unchanged. Coincident pivots make
+  // FBX readers infer a nearly zero length and lose the turret roll.
+  const turn=group(cup,'Azimuth',[0,-94,9],[0,angles.cheekYaw,0]);
+  const aim=group(turn,'Gun ball',[0,94,0],[angles.gunPitch,0,0]);
   axial(aim,m.edge,[[-38,83,83],[-11,94,94],[7,96,96],[32,90,90],[52,80,80],
     [68,67,67],[83,44,44],[90,23,23]],64);
   ring(aim,m.under,[0,0,29],91,1.87,'z',60);

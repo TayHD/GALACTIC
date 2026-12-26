@@ -33,7 +33,12 @@ test('HMP bind offsets survive scaling to metres and each store has its own carr
     }
     assert.equal(rig.bone('wing_gun_l').parent.name,'outrigger_l');
     assert.equal(rig.bone('chin_pitch').parent.name,'chin_yaw');
-    assert.equal(rig.bone('cheek_pitch_r').parent.name,'cheek_yaw_r');
+    for(const side of ['_r','_l']) {
+      const pitch=scaled.bones.find(b=>b.name==='cheek_pitch'+side);
+      assert.equal(pitch.parent.name,'cheek_yaw'+side);
+      assert.ok(Math.hypot(pitch.position.x,pitch.position.z)<1e-6);
+      assert.ok(pitch.position.y>.5&&pitch.position.y<.7);
+    }
   }
 });
 
