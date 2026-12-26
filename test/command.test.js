@@ -6,6 +6,7 @@ import {references} from '../src/armory/sources.js';
 import {createMachine} from '../src/machines/index.js';
 import {compareProportions,extent} from '../src/references/measure.js';
 import {origin} from '../src/rig/skin.js';
+import {canDetach,detachedWeapon} from '../src/rig/index.js';
 
 test('both command chassis keep their pin spacing, link lengths and published heights',()=>{
   for(const id of ['tactical','superTac']) {
@@ -39,4 +40,31 @@ test('both command chassis keep their pin spacing, link lengths and published he
       }
     }
   }
+});
+
+test('command equipment matches the mounted grip and keeps its physical size',()=>{
+  let pistol;
+  for(const [id,weapon] of [['tactical','pistol'],['superTac','pistol'],['superTac','staff']]) {
+    const spec={...configuration(id),weapon};
+    assert.ok(canDetach(spec));
+    const carrier=createMachine(spec),loose=detachedWeapon(spec);
+    const held=extent(carrier.weapon,undefined,carrier.weapon.matrixWorld.clone().invert());
+    const body=extent(loose.weapon,undefined,loose.model.matrixWorld.clone().invert());
+    for(const edge of ['min','max'])assert.ok(held[edge].distanceTo(body[edge])<1e-5);
+    assert.equal(carrier.exportScale,loose.exportScale);
+    assert.ok(!loose.model.getObjectByName('Manipulator'));
+    const size=extent(loose.weapon).getSize(new Vector3()).multiplyScalar(loose.exportScale);
+    if(weapon==='pistol') {
+      if(pistol)assert.ok(pistol.distanceTo(size)<1e-6);
+      pistol=size;
+      assert.ok(size.x>.43&&size.x<.44);
+      assert.equal(references(id,spec).parts[0].keys.length,1);
+    } else {
+      const other=detachedWeapon(configuration('magnaBare'));
+      const length=extent(other.weapon).getSize(new Vector3()).x*other.exportScale;
+      assert.ok(Math.abs(size.x-length)<1e-6);
+    }
+  }
+  assert.ok(!canDetach(configuration('tactical')));
+  assert.ok(!canDetach(configuration('superTac')));
 });

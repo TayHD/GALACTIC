@@ -136,15 +136,17 @@ const command='Command droids';
 for(const model of ['tactical','superTac']) {
   const sup=model==='superTac';
   const posture=sup?[['point','Directing'],['rest','At rest']]:[['rest','At rest'],['point','Directing']];
-  const gear=[['none','Unarmed'],['pistol','Blaster pistol']];
+  const gear=[['none','Unarmed'],['pistol','RG-4D pistol']];
   if(sup)gear.push(['staff','Electrostaff']);
-  define(model,command,sup?'Super tactical':'T-series',sup?['Command','droid']:['Tactical','droid'],['Full body','Head','Torso'],{
+  define(model,command,sup?'Super tactical':'T-series',sup?['Command','droid']:['Tactical','droid'],['Full body','Head','Detail'],{
     posture:option('Stance',...posture),
     weapon:option('Right hand',...gear)
   },(s,i)=>[
     [s.posture==='point'?-.221:-.375,.054,s.posture==='point'?.13:0,.904,.035,s.posture==='point'?1.78:1.25,1.85,.135],
     [-.208,.036,0,sup?1.697:1.721,.03,.525,.447,.057],
-    [-.415,.058,0,1.363,.03,.961,.795,.139]
+    s.weapon==='pistol'?[sup?1.34:1.015,.134,sup?-.418:-.472,sup?1.234:1.305,.617,.618,.44,.083]:
+      s.weapon==='staff'?[-.653,.106,-.412,1.17,.267,.58,.712,.087]:
+      [-.415,.058,0,1.363,.03,.961,.795,.139]
   ][i],{keywords:sup?'Kalani Kraken Aut-O super tactical droid':'TX T series tactical K2-B4'});
 }
 unit('tactical','T-series tactical droid');

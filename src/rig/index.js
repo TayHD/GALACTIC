@@ -7,6 +7,7 @@ import {bxMaterials} from '../machines/bx.js';
 import {buildBlade} from '../machines/bxEquipment.js';
 import {magnaMaterials} from '../machines/magna.js';
 import {buildStaff,spacing} from '../machines/electrostaff.js';
+import {commandWeapon} from '../machines/commandWeapon.js';
 import {tooling} from '../machines/hardware.js';
 import {battleDroidProfile} from './battleDroid.js';
 import {superBattleDroidProfile} from './superBattleDroid.js';
@@ -39,6 +40,8 @@ export function canDetach(config) {
   if(!config.machine)return config.weapon!=='unarmed';
   if(config.machine==='bx'&&config.weapon==='blade')return true;
   if(config.machine==='magna')return ['active','staff'].includes(config.weapon);
+  if(config.machine==='tactical')return config.weapon==='pistol';
+  if(config.machine==='superTac')return ['pistol','staff'].includes(config.weapon);
   return ['b1','bx'].includes(config.machine)&&Object.hasOwn(grips,config.weapon);
 }
 
@@ -49,7 +52,10 @@ export function detachedWeapon(config) {
   const model=group(null,'Handheld equipment');
   const m=makeMaterials(config);
   let weapon;
-  if(config.machine==='magna') {
+  if(config.machine==='tactical'||config.machine==='superTac') {
+    tooling(m);
+    weapon=commandWeapon(model,m,config);
+  } else if(config.machine==='magna') {
     magnaMaterials(m);
     weapon=buildStaff(model,m,config.weapon==='active');
     weapon.rotation.z=-Math.PI/2;

@@ -9,7 +9,7 @@ export const machines={
     "Valim sets the shoulder and chest widths. Hasanovic shows longer spars. Use the less foreshortened front view for the lower legs. Roach sets the sensor recesses. The directing gesture is a pose check."],
   superTacArmed:["stPose stFront stHood",
     "The right shoulder turns forward and the elbow folds under the wrist. A separate grip carries the blaster clear of the thigh. The left thumb curls inward beside the thigh plate.",
-    "The standing studies show free hands. The sidearm hold and optional staff mount need their own comparison. Do not treat the shoulder measurements as evidence for either weapon."],
+    "The standing studies show free hands. The provisional RG-4D uses one officer-pistol study. The alternate staff uses the IG-100 shaft with a higher grip. Neither one-handed hold has a matched pose study."],
   magna:["magnaPlate magnaGame magnaDrape magnaJoint magnaMask",
     "The heel axle sits high over a long wedge foot. The knees flare outside the hip drums. A narrow neck separates the mask from the collar axle. The mantle crosses the right arm and falls behind the chassis.",
     "Shulman sets the chassis proportions. The drape follows Ramakers. The isolated head wrap reuses the hood from that outfit. The angle of the staff varies across the views, so compare each emitter in the staff’s own frame."],

@@ -23,10 +23,10 @@ function fastener(g,m,x,y,z) {
 // One continuous outline per hole. Trace the outer cell, roll around
 // its lip, then return along the inside wall. No dark decals on a solid
 // tube. The cut margin follows the slot, never the cell boundary.
-export function jacket(g,m,start,end,r,columns,rows) {
+export function jacket(g,m,start,end,r,columns,rows,round=false) {
   const shell=group(g,'Slotted jacket');
   const step=(end-start)/columns,angle=tau/rows;
-  const w=step*.373,h=angle*.25;
+  const w=step*.373,h=round?w/r:angle*.25;
   for(let col=0;col<columns;col++)for(let row=0;row<rows;row++) {
     const center=start+step*(col+.5);
     const offsets=[];
@@ -35,8 +35,8 @@ export function jacket(g,m,start,end,r,columns,rows) {
       const norm=Math.max(Math.abs(c),Math.abs(s));
       const edge=j===0||j===4;
       const bevel=j===1;
-      const dx=edge?step*.5*c/norm:(w+(bevel?.64:0))*signedPow(c,.36);
-      const da=edge?angle*.5*s/norm:(h+(bevel?.64/r:0))*signedPow(s,.42);
+      const dx=edge?step*.5*c/norm:(w+(bevel?.64:0))*signedPow(c,round?1:.36);
+      const da=edge?angle*.5*s/norm:(h+(bevel?.64/r:0))*signedPow(s,round?1:.42);
       const radius=[r,r,r-.74,r-2.5,r-2.5][j];
       const t=row*angle+da;
       offsets.push(edge?Math.max(Math.abs(dx)-w,(Math.abs(da)-h)*r):j===3?1.76:0);

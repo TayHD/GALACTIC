@@ -51,5 +51,19 @@ export function commandChecks({model,config,find,pos,extent,add,rows}) {
     compare('Ankle height',pin('Pedal'),11.1,1.6,'stFront');
     compare('Ankle spacing',width('Pedal'),19.2,1.7,'stFront');
   }
+  if(config.weapon==='pistol') {
+    // ForkyForklift at 1000 px. End centers x=88 and 851. Scope x=405
+    // to 674, perforated section x=96–255, grip center near 644.
+    // Allow for the strong perspective taper toward the muzzle.
+    const weapon=find('Command weapon'),basis=weapon.matrixWorld.clone().invert();
+    const box=extent(weapon,undefined,basis);
+    const length=box.max.x-box.min.x;
+    const width=name=>extent(find(name),undefined,basis).getSize(new Vector3()).x;
+    const ratio=(label,span,target,spread)=>rows.push({label,value:100*span/length,
+      target,spread,unit:'% of weapon length',study:'rgOfficer'});
+    ratio('Grip from rear',-box.min.x,27.1,5);
+    ratio('Sight tube',width('Sight tube'),35.3,4.3);
+    ratio('Vented sleeve',width('Slotted jacket'),20.8,6);
+  }
   return {unit:'% of sole-to-crown height',rows};
 }

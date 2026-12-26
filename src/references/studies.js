@@ -7,6 +7,7 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 export const studies={
 
   // Separatist command droids
+  rgOfficer: model("f464547f6139434e97987616e617ad1d","ForkyForklift","RG4D Blaster Pistol","The oblique profile shows the raised sight tube, ridged rear plug, side cell, perforated sleeve, forward prongs and raked grip. Use the center of the barrel ends for length. The muzzle is farther from the camera."),
   tFront: art("q9DaRN","Andrew Clarke","Separatist Crisis · T-series Tactical Droid","Use the front and side views on plate 3 for the head, shoulder axle, fin plate, knees and foot length. Plate 4 shows the rear hatch, hip covers and projecting vent fins. The caption overlaps the ankles."),
   tEyes: art("YGozod","Ignacio Suarez Mayorga","Tactical Droid · sensor and foot studies","The low view in 2 separates the visor from the two illuminated arrays. Compare the rear hood in 4, the knee fork and open heel in 5, then the full standing version in 6."),
   tBack: art("wOJn1V","Caden Kennedy","Tactical droid · 3D model","Standing views 2 and 4 show the tapered casing and clasped manipulators. The rear in 5 shows the plate above the hip assembly. The Corroded Films upload of this model counts as the same study."),
