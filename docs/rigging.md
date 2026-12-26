@@ -129,3 +129,38 @@ anchors and are outside this profile.
 
 The meter-scale bind and weight checks in Blender do not validate Unreal
 playback, collision throughout a transition or animation retargeting.
+
+## B2 super battle droids
+
+The shoulders, ventral bellows, forearm roll axes and finger links have a
+dedicated mechanical skeleton. The sensor hood, shoulder shields and
+flight pack stay on the chest. The ribbed waist blends between the chest
+and hip axle. Each leg has a hip, knee and ankle bearing.
+
+| Installed manipulators | Profile | Joints |
+| --- | --- | ---: |
+| Both | B2 · both hands | 33 |
+| Left only | B2 · left hand | 24 |
+| Right only | B2 · right hand | 24 |
+| Neither | B2 · gun arms | 15 |
+
+The two 24-joint profiles have different hierarchies. Choose the correct
+side when importing. The heavy cannon and launcher replace a whole hand.
+Each wrist blaster stays on the rolling forearm while its palm and digits
+can move below the bore. The equipment selectors are independent. Older
+saved builds recover the inferred left module from their original stance,
+right module and pack. Changing the stance now preserves both selections.
+
+- **Knee lift** flexes the left leg with the right sole planted. The test
+  checks clearance between the struts and housings on either side of the
+  raised knee pin.
+- **Track target** turns the chest, elevates the gun arms and rolls a
+  lowered forearm around its local Y axis. The firing axis follows +Y.
+- **Flex hands** operates the wrists and all eight links per installed
+  hand. A pair of gun arms omits this check.
+
+The landmark measurements exclude flight packs from reference
+height. The compact B2-RP pack follows a provisional ImageGen sheet. The
+large pack has separate studies. The three-port wrist module remains an
+interpretation. Plate 28 of the Battlefront II study supports the separate
+four-port version.

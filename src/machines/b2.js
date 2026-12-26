@@ -1,4 +1,5 @@
-import {b2Arm,b2Jets} from './b2Arms.js';
+import {b2Arm} from './b2Arms.js';
+import {b2Jets} from './b2Flight.js';
 import {b2Body,hipCenter} from './b2Body.js';
 import {tooling,bar,strut,axial,pivot,linkage} from './hardware.js';
 import {box,sides,cylinder,tube,loft,group,panel,clamp,signedPow} from '../model/geometry.js';
@@ -13,8 +14,8 @@ function leg(g,m,s) {
   cylinder(bearing,m.bearing,[s*27,0,0],36,8,'x');
   pivot(bearing,m,[s*32,0,0],32,6,m.under,1);
   const [upper,l]=linkage(h,'Thigh housing',knee,hip);
-  loft(upper,m.bearing,[[7,25,24],[49,27,30],[l-87,36,33],[l-38,34,36],[l,28,28]],null,28);
-  strut(upper,m,[-s*18,23,-16],[-s*31,l-35,-11],14.3,.48,m.under);
+  loft(upper,m.bearing,[[14,23,17,0,4],[49,27,27,0,3],[l-87,36,33],[l-38,34,36],[l,28,28]],null,28);
+  strut(upper,m,[-s*16,33,-9],[-s*31,l-35,-11],12.5,.48,m.under);
   strut(upper,m,[0,46,-23],[0,l-29,-38],14.1,.38,m.edge);
   strut(upper,m,[0,l-8,27],[0,57,12],13.6,.38,m.under);
   loft(upper,m.skin,[[31,21,23,s*6,4],[47,24,27,s*6,2],[99,27,34,s*7,1],[l-94,29,43,s*8,0],[l-52,32,51,s*6,0],[l-23,31,54,s*5,0],[l-7,29,49,s*4,0],[l+26,24,41,s*5,0],[l+43,16,28,s*5,0],[l+47,10,13,s*4,0]],
@@ -26,12 +27,12 @@ function leg(g,m,s) {
   box(upper,m.edge,[-s*27,l-96,5],[17,63,24],2.4);
   pivot(h,m,knee,35,54,m.skin,0).name='Knee bearing';
   const [shin,d]=linkage(h,'Lower leg',heel,knee);
-  strut(shin,m,[0,d-12,-15],[0,12,-8],21.2,.57,m.under);
+  strut(shin,m,[0,d-25,-5],[0,12,-8],17.5,.57,m.under);
   strut(shin,m,[0,d-41,12],[0,1,9],16.25,.55,m.edge);
   loft(shin,m.skin,[[7,24,23],[25,22,21],[86,16,18],[124,19,23],[163,26,33],[d-55,30,42],[d-16,24,30]],
     ([x,y,z],{c,j})=>[x,y-(j>4?1:0)*Math.max(0,-c)*26,z],38);
   for(const a of sides) {
-    panel(shin,m.edge,[[45,d-40],[41,d-86],[28,137],[8,91],[-6,134],[-13,d-58],[8,d-17]],4,1.91,[a*20,0,-8],[0,Math.PI/2,0]);
+    panel(shin,m.edge,[[34,d-64],[38,d-86],[28,137],[8,91],[-6,134],[-13,d-58],[3,d-25],[16,d-34]],4,1.91,[a*20,0,-8],[0,Math.PI/2,0]);
     bar(shin,m.skin,[a*9,10,16],[a*9,137,17],10,11,1.77);
   }
   tube(shin,m.edge,[[0,100,21],[0,163,32],[0,d-55,43],[0,d-24,34]],3.52);

@@ -1,4 +1,4 @@
-import {bar,port,strut,barrel,axial,vent,pivot,linkage} from './hardware.js';
+import {bar,port,strut,barrel,axial,pivot,linkage} from './hardware.js';
 import {jacket} from './blasters.js';
 import {shoulderCenter} from './b2Body.js';
 import {box,sides,cylinder,ring,tube,loft,group,ellipsoid,panel,through,surface,clamp,tau,signedPow} from '../model/geometry.js';
@@ -182,60 +182,4 @@ export function b2Arm(g,m,s,config) {
   if(module==='acm'||module==='ha')heavyCannon(fore,m,module==='ha');
   else gauntlet(fore,m,module,raised,s);
   return fore;
-}
-
-export function b2Jets(g,m,large) {
-  if(large)return twinBoosters(g,m);
-  const jets=group(g,'Repulsor unit',[0,900,-118]);
-  box(jets,m.under,[0,-6,-26],[159,155,61],5);
-  box(jets,m.edge,[0,-2,-54],[122,138,33],4);
-  vent(jets,m,[0,0,-72],74,91,11,[0,Math.PI,0]);
-  for(const s of sides) {
-    const pod=group(jets,'Boost pod',[s*103,5,-43],[-.21,0,-s*.075]);
-    pod.scale.set(.82,.72,.87);
-    loft(pod,m.edge,[[-117,43],[-83,32],[-35,41],[84,45],[111,35],[129,13]],null,36);
-    loft(pod,m.skin,[[-51,44],[-30,50],[50,51],[92,45],[122,28],[135,8]],null,32);
-    for(const y of [-67,-55,-41]) ring(pod,m.bearing,[0,y,0],43,3.18);
-    cylinder(pod,m.under,[0,-121,0],44,12);
-    port(pod,m,[0,-124,0],38,m.black,'-y',m.bearing);
-    box(pod,m.under,[0,0,-50],[21,96,9],1.8);
-    bar(pod,m.edge,[-s*31,-50,22],[-s*82,-48,50],23,27,1.96);
-  }
-}
-
-// Twin housings from the orthographic rear equipment view in "The Unknown".
-// The common bridge and exhaust rings are visible from below.
-function twinBoosters(g,m) {
-  const booster=group(g,'Twin dorsal boosters',[0,1010,-174]);
-  box(booster,m.under,[0,-61,12],[152,192,126],12.2,[-.13,0,0]);
-  box(booster,m.edge,[0,24,-53],[286,97,124],10);
-  box(booster,m.skin,[0,38,-66],[352,65,151],7);
-  box(booster,m.under,[0,0,-119],[273,17,48],2.37);
-  for(let i=-2;i<=2;i++)box(booster,m.under,[i*24,40,-142],[13,46,4],1.2);
-  for(const s of sides) {
-    const rocket=group(booster,'Rocket nacelle',[s*142,0,-4],[-.044,0,s*.025]);
-    rocket.scale.x=.94;
-    loft(rocket,m.edge,[[16,85,103,0,3,.55],[36,93,113,0,0,.52],[78,96,112,0,4,.63],
-      [124,88,106,-5*s,6,.71],[175,69,83,-17*s,7,.75],[202,42,47,-35*s,2,.83],[211,19,29,-52*s,-2,.9]],null,52);
-    loft(rocket,m.skin,[[52,96,120,0,0,.57],[61,100,124,0,0,.57],[93,97,119,0,0,.62],
-      [132,87,110,-9*s,1,.67],[158,79,101,-19*s,0,.7],[186,67,86,-32*s,-1,.75],
-      [210,43,55,-49*s,-1,.84],[218,21,26,-64*s,-1,.9]],null,52);
-    const cowling=group(rocket,'Outer cowl',[s*89,65,4],[0,s*Math.PI/2,.025]);
-    panel(cowling,m.under,[[-96,-4],[-82,34],[-59,76],[-26,91],[9,93],[54,75],[81,48],[96,-5]],17,2.02,[0,0,-6],null,(x,y,z)=>[x,y,z-.00204*x*x-.0067*y*y]);
-    ellipsoid(cowling,m.edge,[0,26,-12],[84,60,19],[-.1,-.02,0]);
-    for(const d of sides) {
-      box(rocket,m.under,[s*6,84,d*120],[61,7,6],1.2);
-      box(rocket,m.edge,[-s*36,92,d*110],[9,61,10],1.22);
-    }
-    const nozzle=group(rocket,'Exhaust throat',[0,28,0]);
-    for(const [y,r,l,f] of [[-3,87,19,m.under],[-14,81,9,m.bearing],[-21,74,7,m.black]])cylinder(nozzle,f,[0,y,0],r,l);
-    port(nozzle,m,[0,-20,0],58,m.under,'-y',m.bearing);
-    ring(nozzle,m.metal,[0,-37,0],39,4);
-    for(let j=0;j<16;j++) {
-      const vane=group(nozzle,'Turbine',[0,-40,0],[0,j*Math.PI/8,0]);
-      box(vane,m.black,[0,0,24],[5,3,23],.4,[0,.53,0]);
-    }
-    bar(booster,m.edge,[s*131,-12,-47],[s*77,-178,63],31,32,2.18);
-    strut(booster,m,[s*141,36,-37],[s*110,-163,79],17,.33,m.under);
-  }
 }
