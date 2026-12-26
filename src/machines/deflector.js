@@ -2,7 +2,9 @@ import * as T from 'three';
 
 const radius=1.324;
 const height=.825;
-const offset=.029;
+// A forward bias keeps both raised muzzles inside the bubble while
+// retaining clearance at the rear talon.
+const offset=.17;
 export function useField(config) {
   return config.machine==='droideka' && config.posture!=='roll' && config.deflector==='on';
 }
@@ -42,10 +44,24 @@ export const shieldShader=`
     return color+(1.-color*.63)*mask*(light+vec3(.035,.083,.119)*grazing);
   }`;
 
+// The analytic shield is absent from the draw list. Project the same
+// clipped surface as the GLB for both the inspector and PNG framing.
+function fieldGeometry() {
+  return new T.SphereGeometry(radius,112,72,0,2*Math.PI,0,Math.acos(-height/radius));
+}
+let envelope;
+export function fieldEnvelope() {
+  if(!envelope) {
+    const geometry=fieldGeometry().translate(0,height,offset);
+    envelope={children:[{geometry}]};
+  }
+  return envelope;
+}
+
 // Portable GLB fallback. A translucent clipped sphere keeps this useful
 // in ordinary PBR viewers that do not run the studio's GLSL shaders.
 export function fieldMesh() {
-  const geo=new T.SphereGeometry(radius,112,72,0,2*Math.PI,0,Math.acos(-height/radius));
+  const geo=fieldGeometry();
   const mat=new T.MeshStandardMaterial({name:'Deflector',color:0x519dff,
     transparent:true,opacity:.095,emissive:0x244677,metalness:.19,roughness:.31,depthWrite:false,side:T.DoubleSide});
   const mesh=new T.Mesh(geo,mat);

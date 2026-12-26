@@ -4,7 +4,7 @@ import {PerspectiveCamera} from 'three';
 import {machines,chassis} from '../src/armory/machines.js';
 import {batchModel} from '../src/model/batch.js';
 import {createMachine} from '../src/machines/index.js';
-import {useField} from '../src/machines/deflector.js';
+import {useField,fieldEnvelope} from '../src/machines/deflector.js';
 import {fitGeometry} from '../src/framing.js';
 import {preset} from '../src/camera.js';
 
@@ -41,10 +41,9 @@ test('full presets, builder mode and export fit the viewport',t=>{
       for(const panel of [null,drawer,'export']) {
         let pose=preset(0,w,h,spec,panel==='export'?null:panel,model);
         if(panel==='export') {
-          if(useField(spec))continue;
-          pose=fitGeometry(model,{...pose,sx:.5,sy:.5},w*.912,h*.91,h,focal);
+          pose=fitGeometry(useField(spec)?fieldEnvelope():model,{...pose,sx:.5,sy:.5},w*.912,h*.91,h,focal);
         }
-        const [l,top,rgt,b]=bounds(model,pose,w,h);
+        const [l,top,rgt,b]=bounds(useField(spec)?fieldEnvelope():model,pose,w,h);
         const left=!isBottom&&panel===drawer?drawer.right/w:0;
         const bottom=isBottom&&panel===drawer?drawer.top/h:1;
         const why=id+' '+w+'x'+h+' '+(panel===drawer?'drawer':panel||'regular')+' '+[l,top,rgt,b].map(x=>x.toFixed(3)).join(' ');

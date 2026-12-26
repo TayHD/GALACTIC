@@ -1,5 +1,5 @@
 import {fitGeometry} from './framing.js';
-import {useField} from './machines/deflector.js';
+import {useField,fieldEnvelope} from './machines/deflector.js';
 import {chassis} from './armory/machines.js';
 import {Vector3} from 'three';
 import {clamp,mix} from './model/geometry.js';
@@ -26,7 +26,7 @@ export function preset(id,w,h,spec,drawer,model) {
   const sy=(top+available*.5)/h;
   const sx=drawer?(space+.48*area)/w:tablet?.5:.515;
   const viewport=bottomPanel?available/h:1;
-  if(model?.userData.joints&&id===0) {
+  if(model?.userData.joints&&id===0&&!useField(spec)) {
     const left=drawer&&!bottomPanel?space:tablet||mobile?8:w*.287;
     const right=bottomPanel?8:mobile?54:landscape?65:92;
     const room=w-left-right;
@@ -47,7 +47,7 @@ export function preset(id,w,h,spec,drawer,model) {
     const zoom=id>0;
     const fh=zoom&&!bottomPanel&&!mobile?h*.89:available;
     const fw=zoom&&!bottomPanel&&!mobile?Math.max(bound,area*.64):bound;
-    if(!zoom&&model&&!useField(spec)) {
+    if(!zoom&&model) {
       // Reserve the caption and side controls. A phone's caption sits
       // above a wide machine, freeing up the full width of the canvas.
       const phone=mobile&&!bottomPanel;
@@ -55,7 +55,7 @@ export function preset(id,w,h,spec,drawer,model) {
       const centerY=phone?Math.max(.499,sy):sy;
       const allowedWidth=phone&&wide?w*.866:fw*.948;
       const allowedHeight=phone?Math.min(fh*.906,Math.max(h*.37,2*(h*(1-centerY)-191))):fh*.949;
-      return fitGeometry(model,{a,b,x,y,z,sx:centerX,sy:centerY},allowedWidth,allowedHeight,h,focal);
+      return fitGeometry(useField(spec)?fieldEnvelope():model,{a,b,x,y,z,sx:centerX,sy:centerY},allowedWidth,allowedHeight,h,focal);
     }
     return {a,b,x,y,z,sx:center,sy:zoom&&!bottomPanel&&!mobile?.471:sy,
       r:Math.max(height*h/fh,width*h/fw)/focal+clearance};
@@ -256,8 +256,8 @@ export function createCamera(studio,canvas,display,spec) {
       const [,,,,,width,height,clearance=.09]=chassis[spec.machine].frame(spec,view);
       output=Math.max(height,width*h/w)*1.094/focal+clearance;
     }
-    if(view===0&&(subject?.userData.joints||spec.machine&&!useField(spec))) {
-      const full=fitGeometry(subject,fit,w*.912,h*.91,h,focal);
+    if(view===0&&(subject?.userData.joints||spec.machine)) {
+      const full=fitGeometry(useField(spec)?fieldEnvelope():subject,fit,w*.912,h*.91,h,focal);
       current={...current,r:Math.max(.51,current.r*full.r/fit.r),sx:.5,sy:.5,
         x:full.x+current.x-fit.x,y:full.y+current.y-fit.y,z:full.z+current.z-fit.z};
     } else current={...current,r:Math.max(.51,current.r*output/fit.r),sx:.5,sy:.5};
