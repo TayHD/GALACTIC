@@ -12,10 +12,10 @@ function kama(g,m,{waist:style,shoulder,helmet,body}) {
   const field=style==='canvas', insulated=style==='snow', marine=style==='marine';
   const long=style==='long', guard=style==='patrol', support=style==='support';
   const arc=body==='arc'&&style==='split';
-  const tight=shoulder==='null'||helmet==='arcGunner';
+  const assault=style==='assault',tight=shoulder==='null'||helmet==='arcGunner';
   const para=field&&helmet==='air';
-  const mat=para?m.duck:field?m.canvas:insulated||guard||arc?m.insulated:marine||tight?m.lining:m.duck;
-  const trim=field||long||arc||support?m.lining:insulated||guard?m.edging:marine?m.graphite:m.stripe;
+  const mat=assault?m.lining:para?m.duck:field?m.canvas:insulated||guard||arc?m.insulated:marine||tight?m.lining:m.duck;
+  const trim=assault?m.graphite:field||long||arc||support?m.lining:insulated||guard?m.edging:marine?m.graphite:m.stripe;
   const split=['split','patrol','long','marine','canvas','support'].includes(style);
   const cloth=group(g,'Kama');
   function point(a,t,lift=0) {
@@ -27,12 +27,17 @@ function kama(g,m,{waist:style,shoulder,helmet,body}) {
       long?111+44*(1-Math.exp(-24*t))+12*t+pleats+lift:106+54*flare+pleats+lift;
     const rz=89+(arc?26:20)*flare+pleats+lift+6*ease;
     const hem=split?clamp(1-x*6)*(tight?55:32)*clamp(-c):0;
-    const cut=long?284:support?126:para?144:field?48:insulated?-15:tight?41:arc?42:15;
+    const cut=long?284:support?126:assault?113:para?144:field?48:insulated?-15:tight?41:arc?42:15;
     return [rx*signedPow(s,.8),634-t*(265+cut-hem+7*Math.sin(a*2)-13*c),rz*signedPow(c,.66)+10*flare];
   }
   for(const s of sides) {
     const half=group(cloth,'Side panel'); half.scale.x=s;
     const coord=(u,t,offset=0)=>{
+      if(assault) {
+        const angle=mix(.88+.26*t,Math.PI,u);
+        const [x,y,z]=point(angle,t,offset);
+        return [x*(1-.13*t),y+13*t*u,z+7*t*(1-u)];
+      }
       if(support) {
         const notch=.122*clamp((t-.571)/.429);
         return point(mix(1.058+.336*t,Math.PI-notch,u),t,offset);
@@ -47,7 +52,17 @@ function kama(g,m,{waist:style,shoulder,helmet,body}) {
       surface(half,trim,2,18,(i,v)=>coord(Math.abs(u-i*(tight||arc?.033:.018)),1-v,1.5));
     }
     surface(half,trim,42,2,(u,v)=>coord(u,1-v*.026,1.55));
-    if(arc) {
+    if(assault) {
+      const strap=group(half,'Hip webbing');
+      const end=coord(0,.22,3);
+      const run=[[0,581,102],[16,578,106],[39,564,105],[72,548,109],end];
+      patch(strap,m.lining,run.map(([x,y,z])=>[[x,y-6,z],[x,y+6,z]]),.43,6);
+      const holder=group(half,'Assault clasp',[12,580,104],[0,.15,-.29]);
+      box(holder,m.stock,[0,0,0],[21,18,6],1.63);
+      box(holder,m.edging,[0,0,3],[16,13,3],1.22);
+      box(holder,m.gun,[0,0,4.51],[13,8,1.2],.98);
+      if(s===1)box(strap,m.lining,[0,599,92],[29,43,7],1.5,[-.35,0,0]);
+    } else if(arc) {
       // Webbing ties the front panels to the belt and crosses behind.
       const strap=(u,v,d)=>{
         const a=u*3.87-.06;

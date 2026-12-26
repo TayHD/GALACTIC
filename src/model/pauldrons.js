@@ -235,9 +235,70 @@ function guard(g,m) {
   tube(t,m.graphite,Array.from({length:20},(_,i)=>edge(i/19,1,1)),1.85);
 }
 
+// The right shoulder is a continuous curved pad with a shallow scallop
+// across the chest. The smaller left hardware sits on a separate sling.
+function assaultGuard(root,m) {
+  const panel=group(root,'Assault shoulder guard');
+  const skin=[
+    [[-179,909,57],[-145,924,57],[-103,930,59],[-39,922,65],[26,923,61],[61,919,57]],
+    [[-193,892,73],[-157,911,81],[-110,921,94],[-37,907,96],[30,905,88],[68,904,77]],
+    [[-188,846,82],[-163,842,101],[-96,871,117],[-34,883,118],[39,875,112],[71,869,99]],
+    [[-170,832,82],[-144,832,102],[-87,860,119],[-35,873,125],[42,861,118],[68,867,110]]
+  ];
+  function face(u,v,d) {
+    const [x,y,z]=through(skin.map(line=>through(line,u,.89)),v,.8);
+    return [x,y+d*(1-v),z+d*(.37+.63*v)];
+  }
+  pad(panel,m,face,m.graphite,.024,2.47);
+  tube(panel,m.lining,Array.from({length:25},(_,i)=>face(i/24,1,0)),2.1);
+  for(const u of [.294,.615])tube(panel,m.lining,Array.from({length:11},(_,i)=>face(u,i/10,2.9)),.68);
+  const shoulder=group(panel,'Shoulder roll');
+  shoulder.scale.x=-1;
+  const cap=[
+    [[57,933,41],[106,945,41],[165,938,39],[184,922,38]],
+    [[54,939,-5],[112,947,-8],[165,939,-9],[188,925,-9]],
+    [[60,929,-51],[107,938,-45],[145,923,-45],[175,905,-45]],
+    [[63,906,-89],[97,890,-89],[141,862,-86],[156,847,-81]]
+  ];
+  function roll(u,v,d) {
+    const [a,b,c]=face((1-u)*.563,0,0);
+    const [x,y,z]=through([[-a,b,c],...cap.map(line=>through(line,u,.78))],v,.78);
+    return [x+d*u*.44,y+d,z+(1-v*2)*d];
+  }
+  pad(shoulder,m,roll,m.graphite,.022,2.94);
+  // The binding seals both thicknesses at the fold. Keep the fold
+  // and the front pad on one carrier when the shoulder rises.
+  tube(shoulder,m.lining,Array.from({length:24},(_,i)=>roll(i/23,0,0)),2.54);
+  const side=(u,v,d)=>{
+    const [x,y,z]=roll(1,u,0),[fx,fy,fz]=face(0,v,0);
+    const [ex,ey,ez]=roll(1,0,0);
+    return [x+(1-u)*(-fx-ex)+6*v*Math.sin(Math.PI*u)-u*v*19+d,
+      y+(1-u)*(fy-ey)-u*v*4,z+(1-u)*(fz-ez)];
+  };
+  pad(shoulder,m,side,m.graphite,.031,2.49);
+  const sling=group(root,'Shoulder sling');
+  const path=[[73,853,-112],[61,908,-86],[59,938,-29],[58,937,29],[61,917,77],
+    [73,889,105],[86,843,98],[102,797,75],[103,765,28],[101,758,-45],[81,802,-87],[73,853,-112]];
+  for(const d of [0,-5])patch(sling,m.lining,path.map(([x,y,z])=>[
+    [x-12,y+d,z+6],[x+12,y+d,z-6]]),.81,6);
+  for(const [x,y,z,a] of [[70,889,103,-.31],[83,853,97,.13],[96,817,93,.25]]) {
+    const unit=group(sling,'Strap retainer',[x,y,z],[a,.43,.31]);
+    box(unit,m.metal,[0,0,0],[30,25,8],1.84);
+    box(unit,m.stock,[0,-4,5],[22,7,3],.87);
+    box(unit,m.edging,[0,6,4],[27,5,3],.67);
+  }
+}
+
 export function pauldron(root,m,style,body,bag=false) {
   const g=group(root,'Shoulder mantle');
   if(body==='katarn')g.scale.x=1.154;
+  if(style==='assault')return assaultGuard(g,m);
+  if(style==='sonic') {
+    const yoke=group(g,'Command neck seal');
+    collar(yoke,m,{radius:116,depth:122,fall:51,n:4});
+    wing(g,m,1,'double');
+    return;
+  }
   if(style==='specialist') {
     const yoke=group(g,'Specialist yoke');
     collar(yoke,m,{radius:108,depth:127,fall:57,n:4,yoke:true});

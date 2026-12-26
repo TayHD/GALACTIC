@@ -32,6 +32,8 @@ export const equipment = {
   shoulder:[
     ['none','None','p1'],['arc','ARC pauldron','arc1'],['double','Split pauldron','arcPhase'],
     ['specialist','Specialist collar','special'],
+    ['sonic','Single command guard','jetCmdr'],
+    ['assault','Curved assault guard','purge'],
     ['officer','Officer pauldron','visor'],['single','Single shoulder','airborne'],['marine','Marine mantle','marine'],
     ['alpha','Extended collar','arcAlpha'],['null','Segmented plates','arcNull'],
     ['captain','Short collar','arcCaptain'],['recon','Recon harness','barc'],['airborne','Airborne harness','airborne'],['poncho','Rain poncho','hawk'],['mud','Short rain cloak','mud']
@@ -39,6 +41,7 @@ export const equipment = {
   waist:[
     ['none','Standard belt','p1'],['kama','Trimmed kama','arc1'],['split','Split kama','arcPhase'],['long','Long kama','arcAlpha'],
     ['patrol','Patrol panels','arfPatrol'],['support','Infantry kama','heavy'],
+    ['assault','Open-front assault panels','purge'],
     ['canvas','Field kama','airborne'],['snow','Thermal kama','snow'],['marine','Marine kama','marine']
   ],
   pack:[
@@ -119,10 +122,10 @@ add('rps','Rocket trooper','Infantry',{weapon:'rps6',backplate:'disc'});
 add('eod','Bomb disposal','Specialists',{color:orange,pack:'bomb',weapon:'carbine'});
 add('medic','Combat medic','Specialists',{...p2,backplate:'slots',color:'#b84d40',extras:'insignia',pack:'medic',weapon:'carbine'});
 add('specops','Special operations','Specialists',{helmet:'spec',backplate:'disc',weapon:'carbine'});
-add('jetCmdr','Special ops · command gear','Command',{helmet:'spec',backplate:'disc',color:slate,shoulder:'double',
-  waist:'kama',extras:'holsters',optic:'aerial',weapon:'pistols'});
+add('jetCmdr','Special ops · command gear','Command',{helmet:'spec',backplate:'disc',color:slate,shoulder:'sonic',
+  waist:'kama',extras:'holsters',optic:'finder',weapon:'pistols'});
 add('purge','Assault trooper · slit visor','Specialists',{...p2,helmet:'purge',color:graphite,
-  waist:'split',shoulder:'single',weapon:'carbine'});
+  waist:'assault',shoulder:'assault',weapon:'carbine'});
 
 const pilot=add('pilot1','Clone pilot · Phase I','Flight',{helmet:'pilot',color:'#e4ae47',weapon:'unarmed',extras:'hoses'});
 add('pilot2','ARC-170 pilot','Flight',{...pilot,helmet:'flight',body:'flight',extras:'hoses strap'});

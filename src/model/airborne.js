@@ -1,17 +1,17 @@
 // Airborne pressure helmet. Cross sections span the deep center slot,
 // two steps on the cheeks, the ear pods and the rear pressure seal.
-import {group,box,surface,loft,cylinder,ring,tube,through,patch,panel,sides,tau,mix,clamp,ellipsoid} from './geometry.js';
+import {group,box,surface,loft,cylinder,ring,tube,through,patch,panel,sides,tau,mix,clamp,insetScrew} from './geometry.js';
 
-function crown(g,m) {
+function crown(g,m,purge) {
   const meridian=[[118,60.6,72.3],[121,61.1,72.8],[127,61,72.6],[136,60.4,71.5],
     [145,58.7,69.5],[156,54,64.2],[166.5,47,56.9],[176,37.6,45.5],
     [183,26.5,32.3],[188,15,18.5],[190,4,5.2],[190.15,.51,.65]];
   surface(g,m.armor,112,41,(u,v)=>{
     const a=u*tau;
-    const d=clamp((Math.min(a,tau-a)-1.09)/.41);
+    const d=purge?0:clamp((Math.min(a,tau-a)-1.09)/.41);
     const lift=3.27*Math.sqrt(Math.max(0,1-(1-d)**2));
     const [y,w,z]=through(meridian,mix(lift/11,1,v),.94);
-    return [w*Math.sin(a),y,z*Math.cos(a)-1];
+    return [w*Math.sin(a),purge?y+7.5*(190-y)/72:y,z*Math.cos(a)-1];
   },{wrap:true,caps:[false,true]});
   loft(g,m.gasket,[[109,63,73],[113,63.4,73.4],[116,61.6,71.8],[134,60,70.2],[140,58,69]],null,84);
   loft(g,m.graphite,[[110,64.5,76,0,-1,.93],[111,65.4,76,0,-1,.94],[114,64.8,75,0,-1,.94],[115,63.4,74,0,-1,.93]],null,96);
@@ -22,11 +22,25 @@ const trimCurve=[[0,119,78.7],[10,119.2,78.2],[21,120,76.2],[32,121.3,72],[43,12
 const windowEdge=[[0,108,84.5],[10,106,83.6],[21,106.8,81.5],[32,108.6,77],[43,110.9,69.9],
   [51,114.1,60.3],[56,116.8,49.4],[58.8,118.5,38.6],[60.4,119.7,29.2]];
 function lens(h,m,purge) {
-  const top=trimCurve.map(([x,y,z],i)=>[x,y-(purge?Math.max(0,4-i*.8):0),z]);
-  const lower=windowEdge.map(([x,y,z],i)=>[x,y-(purge?Math.min(5,i*.94):0),z]);
+  // The shallow red lens is pinched at the temples and dips twice
+  // either side of the central ridge. Keep the airborne mask independent.
+  const top=purge?trimCurve.map(([x,,z],i)=>[x,[119,119.6,120.8,122,123.5,125.3,126,126.3,126.5][i],z]):trimCurve;
+  const lower=purge?windowEdge.map(([x,,z],i)=>[x,[109,106.7,108.8,112.1,116.5,120.2,122.5,124.1,125][i],z]):windowEdge;
   const rim=top.map(([x,y,z],i)=>[x+i*.22,y,z+2.43]);
   const inner=lower.map(([x,y,z],i)=>[x+i*.135,y-.35,z+2.86]);
-  patch(h,m.tinted,[lower,top],.94,8);
+  const glass=patch(h,purge?m.lens:m.tinted,[lower,top],purge?.44:.94,8);
+  if(purge) {
+    glass.name='Slit lens';
+    // The illuminated portion tapers to a point beneath the overhang.
+    // The underlying lens stays dark around the corners.
+    surface(h,m.tinted,42,4,(u,v)=>{
+      const t=u*.706;
+      const a=through(lower,t,.44),b=through(top,t,.44);
+      const f=.45+(v-.5)*(.81-.69*u**2);
+      const [x,y,z]=a.map((p,k)=>mix(p,b[k],f));
+      return [x+.41*u,y,z+.58];
+    });
+  }
   patch(h,m.gasket,[inner,lower],.88,4);
   patch(h,m.inlay,[rim,top],.88,4);
   patch(h,m.armor,[rim,
@@ -76,7 +90,7 @@ function panelling(h,m,purge,rim,marked) {
     // Each lower step climbs toward the ear before wrapping around the back.
     for(let j=3;j<line.length;j++){
       const slope=clamp((j-3)/4)*clamp((13-j)/4);
-      line[j][1]+=slope*(5+14*Math.sin(Math.PI*i/20));
+      line[j][1]+=slope*(5+(purge?18:14)*Math.sin(Math.PI*i/20));
       line[j][0]*=1+.033*slope*clamp((16-i)/9);
     }
     // Blend from the top course into the actual lens cut line.
@@ -104,11 +118,37 @@ function panelling(h,m,purge,rim,marked) {
   patch(h,m.gasket,[channel,channel.map(([x,y,z])=>[.1,y,z-4])],.87,4);
   tube(h,m.edging,slot,1.11,true);
   const duct=group(h,'Secondary inlet',[25.7,58.1,88],[.14,.34,-.14]);
+  if(purge)duct.scale.set(.58,.83,.88);
   const outline=[[-2,-6],[-4,7],[1.5,5.2],[2.1,2.8],[.6,-6]];
   panel(duct,m.moulding,outline,5,.74);
   panel(duct,m.recess,outline.map(([x,y])=>[x*.84,y*.92]),1,.52,[0,0,2.78]);
   for(let i=-2;i<=2;i++) box(duct,m.gun,[-.7,i*1.7,3.33],[2.6,.37,.49],.14);
-  // Curved field of louvres in an oval intake on the outer bottom edge.
+  // Narrow vertical slots run around the edge of the assault respirator.
+  // The airborne kit has a single, larger oval opening in their place.
+  if(purge) {
+    const grille=group(h,'Lateral grille');
+    const rect=(x,y,w,l,d)=>(u,v)=>panelAt(x+w*(u-.5),y+l*(v-.5),d);
+    surface(grille,m.inlay,50,12,rect(6.65,2.57,4.89,2.57,.67));
+    for(let j=0;j<18;j++) {
+      const x=4.42+j*.263;
+      const height=2.01-.59*clamp((Math.abs(j-8.5)-6)/2.5);
+      surface(grille,m.recess,4,6,rect(x,2.56,.169,height,.93));
+      surface(grille,m.metal,2,5,rect(x+.07,2.56,.041,height,1.12));
+    }
+  } else ovalIntake(h,m,panelAt);
+  // Rolled lower edge, inner liner and the join beneath each temple.
+  patch(h,m.edging,[
+    rows[0],rows[0].map(([x,y,z])=>[x*.95,y-1,z*.94]),rows[0].map(([x,y,z])=>[x*.61,8,z*.55])
+  ],.79,5);
+  if(!purge)tube(h,m.inlay,[[43,108,73],[49,105,67],[54,100,57],[56,95,52],[60,89,39],[62,85,30]],.56);
+  const plug=group(h,'Pressure valve',[15.8,22,94.7],[.31,-.33,.1]);
+  cylinder(plug,m.stock,[0,0,-7],6.8,12,'z');
+  cylinder(plug,m.recess,[0,0,0],6.1,3,'z');
+  ring(plug,m.gun,[0,0,1.63],5.1,.65,'z',24);
+  for(let j=-3;j<=3;j++) box(plug,m.graphite,[0,j,1.58],[6,.45,.51],.12);
+}
+
+function ovalIntake(h,m,panelAt) {
   const oval=(a,r,offset)=>{
     const x=6.74+2.04*r*Math.cos(a);
     const y=2.94+(1.37+.27*Math.cos(a))*r*Math.sin(a)+.11*Math.cos(a);
@@ -127,16 +167,6 @@ function panelling(h,m,purge,rim,marked) {
     surface(h,m.gun,2,12,(u,v)=>blade(u,v));
     surface(h,m.metal,1,12,(u,v)=>blade(u*.33,v,.17));
   }
-  // Rolled lower edge, inner liner and the join beneath each temple.
-  patch(h,m.edging,[
-    rows[0],rows[0].map(([x,y,z])=>[x*.95,y-1,z*.94]),rows[0].map(([x,y,z])=>[x*.61,8,z*.55])
-  ],.79,5);
-  if(!purge)tube(h,m.inlay,[[43,108,73],[49,105,67],[54,100,57],[56,95,52],[60,89,39],[62,85,30]],.56);
-  const plug=group(h,'Pressure valve',[15.8,22,94.7],[.31,-.33,.1]);
-  cylinder(plug,m.stock,[0,0,-7],6.8,12,'z');
-  cylinder(plug,m.recess,[0,0,0],6.1,3,'z');
-  ring(plug,m.gun,[0,0,1.63],5.1,.65,'z',24);
-  for(let j=-3;j<=3;j++) box(plug,m.graphite,[0,j,1.58],[6,.45,.51],.12);
 }
 
 function earPod(h,m) {
@@ -182,17 +212,24 @@ function spine(g,m) {
 }
 
 export function airborne(g,m,purge,marked) {
-  g.scale.set(purge?.963:1.035,1,.997);g.position.y+=4;
-  crown(g,m);
+  g.scale.set(purge?1.063:1.035,purge?1.054:1,purge?.956:.997);g.position.y+=4;
+  crown(g,m,purge);
   loft(g,m.gasket,[[5.5,50,56],[9,57,63],[16,64,68],[57,60,70],[108,60,71]],null,88);
   for(const s of sides) {
     const half=group(g,'Pressure hood'); half.scale.x=s;
     const rim=lens(half,m,purge);
     panelling(half,m,purge,rim,marked);
-    earPod(half,m);
+    if(purge) {
+      const pod=group(half,'Sealed earpiece',[61,115,2],[0,Math.PI/2,0]);
+      cylinder(pod,m.gasket,[0,0,0],15,10,'z');
+      cylinder(pod,m.moulding,[0,0,5],12.4,5,'z');
+      cylinder(pod,m.armor,[0,0,7],11.4,5,'z',10);
+      ring(pod,m.inlay,[0,0,9],8.8,.58,'z');
+      insetScrew(pod,m,[0,0,9.5],'z',3.7);
+    } else earPod(half,m);
   }
   const center=group(g,'Central manifold',[0,0,0]);
-  const mat=purge?m.moulding:m.stock;
+  const mat=purge?m.graphite:m.stock;
   const body=[[-11,6],[11,6],[10,15],[6,31],[4.7,60],[4.4,87],[3.6,91],[0,93],[-3.6,91],[-4.4,87],[-4.7,60],[-6,31],[-10,15]];
   panel(center,mat,body,14,1,[0,0,92],null,(x,y,z)=>[x,y,z-.139*(y-15)]);
   panel(center,purge?m.inlay:m.gun,[[-7,8],[7,8],[4.5,34],[-4.5,34]],6,.73,[0,0,99]);
@@ -206,6 +243,7 @@ export function airborne(g,m,purge,marked) {
     const a=i*tau/11;
     box(dial,mat,[7*Math.sin(a),7*Math.cos(a),4.6],[2,2.2,3],.48,[0,0,-a]);
   }
-  if(purge)for(let j=-1;j<=1;j++) tube(center,m.inlay,[[3.56*j,11,108],[3.56*j,35,103],[2.2*j,49,97],[1.68*j,84,91]],1.15);
+  if(purge)for(let j=-2;j<=2;j++)tube(center,m.metal,
+    [[2.75*j,6,107],[2.75*j,16,109],[1.9*j,29,103],[1.45*j,54,95],[1.18*j,83,91]],.86);
   spine(g,m);
 }

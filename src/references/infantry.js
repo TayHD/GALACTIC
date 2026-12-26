@@ -107,4 +107,13 @@ export const infantry={
   medic:["medPack medCap medCarry rescueShell rescueRibs phase2 assault",
     "The bowed medical case narrows below its split side braces. A short colored cap sits above a pulse marker repeated on the arm. The lower cylinder clears the belt.",
     "The medical pack studies constrain width relative to height. The full figure study sets the scale of the common carrier. The pulse trace is an original marker."],
+  specops:["sonic sonicCommand sonicGear sonicCup assault plates",
+    "The acoustic hood sits over the Phase I face. Four dark slots on each side follow the curve of the dome. The width includes the outer rims of both hexagonal ear covers.",
+    "The two game lineups differ at the jaw. The earlier face sets the silhouette. The different lower filter on the Phase II helmet is excluded."],
+  jetCmdr:["sonicCommand sonic sonicGear sonicKit assault plates",
+    "The right ear carries a rangefinder opposite one raised guard. A four-panel collar sits just below the chin. The holsters hang clear of the front opening.",
+    "The command build combines the Phase I visor with the asymmetric shoulder fitting and holsters. The standing lineup gives the mast height. Validate the right shoulder with two pistols in motion."],
+  purge:["slitRig slitFace slitGame slitBody assault",
+    "The helmet carries a thin optical slit, flush side caps and a ribbed central breather. The curved guard covers the right shoulder and three retainers sit on the opposite side. Two long panels open at the front.",
+    "The original preset includes later-era equipment. Retain the existing Republic armor and use only the shape of the optional equipment. The two studies differ in the length of the rear cloth."],
 };

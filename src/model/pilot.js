@@ -19,7 +19,7 @@ function outerCrown(g,m,kind) {
     for(let i=0;i<sections.length-1;i++){
       const a=sections[i],b=sections[i+1],gap=gun?.026:.006;
       const sector=(u,v,x)=>dome(mix(a+(a?gap:0),b-gap,u),.009+.976*v,x);
-      const mat=spec&&i===0?m.graphite:pilot&&i>1||driver?m.shell:surfaceMat;
+      const mat=spec&&i===0?m.edging:pilot&&i>1||driver?m.shell:surfaceMat;
       surface(h,mat,14,21,(u,v)=>sector(u,v,3.3));
       for(const t of [0,1]) {
         surface(h,mat,14,2,(u,v)=>sector(u,t,3.3*v));
@@ -30,21 +30,31 @@ function outerCrown(g,m,kind) {
     // Side helmets carry a raised arch concentric with the comlink.
     const p=group(h,'Armored ear',[68,100,-4],[0,Math.PI/2,0]);
     if(spec) {
+      // Acoustic damping cup. The broad flats run across the top and
+      // bottom. Its two side points continue the break under the visor.
+      p.name='Sonic cup';
+      p.position.set(64,98,-4);
+      p.rotation.z=-.071;
+      const hex=[[-49,0],[-26,43],[23,43],[49,0],[27,-44],[-25,-44]];
+      const scaled=(r)=>hex.map(([x,y])=>[x*r,y*r]);
+      panel(p,m.gasket,scaled(1.02),11,1.5,[0,0,-3]);
+      panel(p,m.edging,hex,9,1.6,[0,0,3.5]);
+      panel(p,m.inlay,scaled(.83),3,1.33,[0,0,9.5]);
+      panel(p,m.armor,scaled(.768),4,2.3,[0,0,11.5]);
+      for(const x of [-23,23])insetScrew(p,m,[x,0,15.77],'z',1.62);
       for(let j=0;j<4;j++) {
-        const a=1.16+j*.235;
-        const [x,y,z]=dome(a,.406-Math.abs(j-1.5)*.038,3.3);
-        const slot=group(h,'Sonic vent',[x,y,z],[0,a,0]);
-        box(slot,m.inlay,[0,0,0],[5.7,14,5.45],2.47,[-.41,0,-.09+j*.05]);
-        box(slot,m.graphite,[0,0,1.57],[3.31,11,4.5],1.53,[-.41,0,-.09+j*.05]);
+        const a=1.084+j*.176;
+        const slot=group(h,'Sonic vent');
+        // Cut the slot in dome coordinates so both ends follow the crown.
+        const vent=(u,v,d,span=1)=>{
+          const t=(2*v-1)*span;
+          const half=Math.sqrt(1-clamp((Math.abs(t/span)-.6)/.4)**2*.987);
+          return dome(a+.031*t+(2*u-1)*.062*half*span,.314+.014*j+t*.09,d);
+        };
+        surface(slot,m.inlay,8,22,(u,v)=>vent(u,v,3.72));
+        surface(slot,m.recess,8,22,(u,v)=>vent(u,v,4.02,.78));
+        surface(slot,m.gun,2,18,(u,v)=>vent(.12*u+.18,v,4.19,.76));
       }
-      const hex=[[0,46],[42,22],[42,-26],[0,-48],[-42,-26],[-42,22]];
-      panel(p,m.red,hex,19,2.76);
-      panel(p,m.edging,hex.map(([x,y])=>[x*.78,y*.8]),7,1.7,[0,0,10.35]);
-      for(let j=0;j<6;j++){
-        const a=hex[j],b=hex[(j+1)%6];
-        patch(p,m.shell,[[a,b].map(([x,y])=>[x*.78,y*.8,15.6]),[a,b].map(([x,y])=>[x*.37,y*.375,23.4])],.16,5);
-      }
-      panel(p,m.moulding,hex.map(([x,y])=>[x*.38,y*.38]),5,1.4,[0,0,19.8]);
       continue;
     }
     panel(p,m.armor,[[-39,-71],[7,-54],[25,-32],[27,7],[22,25],[11,34],[-10,35],[-30,23],[-37,0]],13,2.5);
@@ -70,7 +80,12 @@ function outerCrown(g,m,kind) {
     }
   }
   if(spec) {
-    panel(g,m.graphite,[[-14,135],[0,141],[14,135],[11,111],[8,108],[-11,109]],7,1.12,[0,0,81],[-.13,0,0]);
+    g.scale.x=.92;
+    const key=group(g,'Forehead key',[0,132,84],[-.194,0,0]);
+    const outline=[[-18,-7],[-9,21],[9,21],[18,-7],[12,-18],[-12,-18]];
+    panel(key,m.inlay,outline,8,1.45);
+    panel(key,m.shell,outline.map(([x,y])=>[x*.891,y*.89]),4,1.27,[0,0,4.43]);
+    for(const x of [-8,8])insetScrew(key,m,[x,-8,7.49],'z',1.6);
     return;
   }
   if(gun) {

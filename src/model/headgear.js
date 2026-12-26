@@ -44,7 +44,8 @@ function headAccessory(g,m,key) {
 export function buildHead(parent,m,{helmet,optic}) {
   const type=helmet==='katarnPassive'?'katarn':helmet;
   const useP1=['p1','arc1','pilot','driver','gunner','spec','scuba'].includes(type);
-  const g=useP1?phaseOne(parent,m,type==='arc1',type==='scuba',['pilot','driver','spec'].includes(type)):group(parent,'Helmet',[0,921,6],[.002,.119,0]);
+  const g=useP1?phaseOne(parent,m,type==='arc1',type==='scuba',
+    ['pilot','driver','spec'].includes(type),type==='spec'):group(parent,'Helmet',[0,921,6],[.002,.119,0]);
   if(type==='katarn') {
     g.scale.set(.99,1.051,1);
     g.position.y-=4;
@@ -70,6 +71,12 @@ export function buildHead(parent,m,{helmet,optic}) {
     const mount=group(g,'Optional optics');
     if(optic==='aerial'&&['arcGunner','arf2'].includes(type))mount.scale.x=-1;
     headAccessory(mount,m,optic);
+    if(type==='spec'&&['finder','aerial'].includes(optic)) {
+      const stalk=mount.getObjectByName('Helmet rangefinder');
+      stalk.position.set(-80,102,-5);
+      stalk.rotation.z=.022;
+      stalk.scale.y=1.05;
+    }
     if(type==='arcGunner'&&optic==='finder') {
       const stalk=mount.getObjectByName('Helmet rangefinder');
       stalk.rotation.z=.014;

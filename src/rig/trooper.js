@@ -55,6 +55,8 @@ function bindGear(rig,model,config) {
         break;
       }
       case 'Kama':rig.attach(part,fabricKama);break;
+      case 'Hip webbing':
+      case 'Assault clasp':rig.attach(part,'pelvis');break;
       case 'Kama buckle':
       case 'ARC drop case':rig.attach(part,'thigh_'+(origin(part).x<0?'r':'l'));break;
       case 'Cross-body harness':

@@ -2,7 +2,7 @@ import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,through,
 
 // Each row runs from the nose toward the wearer's ear. Neighbouring shells
 // share boundary curves, including the lower lip of the T-shaped lens.
-export function helmet(parent,m,arc=false,scuba=false,smooth=false) {
+export function helmet(parent,m,arc=false,scuba=false,smooth=false,sonic=false) {
   const head=group(parent,'Phase I helmet',[0,921,6],[.002,.119,0],'YXZ');
   const shell=group(head,'Crown');
   loft(shell,m.armor,[
@@ -37,18 +37,32 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false) {
     h.scale.x=side;
     const visorBottom=[[0,71,88],[5.9,71,87.5],[9,82,86],[14.2,96,82.5],[22,103.2,79],[34,107,73],[46,110.1,62],[54.8,111.5,48],[59,113,34]];
     const visorTop=[[0,116,77],[6,116,76.6],[13,116,75.8],[20,116,75],[28,116,69.5],[38,116,63],[48,116,54],[56,116,43],[61,116,32]];
-    const lens=patch(h,m.lens,[visorBottom,visorTop],.63,6);
+    // The acoustic hood's glass slopes down to the narrow nose.
+    // Move the matching lip with the cutout to avoid exposing the shell.
+    const lower=[0,0,0,-1,-3.7,-5,-4.8,-4,-2.8];
+    const trim=points=>{
+      if(sonic)points.forEach((p,i)=>{p[1]+=lower[i]});
+    };
+    trim(visorBottom);
+    const lens=patch(h,m.lens,[visorBottom,visorTop],sonic?.24:.63,6);
     lens.name='T visor';
     const rim=[[0,68,92],[6.5,70,91],[10.7,83,89],[15.6,96,85.7],[23,102.6,82.3],[34.7,106.6,76.4],[46.8,109.5,65],[56,111.2,50],[61,112,34]];
+    trim(rim);
     patch(h,m.gasket,[rim,visorBottom],.56);
     const high=[[6.4,69,91],[8.4,71,91],[12.1,83,89],[17.3,96,85.7],[24,101.6,82],[35.5,105.4,76],[47.4,108.5,64.8],[56.7,110.4,50],[61.4,112,34]];
+    trim(high);
     patch(h,m.edging,[high,rim],.48);
     const shelf=[[23,50,82],[24.6,55,81],[28,62,78],[32,68,74],[37.6,75,67.5],[44,82,60],[52,89,50],[58,94,42],[62.5,98,32]];
     const cheekMiddle=[[14,60.4,88.8],[16.2,64,89],[20.3,73,86.8],[25,83,83.5],[31,91,78],[40.5,95.5,70],[49.4,99.6,60],[57.2,102,48],[62.4,104.5,33]];
-    patch(h,m.armor,[shelf,cheekMiddle,high],.68,6);
+    if(sonic) {
+      trim(cheekMiddle);
+      for(const p of [...shelf,...cheekMiddle])p[1]-=Math.max(0,p[0]-28)*.23;
+    }
+    patch(h,m.armor,[shelf,cheekMiddle,high],sonic?.33:.68,6);
     // Sloped hollow below the cheekbone.
     const valley=[[23,49,81],[27,54,76],[32,60,68.4],[36,66,62],[40,72,54],[45,78,47],[51,84,40],[57,91,34],[62.3,97,31]];
     const low=[[23,49,81],[28,50,77],[37,53,67.2],[45,55,55.7],[51,56.5,44.6],[55,57.3,37],[58.5,58.7,30],[61,60,24],[63,61,19]];
+    if(sonic)for(const p of valley)p[1]-=Math.max(0,p[0]-28)*.23;
     patch(h,m.edging,[low,valley,shelf],.32,4);
     const chinEdge=[[45,30,65],[49,31.5,62],[55,33,56],[60,34.2,48],[65,36,40],[68,37,34],[70,38,27],[71,39.5,21],[72,41,15]];
     const edge=[[24.5,49.2,81],[29,51.5,77.6],[38,54.5,68],[46,56.7,56.5],[52,58.5,45],[56,59,37],[59,60.2,30],[62,61,24],[64,62,19]];
@@ -95,6 +109,8 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false) {
       [[32,14,52],[42,16.5,27],[57,25,35]]
     ],.5,3);
     // Ear housings, screw caps and maintenance access seams.
+    tube(h,m.inlay,backRim.slice(2),.62);
+    if(sonic)continue;
     const ear=group(h,'Comlink',[65,0,0],[0,Math.PI/2,0]);
     if(!scuba) {
     panel(ear,m.armor,[[-23,42],[-21,128],[-7,137],[10,132],[17,112],[17,43]],10,1.8);
@@ -108,7 +124,6 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false) {
       box(ear,m.armor,[-3,80,8],[13,39,3],1);
       insetScrew(ear,m,[-3,56,8],'z',2.4);
     }
-    tube(h,m.inlay,backRim.slice(2),.62);
     if(!arc && !scuba) for(let i=0;i<6;i++) {
       // Recessed slots run under the ear, across the rolled lower rim.
       const z=18-i*6.45;

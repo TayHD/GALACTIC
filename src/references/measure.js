@@ -78,7 +78,7 @@ function trooperChecks({model,head,config}) {
     add('Helmet width',size.x,visor?13.6:source==='plates'?13.7:13.3,1.3,source);
     add('Helmet height',size.y,visor?13.7:source==='plates'?17.9:16.8,1.6,source);
   }
-  if(['arcGunner','engineer'].includes(config.helmet)) {
+  if(['arcGunner','engineer','spec'].includes(config.helmet)) {
     // Use helmet coordinates. This cancels the carrier's stance and the
     // turn of the head. Restore any non-uniform scale of the local model.
     const unit='% of helmet height';
@@ -90,7 +90,17 @@ function trooperChecks({model,head,config}) {
     const depth=size.z*head.scale.z/head.scale.y;
     const part=name=>local(head.getObjectByName(name));
     const level=name=>part(name).getCenter(new Vector3()).y-bounds.min.y;
-    if(config.helmet==='arcGunner') {
+    if(config.helmet==='spec') {
+      // TFA, front in frame 4. Crown at 374, chin at 493. The other
+      // figure in the lineup defines the raised rangefinder position.
+      at('Outer housing span',width,75.5,3.7,'sonic');
+      at('Ear height',part('Sonic cup').getSize(new Vector3()).y,47,3.5,'sonic');
+      at('Forehead key',part('Forehead key').getSize(new Vector3()).x*head.scale.x/head.scale.y,19,2.6,'sonicCommand');
+      if(config.optic==='finder'){
+        const finder=extent(head.getObjectByName('Finder optics'),undefined,head);
+        at('Sensor above crown',finder.getCenter(new Vector3()).y-bounds.max.y,18.9,3.4,'sonicCommand');
+      }
+    } else if(config.helmet==='arcGunner') {
       // Smith, side view, mask tip y=438 to crown y=116.
       at('Shell depth',depth,90,5,'gunMask');
       at('Visor peak',part('Gunner visor shield').max.y-bounds.min.y,68,4,'gunMask');
@@ -173,6 +183,22 @@ function trooperChecks({model,head,config}) {
     add('Helmet width',size.x,15.7,1.2,'airborne');
     add('Helmet height',size.y,17.4,1.2,'airborne');
     if(config.waist==='canvas')add('Kama hem',extent(model.getObjectByName('Kama')).min.y-sole,19.1,1.4,'airborne');
+  }
+  if(config.helmet==='purge') {
+    // CommanderPrime's centered gray model. The shell spans 70 by 78
+    // against a height of 440 in the scaled front view.
+    const size=helmet.getSize(new Vector3());
+    add('Pressure shell width',size.x,15.9,1.1,'slitRig');
+    add('Pressure shell height',size.y,17.7,1.2,'slitRig');
+    add('Visor center',level(head.getObjectByName('Slit lens')),93.1,.95,'slitRig');
+  }
+  if(config.shoulder==='assault') {
+    const guard=extent(model.getObjectByName('Assault shoulder guard'));
+    add('Right guard width',guard.getSize(new Vector3()).x,24.9,1.8,'slitRig');
+    add('Right guard hem',guard.min.y-sole,73.4,1.3,'slitRig');
+  }
+  if(config.waist==='assault') {
+    add('Open hem',extent(model.getObjectByName('Kama')).min.y-sole,22.3,1.7,'slitRig');
   }
   if(config.extras.includes('bag')) {
     const bag=model.getObjectByName('Paratrooper satchel');
