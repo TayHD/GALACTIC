@@ -110,20 +110,49 @@ function desertPack(p,m) {
 }
 
 function marinePack(p,m) {
-  p.position.y=799;
-  p.scale.x=.95;
-  loft(p,m.armor,[[-24,63,34,0,21,.21],[-17,69,38,0,21,.2],[10,72,43,0,22,.2],
-    [73,84,41,0,19,.24],[94,82,38,0,16,.21],[99,76,34,0,13,.25]],null,56);
-  panel(p,m.edging,[[-58,-4],[-71,88],[71,88],[58,-4]],4,2.32,[0,0,61],[-.055,0,0]);
-  for(const s of sides)box(p,m.armor,[s*84,39,13],[30,88,56],6,[0,0,s*.18]);
-  cylinder(p,m.moulding,[0,-41,16],22,139,'x');
-  for(const a of [-1.12,-.87,-.6,.6,.87,1.12])box(p,m.gun,[0,-41+22*Math.sin(a),16+22*Math.cos(a)],[128,2,2],.62,[-a,0,0]);
-  for(const s of sides) cylinder(p,m.inlay,[s*69,-41,16],23,4,'x');
-  for(let j=-1.5;j<=1.5;j++) {
-    const bag=group(p,'Field pouch',[j*34,-82,20-8*j*j],[.11,-j*.24,j*.1]);
-    box(bag,m.canvas,[0,0,0],[32,54,40],3);
-    panel(bag,m.duck,[[-16,26],[16,26],[16,11],[0,0],[-16,11]],5,1.51,[0,0,20]);
-    insetScrew(bag,m,[0,8,23],'z',2.11);
+  p.position.set(0,799,-110);
+  const top=group(p,'Thermal hood');
+  box(top,m.gasket,[0,29,-15],[159,139,69],9);
+  box(top,m.graphite,[0,32,4],[177,123,91],8);
+  // A rolled top cap narrows into the pair of canister mounts. Curving
+  // the skin around the upper corners keeps the front free of box seams.
+  const rows=[[-24,42,77],[-16,59,80],[59,79,82],[78,83,79],
+    [91,81,68],[98,73,48],[99,70,20],[95,68,-21]];
+  const cover=(u,v,lift=0)=>{
+    const [y,w,z]=through(rows,v);
+    const x=u*2-1;
+    const bend=clamp((Math.abs(x)-.59)/.41);
+    return [x*w,y-5.22*x*x+lift*Math.sin(v*1.91),z-4*x*x-11*bend*bend+lift*Math.cos(v*1.91)];
+  };
+  const line=(a,b,n,mat,r)=>tube(top,mat,Array.from({length:n+1},(_,i)=>cover(mix(a[0],b[0],i/n),mix(a[1],b[1],i/n),1.15)),r,false,6,1);
+  for(const d of [0,-4.6])surface(top,d?m.inlay:m.shell,30,26,(u,v)=>cover(u,v,d));
+  for(const s of [0,1]) {
+    surface(top,m.edging,22,2,(u,v)=>cover(s,u,-4.6*v));
+    surface(top,m.edging,22,2,(u,v)=>cover(u,s,-4.6*v));
+    line([.081+.838*s,.045],[.081+.838*s,.92],26,m.inlay,.91);
+  }
+  line([.032,.094],[.969,.094],24,m.inlay,1.13);
+  line([.031,.687],[.966,.687],24,m.edging,2.1);
+  for(const s of sides) {
+    const bracket=group(p,'Power cell',[s*92,26,9],[0,0,s*-.112]);
+    box(bracket,m.armor,[0,0,0],[36,99,73],6.1);
+    box(bracket,m.edging,[0,6,37],[31,65,5],2);
+    box(bracket,m.inlay,[0,17,39],[25,31,5],1.23);
+    cylinder(bracket,m.gasket,[s*16,12,4],16.4,6,'x',15,22);
+    cylinder(bracket,m.moulding,[s*20,12,4],12,5,'x',12,24);
+    ring(bracket,m.alloy,[s*22,12,4],9.3,.86,'x',28);
+    for(const y of [-22,24])insetScrew(bracket,m,[0,y,41],'z',2.45);
+  }
+  cylinder(p,m.gun,[0,-37,22],15,184,'x',15,34);
+  for(const x of [-89,-46,46,89])cylinder(p,m.inlay,[x,-37,22],15.41,5,'x',15.41,24);
+  for(const s of sides) {
+    cylinder(p,m.graphite,[s*94,-37,22],13,6,'x',13,22);
+    const pocket=group(p,'Lower case',[s*25,-79,12],[-.092,.122*s,0]);
+    box(pocket,m.inlay,[0,0,0],[48,61,53],5.6);
+    box(pocket,m.shell,[0,1,23],[45,56,12],3);
+    box(pocket,m.edging,[0,16,31],[44,17,5],1.49);
+    box(pocket,m.gasket,[0,13,34],[26,8,2],.85);
+    for(const x of [-8,0,8])box(pocket,m.alloy,[x,13,35],[5,6,3],.77);
   }
 }
 function twinArc(p,m) {

@@ -1,5 +1,6 @@
 // Insulated helmets attach a flexible weather seal under a flared cowl.
 // The snow faceplate, marine veil and sand filters use different cuts.
+import {veil} from './marineKit.js';
 import {box,cylinder,ring,tube,loft,group,sides,tau,surface,patch,through,panel,mix,clamp,signedPow,coons} from './geometry.js';
 
 function bell(g,m,mat,marine) {
@@ -8,12 +9,12 @@ function bell(g,m,mat,marine) {
   surface(g,mat,112,33,(u,v)=>{
     const [y,r,d]=through(meridian,v,.97);
     const c=Math.cos(tau*u),s=Math.sin(tau*u);
-    const lift=marine?9*Math.min(1,clamp(-c*3))*Math.pow(1-v,3):0;
+    const lift=marine?(9*clamp(-c*3)-3.6)*Math.pow(1-v,3):0;
     return [s*r,y+lift,d*c-2];
   },{wrap:true,caps:true});
   const ridge=(a,t,d)=>{
     const s=Math.sin(a),c=Math.cos(a),flair=t*t*11;
-    let y=mix(114,42-4*c*c,t);
+    const y=mix(marine?110.45:114,marine?34-8*c*c:42-4*c*c,t);
     const gap=marine?15*clamp(-c*3):0;
     return [s*(70+t*4+flair+d),y-gap*(1-t),-2+c*(86+t+flair+d)];
   };
@@ -34,30 +35,19 @@ function bell(g,m,mat,marine) {
   }
 }
 
-function shroud(g,m,marine) {
+function shroud(g,m) {
   const cover=group(g,'Weather shroud');
   const point=(a,t)=>{
     const s=Math.sin(a),c=Math.cos(a);
     const nose=clamp((c-.2)/.8)**3;
     const fold=(.45+.55*t)*(Math.sin(13*a+Math.cos(5*t))*2.3+Math.sin(5*a-t*2)*3.5+Math.sin(22*a-t)*.88);
-    const drop=(marine?138:131)+c*7+6*nose+Math.sin(4*a)*3;
+    const drop=131+c*7+6*nose+Math.sin(4*a)*3;
     const radius=50+t*37+1.8*Math.cos(t*6);
-    return [s*(radius+fold),96-t*drop+fold*t,-1+c*(radius*1.02+fold+10)+nose*((marine?20:16)+4*Math.sin(t*6.4))];
+    return [s*(radius+fold),96-t*drop+fold*t,-1+c*(radius*1.02+fold+10)+nose*(16+4*Math.sin(t*6.4))];
   };
   surface(cover,m.insulated,128,43,(u,v)=>point(u*tau,v),{wrap:true});
   tube(cover,m.insulated,Array.from({length:90},(_,i)=>point(i/89*tau,1)),1.69);
   tube(cover,m.insulated,Array.from({length:22},(_,i)=>point(Math.PI,i/21)),1.85);
-  if(marine) for(const s of sides) {
-    const h=group(g,'Soft mask'); h.scale.x=s;
-    const rim=[[0,108,87],[10,102,87],[21,94,83],[35,90,74],[45,92,65],[51,99,57],[54,101,49]];
-    patch(h,m.insulated,[
-      [[0,18,105],[14,21,96],[29,29,89],[43,32,74],[52,36,61],[56,38,53],[62,39,42]],
-      [[0,47,106],[15,47,99],[28,49,91],[38,51,81],[43,57,73],[47,61,64],[50,64,57]],
-      [[0,81,97],[10,83,94],[23,81,87],[32,75,85],[36,72,78],[40,68,73],[46,67,65]],
-      rim
-    ],.72,7);
-    tube(h,m.insulated,rim,2.21);
-  }
 }
 
 function snowFront(g,m) {
@@ -131,12 +121,12 @@ export function environmentHelmet(g,m,type) {
   const marine=type==='marine',snow=type==='snow';
   const mat=m.armor;
   bell(g,m,mat,marine);
-  loft(g,m.gasket,[[3,53,57],[19,58,64],[91,61,74],[113,65,79,0,1,.93]]);
+  loft(g,m.gasket,marine?[[7,39,46],[31,45,54],[86,51,65],[110,58,72]]:
+    [[3,53,57],[19,58,64],[91,61,74],[113,65,79,0,1,.93]]);
   if(marine) {
-    loft(g,m.tinted,[[79,60,80,0,2,.81],[112,62,83,0,2,.87]],null,76);
-    shroud(g,m,true);
+    veil(g,m);
   } else if(snow) {
-    shroud(g,m,false);
+    shroud(g,m);
     snowFront(g,m);
   } else desertFront(g,m);
 }

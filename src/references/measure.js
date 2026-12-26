@@ -71,7 +71,10 @@ function trooperChecks({model,head,config}) {
   } else if(!rc) {
     const belt=model.getObjectByName('Equipment belt');
     if(belt?.visible) {
-      if(config.body==='flight') {
+      if(config.body==='marine') {
+        // The hanging cases are below the belt centre in the marine kit.
+        add('Web belt center',level(belt.getObjectByName('Web belt')),56.9,1.4,'marineSheet');
+      } else if(config.body==='flight') {
         const low=config.helmet!=='stealth';
         add('Flight belt',level(belt),low?54.8:62.4,1.9,low?'arcPilotA':'stealthCase');
       } else add('Belt center',level(belt),arc?55.8:56.4,2,study);
@@ -262,6 +265,27 @@ function trooperChecks({model,head,config}) {
     const rig=extent(model.getObjectByName('ARC twin pod frame'));
     add('Rig width',rig.getSize(new Vector3()).x,25.7,1.5,'plates');
     add('Rig top',rig.max.y-sole,88.1,1.6,'plates');
+  }
+  // Kidd's front and rear views, reduced to 745 px wide. Sole at 406,
+  // crown at 102. The hem is at 355 and the pack spans rows 161–218.
+  if(config.helmet==='marine') {
+    const sheet=model.getObjectByName('Marine veil');
+    add('Veil drop',helmet.max.y-extent(sheet).min.y,23.4,1.6,'marineSheet');
+  }
+  if(config.body==='marine'&&config.waist==='marine') {
+    const cloth=extent(model.getObjectByName('Kama'));
+    add('Coat hem',cloth.min.y-sole,16.8,1.6,'marineSheet');
+    add('Coat span',cloth.max.x-cloth.min.x,33.1,3.1,'marineSheet');
+  }
+  if(config.shoulder==='marine') {
+    // Hazel, white kit in image one. The outer tips span approximately
+    // 94 px at a body height of 295 px.
+    add('Mantle width',extent(model.getObjectByName('Shoulder mantle')).getSize(new Vector3()).x,31.9,1.6,'marineKit');
+  }
+  if(config.pack==='marine') {
+    const pack=extent(model.getObjectByName('Backpack • marine'));
+    add('Top of pack',pack.max.y-sole,80.6,1.5,'marineSheet');
+    add('Pack height',pack.max.y-pack.min.y,18.8,1.6,'marineSheet');
   }
   if(config.pack==='jet'||config.pack==='lift') {
     const rounded=config.pack==='lift';

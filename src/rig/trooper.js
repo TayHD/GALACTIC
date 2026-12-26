@@ -59,6 +59,11 @@ function bindGear(rig,model,config) {
         break;
       }
       case 'Kama':rig.attach(part,fabricKama);break;
+      case 'Coat brace': {
+        const leg=part.parent.scale.x<0?'thigh_r':'thigh_l';
+        rig.attach(part,p=>blend('pelvis',leg,smooth(Math.abs(p.x),0,72)));
+        break;
+      }
       case 'Hip webbing':
       case 'Assault clasp':rig.attach(part,'pelvis');break;
       case 'Kama buckle':
@@ -156,6 +161,11 @@ export function rigTrooper(config) {
   const rig=new Binding(model,'UE5 Mannequin Simple');
   mannequin(rig);
   rig.attach(head,'head');
+  const veil=head.getObjectByName('Marine veil');
+  if(veil)rig.attach(veil,p=>{
+    if(p.y<920)return blend('spine_05','neck_01',smooth(p.y,867,918));
+    return blend('neck_01','head',smooth(p.y,920,987));
+  });
   const torso=child(model,'Body armor');
   rig.attach(torso,'spine_05');
   for(const part of torso.children) {

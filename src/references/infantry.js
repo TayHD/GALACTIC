@@ -142,4 +142,7 @@ export const infantry={
   jetShell:["jetLift jetLegacy jetBells assault",
     "Two smoothly bulged housings share a shallow raised spine. The curved rear tapers toward the nozzles. The shoulder armor remains visible from behind.",
     "One mounted view repeats the isolated shell model. It is counted once. The closest pack view is oblique, so the width target allows for perspective."],
+  marine:["marineSheet marineKit marineFace assault",
+    "The flexible veil meets the eye slit and continues over the breast. The smooth vest has a low regulator. A split coat reaches past the pads. Two lower cases sit below the transverse canister.",
+    "The turntable omits the mantle. The shoulder span and the pack cover follow the white game version. The long hem uses skin weights and needs a cloth check against each locomotion set."],
 };

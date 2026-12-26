@@ -1,3 +1,4 @@
+import {marineVest} from './marineKit.js';
 import {scoutTorso} from './scoutArmor.js';
 import {flightTorso} from './flightSuit.js';
 import {group,loft,box,panel,cylinder,ring,tube,surface,sides,tau,insetScrew,bell,clamp,mix,signedPow} from './geometry.js';
@@ -246,9 +247,13 @@ export function torso(root,m,upperOnly=false,config={}) {
     flightTorso(core,m,config.helmet==='stealth');
     return core;
   }
+  if(config.body==='marine') {
+    marineVest(core,m);
+    return core;
+  }
   breastplate(core,m);
   abdomen(core,m);
-  if(!['cold','desert','scuba','marine'].includes(config.body)) backPlate(core,m,config);
+  if(!['cold','desert','scuba'].includes(config.body)) backPlate(core,m,config);
   if(!upperOnly) {
     pelvis(core,m);
     belt(core,m);

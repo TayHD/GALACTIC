@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {BufferGeometry,Float32BufferAttribute,Group,Vector3} from 'three';
+import {BufferGeometry,DoubleSide,Float32BufferAttribute,Group,Raycaster,Vector3} from 'three';
 import {configuration,variants} from '../src/armory/catalog.js';
 import {batchModel} from '../src/model/batch.js';
 import {Binding} from '../src/rig/skin.js';
@@ -156,4 +156,33 @@ test('flight hose rings clear glove vertices in the arm raise and knee lift',()=
       batch.children.forEach(mesh=>mesh.geometry.dispose());
     }
   }
+});
+
+test('the marine coat brace lies in front of the trouser panel on the raised leg',()=>{
+  const subject=riggedSubject(configuration('marine'));
+  const {model}=subject;
+  const tag=(mesh,name)=>{
+    mesh.material=mesh.material.clone();
+    mesh.material.name=name;
+    mesh.material.side=DoubleSide;
+  };
+  tag(model.getObjectByName('Left leg').getObjectByName('Insulated trousers'),'Left thigh fabric');
+  const brace=model.getObjectsByProperty('name','Coat brace').find(o=>o.parent.scale.x>0);
+  tag(brace.children[0],'Left brace');
+  const pose=poseBatch(subject,'step');
+  const points=pose.getObjectByName('Left brace').geometry.attributes.position;
+  const trousers=pose.getObjectByName('Left thigh fabric');
+  const ray=new Raycaster(),origin=new Vector3(),axis=new Vector3(0,0,-1);
+  let overlap=0;
+  for(let j=0;j<points.count;j++) {
+    origin.fromBufferAttribute(points,j);
+    const depth=origin.z;
+    origin.z=2;
+    ray.set(origin,axis);
+    const [front]=ray.intersectObject(trousers);
+    if(!front)continue;
+    assert.ok(depth>front.point.z,'Hidden strap at vertex '+j);
+    overlap++;
+  }
+  assert.ok(overlap>.5*points.count,'Brace must still cover the raised thigh');
 });
