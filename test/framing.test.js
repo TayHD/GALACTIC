@@ -54,3 +54,18 @@ test('full presets, builder mode and export fit the viewport',t=>{
   }
   t.diagnostic(count+' fits checked with actual Three.js projection matrices');
 });
+
+test('orbit acceleration agrees with the full scan in both orientations',()=>{
+  const model=batchModel(createMachine(chassis.vulture.spec).model);
+  for(const [w,h] of [[1440,900],[390,844]]) {
+    for(const [a,b] of [[0,0],[1.52,.32],[Math.PI,-.37],[2.3,1.57],[-.381,-1.57]]) {
+      const args=[model,{a,b,x:.2,y:.75,z:.1},w*.7,h*.6,h,focal];
+      assert.deepEqual(fitGeometry(...args,true),fitGeometry(...args));
+    }
+  }
+  const p=model.children[0].geometry.attributes.position;
+  p.setXYZ(0,-4,-5,-9);
+  p.needsUpdate=true;
+  const changed=[model,{a:0,b:0,x:0,y:0,z:0},700,560,800,focal];
+  assert.deepEqual(fitGeometry(...changed,true),fitGeometry(...changed));
+});

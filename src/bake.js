@@ -3,6 +3,7 @@ import * as T from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {batchModel} from './model/batch.js';
 import {makeAtlas} from './model/atlas.js';
+import {scaleForExport} from './model/exportScale.js';
 import {finishFragment,finishVertex,wearFragment,finishUniforms} from './finish.js';
 import {writeSkinnedGLB} from './rig/export.js';
 
@@ -165,7 +166,8 @@ export async function exportGLB(trooper,studio,description) {
   const field=!rig&&useField(config)?fieldMesh():null;
   if(field) batch.add(field);
   try {
-    if(rig)return await writeSkinnedGLB(batch,rig);
+    const physicalRig=scaleForExport(batch,rig,trooper.exportScale);
+    if(physicalRig)return await writeSkinnedGLB(batch,physicalRig);
     return await new GLTFExporter().parseAsync(batch,{binary:true,onlyVisible:true});
   } finally {
     field?.geometry.dispose(); field?.material.dispose();

@@ -9,7 +9,7 @@ const focal=2*Math.tan(FOV*Math.PI/360);
 const arc=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 
 // Camera view offsets reserve space for labels without skewing the pose.
-export function preset(id,w,h,spec,drawer,model) {
+export function preset(id,w,h,spec,drawer,model,orbit) {
   const mobile=w<=620 && h>540;
   const tablet=w/h<=1.1 && h>540;
   const landscape=h<=540;
@@ -31,8 +31,8 @@ export function preset(id,w,h,spec,drawer,model) {
     const right=bottomPanel?8:mobile?54:landscape?65:92;
     const room=w-left-right;
     const cx=(left+room*.5)/w;
-    return fitGeometry(model,{a:spec.machine?-.48:-.18,b:.06,x:0,y:.9,z:0,sx:cx,sy},
-      room*.94,available*.95,h,focal);
+    return fitGeometry(model,{a:orbit?.a??(spec.machine?-.48:-.18),b:orbit?.b??.06,x:0,y:.9,z:0,sx:cx,sy},
+      room*.94,available*.95,h,focal,!!orbit);
   }
   if(spec.machine) {
     const [a,b,x,y,z,width,height,clearance=.09]=chassis[spec.machine].frame(spec,id);
@@ -55,7 +55,8 @@ export function preset(id,w,h,spec,drawer,model) {
       const centerY=phone?Math.max(.499,sy):sy;
       const allowedWidth=phone&&wide?w*.866:fw*.948;
       const allowedHeight=phone?Math.min(fh*.906,Math.max(h*.37,2*(h*(1-centerY)-191))):fh*.949;
-      return fitGeometry(useField(spec)?fieldEnvelope():model,{a,b,x,y,z,sx:centerX,sy:centerY},allowedWidth,allowedHeight,h,focal);
+      return fitGeometry(useField(spec)?fieldEnvelope():model,
+        {a:orbit?.a??a,b:orbit?.b??b,x,y,z,sx:centerX,sy:centerY},allowedWidth,allowedHeight,h,focal,!!orbit);
     }
     return {a,b,x,y,z,sx:center,sy:zoom&&!bottomPanel&&!mobile?.471:sy,
       r:Math.max(height*h/fh,width*h/fw)/focal+clearance};
@@ -93,8 +94,9 @@ export function createCamera(studio,canvas,display,spec) {
   let editing=false;
   let subject=studio.scene.children[0];
   const memo=new Map();
-  const presetFor=(id,withPanel=editing)=>{
+  const presetFor=(id,withPanel=editing,angle)=>{
     const rect=withPanel?document.getElementById('drawer').getBoundingClientRect():null;
+    if(id===0&&angle&&chassis[spec.machine]?.orbitFit)return preset(id,w,h,spec,rect,subject,angle);
     const key=[id,w,h,rect?.top,rect?.right].join('/');
     if(!memo.has(key))memo.set(key,preset(id,w,h,spec,rect,subject));
     return {...memo.get(key)};
@@ -132,15 +134,15 @@ export function createCamera(studio,canvas,display,spec) {
   // Keep the angle, panning and relative zoom while moving between the
   // open and closed builder, or while switching gear in a close-up.
   function reframe(nextSpec,panel) {
-    const before=presetFor(view);
     const src=flight?goal:current;
+    const before=presetFor(view,editing,src);
     const switchChassis=spec.machine!==nextSpec.machine;
     spec=nextSpec;
     subject=studio.scene.children[0];
     memo.clear();
     editing=panel;
     if(switchChassis||view===2 && spec.weapon==='unarmed') {select(0,false);return;}
-    const after=presetFor(view);
+    const after=presetFor(view,editing,src);
     for(const k of ['a','b','x','y','z']) after[k]+=src[k]-before[k];
     after.r=Math.max(.51,after.r*src.r/before.r);
     fly(after,false);
@@ -154,6 +156,9 @@ export function createCamera(studio,canvas,display,spec) {
   }
   function render(fast=false,stage=true) {
     const {a,b,r,x,y,z,sx,sy}=current;
+    // Portrait views of long hulls can put the tail past the studio's
+    // normal far plane, especially with the rig controls visible.
+    camera.far=Math.max(24,r+5);
     camera.setViewOffset(w,h,w*(.5-sx),h*(.5-sy),w,h);
     camera.position.set(x+r*Math.sin(a)*Math.cos(b),y+r*Math.sin(b),z+r*Math.cos(a)*Math.cos(b));
     camera.lookAt(x,y,z);
@@ -170,7 +175,7 @@ export function createCamera(studio,canvas,display,spec) {
       const t=clamp((time-flight.start)/(software?480:620));
       for(const k in goal) current[k]=mix(flight.from[k],goal[k],t*t*(3-2*t));
       if(t>=1) flight=null;
-    } else if(rotating) current.a+=step*.35;
+    } else if(rotating) orbit(current.a+step*.35,current.b);
     const motion=!!flight||rotating||time<movingUntil;
     if(dirty||motion) {
       render(motion);
@@ -188,10 +193,22 @@ export function createCamera(studio,canvas,display,spec) {
     current.r=clamp(current.r*factor,.51,Math.max(11.5,presetFor(0).r*1.25));
     invalidate(150);
   }
+  // A wide hull can become taller than the window when viewed from
+  // above. Keep the user's zoom and pan relative to the current angle.
+  function orbit(a,b) {
+    if(view===0&&chassis[spec.machine]?.orbitFit) {
+      const before=presetFor(0,editing,current);
+      const after=presetFor(0,editing,{a,b});
+      for(const k of ['x','y','z'])current[k]+=after[k]-before[k];
+      current.r=Math.max(.51,current.r*after.r/before.r);
+    }
+    current.a=a;
+    current.b=b;
+  }
   function rotate(dx,dy) {
     cancel();
-    current.a-=dx;
-    current.b=clamp(current.b+dy,-1.18,1.48);
+    const limit=chassis[spec.machine]?.orbitFit?Math.PI/2-.0001:0;
+    orbit(current.a-dx,clamp(current.b+dy,limit?-limit:-1.18,limit||1.48));
     invalidate(130);
   }
   function pan(dx,dy) {
@@ -250,7 +267,7 @@ export function createCamera(studio,canvas,display,spec) {
   function capture() {
     const factor=Math.min(4,Math.max(pixelRatio,Math.min(2400/Math.max(w,h),Math.sqrt(4800000/(w*h)))));
     const previous=current;
-    const fit=presetFor(view);
+    const fit=presetFor(view,editing,current);
     let output=view===0?Math.max(2.06,1.46*h/w)/focal:presetFor(view,false).r;
     if(spec.machine) {
       const [,,,,,width,height,clearance=.09]=chassis[spec.machine].frame(spec,view);
