@@ -102,7 +102,7 @@ export class Binding {
       while(part&&!this.rules.has(part))part=part.parent;
       if(!part)throw Error('Unassigned '+object.parent.name+' / '+object.name);
       const rule=this.rules.get(part);
-      const end=i+object.geometry.attributes.position.count;
+      const start=i,end=i+object.geometry.attributes.position.count;
       const rigid=typeof rule==='string'?index(rule):null;
       for(;i<end;i++) {
         if(rigid!==null) {
@@ -110,22 +110,37 @@ export class Binding {
           weights.setX(i,1);
           continue;
         }
-        const pairs=rule(p.fromBufferAttribute(pos,i).divideScalar(UNIT),object);
+        const pairs=rule(p.fromBufferAttribute(pos,i).divideScalar(UNIT),object,i-start);
         if(typeof pairs==='string') {
           indices.setX(i,index(pairs));
           weights.setX(i,1);
           continue;
         }
         if(!pairs.length||pairs.length>8||pairs.length%2)throw Error('Expected 1–4 influences');
-        let sum=0;
+        // Keep the strongest influence first. At the ends of a fabric
+        // blend the pelvis can drop out completely. A zero in the first
+        // slot makes some importers interpret that vertex as unassigned.
+        let sum=0,count=0;
         for(let j=0;j<pairs.length;j+=2) {
           const w=pairs[j+1];
           if(w<0||!Number.isFinite(w))throw Error('Invalid weight for '+pairs[j]);
-          if(w>0)indices.setComponent(i,j/2,index(pairs[j]));
-          weights.setComponent(i,j/2,w);
+          if(!w)continue;
+          const bone=index(pairs[j]);
+          let k=0;
+          while(k<count&&indices.getComponent(i,k)!==bone)k++;
+          if(k===count)count++;
+          const weight=weights.getComponent(i,k)+w;
+          while(k>0&&weight>weights.getComponent(i,k-1)) {
+            indices.setComponent(i,k,indices.getComponent(i,k-1));
+            weights.setComponent(i,k,weights.getComponent(i,k-1));
+            k--;
+          }
+          indices.setComponent(i,k,bone);
+          weights.setComponent(i,k,weight);
           sum+=w;
         }
         if(Math.abs(sum-1)>1e-5)throw Error('Weights do not sum to one for '+part.name);
+        if(sum!==1)for(let k=0;k<count;k++)weights.setComponent(i,k,weights.getComponent(i,k)/sum);
       }
     }
     if(pos.count!==i)throw Error('Vertex count changed during skin assignment');
