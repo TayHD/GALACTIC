@@ -5,10 +5,26 @@ import {controls} from './pose.js';
 
 export const orientation=o=>o.getWorldQuaternion(new Quaternion());
 
+// The BX and IG-100 have spherical shoulder bearings and separate
+// elbow pins. Use the pin frame for the elbow and the shaft for the wrist.
+export function pinnedArm(rig,part,suffix) {
+  const ball=child(part,'Shoulder bearing');
+  const fore=child(part,'Forearm'),end=child(part,'Wrist bearing');
+  const upper=rig.add('shoulder'+suffix,'chest',ball);
+  const pivot=child(fore,'Hinge');
+  const lower=rig.add('elbow'+suffix,upper,pivot,orientation(pivot));
+  const wrist=rig.add('wrist'+suffix,lower,end,orientation(fore));
+  rig.attach(ball,upper);
+  rig.attach(child(part,'Upper arm'),upper);
+  rig.attach(fore,lower);
+  rig.attach(end,wrist);
+  return wrist;
+}
+
 // Orient each grip in equipment axes. An open hand can have its own
 // center in the palm, away from the wrist bearing.
-export function bindClaw(rig,wrist,suffix,claw,carrier,center=claw) {
-  const grip=rig.add('grip'+suffix,wrist,center,orientation(carrier));
+export function bindClaw(rig,wrist,suffix,claw,axes,center=claw) {
+  const grip=rig.add('grip'+suffix,wrist,center,axes);
   rig.attach(claw,grip);
   for(const [i,digit] of children(claw,'Finger').entries()) {
     const name=['index','middle','outer','thumb'][i];

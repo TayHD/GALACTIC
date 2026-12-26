@@ -39,7 +39,7 @@ function arm(rig,part,claw,suffix,weapon) {
   rig.attach(child(part,'Upper arm'),upper);
   rig.attach(fore,lower);
   rig.attach(wrist,hand);
-  bindClaw(rig,hand,suffix,claw,weapon);
+  bindClaw(rig,hand,suffix,claw,orientation(weapon));
 }
 
 function check(rig,config,pose) {

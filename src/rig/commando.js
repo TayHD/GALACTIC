@@ -1,7 +1,7 @@
 import {Euler,Quaternion,Vector3} from 'three';
 import {createMachine} from '../machines/index.js';
 import {Binding,child,children,origin,xyz,chain} from './skin.js';
-import {bindClaw,reach,orientation} from './manipulator.js';
+import {bindClaw,reach,orientation,pinnedArm} from './manipulator.js';
 import {controls} from './pose.js';
 
 const sides=[['Right','_r'],['Left','_l']];
@@ -51,20 +51,11 @@ function leg(rig,part,suffix) {
 }
 
 function arm(rig,part,suffix,carrier,claw) {
-  const ball=child(part,'Shoulder bearing');
-  const fore=child(part,'Forearm'),end=child(part,'Wrist bearing');
-  const upper=rig.add('shoulder'+suffix,'chest',ball);
-  const pivot=child(fore,'Hinge');
-  const lower=rig.add('elbow'+suffix,upper,pivot,orientation(pivot));
-  const wrist=rig.add('wrist'+suffix,lower,end,orientation(fore));
-  rig.attach(ball,upper);
-  rig.attach(child(part,'Upper arm'),upper);
-  rig.attach(fore,lower);
-  rig.attach(end,wrist);
-  if(carrier)bindClaw(rig,wrist,suffix,claw,carrier);
+  const wrist=pinnedArm(rig,part,suffix);
+  if(carrier)bindClaw(rig,wrist,suffix,claw,orientation(carrier));
   else {
-    const free=child(end,'Claw');
-    bindClaw(rig,wrist,suffix,free,free,xyz(free,0,-28,0));
+    const free=child(child(part,'Wrist bearing'),'Claw');
+    bindClaw(rig,wrist,suffix,free,orientation(free),xyz(free,0,-28,0));
   }
 }
 
