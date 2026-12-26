@@ -53,3 +53,29 @@ Technical cross-checks for joint names and rest coordinates
 Reference meshes and third-party animation data are not distributed here.
 A Blender round trip checks the exchange files. Actual playback must be
 verified in the target project with the intended animation pack.
+
+## CIS destroyer droids
+
+Use a separate skeleton for each mechanical profile. The tripod and its
+shielded configuration share the same 35 joints. The 36-joint folded rig
+adds a roll axis at the center of the shell. The 24-joint sniper replaces
+the paired arm assemblies with a single rifle pivot. The profiles have
+different rest transforms and are not Mannequin skeletons.
+
+- **Track target** turns the eleven spine links and raises both cannons.
+  Each arm has a shoulder beam, shoulder hinge, elbow and wrist. The ram
+  sleeve and sliding rod use separate rigid influences. The viewer aims
+  their local Y axes along the line between the two pins after posing.
+  Recreate that constraint in the target DCC or Control Rig. The GLB
+  carries the joints and weights, without a live constraint solver.
+- **Claw lift** tests the left hip and toe hinge while the other two feet
+  stay planted. **Rifle elevation** checks the sniper aperture. The
+  deflector field appears in the viewport and static export only.
+- **Quarter turn** and **Half turn** rotate the folded assembly around
+  local X and settle the rim on the floor. The wheel and deployed presets
+  have different linkage lengths. These checks do not establish a continuous
+  fold, collision-free interpolation or ground contact at every angle.
+
+The rigid casings, talons and guns each follow a single carrier. The
+spine core and feed hoses blend adjacent influences. Inspect the cables
+and the hidden elbow clearances when extending the pose range.

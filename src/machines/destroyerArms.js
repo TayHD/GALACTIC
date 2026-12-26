@@ -43,6 +43,22 @@ function pad(g,m,s,p) {
   box(guard,m.under,[0,-7,0],[29,58,72],2.18);
 }
 
+// The sleeve and sliding rod have separate attachment points. Leave the
+// hidden end inside the sleeve through the full elbow check.
+function actuator(g,m,base,end) {
+  const [sleeve,len]=linkage(g,'Ram sleeve',base,end);
+  const rod=group(g,'Piston rod',end);
+  rod.quaternion.copy(sleeve.quaternion);
+  cylinder(sleeve,m.under,[0,len*.215,0],17.41,len*.43,'y',17.41,24);
+  cylinder(rod,m.pin,[0,-len*.34,0],9.58,len*.68,'y',9.58,18);
+  cylinder(sleeve,m.black,[0,len*.43,0],18,8);
+  cylinder(rod,m.under,[0,-10,0],14,19);
+  for(const [part,f] of [[sleeve,.12],[sleeve,.186],[rod,-.175]]) {
+    cylinder(part,m.edge,[0,len*f,0],22.6,29,'y');
+    for(const j of [-1,1])ring(part,m.bearing,[0,len*f+j*9,0],22.5,2.5);
+  }
+}
+
 export function blasterArm(g,m,s,fold) {
   const h=group(g,s<0?'Right cannon':'Left cannon');
   const base=fold?[s*38,585,82]:[s*46,797,31];
@@ -82,18 +98,14 @@ export function blasterArm(g,m,s,fold) {
   pivot(fore,m,[0,0,0],31.3,54,m.skin,1);
   pair(gun,m,s);
   const top=V(...shoulder).lerp(V(...elbow),.24).toArray();
-  strut(h,m,top,brace,17.41,.61,m.under);
-  const [link,L]=linkage(h,'Compression fitting',top,brace);
-  for(const a of [.12,.186,.825]) {
-    cylinder(link,m.edge,[0,L*a,0],22.6,29,'y');
-    for(const j of [-1,1]) ring(link,m.bearing,[0,L*a+j*9,0],22.5,2.5);
-  }
+  actuator(h,m,top,brace);
+  const hoses=group(h,'Feed hoses');
   const hoseBegin=V(...shoulder).lerp(V(...elbow),.39).toArray();
   const route=fold?
     [hoseBegin,[s*198,481,-3],[s*209,295,46],[s*219,245,211],world([s*38,0,-89])]:
     [hoseBegin,[s*380,618,3],[s*411,480,41],[s*440,431,206],world([s*38,0,-89])];
-  tube(h,m.black,route,11.62,false,16);
-  tube(h,m.bearing,route.map(([x,y,z])=>[x+s*12,y+10,z+6]),4.26,false,9);
+  tube(hoses,m.black,route,11.62,false,16);
+  tube(hoses,m.bearing,route.map(([x,y,z])=>[x+s*12,y+10,z+6]),4.26,false,9);
   return gun;
 }
 

@@ -1,6 +1,7 @@
 import {armament,sidearm} from '../model/rifle.js';
 import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
+import {destroyerProfile} from './destroyer.js';
 import {rigTrooper} from './trooper.js';
 
 const humanoid={
@@ -9,9 +10,9 @@ const humanoid={
   hint:'89 joints · Wearable gear included. Export the handheld weapon separately.'
 };
 
-const mechanical={};
+const mechanical={droideka:destroyerProfile,ddkSniper:destroyerProfile};
 
-export const profileFor=config=>config.machine?mechanical[config.machine]:humanoid;
+export const profileFor=config=>config.machine?mechanical[config.machine]?.(config):humanoid;
 
 export function riggedSubject(config) {
   const profile=profileFor(config);
