@@ -12,8 +12,7 @@ import {Vector3} from 'three';
 // A308 Digital, high rear: hull x=185..500, head x=303..388.
 // A308 Digital, high side: near blade x=0..595, painted end x=530,
 // depth y=232..335, rings x=105, root plate x=160..270, head x=148..280.
-// DrEgguin, side quarter at the root plate: upper blade y=195..300, lower
-// blade from y=365.
+// DrEgguin's droid is only used for shape. Its blades run parallel.
 export function vultureChecks(model,config,extent) {
   const rows=[],named=name=>model.getObjectsByProperty('name',name);
   const one=name=>named(name)[0];
@@ -38,6 +37,7 @@ export function vultureChecks(model,config,extent) {
     front('Body width',body.max.x-body.min.x,tall,219,505,3.5);
     front('Body height above ground',level(body),tall,290,505,4);
     front('Head width',s.x,tall,84,505,2.5);
+    row('% of body width','vultureStand')('Head width, to the body',head.x,hull,84,219,5);
     front('Head height',s.y,tall,127,505,3);
     front('Head above body',level(skull)-level(body),tall,88,505,4);
     const collar=extent(named('Collar ring')[2]);
@@ -48,10 +48,7 @@ export function vultureChecks(model,config,extent) {
     const pace=row('% of standing height, side','vultureStand');
     pace('Feet, front to rear',Math.max(...feet.map(p=>p.z))-Math.min(...feet.map(p=>p.z)),tall,143,525,4);
   } else if(config.stance==='flight') {
-    const [upper,lower]=named('Blade shell').map(o=>extent(o,undefined,one('Airframe')));
     const root=local(one('Root plate'),blade);
-    const plan=row('% of body width','vultureSpar');
-    plan('Head width, from above',head.x,hull,85,315,6);
     side('Painted blade',shell.size.z,whole.size.z,530,595,3);
     side('Blade depth',shell.size.y,whole.size.z,103,595,4);
     side('Root plate',root.size.z,whole.size.z,110,595,4);
@@ -59,7 +56,6 @@ export function vultureChecks(model,config,extent) {
     const ring=local(named('Collar ring')[0],blade);
     side('Collar rings',(ring.min.z+ring.max.z)/2-whole.min.z,whole.size.z,105,595,4.6);
     side('Root plate centre',(root.min.z+root.max.z)/2-whole.min.z,whole.size.z,215,595,3.5);
-    row('% of blade depth','vultureWing')('Gap at the root',upper.min.y-lower.max.y,upper.max.y-upper.min.y,65,105,12);
   }
   return {unit:'% of blade length',rows};
 }

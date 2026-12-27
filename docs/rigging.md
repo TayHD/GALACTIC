@@ -981,10 +981,11 @@ in another position, so poses blend.
 | --- | --- | ---: | ---: | ---: |
 | `vulture_shoulder_l`, `_r` | turn about the lateral pin | 0° | 60° | 0° |
 | `vulture_splay_l`, `_r` | lean outward | 0° | 3° | 0° |
-| `vulture_carriage_*` | half the gap between blades | 270 mm | 75 mm | 30 mm |
-| `vulture_blade_*` | scissor at the root plate | 0° | 6.5° | 0° |
+| `vulture_carriage_*` | half the gap between blades | 130 mm | 75 mm | 30 mm |
+| `vulture_blade_*` | open to the front at the block | 6° | 6.5° | 0° |
 | `vulture_spar_*` | weapon slide | out | out | 900 mm in |
-| `vulture_body`, `_neck`, `_head` | nose down, raise head | 0° | 30° | 0° |
+| `vulture_body` | nose down | 0° | 30° | 0° |
+| `vulture_neck`, `_reach`, `_head` | raise and extend the strut, level the head | folded | raised | folded |
 
 `*` is `l_upper`, `l_lower`, `r_upper` or `r_lower`. In the walk the body adds
 30° to the shoulder, so the pair hangs straight down. The four spar tips stand

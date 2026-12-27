@@ -39,7 +39,7 @@ function clearance(s) {
   return Math.min(...[...edges[0]].filter(([k])=>edges[1].has(k)).map(([k,y])=>y+edges[1].get(k)));
 }
 
-test('All stances are the same parts and match three studies where they were measured',()=>{
+test('All stances are the same parts and agree with the measured ratios',()=>{
   const spec=configuration('vulture');
   const library=references('vulture',spec);
   assert.ok(library.keys.length>=3);
@@ -51,7 +51,7 @@ test('All stances are the same parts and match three studies where they were mea
     assert.ok(library.keys.includes(row.study));
     studies.add(row.study);
   }
-  assert.equal(studies.size,3);
+  assert.deepEqual([...studies].sort(),['vultureSpar','vultureStand']);
 });
 
 test('Joints carry the droid from any stance to any other',()=>{
