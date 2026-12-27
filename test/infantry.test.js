@@ -68,3 +68,16 @@ test('faceted castings face outward whichever way a ring is listed',()=>{
     }
   }
 });
+
+test('B2 arms carry the weight of the chest without moving a finger joint',()=>{
+  const {model,rig}=riggedSubject({...configuration('b2'),posture:'rest'});
+  const height=extent(model.getObjectByName('Integrated sensor head')).max.y;
+  const frame=name=>model.getObjectByName('Right arm').getObjectByName(name);
+  const local=(part,basis)=>extent(part,undefined,basis.matrixWorld.clone().invert()).getSize(new Vector3()).multiplyScalar(basis.getWorldScale(new Vector3()).x);
+  const fore=frame('Weapon mount'),sleeve=fore.children.find(o=>o.isMesh&&o.material.name==='Cast shell');
+  assert.ok(local(sleeve,fore).x/height>.095);
+  const hand=frame('Manipulator');
+  assert.ok(local(hand,hand).x/height>.075);
+  const gap=rig.bone('index_01_r').getWorldPosition(new Vector3()).distanceTo(rig.bone('outer_01_r').getWorldPosition(new Vector3()));
+  assert.ok(Math.abs(gap/rig.model.scale.x-44)<.01);
+});

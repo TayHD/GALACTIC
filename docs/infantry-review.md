@@ -81,3 +81,33 @@ carry about ±0.7.
 
 Still open: the fingers are square bars. The chest keeps its measured
 section and looks narrower than `b1Rigged`. The head is unchanged.
+
+## B2 super battle droid
+
+Studies: `b2Scort`, `b2Smooth`, `b2Polished`. The chest, hood, back plates
+and the small red lamp were already close and are unchanged. No shield or
+extra light was added.
+
+| # | Fault | Change |
+| ---: | --- | --- |
+| 1 | Forearm was thin for the chest it hangs from | Sleeve widest just below the elbow, extra depth under the bore, raised outer rib |
+| 2 | Gun hand was a small square block | Palm with heel and stepped guard, tapered finger links around the original joints, heavier thumb |
+| 3 | Upper arm thinned to loose rods above the elbow | Deep casting along the full link with an actuator set in an open outer channel |
+| 4 | Elbow and knee were blank drums | Proud rim, sunken face and hub on both sides |
+| 5 | Shoulder shield was small | Larger, thicker shell with a bigger bearing |
+| 6 | Shin pinched in to a rod | Fuller lower shin and wider clevis bars |
+
+As % of standing height:
+
+| Section | Studies | Before | Now |
+| --- | ---: | ---: | ---: |
+| Forearm, widest | 9–12 | 7.4 | 10.3 |
+| Upper arm depth near the elbow | 9–12 | 5.0 | 7.4 |
+| Palm, width | 7–9 | 6.2 | 8.3 |
+
+The wrist blaster keeps its seat, bore and muzzle. The bind pose is 26 mm
+wider on the gun side. The game's hit radius does not come from this mesh.
+
+Still open: the upper arm stays slimmer than `b2Polished` to clear the chest
+yoke. The fixed shoulder shield overlaps the arm slightly at full raise. The
+thigh is unchanged.
