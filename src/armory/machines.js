@@ -429,6 +429,18 @@ define('arc170','Aircraft','ARC-170',['Recon','starfighter'],['Overview','Flight
 },{...republic,keywords:'ARC-170 aggressive reconnaissance heavy starfighter bomber S-foils fighter',summary:['foils','gear']});
 unit('arc170','ARC-170 starfighter');
 
+
+define('torrent','Aircraft','V-19',['Torrent','starfighter'],['Overview','Flight deck','Engines'],{
+  wings:option('Wings',['down','Deployed'],['up','Folded']),
+  crew:option('Pilot',['pilot','Seated'],['empty','Empty station']),drive:ionDrive
+},(s,i)=>{
+  const y=s.wings==='up'?0:1.141;
+  return [[-.59,.266,0,s.wings==='up'?.68:.906,0,3.041,1.74,.218],
+    [-.815,.29,0,.221+y,.012,1.271,.891,.161],
+    [2.577,.184,0,.125+y,-.377,1.765,1.162,.133]][i];
+},{...republic,keywords:'V-19 Torrent V19 Republic fighter folding strike fighter',summary:['wings','drive']});
+unit('torrent','V-19 Torrent');
+
 define('freeco',speeders,'CK-6',['Freeco','bike'],['Overview','Cabin','Turbines'],{
   crew:option('Rider',['snow','Cold assault'],['marine','Galactic marine'],...openGunner.slice(0,2),['empty','Empty seat']),
   canopy:option('Canopy',['closed','Sealed'],['up','Raised'],['off','Removed']),

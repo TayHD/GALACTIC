@@ -25,4 +25,7 @@ export const machines={
   arc170:["arcFlightPlan arcFlightGame arcFlightDeck arcFlightTail arcFlightWing",
     "The curved prow drops below the engine axis, three separate hoods rise in steps and the forked S-foils leave the hot sections exposed. The revised ventral gun sits between the tail rails. The folded skids occupy three recessed bays.",
     "Ondráček sets the span and side stations. The game and wireframe studies vary in engine spacing. Nominal span is 22.5 m before surface trim. The aft skid proportions use the extended gear view. Canopy opening axes, retraction paths and internal linkage are inferred."],
+  torrent:["torrentFold torrentGame torrentPanel torrentBay torrentVane",
+    "The side blades rotate around the two long nacelles. The much shorter third nacelle faces aft after the center fin passes below the hull. An open slot through the cowl clears the root. The deep-set tip guns follow the blades.",
+    "Camera fits use five Digital Shipyard model views and the game model for the smaller inlet. Engine spacing of 4.6 m is a working scale for the cockpit. Landing pad travel, canopy hinge and recoil are inferred. The measurements apply to these poses."],
 };

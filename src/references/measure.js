@@ -1,4 +1,4 @@
-import {arcChecks} from './aircraft.js';
+import {arcChecks,torrentChecks} from './aircraft.js';
 import {gunshipChecks,carrierChecks} from './gunship.js';
 import {Box3,Vector3} from 'three';
 
@@ -383,6 +383,7 @@ function trooperChecks({model,head,config}) {
 function machineChecks({model,config}) {
   const rows=[];
   const {machine}=config;
+  if(machine==='torrent')return torrentChecks(model,config,extent);
   if(machine==='arc170')return arcChecks(model,config,extent);
   if(machine==='laat')return gunshipChecks(model);
   if(machine==='laatc')return carrierChecks(model,extent);

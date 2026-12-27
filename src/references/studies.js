@@ -209,4 +209,9 @@ export const studies={
   arcFlightDeck: art("WXmemN","Ritter Thomas Adam","ARC-170 · Flight deck and aft guns","Views 1–7 and wireframe 9. Intake splitter, three glazed stations, turret, open engine bays and detailed nozzles."),
   arcFlightTail: model("6d919868952247988eef505c81bdbb29","Neut2000","ARC-170 · Battlefront II","Rear game mesh view. Two engine tubes, centerline gun separation and underside of the fixed wings."),
   arcFlightWing: model("b9407262cdf34d37b0720ca6b70469be","DrEgguin","ARC-170 · Wing roots","Forward quarter render. Diagonal intake, forked upper foil, access notches and long muzzles."),
+  torrentFold: art("n0r42o","Digital Shipyard","V-19 Torrent · Flight and storage","Digital model, front and rear quarters 1–2, frontal 3, stowed 4–5. Side wings rise at the nacelles and the center fin flips over the rear axle."),
+  torrentGame: art("ob4WOW","Lord Poncho","V-19 Torrent · Republic Assault","Model views 1–3 and game views 4–5. Underside recesses, cannon saddle, three-way intake brace and ventral engine."),
+  torrentPanel: art("OyE9xv","Liam Lawless","V-19 · Wing stations","Gray model deployed and folded, views 1–2. Panel edges and fixed aft canopy on textured view 3."),
+  torrentBay: model("d10a382ebe764df5afa5ad87ad12ebde","AirStudios","V-19 · Airframe deck","Raised engine surrounds, canopy crest and steps in the leading edge of the deck."),
+  torrentVane: model("67804739c036405faea16120d31bc65a","A308 Digital","V-19 · Wing taper","Three-quarter model. Stripe break, tip blaster depth and taper of the split nose."),
 };

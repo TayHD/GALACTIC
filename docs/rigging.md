@@ -121,6 +121,21 @@ is inferred from the model studies.
   follows the selected equipment, including the foil and gear settings.
   The canopy motion and bay mechanisms are inferred.
 
+## V-19 Torrent
+
+The 14-joint assembly uses the inlet axes for the two side wings. Storage
+raises each wing from a 42.3° downward angle to vertical. The center fin
+turns 180° about the transverse axle, passing **below** the hull while the
+airframe is raised. Use the Folding pose to check the intermediate
+orientation. The intake points down at the midpoint and aft at the stop.
+The two tip blasters translate back along their own wing mounts.
+
+Fold the fins before putting the three pads on the floor. The preview
+includes clearance for this swing. Root elevation in flight is a scene
+adjustment, excluded from the export. The 4.6 m spacing between engine
+axes and the pad arrangement are working choices. The model views do
+not show the retraction mechanism.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

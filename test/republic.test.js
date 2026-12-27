@@ -203,3 +203,40 @@ test('ARC-170 foils, canopy hinges and gear reach the same stops from either con
   assert.ok(bounds(attack,'barrel_lower').max.x>51*unit);
   assert.ok(bounds(attack,'service_dome').max.y>630*unit);
 });
+
+test('V-19 wing roots, keel compressor and pads follow three different axes',()=>{
+  const open=rigged('torrent'),closed=rigged('torrent',{wings:'up',crew:'empty',drive:'idle'});
+  assert.equal(open.rig.bones.length,14);
+  compare(open,16);
+  compare(closed,11);
+  const unit=open.model.userData.dimensions.display*UNIT;
+  const hangar=poseBatch(open,'hangar'),sweep=poseBatch(open,'swing'),flight=poseBatch(closed,'flight');
+  const a=poseBatch(open),b=poseBatch(closed);
+  const relative=(batch,key,base)=>joint(batch,key).clone().sub(joint(batch,base)).divideScalar(unit);
+  const axis=pose=>relative(pose,'compressor_keel','center_fin');
+  assert.ok(axis(flight).y< -330&&axis(flight).z>250);
+  assert.ok(axis(sweep).y< -250&&axis(sweep).z< -330);
+  assert.ok(axis(hangar).y>330&&axis(hangar).z< -250);
+  for(const pose of [flight,sweep,hangar]){
+    assert.ok(Math.abs(axis(pose).length()-axis(a).length())<.001);
+    assert.ok(new Box3().setFromObject(pose,true).min.y>=-.001*unit);
+  }
+  // The blasters are children of the wing roots. Recoil only changes Z.
+  for(const s of ['l','r']){
+    const tip=batch=>relative(batch,'blaster_'+s,'wing_'+s);
+    assert.ok(Math.abs(tip(flight).x)>430);
+    assert.ok(tip(flight).y< -365);
+    assert.ok(Math.abs(tip(hangar).x)<21);
+    assert.ok(tip(hangar).y>572);
+    assert.ok(Math.abs(tip(flight).z-tip(a).z+9)<.01);
+    assert.ok(tip(hangar).distanceTo(tip(b))<.01);
+  }
+  for(const name of ['wing_l','wing_r','center_fin','pad_l','pad_r','pad_front']){
+    for(const [x,y] of [[hangar,b],[flight,a]]) {
+      const p=bounds(x,name),q=bounds(y,name);
+      assert.ok(p.min.distanceTo(q.min)<.01*unit&&p.max.distanceTo(q.max)<.01*unit,name);
+    }
+    if(name.startsWith('pad_'))assert.ok(Math.abs(bounds(hangar,name).min.y)<.001*unit);
+  }
+  assert.ok(bounds(sweep,'center_fin').min.y>.08);
+});

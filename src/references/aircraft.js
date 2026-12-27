@@ -68,3 +68,77 @@ export function arcChecks(model,c,extent) {
   }
   return {unit,rows};
 }
+
+// Project actual socket centers and barrel ends into the V-19 model
+// turnarounds. Coordinates are relative to the midpoint of the main
+// inlet mouths. Fitted focal length is 1 / .124825 image widths.
+const torrentViews=[
+  [-.531,.2633,100.7654,428.4673,150.49,757,426],
+  [-2.6381,.2639,99.7861,403.2422,100.3933,757,426],
+  [0,.2628,127.7509,482,197.0834,964,542],
+  [-.5426,.2757,100.2256,439.6873,343.7198,757,426],
+  [-2.1146,.2482,96.9495,482.2072,310.8888,757,426]
+];
+function torrentPoint(i,p) {
+  const [a,b,k,cx,cy,w,h]=torrentViews[i];
+  const x=p.x*Math.cos(a)-p.z*Math.sin(a);
+  const z=p.x*Math.sin(a)+p.z*Math.cos(a);
+  const y=p.y*Math.cos(b)-z*Math.sin(b);
+  const scale=k/230;
+  const f=1-.124825*scale*(Math.sin(b)*p.y+Math.cos(b)*z)/w;
+  return [w/2+(cx-w/2+scale*x)/f,h/2+(cy-h/2-scale*y)/f];
+}
+export function torrentChecks(model,c,extent) {
+  const {frame,parts,pos,one,gap,size,scale,rows}=view(model,'Torrent hull',extent);
+  const inverse=frame.matrixWorld.clone().invert();
+  const center=o=>o.getWorldPosition(new Vector3()).applyMatrix4(inverse);
+  const paired=label=>parts(label).sort((a,b)=>center(a).x-center(b).x);
+  const [right,left]=paired('Main drive');
+  const muzzle=wing=>{
+    const gun=wing.getObjectByName('Tip blaster');
+    const end=extent(gun,undefined,gun).max.z;
+    return new Vector3(0,0,end).applyMatrix4(gun.matrixWorld).applyMatrix4(inverse);
+  };
+  const [r,l]=paired('Torrent bank').map(muzzle);
+  const main=gap('Main drive');
+  const unit='% of engine spacing';
+  const front=scale(main,256,'torrentFold',unit);
+  const throat=one('Torrent intake').getSize(new Vector3()).x;
+  front('Outer fan shroud',throat,51,4);
+  front('Keel inlet',one('Ventral drive').getSize(new Vector3()).x,39,5);
+  front('Canopy width',size('Flight glass').x,66,5);
+  // Lower camera of the in-game build, view 3. The nearer port rim
+  // measures 49 px and the center one 36 px on the 695 px crop.
+  const rim=scale(throat,49,'torrentGame','% of large shroud');
+  rim('Keel to main diameter',one('Ventral drive').getSize(new Vector3()).x,36,5);
+  const read=(i,name,p,x,y,tol=6)=>{
+    const [u,v]=torrentPoint(i,p);
+    rows.push({label:name,value:Math.hypot(u-x,v-y),target:0,spread:tol,study:'torrentFold',
+      unit:'px from reference · view '+(i+1)});
+  };
+  const face=pos('Ventral drive');
+  if(c.wings==='down'){
+    front('Gun spacing',l.x-r.x,740,11);
+    read(0,'Near intake',center(right),341,164);
+    read(0,'Near gun',r,189,357);
+    read(0,'Far gun',l,688,277);
+    read(0,'Keel fan',face,413,288);
+    const [starboard,port]=paired('Torrent exhaust');
+    read(1,'Port outlet',center(port),179,150,7);
+    read(1,'Starboard outlet',center(starboard),353,175,7);
+    read(1,'Keel outlet',pos('Keel nozzle'),327,280,7);
+    read(2,'Port intake',center(left),610,195);
+    read(2,'Port gun',l,852,409);
+    read(2,'Starboard gun',r,112,409);
+    read(2,'Lower engine',face,482,371);
+  } else {
+    read(3,'Near intake',center(right),353,360);
+    read(3,'Far intake',center(left),523,328);
+    read(3,'Near gun',r,376,121);
+    read(3,'Far gun',l,538,98);
+    read(3,'Upper outlet',pos('Keel nozzle'),357,168,7);
+    read(4,'Reversed intake',face,244,208,7);
+    read(4,'Outer gun',r,555,86,7);
+  }
+  return {unit,rows};
+}

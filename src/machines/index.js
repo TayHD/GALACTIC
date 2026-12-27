@@ -9,6 +9,7 @@ import {freeco} from '../vehicles/freeco.js';
 import {atot} from '../vehicles/atot.js';
 import {laat} from '../vehicles/laat.js';
 import {laatc} from '../vehicles/laatc.js';
+import {torrent} from '../vehicles/torrent.js';
 import {arc170} from '../vehicles/arc170.js';
 import {isp} from '../vehicles/isp.js';
 import {turbo} from '../vehicles/turbo.js';
@@ -44,7 +45,7 @@ import {makeMaterials,UNIT} from '../model/materials.js';
 import {tooling} from './hardware.js';
 import {b1} from './b1.js';
 
-const builders={laat,laatc,arc170,viper,ev,pk,vulture,geoCannon,geonosian,j1,utat,speeder,freeco,atot,isp,turbo,carrier,mtt,superTank,rx200,spha,ddt:aat,av7,atap,atte,stap,barc,atrt,hailfire,persuader,saber,aat,retail,tri,crab,homing,dwarf,aqua,tactical,superTac:tactical,b1,b2,bx,magna,droideka,ddkSniper:droideka};
+const builders={laat,laatc,arc170,torrent,viper,ev,pk,vulture,geoCannon,geonosian,j1,utat,speeder,freeco,atot,isp,turbo,carrier,mtt,superTank,rx200,spha,ddt:aat,av7,atap,atte,stap,barc,atrt,hailfire,persuader,saber,aat,retail,tri,crab,homing,dwarf,aqua,tactical,superTac:tactical,b1,b2,bx,magna,droideka,ddkSniper:droideka};
 export function createMachine(config) {
   const def=chassis[config.machine];
   config={...def?.spec,...config};
