@@ -121,9 +121,13 @@ function cover(lid,m,access) {
 }
 
 export function drum(model,m,config) {
-  drumMaterials(m);
   const root=group(model,'Supply drum');
   root.scale.setScalar(drumScale);
+  return supplyDrum(root,m,config);
+}
+
+export function supplyDrum(root,m,config) {
+  drumMaterials(m);
   const body=group(root,'Vessel');
   vessel(body,m);
   const open=config.access==='open';

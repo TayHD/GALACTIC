@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  pallet:["skidEnd skidFlank skidCrate skidDrum saddleEye deckEye raisedEye",
+    "Three runners leave two forks clear on either axis. A split non-slip surface covers the crossed web. Four rotating tie-downs sit below the load plane at the ends.",
+    "The end study governs the skids. The side passages and wider span adapt the steel pallet to two stores positions. The barrel platform informs the recessed indicators. Load combinations, covered braces and ring travel are working designs."],
   drum:["cisBarrier stores depotDrum drumBung",
     "A wide locking ring sits above the two lower hoops. The shoulder carries short inset handling strips. A smaller filler within the main cover permits access without lifting the whole cover.",
     "The squat first drum in the CIS gallery governs the height and heavy collar. Uddin informs the ribs and low gauge. The center filler, ring travel and separate cover are original adaptations. The taller vessels only inform fittings."],

@@ -533,3 +533,30 @@ The rig has five joints. The `drum` joint carries the `lock_ring` and
 
 The separate plug, lock travel and loose lid position are provisional.
 The open vessel is empty. There is no simulated fluid.
+
+## CIS freight pallet
+
+Use the center of the footprint as the origin. The three shoes sit on
+the floor. The deck is 150 mm above them. Use that pitch for an aligned
+stack of bare pallets with the tie-downs stowed. The overall footprint
+is 2031 × 1044 mm including the indicators. These are working dimensions.
+
+The deck carries four eyes. Positive 90 degrees about each joint's
+local Z raises its loop. The opposite end has its own reversed axis.
+Both open fork passages run through the full deck length at Z = ±225 mm.
+The transverse pair runs across its width at X = ±450 mm.
+
+All cargo seats are at Y = 150 mm. Positions below use X and Z in mm.
+
+| Cargo | load_01 | load_02 | load_03 |
+| --- | --- | --- | --- |
+| Crate and drum | Drum (−460, 0) | Crate (460, 0) | |
+| Cargo box | Box (0, 0) | | |
+| Two drums | Drum (−460, 0) | Drum (460, 0) | |
+| Ammo and drum | Drum (460, 0) | Case (−460, −195) | Case (−460, 195) |
+
+Each load moves as one piece. Lift it vertically to remove it.
+The ammo boxes each contain eight cells. Use the bare deck and separate
+rigged supplies for interactive lids, latches or individual cartridges.
+The lifted pose checks the deck and its children together. Forks, straps
+and a suspended load simulation are outside this assembly.

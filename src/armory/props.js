@@ -52,4 +52,13 @@ export function registerProps(define,unit,option) {
     [.156,.214,.044,.77,.6,1.025,.839,.12]
   ][i],{...studio,keywords:'CIS field drum barrel fuel stores canister coolant storage liquid resupply service'});
   unit('drum','CIS supply drum');
+  define('pallet',group,'Handling',['Freight','pallet'],['Overview','Tie-down','Forks'],{
+    cargo:option('Cargo',['mixed','Crate and drum'],['long','Cargo box'],['drums','Two drums'],
+      ['supply','Ammo and drum'],['empty','Bare deck'])
+  },(s,i)=>[
+    [-.555,s.cargo==='empty'?.738:.391,0,s.cargo==='empty'?.177:.778,0,3.96,1.82,.18],
+    [-1.012,.76,-1.451,.194,.498,.755,.556,.071],
+    [-1.843,.046,-1.25,.125,0,1.932,.927,.143]
+  ][i],{...studio,keywords:'CIS pallet crate supply cargo freight stores ammo drum logistics fork deck stack depot'});
+  unit('pallet','CIS freight pallet');
 }

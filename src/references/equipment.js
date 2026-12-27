@@ -14,12 +14,19 @@ const cargo=[...rack,['Folded B1','b1Fold mttBays oomWhips']];
 const deckPilot=[['Deck pilot',''],['B1 chassis','b1Plates b1Detail b1Array']];
 const cage=[['Carrier cage','pacPlate pacFlanks']];
 const cells=[['Cell pockets','cellTray cellGrid cellInsert'],['Power cartridges','chargeCan pickup gaugeCell chargeHead']];
+const palletDrum=['Supply drum','cisBarrier stores depotDrum'];
 const carrierCargo=[...cage,['Loaded shelves',''],['Folded B1','b1Fold mttBays oomWhips']];
 const defoliator=[
   ['AAT front assembly','aatPair aatLift aatKeel aatBores'],
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  pallet:{cargo:{
+    mixed:[palletDrum,['Supply crate','stores storeCube storeCross']],
+    long:[['Cargo box','stores storeLong storeLoose']],
+    drums:[palletDrum,['Drum placement','skidDrum']],
+    supply:[palletDrum,['Ammo boxes','stores fieldChest fieldLid'],['Case placement','skidAmmo'],...cells]
+  }},
   drum:{access:{
     closed:[['Sealed cover','cisBarrier stores depotDrum'],['Filler plug','depotDrum drumBung drumFiller']],
     port:[['Open filler','drumFiller']],

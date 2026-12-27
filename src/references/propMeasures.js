@@ -1,3 +1,21 @@
+// ramonpablon, 720 px low end view. Near shoes below the deck at
+// y=228..277. The end faces span x=182..225, 342..378 and 496..538.
+// The centers of the outer rails converge slightly in perspective.
+// Measure the main runners, including the guards, at the ground end.
+export function palletChecks({find,pos,extent,size,add,rows}) {
+  const frame=find('Deck'),width=size(frame).z;
+  const [a,b]=frame.getObjectsByProperty('name','Outer runner');
+  const mid=find('Center runner');
+  const measure=(name,x,target,tol)=>add(name,x,width,target,tol,'skidEnd');
+  measure('Height',size(frame).y,13.8,1.3);
+  measure('Outer rail',size(a).z,12,1.2);
+  measure('Center rail',size(mid).z,10.1,1.2);
+  measure('Track',pos(b).z-pos(a).z,88,3);
+  measure('End opening',extent(mid).min.z-extent(a).max.z,32.9,2.1);
+  measure('Deck edge',size(frame).y-size(a).y,3.4,1);
+  return {unit:'% of short end',rows};
+}
+
 // Uddin, plate 14 at 1600 px. The projected face of the square is
 // x=830..940 and its locks span about 20 px. The adjacent double spans
 // x=1004..1236 with locks at 1068 and 1181. Allow for the oblique ends.
