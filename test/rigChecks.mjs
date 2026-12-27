@@ -7,7 +7,8 @@ export function inspectPose(subject,pose) {
   const {rig}=subject;
   const bind=rig.bones.map(b=>b.matrixWorld.clone());
   const batch=poseBatch(subject,pose);
-  const bounds=rig.bones.map(()=>({minY:Infinity,maxY:-Infinity,count:0}));
+  const bounds=rig.bones.map(()=>({minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity,
+    minZ:Infinity,maxZ:-Infinity,count:0}));
   const blends=new Set();
   let count=0;
   for(const mesh of batch.children) {
@@ -30,8 +31,12 @@ export function inspectPose(subject,pose) {
       if(Math.abs(total-1)>1e-6)assert.fail(pose+' weights do not sum to one');
       const entry=bounds[first];
       entry.count++;
+      entry.minX=Math.min(entry.minX,p.getX(k));
+      entry.maxX=Math.max(entry.maxX,p.getX(k));
       entry.minY=Math.min(entry.minY,p.getY(k));
       entry.maxY=Math.max(entry.maxY,p.getY(k));
+      entry.minZ=Math.min(entry.minZ,p.getZ(k));
+      entry.maxZ=Math.max(entry.maxZ,p.getZ(k));
     }
     mesh.geometry.dispose();
   }
