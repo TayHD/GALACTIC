@@ -971,3 +971,25 @@ one kit in `src/field/fob`. Two settings apply to all of them.
 - The wrecks stand 0.7 to 1.0 m high. Keep some collision or use them as cover.
 
 The closed and open supply crates are the existing `cube` and `cargo` presets.
+
+## Vulture droid
+
+`stance` is `flight`, `walk` or `rack`. Each is the same mesh with these joints
+in another position, so poses blend.
+
+| Joint | Travel | Flight | Walk | Rack |
+| --- | --- | ---: | ---: | ---: |
+| `vulture_shoulder_l`, `_r` | turn about the lateral pin | 0° | 60° | 0° |
+| `vulture_splay_l`, `_r` | lean outward | 0° | 3° | 0° |
+| `vulture_carriage_*` | half the gap between blades | 270 mm | 75 mm | 30 mm |
+| `vulture_blade_*` | scissor at the root plate | 0° | 6.5° | 0° |
+| `vulture_spar_*` | weapon slide | out | out | 900 mm in |
+| `vulture_body`, `_neck`, `_head` | nose down, raise head | 0° | 30° | 0° |
+
+`*` is `l_upper`, `l_lower`, `r_upper` or `r_lower`. In the walk the body adds
+30° to the shoulder, so the pair hangs straight down. The four spar tips stand
+on the ground plane. Blend all joints together: the blades stay clear of each
+other and of the body, which `test/vulture.test.js` checks.
+
+`detail:'light'` is an 8k source for distant levels. Its color bands are cut
+into one closed skin. Raised plates break up below about 5,000 triangles.

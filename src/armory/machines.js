@@ -540,14 +540,20 @@ define('geoCannon',artillery,'Geonosian',['Sonic','cannon'],['Overview','Drum','
   {vehicle:true,keywords:'Geonosis sonic cannon emplacement Point Rain'});
 unit('geoCannon','Geonosian sonic cannon');
 
-define('vulture',walkers,'Ground sentry',['Vulture','droid'],['Overview','Sensors','Wing box'],{
-  legs:option('Walking vanes',['still','Guard'],['stride','Stepping'],['wide','Splayed']),
-  head:option('Sensor head',['up','Raised'],['look','Scanning'],['low','Lowered']),
-  guns:option('Forward cannons',['out','Extended'],['in','Retracted'])
-},(s,i)=>[[-.868,.161,0,1.02,0,2.971,2.33,.217],
-  [.21,.088,s.head==='look'?.184:0,s.head==='low'?1.688:1.844,.291,1.293,1.011,.117],
-  [-.441,.17,0,1.351,.187,1.863,1.323,.121]][i],{vehicle:true,keywords:'Variable Geometry Self Propelled Battle Droid walking mode Trade Federation vulture ground sentry'});
-unit('vulture','Vulture droid · sentry');
+define('vulture',walkers,'Droid starfighter',['Vulture','droid'],['Overview','Sensors','Wing root'],{
+  stance:option('Stance',['flight','Flight'],['walk','Walking'],['rack','Racked']),
+  detail:option('Detail',['studio','Studio'],['light','Distant'])
+},(s,i)=>{
+  const walk=s.stance==='walk',y=walk?1.18:s.stance==='rack'?.52:.61;
+  return [
+    [.62,walk?.14:.34,0,y,walk?0:.33,walk?2.2:3.0,walk?2.5:1.9,.9],
+    [.35,.3,0,y+(walk?.42:.12),walk?.05:-.02,1.0,.8,.5],
+    [1.25,.15,.45,y,0,1.5,1.1,.8]
+  ][i];
+},{vehicle:true,keywords:'Variable Geometry Self Propelled Battle Droid flight walking hangar rack Trade Federation vulture starfighter'});
+unit('vulture','Vulture droid');
+unit('vultureWalk','Vulture droid · walking','vulture',{stance:'walk'});
+unit('vultureRack','Vulture droid · racked','vulture',{stance:'rack'});
 
 define('hmp','Air support','HMP',['Droid','gunship'],['Overview','Sensors','Payload'],{
   payload:option('Hardpoints',['missiles','Missile clusters'],['empty','Empty pylons']),

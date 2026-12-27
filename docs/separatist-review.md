@@ -82,17 +82,35 @@ longer does. The deck still breaks up at 3,400 triangles.
 
 ## Vulture droid
 
-Studies: `vultureWing`, `vultureSpar`, `vultureStand`. The preset had no
-reference entry before this pass.
+Studies: `vultureWing`, `vultureSpar`, `vultureStand`. The first pass kept a
+wrong layout: four single vanes gripped at mid-length by bare links around a
+round body. The model was rebuilt from measured views.
 
-1. **Weapon spars were painted like the wing.** The lower third of each blade
-   is now a bare two-rail casting with a dark slot, clamped in a collar.
-2. **Colors were thin decals.** Strakes, bands and side panels are thick plates,
-   which stay whole when a distant level merges nearby surfaces.
-3. **Wing box was plain.** It has cheek plates, vents and a leading edge.
-4. **Head was a smooth egg.** Crown plates, a ridge, a nose cap and heavier
-   frames set the eye slits into the shell.
-5. **Glossy finish.** Matte paint, with metal only on the weapons and joints.
+1. **Blades are stacked pairs.** Two bowed blades per side share one shoulder.
+   A slatted plate closes the gap at the root, so no link is exposed.
+2. **Body is a crescent.** The leading edge is one arc with two gun slots. The
+   trailing edge runs back under the head and carries the drive slots.
+3. **Head is a long capsule** lying on the rear of the body, with two thin red
+   eyes on its front slope. It rises on a short neck when the droid walks.
+4. **Sawtooth pattern removed.** It belongs to one special scheme.
+5. **Three stances, one set of parts.** See `docs/rigging.md`.
 
-Open: no ratios are measured. The feet keep their rubber treads, which the
-walking study does not show.
+| Ratio | Model | Study | Source |
+| --- | ---: | ---: | --- |
+| Body width / standing height | 45.4 | 43.4 | Boitte, front |
+| Body center above ground | 59.9 | 57.4 | Boitte, front |
+| Head width / standing height | 14.6 | 16.6 | Boitte, front |
+| Head height / standing height | 22.9 | 25.1 | Boitte, front |
+| Head center above body center | 15.4 | 17.4 | Boitte, front |
+| Bare spar tip | 11.1 | 9.9 | Boitte, front |
+| Feet, left to right | 45.9 | 50.5 | Boitte, front |
+| Feet, front to rear | 28.6 | 27.2 | Boitte, side |
+| Painted blade / blade length | 89.0 | 89.1 | A308 Digital |
+| Blade depth / blade length | 14.4 | 17.3 | A308 Digital |
+| Head length / blade length | 26.1 | 22.2 | A308 Digital |
+| Head width / body width | 32.1 | 27.0 | A308 Digital |
+| Root gap / blade depth | 54.0 | 61.9 | DrEgguin |
+
+Open: body thickness is an estimate, because no study could be seen level from
+the front in flight. The collar rings stand at 21 % of the blade, between the
+two studies (18 % and 25 %).
