@@ -43,8 +43,7 @@ The DDT shares this hull and gains the same armor in its own colors.
 1. **Skirt was one blank sheet.** Thick radial plates now cover the deck, with
    wide joints, a raised center plate and a dark lip course.
 2. **Shell ports looked unused.** Each mouth has a shell nose over a black
-   backing, which also keeps it dark at a distance. Launch blast has stained
-   the plates above.
+   backing, which also keeps it dark at a distance.
 3. **Casemate was a smooth egg.** Two courses of applied cheek plate, a sill, a
    louvre bank and split roof armor give it edges.
 4. **Turret was a bun.** Armor hangs in two courses around a waist groove, and
@@ -57,10 +56,10 @@ keel rail and seams, so shape and shadow separate it from sand.
 
 Third pass, after a look in the game: alternating dark plates made the skirt
 read as a wheel. All plates now share one tan within a tenth in value. Dark is
-kept for seams, ports, undersides, vents and short scorch marks.
+kept for seams, ports, undersides and vents. Scorch marks were
+removed: on the deck they read as dark triangular holes.
 
-Open: the plate divisions follow perspective views and are not measured. At the
-far level the scorch marks break into triangles.
+Open: the plate divisions follow perspective views and are not measured.
 
 ## HMP
 
