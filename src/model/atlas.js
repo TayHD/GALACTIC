@@ -94,25 +94,34 @@ function unwrap(g,charts,size,pad) {
   return geo;
 }
 
-// Pack an atlas at roughly uniform texel density, with a higher allowance
-// for the painted armor than for the black underlayer or hidden fasteners.
-export function makeAtlas(batch,size) {
-  const charts=[],parts=[];
-  for(const mesh of batch.children) parts.push(projections(mesh,charts));
-  const pad=size>=4096?5:3;
-  const area=charts.reduce((a,c)=>a+(c.maxU-c.minU)*(c.maxV-c.minV)*c.weight**2,0);
+function pack(charts,size,pad,area) {
+  // Even the smallest island needs three texel centers plus both gutters.
+  if(charts.length*(2*pad+3)**2>size*size)return;
   let scale=size/Math.sqrt(area);
-  let bounds;
   for(let i=0;i<12;i++) {
     for(const c of charts) {
       c.w=2*pad+1+Math.max(2,Math.ceil(scale*c.weight*(c.maxU-c.minU)));
       c.h=2*pad+1+Math.max(2,Math.ceil(scale*c.weight*(c.maxV-c.minV)));
     }
-    bounds=potpack(charts);
-    if(bounds.w<=size&&bounds.h<=size) break;
+    const bounds=potpack(charts);
+    if(bounds.w<=size&&bounds.h<=size)return bounds;
     scale*=.99*size/Math.max(bounds.w,bounds.h);
   }
-  if(bounds.w>size||bounds.h>size) throw new Error('The texture atlas does not fit.');
+}
+
+// Pack an atlas at roughly uniform texel density, with a higher allowance
+// for the painted armor than for the black underlayer or hidden fasteners.
+export function makeAtlas(batch,size) {
+  const charts=[],parts=[];
+  for(const mesh of batch.children) parts.push(projections(mesh,charts));
+  const area=charts.reduce((a,c)=>a+(c.maxU-c.minU)*(c.maxV-c.minV)*c.weight**2,0);
+  // On a dense vehicle the gutters alone can consume most of a phone
+  // atlas. Retry at the original density with a narrower border before
+  // unwrapping. The texture bake uses the same padding for dilation.
+  let pad=size>=4096?5:3;
+  let bounds=pack(charts,size,pad,area);
+  while(!bounds&&pad>2)bounds=pack(charts,size,--pad,area);
+  if(!bounds)throw new Error('The texture atlas does not fit.');
   batch.children.forEach((mesh,i)=>{
     const g=mesh.geometry;
     mesh.geometry=unwrap(g,parts[i],size,pad);
