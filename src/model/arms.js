@@ -1,6 +1,7 @@
 import {scoutBell,scoutSleeve,scoutGlove} from './scoutArmor.js';
 import {katarnBell,katarnBicep,katarnForearm} from './katarnArms.js';
 import {sidearm} from './rifle.js';
+import {groove,latch,over,raised,studs} from './plates.js';
 import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,span,sides,bell,clamp,signedPow,mix,insetScrew,V,tau} from './geometry.js';
 
 export function shoulder(g,m) {
@@ -16,7 +17,11 @@ export function shoulder(g,m) {
     const y=866+h-(1-t)*(27*s+3*Math.abs(c)-11*c+9*c*c);
     return [x+126-24*t,y,(d+offset)*c*(.80+.10*t)-6*(1-t)];
   };
-  surface(g,m.armor,68,bellSections.length-1,(u,v,i,j)=>shape(tau*u,j),{wrap:true});
+  const bellForm=over(surface(g,m.armor,68,bellSections.length-1,(u,v,i,j)=>shape(tau*u,j),{wrap:true}),68);
+  // A joint inside the hem, and a second lame lapped over the point.
+  groove(g,m,bellForm,t=>[t*tau,2.55],44);
+  raised(g,m.armor,bellForm,[.62,2.5],[3.15,5.2],{height:2.1,nu:16,nv:5,bevel:.1,cut:.24});
+  studs(g,m,bellForm,[[.85,3.4],[2.28,3.4],[1.56,4.9],[-.5,2.9],[-2.6,2.9]],2.4,[.03,.12]);
   surface(g,m.edging,68,2,(u,v,i,j)=>{
     const p=shape(tau*u,Math.min(1,j),j===0?-6:j===1?-2.5:0);
     p[1]+=(1-v)*3;
@@ -33,9 +38,14 @@ export function upperArm(g,m,l) {
     const r=36.4;
     loft(g,m.gasket,[[y-3,r-1,r+1],[y-1.5,r+1,r+3],[y+1.5,r+1,r+3],[y+4,r-1,r+1]],null,32);
   }
-  loft(g,m.armor,[[20,41,42],[21,44,45],[25,44.8,46],[45,46.5,48],[70,47.4,48.5],
+  const cuff=loft(g,m.armor,[[20,41,42],[21,44,45],[25,44.8,46],[45,46.5,48],[70,47.4,48.5],
       [87,45,47],[98,42.5,45],[100,41,44],[100,39,42]],
     ([x,y,z],{s,c,j})=>[x,y+clamp(1-j/3)*(c*9+s*4)-clamp((j-4)/3)*c*7,z],56);
+  const band=over(cuff,56);
+  for(const row of [3.35,5.6])groove(g,m,band,t=>[t*tau,row],36);
+  raised(g,m.armor,band,[.85,2.3],[3.5,5.45],{height:1.9,nu:12,nv:5,bevel:.12,cut:.2});
+  studs(g,m,band,[[1,3.75],[2.15,3.75],[1,5.2],[2.15,5.2]],2.2,[.03,.12]);
+  latch(g,m,band,-1.57,4.4,{w:15,h:10,options:[.03,.12]});
   for(const h of [23,95]) {
     const r=h===23?44:43;
     tube(g,m.inlay,[[r*.78,h-3,-r*.63],[r*.7,h-2,-r*.73],[r*.3,h+2,-r*.95]],.72);
@@ -52,7 +62,21 @@ export function forearm(elbow,wrist,root,m,detailed) {
   ];
   const cut=([x,y,z],{j,c,s})=>[x,y-(j<3?c*7:0)+(j>5?-6*c:0),
     z+clamp(c)*3*bell(x,9)];
-  loft(arm,m.armor,sections,cut,60);
+  const bracer=over(loft(arm,m.armor,sections,cut,60),60);
+  // Wrist and elbow bands, a clamshell joint on each side with a latch.
+  for(const row of [2.45,6.25])groove(arm,m,bracer,t=>[t*tau,row],36);
+  for(const s of sides) {
+    groove(arm,m,bracer,t=>[s*1.57,2.6+3.5*t],10);
+    latch(arm,m,bracer,s*1.57,3.35,{w:14,h:9,options:[.03,.12]});
+    latch(arm,m,bracer,s*1.57,5.2,{w:14,h:9,options:[.03,.12]});
+  }
+  raised(arm,m.armor,bracer,[Math.PI-.95,Math.PI+.95],[2.75,5.9],{height:2,nu:14,nv:8,bevel:.09,cut:.16});
+  studs(arm,m,bracer,[[Math.PI-.75,3],[Math.PI+.75,3],[Math.PI-.75,5.7],[Math.PI+.75,5.7]],2.2,[.03,.12]);
+  if(!detailed) {
+    // The arm without the comm carries a plain spare cell rack.
+    raised(arm,m.edging,bracer,[-.5,.5],[2.9,4.7],{height:3.2,nu:8,nv:6,bevel:.12,cut:.12});
+    for(let i=0;i<3;i++)raised(arm,m.gasket,bracer,[-.33+i*.25,-.17+i*.25],[3.15,4.45],{height:4.4,nu:2,nv:4,bevel:.2,cut:.1});
+  }
   if(detailed) {
     const pad=group(arm,'Wrist comm',[3,l*.39,35],[.08,0,0]);
     box(pad,m.edging,[0,0,0],[27,68,6.6],1.5);

@@ -6,6 +6,7 @@ import {extent} from '../src/references/measure.js';
 import {detachedWeapon,riggedSubject} from '../src/rig/index.js';
 import {facingAway} from './facing.mjs';
 import {facets} from '../src/machines/sheet.js';
+import {reliefOf} from '../src/model/matter.js';
 import {group} from '../src/model/geometry.js';
 
 const band=(root,low,high,accept=()=>true)=>{
@@ -156,4 +157,20 @@ for(const [label,build] of [
 ])test('exported '+label+' has no inside-out part',()=>{
   const faults=[...facingAway(build().model)].map(([name,share])=>name+' '+(100*share).toFixed(2)+'%');
   assert.deepEqual(faults,[]);
+});
+
+test('clone joints and fasteners are relief, so the far versions can drop them',()=>{
+  const {model}=riggedSubject(configuration('p1'));
+  const count={seam:0,stud:0};
+  let triangles=0;
+  model.traverseVisible(o=>{
+    if(!o.isMesh)return;
+    const kind=reliefOf(o);
+    if(!kind)return;
+    count[kind]++;
+    triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
+  });
+  assert.ok(count.seam>=60&&count.stud>=100,JSON.stringify(count));
+  // The game spends at most 14% of 68,000 triangles on them.
+  assert.ok(triangles<19000,'relief '+triangles);
 });

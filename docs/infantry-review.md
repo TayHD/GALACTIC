@@ -149,3 +149,29 @@ and direction that the game uses to retract them.
 
 Still open: the array holes are dark insets, not through-holes. The head,
 cannons and shell plates are unchanged. The sphere stays at its measured size.
+
+## Detail pass against the LAAT/i
+
+The gunship sets the bar for construction. Compare in the game's own bake and
+finish, at 1 m of view height, next to a 2.4 m crop of its side.
+
+### Clone and squad leader
+
+| What the gunship has | What the clone lacked | Change |
+| --- | --- | --- |
+| Raised plates with an upright step | One smooth shell per limb | Laid-on guards at shoulder, bicep, forearm, flank, lumbar, thigh, shin and nape |
+| Recessed joints | Pale lines that belonged to no plate | Every joint is marked as relief, so the bake shades a groove |
+| Bolts at plate corners | None | Fasteners on every guard and both hems |
+| Latches and hinges | Halves met with no fixing | Over-center latches on flank, bicep, forearm, thigh and greave |
+| Fitted equipment | Plain belt boxes | Flaps, turn studs, gussets, bound web belt, knurled detonator with straps, pack ribs and lifting bar |
+| Tone changes from panel to panel | One tone | Separate plates take their own tone in the bake |
+
+`plates.js` holds the parts: `raised`, `groove`, `studs` and `latch` sit on any
+form or finished loft. Grooves and fasteners exist in the near version only.
+The source mesh grew from 183k to 227k triangles. The reduced versions stay
+within the same limits, at 67.2k, 14.8k and 3.8k.
+
+Phase I armor is smoother than this in all three clone studies. The guards,
+latches and fasteners are our design for the game, not evidence of the kit.
+No unit markings were added: the armor stays plain white, as this repository
+asks.
