@@ -67,3 +67,16 @@ Compared at the same distance from above, in the converted game mesh.
 
 The studies show nested flank panels and vents. The bays, stores, stacks and
 lines are our own design. The outline, joints, muzzles and feet are unchanged.
+
+### TX-130 against the LAAT/i
+
+| It lacked | Added |
+| --- | --- |
+| Anything on the broad white runner tops | Access covers, grey panels, louvers, treads and one open bay a side |
+| Relief on the red slopes and decks | Stepped red courses, boarding steps, vents and a stowage roll |
+| Detail on the exhaust blocks | A burner cover, vents, two courses and a running lamp |
+| Fittings on the cabin and gun housings | Covers and louvers on each roof, six vision blocks around the ring |
+| Lines between the parts | A clamped hose pair along each runner |
+
+The layout of these fittings is our own design. The measured outline, joints,
+muzzles and hatches are unchanged.
