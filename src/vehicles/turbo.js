@@ -1,7 +1,7 @@
 import {group,panel,box,sides} from '../model/geometry.js';
 import {bar,tooling,metal} from '../machines/hardware.js';
 import {displayScale} from '../model/vehicleScale.js';
-import {republicFinish} from './chassis.js';
+import {republicFinish,working} from './chassis.js';
 import {rideHeight,rimRadius,station,steering,wheel,wheelbase} from './turboGear.js';
 import {forward,middle,reverse,waistline} from './turboHull.js';
 import {crateSize,cargoPlaces,keel,rampDoor,seats,sideDoor,troopDeck} from './turboBay.js';
@@ -35,6 +35,10 @@ function materials(m,condition){
   m.lamp.emissiveIntensity=.85;
   m.lampGlow=metal('Bay light glass',0xdbe6ee,.3,.02,0,0xbcd6ea);
   m.lampGlow.emissiveIntensity=.72;
+  // Soot, dust and grit are matte whatever lies below them. Scale and raw
+  // primer keep a little of the metal.
+  for(const key of ['char','voids','deck','keel'])m[key].userData.matter='recess';
+  for(const key of ['scorch','burnt','frame','rib'])m[key].userData.matter='cast';
   if(condition==='wreck'){
     const soot=(key,f)=>m[key].color.multiplyScalar(f);
     for(const key of ['skin','edge','trim'])soot(key,.17);
@@ -126,6 +130,7 @@ export function turbo(g,m,c){
   cupola(h,m,[0,696,-694],c,true);
   mast(h,m,c);
   if(wreck)wreckage(root,m);
+  working(h,'Recessed port','Roof stowage','Aerial','Relay dish');
   return {head,weapon};
 }
 export {cargoPlaces,seats};
