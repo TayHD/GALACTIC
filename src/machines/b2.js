@@ -1,7 +1,7 @@
-import {b2Arm,rimmed} from './b2Arms.js';
+import {b2Arm} from './b2Arms.js';
 import {b2Jets} from './b2Flight.js';
 import {b2Body,hipCenter} from './b2Body.js';
-import {tooling,bar,strut,axial,pivot,linkage} from './hardware.js';
+import {tooling,bar,strut,axial,pivot,linkage,rimmed} from './hardware.js';
 import {box,sides,cylinder,tube,loft,group,panel,clamp,signedPow} from '../model/geometry.js';
 
 function leg(g,m,s) {

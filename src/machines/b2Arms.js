@@ -1,19 +1,8 @@
-import {bar,port,strut,barrel,axial,pivot,linkage} from './hardware.js';
+import {bar,port,strut,barrel,axial,pivot,linkage,rimmed} from './hardware.js';
 import {jacket} from './blasters.js';
 import {shoulderCenter} from './b2Body.js';
 import {facets} from './sheet.js';
 import {box,sides,cylinder,ring,tube,loft,group,ellipsoid,panel,through,surface,clamp,tau,signedPow} from '../model/geometry.js';
-
-// A turned face with a proud rim and a sunken hub. The large open bearings
-// separate the links of the arm and leg on every study.
-export function rimmed(h,m,x,r) {
-  const s=Math.sign(x);
-  cylinder(h,m.under,[x,0,0],r*.93,3,'x',r*.93,36);
-  ring(h,m.edge,[x+s*1.4,0,0],r*.83,r*.105,'x',36);
-  cylinder(h,m.black,[x+s*1.6,0,0],r*.7,1.4,'x',r*.7,32);
-  cylinder(h,m.bearing,[x+s*2.6,0,0],r*.5,3.6,'x',r*.42,28);
-  cylinder(h,m.edge,[x+s*4.6,0,0],r*.2,2,'x',r*.17,18);
-}
 
 // Eight-sided link. Rows are [length, half width, half depth, shift Z].
 const link=rows=>rows.map(([y,w,d,z=0])=>[[-w*.62,y,z+d],[w*.62,y,z+d],[w,y,z+d*.56],

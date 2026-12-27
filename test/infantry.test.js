@@ -81,3 +81,28 @@ test('B2 arms carry the weight of the chest without moving a finger joint',()=>{
   const gap=rig.bone('index_01_r').getWorldPosition(new Vector3()).distanceTo(rig.bone('outer_01_r').getWorldPosition(new Vector3()));
   assert.ok(Math.abs(gap/rig.model.scale.x-44)<.01);
 });
+
+test('destroyer shell stays end inside the arch and the hips seat in the sphere',()=>{
+  for(const id of ['droideka','ddkSniper']) {
+    const {model}=riggedSubject(configuration(id));
+    const shell=model.getObjectByName('Dorsal carapace');
+    const center=shell.getWorldPosition(new Vector3()),v=new Vector3();
+    const radius=part=>{
+      let far=0;
+      part.traverseVisible(o=>{
+        if(!o.isMesh)return;
+        const p=o.geometry.attributes.position;
+        for(let i=0;i<p.count;i++) {
+          v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).sub(center);
+          if(v.z<-.1)far=Math.max(far,Math.hypot(v.y,v.z));
+        }
+      });
+      return far;
+    };
+    const stays=model.getObjectByName('Head cradle').children.filter(o=>o.name==='Strut');
+    for(const stay of stays)assert.ok(radius(stay)<radius(shell)-.008,id+' stay pierces the shell');
+    const hub=model.getObjectByName('Drive sphere').children[0];
+    for(const axle of model.children.filter(o=>o.name==='Shaft'))
+      assert.ok(extent(axle).intersectsBox(extent(hub)),id+' hip floats');
+  }
+});

@@ -111,3 +111,23 @@ wider on the gun side. The game's hit radius does not come from this mesh.
 Still open: the upper arm stays slimmer than `b2Polished` to clear the chest
 yoke. The fixed shoulder shield overlaps the arm slightly at full raise. The
 thigh is unchanged.
+
+## Droideka
+
+Studies: `ddkSphere`, `ddkClay`, `ddkCopper`.
+
+| # | Fault | Change |
+| ---: | --- | --- |
+| 1 | Legs met the sphere as bare pipes | Bolted flange, gaiter and yoke seated in the sphere, larger hip bearing with an open face |
+| 2 | Shell hung on long crossed bars with no footing | Lowest bars removed. Two arms and two rams end on shoes inside the arch |
+| 3 | Spine read as a ladder of bright boxes | Overlapping plates that taper toward the cradle, front and back |
+| 4 | Shoulder beams were constant boxes | Deep at the center block, tapering to the shoulder, with a recessed rod |
+| 5 | Leg arch had hard kinks | Smooth arch, deep at the hip and slim at the ankle |
+| 6 | Arm shields were thick and shaded in broken triangles | Thin curved shells |
+| 7 | Deflector arrays were thick blocks with exposed rear ribs | Thin plates on one bent stay |
+
+The tripod and wheel forms use the same parts. The rear stays keep the names
+and direction that the game uses to retract them.
+
+Still open: the array holes are dark insets, not through-holes. The head,
+cannons and shell plates are unchanged. The sphere stays at its measured size.
