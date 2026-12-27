@@ -9,7 +9,7 @@ const b2Modules={twin:'b2Twin b2Shell b2Gauntlet',acm:'b2Cannon b2GunArm',
 const staff='magnaPlate magnaGame magnaDrape';
 const hood='magnaDrape magnaGame magnaMask magnaMantle';
 const igBlaster=[['Chin blaster','igPlate igVents igAngle']];
-const rack=[['Open hatch and rack','mttBays']];
+const rack=[['Open hatch and rack','mttBays mttRamp']];
 const cargo=[...rack,['Folded B1','b1Fold mttBays oomWhips']];
 const deckPilot=[['Deck pilot',''],['B1 chassis','b1Plates b1Detail b1Array']];
 const cage=[['Carrier cage','pacPlate pacFlanks']];
@@ -49,7 +49,7 @@ export const fittings={
     payload:{missiles:'hmpDeck hmpBelly hmpFront'},
     // The passenger has its own evidence. The ground carrier does not
     // establish the open rack attachment points on the aircraft.
-    bay:{racks:'',b1:[['Open cradles',''],['Folded B1','b1Fold mttBays oomWhips']]}
+    bay:{racks:'hmpDropship',b1:[['Open cradles','hmpDropship'],['Folded B1','b1Fold mttBays oomWhips']]}
   },
   bx:{
     weapon:{...sharedWeapons,e5:'bxRear bxPlate '+sharedWeapons.e5,blade:'bxPlate bxRear bxHeld bxEdge'},

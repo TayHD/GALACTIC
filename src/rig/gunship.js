@@ -20,7 +20,7 @@ export function gunshipProfile(config) {
       ['bank','Bank left'],
       ...(racks?[['racks','Tilt cradles']]:[])
     ],
-    hint:racks?'Each cradle tilts outward on its cross pin. Folded B1s ride as rigid passengers.':
+    hint:racks?'Each saddle tilts aft on its own cross pin. The circular plates stay with the rails.':
       'The cheek and chin mounts turn and elevate separately. The tip guns follow their own wing hinges.'
   };
 }

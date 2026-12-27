@@ -23,7 +23,7 @@ test('HMP builds retain the selected hardpoints when adding or removing a deploy
   const {body,parts}=references('hmpTransport');
   assert.ok(body.length>=3);
   const [racks,passenger]=parts.filter(p=>p.slot==='bay');
-  assert.equal(racks.keys.length,0);
+  assert.deepEqual(racks.keys,['hmpDropship']);
   assert.ok(passenger.keys.length>=3&&passenger.keys.every(k=>!body.includes(k)));
 });
 
@@ -31,6 +31,7 @@ test('both rows preserve the scale of the folded B1 and fit behind the hardpoint
   const spec=configuration('hmpTransport');
   const subject=riggedSubject(spec),{model,exportScale}=subject;
   const {rows}=compareProportions(subject);
+  assert.equal(rows.filter(r=>r.study==='hmpDropship').length,3);
   assert.equal(rows.filter(r=>r.study==='b1Fold').length,4);
   const keys=references('hmpTransport').keys;
   for(const row of rows)assert.ok(row.within&&keys.includes(row.study),row.label+' '+row.value);
@@ -51,9 +52,18 @@ test('both rows preserve the scale of the folded B1 and fit behind the hardpoint
     let prior;
     for(const mount of places) {
       const hook=child(mount,'Cradle'),passenger=child(hook,'Stowed B1');
+      const plate=child(mount,'Cradle plate');
       const box=extent(passenger);
       const dims=box.getSize(new Vector3()).multiplyScalar(exportScale);
-      assert.ok(dims.distanceTo(new Vector3(size.z,size.y,size.x))<1e-6);
+      assert.ok(dims.distanceTo(size)<1e-6);
+      assert.ok(new Vector3(0,0,1).transformDirection(passenger.matrixWorld).z<-.99999);
+      const disc=extent(plate);
+      assert.ok(disc.min.z>box.max.z);
+      // The plate spans the soles and shoulders. In the rear view of
+      // the loaded rail the crown projects slightly above its rim.
+      const shoulder=passenger.getObjectByName('Folded shoulder').getWorldPosition(new Vector3());
+      assert.ok(disc.min.y<box.min.y&&disc.max.y>shoulder.y);
+      assert.ok((box.max.y-disc.max.y)*exportScale<.08);
       if(prior) {
         const gap=Math.max(prior.min.z-box.max.z,box.min.z-prior.max.z);
         assert.ok(gap*exportScale>.03,'less than 3 cm between passengers');
@@ -93,7 +103,8 @@ test('each HMP cradle rotates around a fixed rail and carries its own rigid pass
       if(bay==='b1') {
         assert.equal(rig.bone(passenger).parent.name,hook);
         assert.ok(ids.has(rig.lookup.get(passenger).index));
-        assert.ok(Math.abs(pos(passenger).x)>Math.abs(atRest(passenger).x));
+        assert.ok(pos(passenger).z<atRest(passenger).z);
+        assert.ok(Math.abs(pos(passenger).x-atRest(passenger).x)<1e-8);
         const radius=atRest(hook).distanceTo(atRest(passenger));
         assert.ok(Math.abs(radius-pos(hook).distanceTo(pos(passenger)))<1e-8);
       } else assert.ok(!rig.lookup.has(passenger));

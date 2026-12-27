@@ -16,7 +16,7 @@ test('MTT scale and hull origin stay fixed through deployment and elevation',()=
       const unit=createMachine(config),{model,exportScale}=unit;
       const {body,keys,parts}=references('mtt',config);
       assert.equal(body.length,6);
-      assert.deepEqual(parts.map(p=>p.keys.length),load==='closed'?[4]:count?[1,3]:[1]);
+      assert.deepEqual(parts.map(p=>p.keys.length),load==='closed'?[4]:count?[2,3]:[2]);
       const {rows}=compareProportions(unit);
       assert.equal(rows.length,count?15:11);
       for(const r of rows)assert.ok(keys.includes(r.study)&&r.within,r.label+' '+r.value);

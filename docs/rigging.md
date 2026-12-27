@@ -273,9 +273,12 @@ local X axes. Each passenger is rigidly attached at the hip and can be
 replaced with a separate infantry asset after dismounting. The checks
 cover the secured and tilted positions only.
 
-The Databank confirms optional deployment racks. Their open design,
-capacity and travel are provisional. An ImageGen three-view study supplied
-the saddle shape. The standing and folded comparison in Luis Morales’s
+The Databank confirms optional deployment racks. The two low views in
+[Headcrab_master’s model study](https://steamcommunity.com/sharedfiles/filedetails/?id=3794206833)
+show six circular plates on each tubular rail. The plates remain fixed
+when the seats tilt toward the tail. This is the only direct study of
+the fitting so far. The earlier ImageGen concept informed the contact pads.
+Pad shape and tilt travel are provisional. The standing and folded comparison in Luis Morales’s
 [B1 model](https://www.artstation.com/artwork/WXXBlD) sets the passenger
 height. The pack and rifle are omitted in the cradle.
 

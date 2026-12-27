@@ -236,6 +236,16 @@ function machineChecks({model,config,exportScale=1}) {
       // shorter range and soft silhouette add about 6% uncertainty.
       add('Missile span',width(opposite('hardpoint')),hull,86.2,6.5,'hmpFront');
     }
+    if(find('Suspension rail')) {
+      // RDSE last still at 1158 px. Disk x=240..768, spar x=291..610.
+      // The plate centers are near x=332..596. The middle guards cover
+      // about 55 px vertically. Obliquity and depth change across the row.
+      const mounts=find('Left transit rail').getObjectsByProperty('name','Cradle mount');
+      const separation=pos(mounts[0]).distanceTo(pos(mounts.at(-1)));
+      add('Rail length',size(find('Suspension rail')).z,hull,60.4,4.4,'hmpDropship');
+      add('Station pitch',separation/5,hull,10,1.1,'hmpDropship');
+      add('Round plate',size(find('Cradle plate')).y,hull,10.4,1.6,'hmpDropship');
+    }
     if(config.bay==='b1') {
       stowedChecks({find,pos,extent,exportScale,rows});
     }
