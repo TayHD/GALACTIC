@@ -1,8 +1,108 @@
 import {b2Arm} from './b2Arms.js';
 import {b2Jets} from './b2Flight.js';
 import {b2Body,hipCenter} from './b2Body.js';
-import {tooling,bar,strut,axial,pivot,linkage,rimmed} from './hardware.js';
-import {box,sides,cylinder,tube,loft,group,panel,clamp,signedPow} from '../model/geometry.js';
+import {tooling,bar,strut,pivot,linkage,rimmed} from './hardware.js';
+import {hull,casting,flank,seat,trace} from './shell.js';
+import {facets} from './sheet.js';
+import {box,sides,cylinder,ring,tube,loft,group,hose} from '../model/geometry.js';
+
+const thigh=l=>hull([
+  [22,29,30,28],[40,33,33,30],[70,36,40,36],[118,41,49,45],[168,45,55,54],
+  [212,46,54,58],[l-34,45,50,55],[l-6,43,46,49],[l+18,38,40,42],[l+36,25,27,28],[l+42,9,10,10]],.9);
+const greave=d=>hull([
+  [16,25,25,24],[34,26,27,25],[66,26,28,25],[98,28,31,29],[122,33,35,46],[150,38,38,57],
+  [184,41,41,61],[212,40,42,56],[d-36,36,40,44],[d-20,30,33,33]],.84);
+
+function thighArmor(upper,m,s,l) {
+  const form=thigh(l),pin=Math.PI/2;
+  loft(upper,m.bearing,[[22,24,17,0,2],[44,27,24,0,2],[l-110,31,36,0,-2],[l-40,32,38,0,-2],[l,30,32]],null,30);
+  // Front and rear shells part along the outside. The inner face is open.
+  casting(upper,m.skin,form,{a:flank(s,v=>-1.12+.22*Math.sin(Math.PI*v),v=>1.50-.30*v),y:[a=>50+4*Math.cos(a),l+30],nu:28,nv:26,t:8,bevel:2.4,lift:1.6});
+  casting(upper,m.skin,form,{a:flank(s,v=>1.60-.30*v,v=>Math.PI+1.05-.2*Math.sin(Math.PI*v)),y:[56,l+33],nu:26,nv:26,t:8,bevel:2.4});
+  casting(upper,m.edge,form,{a:flank(s,-1.2,Math.PI+1.1),y:[a=>26+9*Math.abs(Math.cos(a)),a=>40+7*Math.abs(Math.cos(a))],nu:38,nv:2,t:9,bevel:2.2,lift:3});
+  casting(upper,m.under,form,{a:flank(s,-.62,1.18),y:[60,116],nu:18,nv:5,t:4,lift:3.2});
+  casting(upper,m.edge,form,{a:flank(s,-.55,1.11),y:[64,112],nu:18,nv:5,t:5,bevel:1.8,lift:5.4});
+  // Hip disk on the outside of the shell, over the end of the axle.
+  const hub=group(upper,'Hip cover',form(s*pin,l,-2));
+  cylinder(hub,m.under,[0,0,0],38,8,'x',38,40);
+  ring(hub,m.edge,[s*3,0,0],33,4,'x',44);
+  cylinder(hub,m.bearing,[s*4,0,0],27,4,'x',26,36);
+  cylinder(hub,m.edge,[s*6.5,0,0],14,4,'x',12.5,28);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;cylinder(hub,m.metal,[s*6.4,20.5*Math.cos(a),20.5*Math.sin(a)],2.5,2.4,'x',2.5,6);}
+  // Rams and a loom on the open inner face, and a pair behind the knee.
+  strut(upper,m,[-s*20,34,13],[-s*36,l-36,15],10.5,.44,m.edge);
+  strut(upper,m,[-s*20,34,-13],[-s*36,l-36,-17],10.5,.40,m.under);
+  hose(upper,m.black,[[-s*24,30,0],[-s*37,90,-2],[-s*41,170,0],[-s*37,l-30,-2]],4.6,5,10);
+  for(const y of [.34,.62])box(upper,m.edge,[-s*37,l*y,-1],[7,10,42],2);
+  tube(upper,m.under,trace(form,t=>[s*(.62-.2*Math.sin(Math.PI*t)),130+(l-150)*t],1.7,24),1.25);
+  for(const [a,y] of [[.95,138],[.95,l-30],[-.45,l-20],[2.2,84],[2.2,l-26]]) {
+    const pinned=seat(upper,'Thigh bolt',form,s*a,y,1.6);
+    cylinder(pinned,m.under,[0,0,0],3.3,3,'z',3,14);
+  }
+  const step=seat(upper,'Access latch',form,s*2.3,l*.6,0);
+  box(step,m.under,[0,0,0],[24,44,4],1.4);
+  for(let i=0;i<3;i++)box(step,m.edge,[0,-12+i*12,2.4],[17,6,3],.9);
+}
+
+function shinArmor(shin,m,s,d) {
+  const form=greave(d),back=Math.PI;
+  strut(shin,m,[0,d-25,-5],[0,12,-8],17,.57,m.under);
+  loft(shin,m.bearing,[[10,16,14,0,2],[60,17,17,0,2],[130,22,24,0,-4],[200,26,30,0,-6],[d-34,20,22]],null,26);
+  for(const x of sides) {
+    strut(shin,m,[x*15,14,-19],[x*23,d-62,-34],8.6,.46,m.edge);
+    bar(shin,m.edge,[x*25,-2,2],[x*25,74,2],9,30,2.4);
+  }
+  // Shin plate, its knee guard and the calf. The calf ends in a hard step.
+  casting(shin,m.skin,form,{a:[v=>-1.26-.12*v,v=>1.26+.12*v],y:[a=>24+20*Math.abs(Math.sin(a)),a=>d-48+20*Math.cos(a)],nu:30,nv:28,t:8,bevel:2.4});
+  casting(shin,m.edge,form,{a:[-1.12,1.12],y:[a=>d-58+18*Math.cos(a),a=>d-31+12*Math.cos(a)],nu:24,nv:5,t:8,bevel:2.4,lift:3.4});
+  casting(shin,m.skin,form,{a:[back-1.40,back+1.40],y:[a=>112+30*Math.pow(Math.abs(Math.sin(a)),2),a=>d-46+14*Math.cos(a)],nu:30,nv:18,t:10,bevel:2.6,lift:1.4});
+  casting(shin,m.under,form,{a:[back-1.1,back+1.1],y:[101,140],nu:22,nv:4,t:8,lift:-7});
+  // Raised spine down the front, with a seam to each side.
+  casting(shin,m.edge,form,{a:[v=>-.13-.12*v,v=>.13+.12*v],y:[52,d-66],nu:6,nv:20,t:5,bevel:2,lift:4.4});
+  for(const x of sides) {
+    tube(shin,m.under,trace(form,t=>[x*(.62+.1*t),48+(d-116)*t],.1,20),1.25);
+    tube(shin,m.under,trace(form,t=>[back+x*(.5+.1*t),136+(d-196)*t],1.5,16),1.25);
+    for(const y of [64,d-84]) {
+      const pinned=seat(shin,'Shin bolt',form,x*1.0,y,0);
+      cylinder(pinned,m.under,[0,0,0],3.1,3,'z',2.8,14);
+    }
+  }
+  const slot=seat(shin,'Calf louvre',form,back,170,1);
+  box(slot,m.recess,[0,0,0],[24,42,4],1.2);
+  for(let i=0;i<5;i++)box(slot,m.edge,[0,-16+i*8,1.6],[22,3,4],.6,[-.5,0,0]);
+}
+
+// Broad shoe: a heel, a hinged instep and two separate toes. The sole keeps
+// its length either side of the ankle because walking is planted from it.
+function foot(h,m,s,heel) {
+  const f=group(h,'Foot',heel,[0,s*.107,0]);
+  pivot(f,m,[0,0,0],27,68,m.edge,1);
+  const shoe=group(f,'Tread and toe');
+  // Eight-sided sections across the foot. Rows run from the heel forward.
+  const block=rows=>rows.map(([z,w,lo,hi,x=0,k=.7])=>[[x-w,lo,z],[x+w,lo,z],[x+w,lo+(hi-lo)*.55,z],[x+w*k,hi,z],
+    [x-w*k,hi,z],[x-w,lo+(hi-lo)*.55,z]]);
+  facets(shoe,m.skin,block([[-46,24,-50,-26],[-40,34,-54,-10],[-20,39,-54,2],[-4,39,-54,-4]]));
+  facets(shoe,m.bearing,block([[-10,33,-54,-10],[20,38,-54,-14],[58,40,-54,-26]]));
+  box(shoe,m.under,[0,-57,-22],[76,8,48],2.4);
+  for(let i=0;i<4;i++)box(shoe,m.edge,[0,-58,-39+i*11],[80,6,5],1);
+  // Two lapped plates over the instep.
+  facets(shoe,m.skin,block([[2,41,-46,4],[8,43,-47,8],[30,45,-47,-3],[35,44,-46,-7]]));
+  facets(shoe,m.skin,block([[33,42,-46,-12],[38,46,-48,-9],[62,49,-48,-20],[67,47,-46,-24]]));
+  for(const x of sides) {
+    bar(shoe,m.edge,[x*38,-4,0],[x*42,-32,50],7,12,2);
+    strut(shoe,m,[x*17,14,14],[x*21,-16,56],6.6,.4,m.edge);
+    cylinder(shoe,m.bearing,[x*46,-34,50],8,6,'x',7,20);
+    const toe=group(shoe,'Toe',[x*25.5,0,66],[0,x*.05,0]);
+    cylinder(toe,m.bearing,[0,-39,2],12,42,'x',12,22);
+    facets(toe,m.under,block([[0,20,-61,-40],[8,22,-61,-34],[50,21,-61,-38],[64,15,-60,-46]]));
+    const cap=group(toe,'Toe cap');
+    facets(cap,m.skin,block([[4,21,-51,-24],[9,23.5,-53,-20],[30,23.5,-53,-26],[34,22.5,-52,-29]]));
+    facets(cap,m.edge,block([[35,21,-51,-31],[39,23,-53,-28],[58,20,-53,-37],[67,14,-52,-46],[69,11,-51,-49]]));
+    for(let i=0;i<4;i++)box(toe,m.edge,[0,-58,10+i*13],[45,6,6],1);
+    tube(cap,m.under,[[-15,-19.4,12],[-15,-23.4,28]],1.2);
+    tube(cap,m.under,[[15,-19.4,12],[15,-23.4,28]],1.2);
+  }
+}
 
 function leg(g,m,s) {
   const h=group(g,s>0?'Left leg':'Right leg');
@@ -12,50 +112,18 @@ function leg(g,m,s) {
   const bearing=pivot(h,m,hip,46,50,m.edge,0);
   bearing.name='Hip bearing';
   cylinder(bearing,m.bearing,[s*27,0,0],36,8,'x');
-  pivot(bearing,m,[s*32,0,0],32,6,m.under,1);
   const [upper,l]=linkage(h,'Thigh housing',knee,hip);
-  loft(upper,m.bearing,[[14,23,17,0,4],[49,27,27,0,3],[l-87,36,33],[l-38,34,36],[l,28,28]],null,28);
-  strut(upper,m,[-s*16,33,-9],[-s*31,l-35,-11],12.5,.48,m.under);
-  strut(upper,m,[0,46,-23],[0,l-29,-38],14.1,.38,m.edge);
-  strut(upper,m,[0,l-8,27],[0,57,12],13.6,.38,m.under);
-  loft(upper,m.skin,[[31,21,23,s*6,4],[47,24,27,s*6,2],[99,24,42,s*7,0],[l-127,28,57,s*8,-4],[l-94,30,63,s*8,-5],[l-52,32,67,s*6,-5],[l-23,31,63,s*5,-4],[l-7,29,54,s*4,-3],[l+26,24,41,s*5,0],[l+43,16,28,s*5,0],[l+47,10,13,s*4,0]],
-    ([x,y,z],p)=>{
-      const f=clamp((y/l-.631)*2.9);
-      return [x-s*11*f*clamp(s*p.s),y,z];
-    },44);
-  tube(upper,m.under,[[s*24,50,24],[s*33,100,24],[s*38,l-62,26],[s*29,l-16,38]],1.57);
-  box(upper,m.edge,[-s*27,l-96,5],[17,63,24],2.4);
-  const pin=pivot(h,m,knee,37,58,m.skin,0);
+  thighArmor(upper,m,s,l);
+  const pin=pivot(h,m,knee,38,62,m.skin,0);
   pin.name='Knee bearing';
-  for(const side of sides)rimmed(pin,m,side*31,37);
+  for(const side of sides) {
+    rimmed(pin,m,side*33,38);
+    for(let i=0;i<6;i++){const a=(i+.5)*Math.PI/3;cylinder(pin,m.metal,[side*34.6,23*Math.cos(a),23*Math.sin(a)],2.2,2.6,'x',2.2,6);}
+  }
+  for(const x of [-12,12])ring(pin,m.under,[x,0,0],37.6,1.6,'x',40);
   const [shin,d]=linkage(h,'Lower leg',heel,knee);
-  strut(shin,m,[0,d-25,-5],[0,12,-8],17.5,.57,m.under);
-  strut(shin,m,[0,d-41,12],[0,1,9],16.25,.55,m.edge);
-  loft(shin,m.skin,[[7,26,26],[25,25,25],[80,20.5,24],[116,22,28],[143,25,34,0,-2],[152,30,46,0,-13],[d-55,34,54,0,-12],[d-31,31,43,0,-9],[d-16,25,31]],
-    ([x,y,z],{c,j})=>[x,y-(j>4?1:0)*Math.max(0,-c)*26,z],38);
-  for(const a of sides) {
-    panel(shin,m.edge,[[45,d-65],[41,155],[20,147],[-1,143],[-17,153],[-16,d-42],[2,d-30],[16,d-41]],4,1.91,[a*23,0,-8],[0,Math.PI/2,0]);
-    bar(shin,m.skin,[a*11,10,20],[a*11,137,23],11,11,1.77);
-  }
-  tube(shin,m.edge,[[0,92,25],[0,163,34.5],[0,d-55,42],[0,d-24,34]],3.52);
-  const foot=group(h,'Foot',heel,[0,s*.107,0]);
-  pivot(foot,m,[0,0,0],26.3,64,m.edge,1);
-  // Split the tread at the instep, leaving a separate heel pad.
-  const shoe=group(foot,'Tread and toe');
-  shoe.scale.z=1.12;
-  loft(shoe,m.skin,[[-55,35,81,0,41,.53],[-50,36,82,0,40,.5],[-36,36,78,0,36,.55],[-22,32,62,0,22,.59],[1,29,37,0,4,.7],[12,25,29]],null,36);
-  box(shoe,m.under,[0,-57,-23],[65,8,34],2.18);
-  box(shoe,m.under,[0,-57,64],[69,8,110],2.18);
-  for(let i=0;i<6;i++)box(shoe,m.edge,[0,-57,17+18*i],[71,7,10],1.36);
-  const toe=group(shoe,'Toe cap',[0,-26,72],[.264,0,0]);
-  axial(toe,m.edge,[[-31,34,23,0,-1,.79],[-15,36,25,0,-2,.71],[14,37,22,0,-4,.77],[34,32,17,0,-5,.73],[49,25,13,0,-6,.69]],32);
-  for(const z of [-21,9,28]) {
-    const y=z>20?-5:-1;
-    tube(toe,m.under,Array.from({length:17},(_,i)=>{
-      const a=(i/16-.5)*Math.PI;
-      return [(z<15?36:34)*signedPow(Math.sin(a),.73),y+(z>20?19:z>0?21:25)*signedPow(Math.cos(a),.73),z];
-    }),1.63);
-  }
+  shinArmor(shin,m,s,d);
+  foot(h,m,s,heel);
 }
 export function b2(g,m,config) {
   tooling(m,0x87888b,0x737479,0x504e51,.66);
