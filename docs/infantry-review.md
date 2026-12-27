@@ -102,6 +102,8 @@ section and looks narrower than `b1Rigged`. The head is unchanged.
 
 ## B2 super battle droid
 
+The [later rebuild](sw-droids.md#b2-rebuild) replaces the shells described here.
+
 Studies: `b2Scort`, `b2Smooth`, `b2Polished`. The chest, hood, back plates
 and the small red lamp were already close and are unchanged. No shield or
 extra light was added.
@@ -127,8 +129,8 @@ The wrist blaster keeps its seat, bore and muzzle. The bind pose is 26 mm
 wider on the gun side. The game's hit radius does not come from this mesh.
 
 Still open: the upper arm stays slimmer than `b2Polished` to clear the chest
-yoke. The fixed shoulder shield overlaps the arm slightly at full raise. The
-thigh is unchanged.
+yoke. The rebuild settles
+the shoulder shield and the thigh.
 
 ## Droideka
 
