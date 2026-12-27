@@ -23,6 +23,15 @@ Studies: `mttFlanks`, `mttSeal`, `mttCrown`, with `mttBays` for the ratios.
 6. **Smooth crown and door.** Added a brow over the viewport, stepped flank
    plates and a thick keystone panel and rim on the upper door.
 
+Second pass, after review against sand at the play camera:
+
+7. **Paint sank into the ground.** The hull is a deep brown-red again, with
+   near-black lower courses.
+8. **Front third was smooth.** The door has a heavy rim, dogs and thick plates,
+   and sits in a raised collar behind a dark channel. Vented guards cover the
+   shoulders. Each sponson has staggered staves, dorsal guards and a forged
+   gun collar.
+
 Open: the crown and door plates are read from oblique views and are not
 measured. The far level still loses the small gills and side intakes.
 
@@ -42,6 +51,9 @@ The DDT shares this hull and gains the same armor in its own colors.
    a slab shroud with a cooling slot covers the breech.
 5. **Engine deck had no structure.** Two armor courses meet at a dark gap.
 6. **Glossy cream finish.** Matte field paint with a darker second tone.
+
+Second pass: the same tan livery, taken deeper, over near-black undersides,
+keel rail and lower courses, so shape and shadow separate it from sand.
 
 Open: the plate divisions follow perspective views and are not measured. At the
 far level the scorch marks break into triangles.
