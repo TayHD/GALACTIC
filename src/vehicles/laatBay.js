@@ -1,7 +1,15 @@
-import {box,panel,cylinder,ring,group,surface,tube,sides,through,mix,clamp} from '../model/geometry.js';
+import {box,panel,cylinder,ring,group,surface as patchwork,tube,sides,through,mix,clamp} from '../model/geometry.js';
 import {roofJoint} from './laatShell.js';
 import {bar,shaft} from '../machines/hardware.js';
 import {rivet,fasteners} from './chassis.js';
+import {lap as plate,lapGrid as plates} from './lapped.js';
+
+// These sections are sampled so that du x dv points into the ship. Wind the
+// faces the other way. An inside-out hull hides under two sided studio
+// shading, then turns nearly black when its exposure is baked.
+const surface=(g,mat,nu,nv,fn,o={})=>patchwork(g,mat,nu,nv,fn,{...o,reverse:!o.reverse});
+const lap=(g,mat,fn,cell,o={})=>plate(g,mat,fn,cell,{...o,reverse:true});
+const lapGrid=(g,fn,us,vs,pick,o={})=>plates(g,fn,us,vs,pick,{...o,reverse:true});
 
 // The doors bend around the belt of the pressure hull. Their tracks run
 // the length of the bay. The forward leaf rides outside the aft one.
@@ -38,17 +46,17 @@ function leaf(g,m,front,state) {
     for(const d of [0,-14]) {
       const face=d===0?m.skin:m.edge;
       for(const end of [0,1])surface(part,face,5,7,(u,v)=>
-        point(mix(l,r,u),mix(end,t(end),v),d));
+        point(mix(l,r,u),mix(end,t(end),v),d),{reverse:(end===1)!==(d!==0)});
       for(const s of sides) {
         surface(part,face,6,42,(u,v)=>{
           const edge=point(s<0?l:r,t(v),d);
           return line(s,v,d).map((x,k)=>mix(x,edge[k],u));
-        });
+        },{reverse:(s<0)!==(d!==0)});
       }
     }
     for(const s of sides) {
-      surface(part,m.under,4,42,(u,v)=>line(s,v,-14*u));
-      surface(part,m.edge,2,42,(u,v)=>line(s,v,.92,1+.23*u));
+      surface(part,m.under,4,42,(u,v)=>line(s,v,-14*u),{reverse:s>0});
+      surface(part,m.edge,2,42,(u,v)=>line(s,v,.92,1+.23*u),{reverse:s<0});
       tube(part,m.edge,path(28,v=>line(s,v,1,1.1)),1.15,false,6,1);
     }
     for(const k of [.016,.986]) {
@@ -62,17 +70,30 @@ function leaf(g,m,front,state) {
     for(const v of [.49,.522])bar(part,m.edge,line(-1,v,-9),line(1,v,-9),2,2,.2);
   }
   for(const k of [0,1]) {
-    surface(part,m.edge,3,26,(u,v)=>point(k,v,-u*14));
-    surface(part,m.edge,12,3,(u,v)=>point(u,k,-v*14));
-    surface(part,m.trim,3,33,(u,v)=>point(mix(k,.5,u*.056),v,1.3));
-    tube(part,m.gun,path(36,v=>point(mix(k,.5,.061),v,1.23)),.76,false,6,1);
+    surface(part,m.edge,3,26,(u,v)=>point(k,v,-u*14),{reverse:k===0});
+    surface(part,m.edge,12,3,(u,v)=>point(u,k,-v*14),{reverse:k===1});
+    surface(part,m.trim,3,33,(u,v)=>point(mix(k,.5,u*.056),v,1.3),{reverse:k===1});
     tube(part,m.under,path(36,v=>point(k,v,-1.1)),1.59,false,6,1);
   }
-  for(const v of [.085,.875]) {
-    tube(part,m.under,path(9,u=>point(u,v,1.2)),.67,false,6,1);
-    tube(part,m.trim,path(9,u=>point(u,v+.017,1.2)),1.33,false,6,1);
+  // Ribbed armor stands off the pressed sheet. Mullions between the
+  // slots, a kick plate below and a head rail above tie into one frame.
+  const armor=(u0,u1,v0,v1,mat,lift=3.4)=>lap(part,mat,point,[u0,u1,v0,v1],{lift,gap:1,n:5,m:13,rim:m.edge});
+  const slot=i=>front?(i+.5)*.29:(i+.5)/3,halfSlot=17/(right-left);
+  const gates=[.035,...Array.from({length:count},(_,i)=>[slot(i)-halfSlot,slot(i)+halfSlot]).flat(),front?.72:.965];
+  for(let i=0;i<gates.length;i+=2)armor(gates[i],gates[i+1],.215,.82,m.skin);
+  const splits=front?[.035,.38,.72]:[.035,.5,.965];
+  for(let i=0;i<2;i++) {
+    armor(splits[i],splits[i+1],.03,.195,i===(front?1:0)?m.patch:m.edge);
+    armor(splits[i],splits[i+1],.84,.965,m.edge);
   }
-  const handle=group(part,'Door pull',point(.945,.37,3),[.37,1.57,0]);
+  if(front) {
+    // Unslotted boarding end with a stencil free equipment hatch.
+    armor(.735,.965,.03,.3,m.edge);
+    armor(.735,.965,.32,.965,m.skin);
+    lap(part,m.patch,(u,v,d)=>point(u,v,d+3.4),[.775,.9,.55,.78],{lift:2.2,gap:.8,rim:m.edge});
+  }
+  for(const u of splits.slice(0,-1))for(const v of [.055,.17,.865,.94])rivet(part,m,point(u+.035,v,4),2.2,'x');
+  const handle=group(part,'Door pull',point(.93,.42,5.4),[.37,1.57,0]);
   box(handle,m.under,[0,0,0],[12,41,5],1);
   box(handle,m.gun,[0,0,3],[8,31,3],.83);
   box(handle,m.pin,[0,0,5],[2,26,2],.58);
@@ -100,7 +121,7 @@ function sideStructure(g,m,c) {
   for(const [z,side] of [[256,1],[-307,-1]]) {
     const mount=group(rails,'Door stop');
     const w=side===1?18:25;
-    surface(mount,m.edge,4,30,(u,v)=>shell(z+side*w*u,v,-18));
+    surface(mount,m.edge,4,30,(u,v)=>shell(z+side*w*u,v,-18),{reverse:side<0});
     surface(mount,m.under,4,30,(u,v)=>shell(z,v,-18-u*13));
     tube(mount,m.gun,path(21,t=>shell(z,t,-16)),3);
     tube(mount,m.pin,path(21,t=>shell(z+side*8,t,-18)),2.7);
@@ -121,7 +142,7 @@ function sideStructure(g,m,c) {
       [86+7*bulge,end-8]],u);
     return [width+d,y,run];
   };
-  for(const d of [0,-12])surface(cheek,d?m.under:m.skin,15,30,(u,v)=>p(u,v,d));
+  for(const d of [0,-12])surface(cheek,d?m.under:m.skin,15,30,(u,v)=>p(u,v,d),{reverse:d===0});
   for(const t of [0,1])surface(cheek,m.edge,4,30,(u,v)=>p(t,v,-u*12));
   for(const u of [.15,.8]) {
     tube(cheek,m.edge,path(21,v=>p(u,v,1.86)),2.33,false,6,1);
@@ -135,7 +156,7 @@ function sideStructure(g,m,c) {
     tube(cheek,mat,path(56,t=>p(...through(outline,t,.21),lift)),r,false,6,1);
   }
   for(const u of [.34,.577]) {
-    surface(cheek,m.edge,5,4,(x,y)=>p(u+.074*x,.791+.073*y,1.36));
+    surface(cheek,m.edge,5,4,(x,y)=>p(u+.074*x,.791+.073*y,1.36),{reverse:true});
     for(const k of [.009,.065])rivet(cheek,m,p(u+k,.826,2.11),1.32,'x');
   }
   for(let j=0;j<5;j++) {
@@ -184,13 +205,9 @@ function roundedRoof(g,m) {
   surface(fair,m.edge,58,3,(u,v)=>roof(u,0,-7*v));
   tube(fair,m.edging,path(75,t=>roof(t,.009,1.6)),3.34,false,8,1);
   // Inset service bays follow the crown and the continuous lower rail.
-  for(const v of [.064,.233,.676]) {
-    tube(fair,v===.064?m.edge:m.under,path(75,u=>roof(u,v,.76)),v===.064?1.37:.83,false,6,1);
-  }
-  for(const u of [.065,.115,.197,.276,.354,.446,.52,.626,.704,.808,.846,.923,.994]) {
-    tube(fair,m.under,path(36,t=>roof(u,.026+.946*t,.72)),.81,false,6,1);
-    for(const v of [.083,.214,.259,.483,.713,.933])rivet(fair,m,roof(u+.007,v,1.42),1.34,v<.51?'x':'y');
-  }
+  lapGrid(fair,roof,[.03,.115,.24,.354,.52,.665,.808,.9,.992],[.085,.36,.69,.985],
+    (i,j)=>j===0&&(i===2||i===5)?m.patch:j===1&&i===4?m.edge:m.skin,{lift:2.3,gap:1.5,n:12,m:10});
+  for(const u of [.125,.25,.364,.53,.675,.818])for(const v of [.12,.325,.4,.65])rivet(fair,m,roof(u,v,2.6),2,v<.51?'x':'y');
   for(const t of [.187,.267,.327,.39,.451,.509,.573,.655,.749,.851,.932]) {
     const w=t>.72?.021:.013;
     for(const [mat,d,n] of [[m.bearing,1.67,1],[m.edge,3.24,.77]]) {
@@ -213,10 +230,7 @@ function lowerRoll(g,m) {
   };
   surface(roll,m.skin,46,26,(u,v)=>point(u,v));
   for(const s of [.395,.81])tube(roll,m.bearing,path(24,t=>point(t,s,1.23)),1.67,false,7,1);
-  for(const u of [.042,.155,.238,.346,.419,.539,.713,.812,.947]) {
-    tube(roll,m.under,path(13,t=>point(u,t,.93)),.94,false,6,1);
-    rivet(roll,m,point(u+.009,.623,.82),1.48,'x');
-  }
+  lapGrid(roll,(u,v,d)=>point(u,v,d),[.03,.2,.39,.58,.77,.965],[.42,.79],(i)=>i%2?m.edge:m.skin,{lift:2,gap:1.4});
 }
 
 // Below the rails, the outboard runners mark the usable loading width.

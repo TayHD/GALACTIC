@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Box3,Vector3} from 'three';
+import {Box3,Raycaster,Vector3} from 'three';
 import {UNIT} from '../src/model/materials.js';
 import {riggedSubject} from '../src/rig/index.js';
 import {poseBatch} from '../src/rig/pose.js';
@@ -148,4 +148,28 @@ test('flight can close a deployed, uncrewed gunship without missing optional joi
   for(const key of ['chin_l_pitch','chin_r_pitch','wing_l_pitch','wing_r_pitch','tail_pitch']) {
     assert.ok(bounds(batch,index(key)).getSize(new Vector3()).length()>.12);
   }
+});
+
+test('LAAT/i skin, doors, roof and launcher crowns face outward',()=>{
+  // The studio lights both sides of a face. A baked export does not. Fire
+  // at the airframe from outside and compare the shading normal it meets.
+  const {model}=createMachine({...configuration('laat'),doors:'shut',pods:'wing'});
+  const frame=model.getObjectByName('LAAT/i');
+  const shoot=(from,to)=>{
+    const a=frame.localToWorld(new Vector3(...from)),b=frame.localToWorld(new Vector3(...to));
+    const ray=new Raycaster(a,b.sub(a).normalize());
+    const hit=ray.intersectObject(frame).find(h=>!h.object.material.transparent);
+    assert.ok(hit,'Miss from '+from);
+    const {normal}=hit.object.geometry.attributes;
+    const n=new Vector3().fromBufferAttribute(normal,hit.face.a).transformDirection(hit.object.matrixWorld);
+    assert.ok(n.dot(ray.ray.direction)<0,hit.object.parent.name+' / '+hit.object.material.name+' faces inward from '+from);
+  };
+  for(const s of [-1,1]) {
+    for(const y of [90,150,210])for(const z of [-215,-190,-125,50,65,180,460,540])shoot([s*600,y,z],[0,y,z]);
+    for(const z of [-80,20,140,480])shoot([s*600,420,z],[0,330,z]);
+    for(const z of [40,120])shoot([s*140,900,z],[s*140,546,z]);
+    shoot([s*500,-300,-200],[s*500,300,-200]);
+  }
+  for(const z of [-60,60,160])shoot([30,900,z],[30,300,z]);
+  for(const x of [-60,60])shoot([x,170,1100],[x,170,600]);
 });

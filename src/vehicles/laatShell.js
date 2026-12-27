@@ -1,7 +1,15 @@
-import {box,cylinder,group,tube,surface,sides,through,mix,clamp} from '../model/geometry.js';
+import {box,cylinder,group,tube,surface as patchwork,sides,through,mix,clamp} from '../model/geometry.js';
 import {rivet} from './chassis.js';
+import {lap as plate,lapGrid as plates} from './lapped.js';
 import {vent} from '../machines/hardware.js';
 import {ridge,apronWidth} from './laatCockpit.js';
+
+// These sections are sampled so that du x dv points into the ship. Wind the
+// faces the other way. An inside-out hull hides under two sided studio
+// shading, then turns nearly black when its exposure is baked.
+const surface=(g,mat,nu,nv,fn,o={})=>patchwork(g,mat,nu,nv,fn,{...o,reverse:!o.reverse});
+const lap=(g,mat,fn,cell,o={})=>plate(g,mat,fn,cell,{...o,reverse:true});
+const lapGrid=(g,fn,us,vs,pick,o={})=>plates(g,fn,us,vs,pick,{...o,reverse:true});
 
 const path=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
 const line=(h,m,fn,r=1,n=36)=>tube(h,m,path(n,fn),r,false,6,1);
@@ -118,7 +126,7 @@ function opening(h,m) {
   surface(h,m.olive,9,11,(u,v)=>{
     const w=mix(1.93,4.2,v);
     return low(.927-u*(.0005+.0345*Math.sin(Math.PI*v)),w,1.35);
-  });
+  },{reverse:true});
   for(let j=0;j<20;j++)rivet(h,m,low(...outer(j/20,.071),2.1),1.29);
 }
 
@@ -184,45 +192,34 @@ function skins(h,m) {
   for(const [a,b,w] of [[0,hatch[0],9],[hatch[1],1,82]]) {
     surface(h,m.skin,w,42,(u,v)=>shoulder(mix(a,b,u),v));
     line(h,m.edge,t=>upper(mix(a,b,t),.011,1),2.3,w);
-    line(h,m.trim,t=>upper(mix(a,b,t),.032,1.3),1.5,w);
-    line(h,m.under,t=>upper(mix(a,b,t),.039,.64),.65,w);
   }
-  line(h,m.under,t=>upper(t,.541,.45),.91,82);
   // Keep the keel center flat and round into the beam at the two bilges.
   surface(h,m.skin,63,9,(u,v)=>{
     const p=waterline(u*.9997,0);
     return [p[0]*v,p[1]-.7*(1-v),p[2]];
   });
-  for(const u of [.016,.159,.181,.246,.32,.433,.571,.749,.861]) {
-    line(h,m.under,t=>upper(u,t,.56),.79,38);
-    if(u<turn)line(h,m.under,t=>low(u,mix(.48,8,t),.56),.79,40);
-    for(const v of [.058,.49,.594,.791])rivet(h,m,upper(u+.007,v,1),1.35,'x');
-  }
-  for(const v of [2.1,2.34])line(h,m.edge,t=>low(turn*t,v,.6),1.2);
+  // Lapped plates above and below the belt, broken by the passage. Each
+  // one has its own edge. The narrow filler strips follow the door posts.
+  const cheek=[.143,.246,.433,.571,.749,.861,.985];
+  lapGrid(h,upper,cheek,[.05,.42,.775],(i,j)=>j===0&&(i===1||i===4)?m.patch:i===5?m.edge:m.skin,{lift:2.3,gap:1.4,n:12,m:12});
+  lap(h,m.skin,upper,[.001,.049,.05,.775],{lift:2.3,gap:1.2,n:5,m:16});
+  lap(h,m.edge,upper,[.056,.136,.33,.775],{lift:2.3,gap:1.2,n:7,m:12});
+  lapGrid(h,low,[.143,.232,.318],[.5,2.3,4.9,7.9],(i,j)=>j===0?m.edge:m.skin,{lift:2.1,gap:1.3,n:7,m:12});
+  lap(h,m.skin,low,[.001,.049,.5,7.9],{lift:2.1,gap:1.2,n:5,m:24});
+  for(const u of cheek.slice(0,-1))for(const v of [.1,.37,.47,.72])rivet(h,m,upper(u+.011,v,2.6),2,'x');
   const sill=u=>.795+.125*(1-eased(clamp(u/.124)))+.069*eased(clamp((u-.74)/.19));
   surface(h,m.panel,98,13,(u,v)=>upper(u,mix(sill(u),1,v),1.34));
   line(h,m.oxide,t=>upper(t,sill(t),1.76),1.32,98);
-  for(const u of [.245,.464,.679,.779,.902]) {
-    const p=(x,y,d)=>upper(u+.018*x,.112+.217*y,d);
-    surface(h,m.edge,5,8,(x,y)=>p(x,y,1.23));
-    line(h,m.under,v=>p(.99,v,1.33),.82,9);
-  }
   // Raised catches hold the two service panels below the cockpit seals.
   for(const u of [.187,.409]) {
     const port=(a,b,d)=>upper(u+.145*a,.209+.572*b,d);
     const corner=[[0,.11],[.057,0],[.925,0],[1,.107],[1,.938],
       [.823,.938],[.731,.822],[.408,.822],[.298,.938],[0,.938],[0,.11]];
-    line(h,m.under,t=>port(...through(corner,t,.1),1.24),1.17,62);
+    line(h,m.edge,t=>port(...through(corner,t,.1),2.9),1.5,62);
     for(const [mat,w,d] of [[m.under,1,1.6],[m.edge,.896,2.87]]) {
-      surface(h,mat,10,5,(x,y)=>port(.45+(x-.5)*.36*w,.081+(y-.5)*.156*w,d));
+      surface(h,mat,10,5,(x,y)=>port(.45+(x-.5)*.36*w,.081+(y-.5)*.156*w,d+1.6));
     }
     for(const a of [.061,.937])rivet(h,m,port(a,.746,1.73),1.74,'x');
-  }
-  // Arched casing rings down the two upper rows of panels.
-  for(const u of [.04,.182,.44,.72]) {
-    const point=(t,d)=>upper(u+.052*t,.408+.056*Math.sin(t*Math.PI),d);
-    line(h,m.edge,t=>point(t,1.09),1.28,26);
-    for(const t of [.01,.2,.8,.99])rivet(h,m,point(t,1.82),1.46,'x');
   }
 }
 
@@ -234,10 +231,10 @@ function service(h,m) {
     return upper(a,(t-.64)*1.43,d);
   };
   const panelPoint=(a,t,d)=>pos(.201+.082*a,.503+t*.094,d);
-  for(const [mat,w,d] of [[m.edge,1.16,1.43],[m.under,1,2.81],[m.gun,.867,4.07]]) {
+  for(const [mat,w,d] of [[m.edge,1.16,2.9],[m.under,1,3.9],[m.gun,.867,4.9]]) {
     surface(h,mat,13,8,(u,v)=>panelPoint(.5+(u-.5)*w,.5+(v-.5)*w,d));
   }
-  for(let j=0;j<9;j++)line(h,m.trim,v=>panelPoint(.09+j*.103,v,5.3),1.66,9);
+  for(let j=0;j<9;j++)line(h,m.trim,v=>panelPoint(.09+j*.103,v,6),2,9);
   for(const s of sides)line(h,m.edge,u=>panelPoint(u,s*.55+.5,4.37),1.8,12);
   for(const i of [0,1,2,3]) {
     const u=.318+i*.012;
