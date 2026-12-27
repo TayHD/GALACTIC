@@ -272,4 +272,9 @@ export const studies={
   screenSide: model("3b9a3d67f5ee41f3ab45dfcfbe860d25","Patryk","Republic shield · armor","Middle of three props. The opening has angled ends and a thin lip. Trace the center strip from below the viewport to the base."),
   screenArc: model("a7a4ef70d758481bbf446e8b592e4d63","Mistory09","Clone Wars · shield","The 3D view shows a center crease, borders inside the wings and angled lower corners. Different upper cut and smaller opening."),
   screenFoot: art("141VGq","Luke Massassi","Kashyyyk · back support","Digital views 1, 2 and 7–8. Match the rear grip and trapezoidal ground plate. The upper edge of this barrier is solid."),
+  powerGame: study("https://steamcommunity.com/sharedfiles/filedetails/?id=3311632009","OrdinalLabs / R4V3NGaming after zakeriiino","Class 4T3 · game prop","Fifth screenshot. Use the detached case for the ventilated banks, handles, offset tower and raised charge indicator. This is a derivative of the Clone Wars model."),
+  powerForm: model("05e7a18aeeb94478b45454eaa609346f","zakeriiino","Clone Wars · power unit","At the right of the model, count seven slots between the uprights on the short end. The cable leaves the side of the terminal. Same design family as the Workshop version."),
+  powerDeck: art("oAxQAJ","Ivanov Alvarado","Generator · deck","Third render. The inset top panel has twin runners and a heavy ribbed lead seated in a stepped coupling. Use only the generator."),
+  powerBank: art("58xRlJ","Ben Nadler","Power unit · game model","First VR game model render, bottom left. Look for the inset fins, three service ports and the relief between the upper and lower castings."),
+  powerHose: art("ybkJA5","Sergey Kolesnik","Generator · lead","3D views 1–3. A socket collar supports the lead as it drops to ground level and curls around to the far fitting. Different case end."),
 };

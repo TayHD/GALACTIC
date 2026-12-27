@@ -4,7 +4,7 @@ import {Box3,Raycaster,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {references} from '../src/armory/sources.js';
 import {UNIT} from '../src/model/materials.js';
-import {riggedSubject} from '../src/rig/index.js';
+import {profileFor,riggedSubject} from '../src/rig/index.js';
 import {poseBatch} from '../src/rig/pose.js';
 import {compareProportions} from '../src/references/measure.js';
 
@@ -24,10 +24,10 @@ function subject(id,options={},count) {
   return s;
 }
 
-// Check every rigid vertex, including nested joints and mirrored carries,
+// Check every vertex, including nested joints and mirrored carries,
 // against a fresh build at the requested endpoint. Inverse bind drift and
 // a reversed latch can hide in the whole-prop bounds.
-function equivalent(a,b) {
+function equivalent(a,b,flexible=false) {
   assert.equal(a.children.length,b.children.length);
   let error=0;
   const used=new Set();
@@ -36,10 +36,17 @@ function equivalent(a,b) {
     const target=b.children[i].geometry.attributes.position;
     assert.equal(position.count,target.count);
     for(let j=0;j<position.count;j++){
-      assert.equal(skinWeight.getX(j),1);
       const k=skinIndex.getX(j);
       assert.ok(k>0);
       used.add(k);
+      if(flexible&&skinWeight.getY(j)>0){
+        const second=skinIndex.getY(j);
+        assert.ok(Math.abs(k-second)===1&&second>0);
+        assert.ok(Math.abs(skinWeight.getX(j)+skinWeight.getY(j)-1)<1e-6);
+        assert.ok(skinWeight.getX(j)>=skinWeight.getY(j));
+        for(const joint of [k,second])assert.match(a.userData.joints[joint].name,/_lead_\d+$/);
+        used.add(second);
+      }else assert.equal(skinWeight.getX(j),1);
       error=Math.max(error,Math.abs(position.getX(j)-target.getX(j)),
         Math.abs(position.getY(j)-target.getY(j)),Math.abs(position.getZ(j)-target.getZ(j)));
     }
@@ -282,5 +289,49 @@ test('Blast screen keeps the sight opening clear with the visor parked below it'
       assert.equal(clear(x,1212),false);
     }
     for(const x of [-411,411])assert.equal(clear(x,1416),false);
+  }
+});
+
+test('Power lead releases as a unit and bends without pulling the socket off the housing',()=>{
+  const on=subject('power',{},27),free=subject('power',{lead:'free'},28);
+  const down=subject('power',{handles:'down',lead:'free'},26);
+  const bare=subject('power',{lead:'bare'},28);
+  assert.equal(on.rig.bones.length,18);
+  assert.equal(bare.rig.bones.length,4);
+  const a=poseBatch(on),b=poseBatch(free),c=poseBatch(down);
+  equivalent(poseBatch(on,'release'),b,true);
+  equivalent(poseBatch(free,'connect'),a,true);
+  equivalent(poseBatch(free,'rest'),c,true);
+  equivalent(poseBatch(down,'carry'),b,true);
+  equivalent(poseBatch(bare,'rest'),poseBatch(subject('power',{handles:'down',lead:'bare'})));
+  const routed=poseBatch(on,'route'),shoe=['power'],cap=['power_plug'];
+  const end=['power_lead_12'];
+  const plug=bounds(on,a,cap),point=bounds(on,a,end);
+  assert.ok(Math.abs(bounds(free,b,cap).min.z-plug.min.z-98)<.001);
+  assert.ok(bounds(on,routed,cap).equals(plug));
+  assert.ok(bounds(on,a,shoe).equals(bounds(on,routed,shoe)));
+  assert.ok(bounds(on,routed,end).max.z>point.max.z+67);
+  assert.ok(Math.abs(bounds(on,routed,end).min.y)<.001);
+  assert.ok(Math.abs(bounds(on,routed).min.y)<.001);
+  assert.ok(Math.abs(bounds(on,a,shoe).min.y)<.001);
+  // Verify that the hose really has blended rings and a continuous
+  // parent chain. A rigid hose can also match the release endpoint.
+  let blends=0;
+  for(const mesh of a.children){
+    const {skinWeight}=mesh.geometry.attributes;
+    for(let j=0;j<skinWeight.count;j++)if(skinWeight.getY(j)>0)blends++;
+  }
+  assert.ok(blends>8000);
+  for(let j=0;j<=12;j++)assert.equal(on.rig.bone('power_lead_'+j).parent.name,
+    j?'power_lead_'+(j-1):'power_plug');
+});
+
+test('Rig inspector omits controls for removed loads',()=>{
+  for(const [id,opt,pose] of [['power',{lead:'bare'},'route'],['ammo',{contents:'empty'},'issue'],
+    ['cargo',{bins:'none'},'unpack'],['medcase',{load:'empty'},'issue']]){
+    const has=cfg=>profileFor({...configuration(id),...cfg}).poses.some(([key])=>key===pose);
+    assert.ok(has({}));
+    assert.ok(!has(opt));
+    assert.ok(has({}));
   }
 });

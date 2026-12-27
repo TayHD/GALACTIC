@@ -82,4 +82,7 @@ export const machines={
   screen:["wallFront screenSide screenArc screenFoot",
     "The ground-mounted game prop sets the proportions. Matched the viewport corners, ridge, taper, two key slots and width of the foot. Moved the running surface outside the visor blocks to clear them.",
     "Height of 1.77 m is estimated. The rear grip and platform follow the Kashyyyk support design. The sliding shutter, hinge travel and foot hardware are original additions."],
+  power:["powerGame powerForm powerDeck powerBank powerHose",
+    "Matched the terminal, gauge, shoe and end grips to the game prop. Opened alternating panels under the socket, recessed the fin stack behind twelve uprights per side and gave the cable a flexible chain.",
+    "The first two views share a model and count once. Case length of 72 cm is estimated. The slatted case follows the Clone Wars version. Hinges, removable coupler and far end are working interpretations."],
 };

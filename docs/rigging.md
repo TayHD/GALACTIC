@@ -276,6 +276,14 @@ platform and carry bar that each fold 90° and a shutter that slides
 on two guides. The shutter has three stops at 0, 137 and 323 mm above
 its open position. In the open position the aperture is clear.
 
+The 720 mm field generator is 396 mm tall below the terminal.
+Both grips fold down 90°. The lead assembly adds a release at the
+socket and thirteen cable joints to the four-joint base rig. To
+disconnect, slide the plug 98 mm along the outlet. Adjacent cable
+joints share each intermediate vertex according to distance along the
+hose. The rigid connector follows the final joint. Use the Turn lead
+check to inspect the last bends against the ground.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

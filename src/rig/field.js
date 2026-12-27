@@ -1,4 +1,5 @@
 import {UNIT} from '../model/materials.js';
+import {blend} from './skin.js';
 import {vehicle} from './vehicle.js';
 
 function setup({model,bind,rig,xyz}) {
@@ -8,6 +9,27 @@ function setup({model,bind,rig,xyz}) {
     if(part.userData.fieldId) {
       prefix=part.userData.fieldId;
       parent=bind(part,prefix,parent);
+    }
+    if(part.userData.flex) {
+      const {key,points,poses}=part.userData.flex;
+      const names=points.map((p,j)=>{
+        parent=rig.add(prefix+'_'+key+'_'+j,parent,xyz(part,...p));
+        return parent;
+      });
+      const tube=part.getObjectByName('Flexible lead'),end=part.getObjectByName('Free connector');
+      // TubeGeometry stores normalized arc length in the U coordinate.
+      // All points around one ring share the same two influences.
+      rig.attach(tube,(_,o,i)=>{
+        const t=o.geometry.attributes.uv.getX(i)*(names.length-1);
+        const j=Math.min(Math.floor(t),names.length-2);
+        return blend(names[j],names[j+1],t-j);
+      });
+      rig.attach(end,parent);
+      const axis=xyz(part,0,1,0).sub(xyz(part)).normalize();
+      actions.push(pose=>{
+        for(const [j,degrees] of poses[pose]??[])
+          rig.bone(names[j]).rotateOnAxis(axis,degrees*Math.PI/180);
+      });
     }
     if(motion) {
       const {axis,key,poses}=motion;

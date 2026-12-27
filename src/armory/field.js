@@ -4,6 +4,19 @@ export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
   const lid=option('Lid',['closed','Closed'],['open','Open']);
+  define('power',category,'Power',['Field','generator'],['Overview','Terminal','Radiator'],{
+    lead:option('Power lead',['on','Connected'],['free','Released'],['bare','Removed']),
+    handles:option('Handles',['out','Carry'],['down','Stowed'])
+  },(s,i)=>{
+    const lead=s.lead!=='bare',z=s.lead==='free'?.445:.339;
+    return [
+      [.696,lead?.52:.324,0,.454,lead?z:.01,lead?2.648:2.157,lead?2.174:1.563,.263],
+      [-.346,.981,0,.856,0,1.831,1.173,.221],
+      [-2.43,.287,.04,.45,-.106,1.656,1.19,.158]
+    ][i];
+  },{...prop,keywords:'Republic portable power plant class 4T3 battery field supply generator charge cable'});
+  unit('power','Field generator');
+
   define('screen',category,'Fieldworks',['Blast','screen'],['Overview','Supports','Viewport'],{
     window:option('Shutter',['open','Open'],['low','Low'],['closed','Closed']),
     foot:option('Heel',['down','Down'],['up','Stowed']),

@@ -308,7 +308,53 @@ function screenChecks({parts,at,one,box,scale,camera,rows},c) {
   return {unit,rows};
 }
 
-const checks={screen:screenChecks,medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
+function powerChecks({parts,at,one,pos,gap,scale,camera,rows},c) {
+  const unit='% of housing span';
+  // Class 4T3 in the fifth Workshop screenshot. The 650 x 545 crop
+  // begins at (669,213). Fit the three visible vertical edges and the
+  // four corners of the charge plate as a single box projection.
+  const view=camera('powerGame','field generator',new Vector3(0,180,0),
+    [.59438,.74166,.51905,305.16,282.056,291,327,789.78,.00299]);
+  const roof=one('Power housing'),skirt=one('Generator skirt');
+  const check=scale(roof.max.x-roof.min.x,720,'powerGame',unit);
+  check('Case height',roof.max.y,396,9);
+  check('Case depth',roof.max.z-roof.min.z,392,11);
+  check('Base height',skirt.max.y,122,9);
+  check('Intake height',roof.min.y-skirt.max.y,143,10);
+  check('Terminal to display',pos('Gauge bezel').x-pos('Terminal').x,381,9);
+  check('Radiator pitch',gap('Side fin')/11,59,3);
+  for(const [name,label,count,study] of [
+    ['Side fin','Side uprights',24,'powerGame'],['End fin','End uprights',16,'powerForm'],
+    ['Cell monitor','Service ports',3,'powerBank'],['Dome facet','Socket covers',4,'powerGame']]){
+    rows.push({label,value:parts(name).length,target:count,spread:0,unit:'parts',study});
+  }
+  for(const j of [0,1]){
+    const label=j?'Right ':'Left ';
+    const x=j?roof.max.x:roof.min.x;
+    view(label+'housing',new Vector3(x,roof.max.y,roof.max.z),[77,445][j],[172,327][j],5);
+    view(label+'shoulder',new Vector3(x,roof.min.y,roof.max.z),[90,433][j],[232,392][j],5);
+    view(label+'intake',new Vector3(x,skirt.max.y,skirt.max.z),[103,423][j],[290,449][j],6);
+    view(label+'foot',new Vector3(x,skirt.min.y,skirt.max.z),[111,413][j],[336,498][j],6);
+  }
+  view('Far top corner',new Vector3(roof.max.x,roof.max.y,roof.min.z),547,200,5);
+  view('Far base',new Vector3(skirt.max.x,skirt.min.y,skirt.min.z),503,359,7);
+  view('Terminal crown',pos('Socket crown',0,2),220,92,4);
+  if(c.lead!=='on')view('Connector face',pos('Feed port',0,60),196,121,6);
+  const plate=one('Gauge bezel');
+  for(const [j,x] of [plate.min.x,plate.max.x].entries()){
+    view('Gauge front '+(j+1),new Vector3(x,plate.max.y,plate.max.z),[350,427][j],[221,249][j],4);
+    view('Gauge rear '+(j+1),new Vector3(x,plate.max.y,plate.min.z),[392,467][j],[183,207][j],4);
+  }
+  if(c.handles==='out'){
+    const grip=one('End handle',1);
+    const p=at(parts('End handle')[1]);
+    view('Near hinge',new Vector3(p.x,p.y,grip.max.z),518,335,6);
+    view('Far hinge',new Vector3(p.x,p.y,grip.min.z),565,275,6);
+  }
+  return {unit,rows};
+}
+
+const checks={power:powerChecks,screen:screenChecks,medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   return inspect?.(vehicleViews(model,c.machine,extent),c);

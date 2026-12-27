@@ -21,6 +21,8 @@ const humanoid={
 };
 
 const mechanical={
+  power:fieldRig('Field generator',[['route','Turn lead'],['release','Release'],['connect','Plug in'],['rest','Stow'],['carry','Carry']],
+    'The plug disconnects along the socket. The flexible lead follows a chain of thirteen joints. Both end grips fold down independently.'),
   screen:fieldRig('Blast screen',[['open','Open'],['low','Low'],['closed','Shut'],['pack','Stow'],['stand','Deploy']],
     'Slide the shutter behind the slot. The rear platform folds against the back and the carry bar pivots clear of the armor.'),
   medcase:fieldRig('Medical chest',[['raise','Raise'],['clear','Clear'],['open','Open'],['issue','Lift pack'],['seat','Close']],
@@ -41,7 +43,21 @@ const mechanical={
   arc170:arcFighter,torrent:torrentRig,btlb:bomberRig
 };
 
-export const profileFor=config=>config.machine?mechanical[config.machine]:humanoid;
+// Only offer checks for parts that are present in the selected load.
+export function profileFor(config) {
+  if(!config.machine)return humanoid;
+  const profile=mechanical[config.machine];
+  if(config.machine==='power'&&config.lead==='bare'){
+    return {...profile,poses:profile.poses.filter(([key])=>['bind','rest','carry'].includes(key)),
+      hint:'Both end grips fold down independently. Fit a power lead to inspect the plug and flexible cable.'};
+  }
+  if((config.machine==='ammo'&&config.contents==='empty')||
+     (config.machine==='medcase'&&config.load==='empty')||
+     (config.machine==='cargo'&&config.bins==='none')){
+    return {...profile,poses:profile.poses.filter(([key])=>key!=='issue'&&key!=='unpack')};
+  }
+  return profile;
+}
 
 export function riggedSubject(config) {
   const profile=profileFor(config);

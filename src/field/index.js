@@ -8,6 +8,7 @@ import {fluidDrum} from './fluidDrum.js';
 import {waterCask} from './waterCask.js';
 import {medChest} from './medChest.js';
 import {blastScreen} from './blastScreen.js';
+import {powerUnit} from './powerUnit.js';
 import {supplyCube} from './supplyCube.js';
 
 // Build loose assets and field layouts from the same full-size parts.
@@ -30,6 +31,7 @@ function prop(build,display) {
   };
 }
 export const fieldBuilders={
+  power:prop(powerUnit,1.155),
   screen:prop(blastScreen,0.67),
   medcase:prop(medChest,1.151),
   water:prop(waterCask,1.72),
