@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Box3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {UNIT} from '../src/model/materials.js';
 import {riggedSubject} from '../src/rig/index.js';
+import {batchModel} from '../src/model/batch.js';
 import {inspectPose} from './rigChecks.mjs';
 
 test('MTT slides retract the loaded rack behind the doors while the hull stays fixed',()=>{
@@ -60,4 +62,13 @@ test('MTT secured and empty configurations keep the same bare mechanism',()=>{
   for(const {name} of open.rig.bones)assert.ok(a.at(name).distanceTo(b.at(name))<1e-8);
   const aim=inspectPose(closed,'aim');
   for(const side of ['l','r'])assert.ok(aim.bounds('guns_'+side).maxY>b.bounds('guns_'+side).maxY);
+});
+
+test('the MTT build for distant levels keeps every joint and the outline',()=>{
+  const [near,far]=['studio','light'].map(detail=>riggedSubject({...configuration('mtt'),detail}));
+  assert.deepEqual(far.rig.bones.map(b=>b.name),near.rig.bones.map(b=>b.name));
+  const [a,b]=[near,far].map(s=>new Box3().setFromObject(s.model));
+  for(const end of ['min','max'])assert.ok(a[end].distanceTo(b[end])<1e-6,end);
+  const count=s=>batchModel(s.model).children.reduce((n,o)=>n+o.geometry.index.count/3,0);
+  assert.ok(count(near)-count(far)>100000);
 });

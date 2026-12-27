@@ -32,6 +32,14 @@ Second pass, after review against sand at the play camera:
    shoulders. Each sponson has staggered staves, dorsal guards and a forged
    gun collar.
 
+Detail pass, beside the LAAT at the same distance. The wedge, belt, roof, bridge
+and hatch were large blank plates. `src/vehicles/mttDetail.js` dresses each
+plate by its real size with hatches, vents, a second armor layer, fasteners,
+stencils and worn edges, and adds rails, conduits and drive lines. Fasteners are
+about four times over size, or they would not show on a 36 m vehicle.
+`detail:'light'` is the build for middle and far levels. The outline is the same
+in both.
+
 Open: the crown and door plates are read from oblique views and are not
 measured. The far level still loses the small gills and side intakes.
 
