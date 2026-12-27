@@ -19,6 +19,10 @@ const defoliator=[
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  barricade:{
+    feet:{down:[['Rear supports','barrierStand barrierFeet barrierRun']],up:[['Folded supports','']]},
+    layout:{line:[['Linked panels','barrierRun barrierChain']],corner:[['Corner panels','barrierPost barrierCorner barrierRun']]}
+  },
   supplyCrate:{lid:{closed:'stores storeCube storeCross',open:[['Removed cover','storeLid']]}},
   cargoBox:{lid:{closed:'stores storeLong storeLoose',open:[['Removed cover','storeLoose']]}},
   carrier:{

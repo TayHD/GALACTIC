@@ -17,6 +17,8 @@ const freight={working:true,height:.9,span:900,
   note:'The 0.90 m module is a layout choice for low cover. A double-width box accepts two square crates. Keep the origin on the floor below the center of the well.'};
 export const dimensions={
   supplyCrate:freight,cargoBox:freight,
+  barricade:{working:true,height:1.08,span:270,
+    note:'Low cover for a standing B1. The two joint centers are 3.60 m apart. A line of panels uses four crate widths per section. The end fittings project beyond this interval.'},
   carrier:{
     url:'https://www.deviantart.com/unusualsuspex/art/Platoon-Attack-Craft-ortho-%5BNew%5D-529270614',
     credit:'Hao Dinh · orthographic plate by unusualsuspex',length:26,height:6.76,axis:'length',span:1664,

@@ -13,4 +13,17 @@ export function registerProps(define,unit,option) {
     ][i],{...studio,keywords:'CIS Separatist supply crate storage cargo box container logistics cover depot'});
     unit(id,wide?'CIS cargo box':'CIS supply crate');
   }
+  define('barricade',group,'Field defense',['Blast','barrier'],['Overview','Joint','Braces'],{
+    layout:option('Layout',['single','Single panel'],['line','Straight pair'],['corner','Corner']),
+    feet:option('Braces',['down','Deployed'],['up','Folded'])
+  },(s,i)=>{
+    const pair=s.layout!=='single',bend=s.layout==='corner';
+    const x=pair?-.74:0,z=pair?.068:0;
+    return [
+      [bend?.781:-.488,bend?.51:.312,bend?x:0,.222,bend?x:0,pair?3.25:1.84,1.08,.12],
+      [.94,.34,x+.697,.217,z-.061,.584,.619,.071],
+      [-2.644,.328,x-.294,.141,z-.189,.895,.527,.116]
+    ][i];
+  },{...studio,keywords:'CIS barricade cover shield wall blast defense defence barrier fortification folding modular'});
+  unit('barricade','CIS blast barrier');
 }

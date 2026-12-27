@@ -458,3 +458,24 @@ The check poses show the endpoints. The lid has no hinge.
 or nine joints including the root. Select **Removed** to export just
 the open tub and its locks. The unseen liner, lock travel and open lid
 placement are provisional.
+
+## CIS blast barrier
+
+The panel stands 1.08 m high on its two ground rails. The sockets are
+3.60 m apart. These are layout dimensions. The end fittings project
+beyond the socket positions. Each folding rear support uses a separate
+transverse pin. A single panel has four joints including the root.
+
+- For a single panel, measure from the floor at the panel center. The
+  pin and socket centers are at X = ±1.80 m, Z = −0.168 m. Positive X
+  carries the pin. Snap the next panel's empty socket to that pin.
+- For a pair, the floor below the common axis is the origin. The first
+  panel stays fixed. The second and both its supports move with
+  `panel_b`. Rotate it from 0 to +90 degrees about Y for a corner.
+  The paired rig has seven joints.
+- Rotate each brace about local X from 0 to +90 degrees to stow it
+  against the rear face. Set the layout and brace state in the editor
+  before export. The poses in the Rig menu only check the mechanism.
+
+The hinge and folding mechanism are provisional. The overhead plating
+and rear bracing are easier to inspect from the back of a single panel.

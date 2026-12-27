@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  barricade:["cisBarrier barrierPost barrierRake barrierStand",
+    "A sloped blast plate carries a smaller semicircular shield between two short shoes. The two end fittings mate at a vertical pin. Each rear brace folds into the space between the raised ribs.",
+    "Only DICE shows this CIS face. Other low barrier studies inform the end posts, rake, linked panels and deployed supports. The two DICE ports show one model. The 3.60 m spacing, hinge and brace travel are original layout choices. The fully folded rear view remains provisional."],
   supplyCrate:["stores storeCube storeCross storeLid",
     "A recessed round coupling divides each wall into four blue panels. Narrow lifting channels wrap onto the removable lid. A thin handling strip crosses each corner above the foot and below the lid.",
     "Uddin sets the face divisions. Sox shows larger bosses and Palmer shows a loose lid. The lock internals, underside, stacking pads, open storage well and placement of the loose cover are working designs."],

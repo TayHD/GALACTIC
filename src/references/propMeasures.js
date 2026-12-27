@@ -27,3 +27,25 @@ export function crateChecks({find,config,pos,extent,size,add,rows}) {
   }
   return {unit:'% of case depth',rows};
 }
+
+// Rectify the last DICE gallery view in a 1040 px crop, with the face
+// corners at (73,131), (985,182), (931,550), (81,343). The field plates
+// stand proud of that plane. Allow 2–3 percentage points for parallax.
+export function barrierChecks({find,pos,size,extent,add,rows}) {
+  const slab=find('Shield casting'),wall=extent(slab);
+  const {x:width,y:height}=size(slab);
+  const shoes=slab.getObjectsByProperty('name','Front shoe');
+  // Base endpoints (225,378) and (585,472). Foot centers near x=155 and 723.
+  add('Central shield',size(find('Central arch')).x,width,45.6,2.4,'cisBarrier');
+  add('Shoe spacing',pos(shoes[1]).x-pos(shoes[0]).x,width,70.2,2.5,'cisBarrier');
+  const rise=(label,name,target)=>{
+    add(label,extent(find(name)).max.y-wall.min.y,height,target,2.5,'cisBarrier');
+    rows.at(-1).unit='% of panel height';
+  };
+  // Crown points (189,162) and (665,200). Center (372,199).
+  // The near and far shoe tips project near (155,299) and (725,414).
+  rise('Outer arch','Outer arch',89.6);
+  rise('Central arch','Central arch',81.5);
+  rise('Shoe height','Front shoe',27.7);
+  return {unit:'% of panel width',rows};
+}
