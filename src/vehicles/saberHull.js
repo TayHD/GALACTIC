@@ -3,6 +3,7 @@ import {bar,port,vent} from '../machines/hardware.js';
 import {chine,fasteners,flange,opening,rivet} from './chassis.js';
 import {deckPlate} from './saberSkid.js';
 import {facet,inset,rect} from './turboPlate.js';
+import {cabinDress,deckDress} from './saberDress.js';
 
 function wings(g,m,s) {
   const side=group(g,'Wing saddle');
@@ -24,6 +25,7 @@ function wings(g,m,s) {
   deckPlate(side,m.trim,[[143,307],[205,357],[313,348],[313,300]],offset(12),2.4);
   for(const z of [118,-92])deckPlate(side,m.under,[[z>0?68:68,z],[313,z+5],[313,z+9],[68,z+4]],offset(12.6),1.6);
   for(const z of [-216,-52,194])rivet(side,m,[299,y(299,z)+13,z],3.4,'y');
+  deckDress(side,m,y);
   for(const z of [-302,-428,-530]) {
     const latch=group(side,'Deck catch',[303,y(303,z)+10,z],[.044,0,0]);
     box(latch,m.under,[0,0,0],[29,4,39],1.6);
@@ -268,4 +270,5 @@ export function saberHull(g,m,c) {
   afterbody(g,m,c.ramp==='lower');
   bridge(g,m);
   applique(g,m);
+  cabinDress(g,m);
 }

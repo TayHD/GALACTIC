@@ -2,6 +2,7 @@ import {box,cylinder,group,loft,panel,ring,sides,tau,tube} from '../model/geomet
 import {axial,bar,pivot,port,vent} from '../machines/hardware.js';
 import {chine,fasteners,rivet} from './chassis.js';
 import {cloneCrew} from './cloneCrew.js';
+import {breechDress,visionBlocks} from './saberDress.js';
 
 function bearing(g,m) {
   // Broad concentric rings step down to the small horizontal spindle.
@@ -45,6 +46,7 @@ function breech(g,m) {
     panel(group(carrier,'Cooling block',[0,0,z]),m.skin,[[-28,-34],[19,-34],[29,-24],[29,31],[21,38],[-21,38],[-29,31]],11,1.7);
     box(carrier,m.edge,[0,40,z],[31,3,9],.8);
   }
+  breechDress(carrier,m);
   cylinder(carrier,m.edge,[0,0,242],28,29,'z',25,32);
   ring(carrier,m.under,[0,0,251],24,2.43,'z');
 }
@@ -153,6 +155,7 @@ export function saberTurret(g,m,c) {
   loft(h,m.bearing,[[-1,90],[-1,111],[7,111],[7,100],[14,100],[14,89],[0,89]],null,56,false);
   ring(h,m.under,[0,5,0],111,3.77);
   const crew=c.crew!=='sealed'&&c.crew!=='empty';
+  visionBlocks(h,m);
   lid(h,m,c.crew!=='sealed');
   mount(h,m,c.turret==='twin',c.aim==='rise');
   const scale=1.85*1669/(1125*8.2);

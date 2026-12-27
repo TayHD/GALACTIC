@@ -135,8 +135,12 @@ export function plating(g,m,rows,{tag,thick=9,gap=2.2,finish={},skip=[],holes={}
       }
     }
     // Frames under the seam between adjacent plates.
-    for(const s of [-1,1])bar(g,m.rib,[s*(wa-10),ba+20,za+8],[s*(wa-10),ta-22,za+8],12,9,.8);
-    box(g,m.rib,[0,ta-10,za+8],[2*(wa-26),8,12],.8);
+    for(const s of [-1,1]){
+      // Frames lean with an inclined end plate.
+      const [z0,z1]=[20,ta-22-ba].map(y=>za+8+y*(rows[k][7]??0));
+      bar(g,m.rib,[s*(wa-10),ba+20,z0],[s*(wa-10),ta-22,z1],12,9,.8);
+    }
+    box(g,m.rib,[0,ta-10,za+8+(ta-10-ba)*(rows[k][7]??0)],[2*(wa-26),8,12],.8);
   }
   return parts;
 }

@@ -51,3 +51,46 @@ Studies: `atteField`, `atteWeathered`, `atteProfile` and `atteRig`.
 | The main drive had a plain rim | A deep toothed ring | 24 teeth and two cable stubs |
 
 Open: seat height, panel hinges and the length of the main rams are estimates.
+
+### AT-TE against the LAAT/i
+
+Compared at the same distance from above, in the converted game mesh.
+
+| It lacked | Added |
+| --- | --- |
+| A second layer of armor. Each face was one bare plate | Raised plates, grey service panels and access covers in 24 cells a side. No two neighbors repeat |
+| Anything on the decks seen from above | Twin engine grilles, two hatches, rails, trays of stores and four exhaust stacks |
+| Machinery behind the plates | Two open bays a side, lines and braces across the waist, recoil buffers beside the cannon |
+| A finished deck behind the cab | Radiator, side walls and hoses |
+| Detail on the ball guns | Four riveted bands, two collars, a jacket and a sight |
+| Small working parts | Louver banks, hazard strips, running lamps and hood lamps |
+
+The studies show nested flank panels and vents. The bays, stores, stacks and
+lines are our own design. The outline, joints, muzzles and feet are unchanged.
+
+### TX-130 against the LAAT/i
+
+| It lacked | Added |
+| --- | --- |
+| Anything on the broad white runner tops | Access covers, grey panels, louvers, treads and one open bay a side |
+| Relief on the red slopes and decks | Stepped red courses, boarding steps, vents and a stowage roll |
+| Detail on the exhaust blocks | A burner cover, vents, two courses and a running lamp |
+| Fittings on the cabin and gun housings | Covers and louvers on each roof, six vision blocks around the ring |
+| Lines between the parts | A clamped hose pair along each runner |
+
+The layout of these fittings is our own design. The measured outline, joints,
+muzzles and hatches are unchanged.
+
+### A6 Juggernaut against the LAAT/i
+
+| It lacked | Added |
+| --- | --- |
+| Anything on the bow and waist slopes, which the play camera sees most | Stepped courses, twin engine grilles, two hatches, treads, rails and bow lamps |
+| A second layer on the flanks | Panels, covers and louvers around the door, pod and flank gun |
+| Machinery behind the plates | Three open bays a side |
+| Detail on the reverse cabin | Panels, louvers, two aerials and running lamps |
+| Relief on the gunners' domes | Six ribs and two lifting eyes each |
+
+Two frames stood out past the leaning reverse face. They lean with it now.
+Panels under a hit are left off in the damaged and burnt tanks. The fittings
+are our own design. Outline, joints, muzzles, doors and wheels are unchanged.
