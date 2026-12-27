@@ -1,0 +1,156 @@
+import {box,cylinder,group,panel,ring,sides} from '../model/geometry.js';
+import {hinge,inventoryTag,liftMark,rim,screw,tray} from './hardware.js';
+
+// Four inset plates around a protected circular boss. The recess is cut
+// into each corner so the dark radial channel has a physical return face.
+function quadrant(x,y,r,b) {
+  const points=[[b,y],[x,y],[x,b]];
+  const a=Math.asin(b/r);
+  for(let i=0;i<=18;i++){
+    const t=a+(Math.PI/2-2*a)*i/18;
+    points.push([r*Math.cos(t),r*Math.sin(t)]);
+  }
+  return points;
+}
+
+function skin(g,m) {
+  const disc=group(g,'Hub cover');
+  cylinder(disc,m.dark,[0,0,3],130,9,'z',129,64);
+  cylinder(disc,m.edge,[0,0,9],123,9,'z',119,64).name='Hub bevel';
+  cylinder(disc,m.cover,[0,0,13.5],118,4.6,'z',116,64);
+  ring(disc,m.frame,[0,0,13],117.5,1.21,'z',64);
+  for(const x of sides)for(const y of sides){
+    const p=group(g,'Quarter plate');p.scale.set(x,y,1);
+    panel(p,m.frame,quadrant(313,312,133,7),9,2.25,[0,0,4]);
+    panel(p,m.edge,quadrant(310,309,136,10),6,2.16,[0,0,10]);
+    panel(p,m.paint,quadrant(307,306,139,13),3,1.39,[0,0,13.84]);
+    for(const [u,v] of [[291,290],[52,290],[291,48]]){
+      screw(p,m,[u,v,16.33],4.8,.43*x-.68*y);
+    }
+  }
+}
+
+function grip(w,m,c,front) {
+  const g=group(w,'Carry handle',[0,264,39]);
+  for(const d of sides) {
+    const plate=group(g,'Bearing tab',[d*92,0,-19]);plate.scale.x=d;
+    box(plate,m.frame,[0,0,-1],[42,51,10],2);
+    box(plate,m.cover,[1,0,2],[37,46,10],2);
+    for(const s of sides)box(plate,m.frame,[s*15,0,14],[5.25,22,19],1.13);
+    cylinder(plate,m.dark,[0,0,19],11,36,'x',13,24);
+    cylinder(plate,m.edge,[18,0,19],10,3,'x',9,24);
+    for(const y of [-17,17])screw(plate,m,[0,y,7],3.2,-.69);
+  }
+  const handle=hinge(g,'Bail',[0,0,0],front?'handle_front':'handle_back',
+    'x',c.handles==='out'?0:71,{carry:0,secure:71,open:71});
+  for(const d of sides) {
+    const arm=group(handle,'Bail shoulder',[d*92,0,0],[0,Math.PI/2,0]);
+    panel(arm,m.frame,[[-47,-10],[-47,10],[-3,12],[5,8],[5,-8],[-4,-12]],17,1.45);
+    box(handle,m.edge,[d*91,0,44],[28,25,21],1.54);
+    cylinder(handle,m.bearing,[d*76,0,44],12,8,'x',12,22);
+  }
+  cylinder(handle,m.dark,[0,0,44],10,165,'x',10,24);
+  for(const d of sides)for(let j=0;j<4;j++)
+    ring(handle,m.frame,[d*(59-j*6),0,44],9.9,.96,'x',22);
+}
+
+function latch(w,m,open,d) {
+  const g=group(w,'Surface latch',[d*235,300,18]);
+  box(g,m.dark,[0,0,0],[47,48,11],2.2);
+  box(g,m.edge,[0,2,5],[41,35,6],1.67);
+  for(const x of sides)screw(g,m,[x*18,-17,5.5],3.64,x*.5);
+  cylinder(g,m.bearing,[0,8,14.5],7.7,52,'x',7.7,24);
+  const tab=hinge(g,'Latch tab',[0,8,14.5],d>0?'latch_l':'latch_r','x',open?127:0,
+    {carry:0,secure:0,open:127});
+  box(tab,m.frame,[0,21,3],[25,49,8],2.1);
+  box(tab,m.brick,[0,22,7],[25,27,4],1.4);
+  for(let j=0;j<3;j++)box(tab,m.brick,[0,14+j*5.7,9],[21,2.4,2],.65);
+  // The tongue moves out of the strike before turning down.
+  box(tab,m.frame,[0,47.5,-7],[29,7,25],1.17);
+}
+
+function liner(h,m,c) {
+  const g=group(h,'Cargo liner');
+  tray(g,m.packing,[[33,603,603,17],[535,603,603,17],[542,593,593,15],
+    [542,558,558,12],[535,548,548,12],[65,548,548,12]]);
+  box(g,m.seal,[0,66,0],[536,3,536],1.41);
+  for(let j=-6;j<=6;j++)box(g,m.packing,[j*40,68,0],[28,5,534],2.29);
+  if(c.inside==='dividers') {
+    box(g,m.frame,[0,292,0],[16,463,552],2.35);
+    for(const s of sides){
+      const x=s*142;
+      box(g,m.packing,[x,283,0],[272,436,21],2.46);
+      box(g,m.frame,[x,499,0],[271,12,24],2.32);
+      box(g,m.caution,[x,505,0],[47,2,20],.81);
+      for(const z of sides){
+        box(g,m.dark,[s*273,484,z*16],[8,63,52],1.14);
+        box(g,m.seal,[s*271,505,z*19],[12,34,11],1.28);
+      }
+    }
+    for(const z of sides)box(g,m.caution,[0,523,z*251],[18,6,43],1.42);
+  }
+}
+
+function cover(h,m,c) {
+  for(const s of sides) {
+    const x=s*208;
+    for(const d of sides)box(h,m.frame,[x+d*25,623,-342],[10,61,15],2.32);
+    box(h,m.frame,[x,608,-341],[56,29,15],2.41);
+    cylinder(h,m.dark,[x,655,-349],12,73,'x',12,24);
+    for(const d of sides) cylinder(h,m.edge,[x+d*31,655,-349],14,12,'x',14,24);
+  }
+  const hingeGroup=hinge(h,'Supply lid',[0,655,-349],'lid','x',c.lid==='open'?-103:0,
+    {carry:0,secure:0,open:-103});
+  const lid=group(hingeGroup,'Stacking cap',[0,-655,349]);
+  tray(lid,m.frame,[[654,637,637,14],[657,647,647,15],[693,647,647,15],
+    [698,639,639,13],[698,609,609,11],[696,607,607,10]]);
+  tray(lid,m.paint,[[657,645,645,15],[660,651,651,16],[690,651,651,16],[696,643,643,15],
+    [697,605,605,12],[692,595,595,11]]);
+  // The index recess locates the four feet on the crate above.
+  for(const s of sides)for(const d of sides) {
+    const p=group(lid,'Stack locator',[s*274,699,d*274]);
+    box(p,m.dark,[0,0,0],[59,3,59],1.38);
+    box(p,m.seal,[0,1.39,0],[52,2,52],.96);
+  }
+  for(const s of sides) {
+    const x=s*208;
+    box(lid,m.frame,[x,665,-331],[37,22,34],2.21);
+    cylinder(lid,m.cover,[x,655,-349],14,38,'x',14,24);
+    box(lid,m.frame,[s*235,666,328],[47,21,10],1.5);
+    box(lid,m.edge,[s*235,674,335],[44,6,14],1.77);
+    box(lid,m.frame,[s*295,697,0],[14,3.4,420],1.08);
+  }
+  box(lid,m.cover,[0,698,0],[503,5,503],2.26);
+  box(lid,m.paint,[0,700,0],[494,4,494],1.53);
+  for(const s of sides)box(lid,m.cover,[s*174,702,0],[12,4,434],1.32);
+  box(lid,m.packing,[0,650.5,0],[576,10,576],2.23);
+  for(let j=-4;j<=4;j++)box(lid,m.seal,[j*59,645,0],[43,5,516],1.94);
+  for(const s of sides)box(lid,m.edge,[s*283,644,0],[8,11,549],1.53);
+}
+
+export function supplyCube(g,m,c) {
+  tray(g,m.frame,[[9,624,624,19],[18,642,642,23],[635,642,642,23],
+    [642,634,634,19],[642,604,604,13],[637,596,596,11],[37,596,596,11]]);
+  rim(g,m.edge,[[636,633,633,18],[641,645,645,18],[649,645,645,18],
+    [651,638,638,15],[651,592,592,14],[647,588,588,13],[640,588,588,13]]);
+  rim(g,m.seal,[[649,631,631,15],[653,631,631,15],[654,625,625,12],
+    [654,604,604,10],[651,601,601,10]]);
+  for(let i=0;i<4;i++){
+    const w=group(g,'Corner station',[0,326,0],[0,i*Math.PI/2,0]);
+    const face=group(w,'Cargo face',[0,0,320]);
+    skin(face,m);
+    if(i===0||i===2)grip(face,m,c,i===0);
+    if(i===0) {
+      inventoryTag(face,m,[220,-249,17.42],1.47);
+      for(const d of sides)latch(face,m,c.lid==='open',d);
+    }
+    if(i===1||i===3) {
+      for(let k=0;k<2;k++)liftMark(face,m.decal,[-247,223+29*k,17.06],27);
+      box(face,m.brick,[-240,-289,16.65],[85,14,1.1],.32);
+    }
+    box(w,m.dark,[274,-314,274],[56,18,56],1.49);
+    box(w,m.seal,[274,-322,274],[48,8,48],1.72);
+  }
+  liner(g,m,c);
+  cover(g,m,c);
+}

@@ -95,7 +95,7 @@ export function armory({change,wear,drawerChanged,toast,getModel}) {
     category.replaceChildren();
     for(const key of ['All',...categories.filter(c=>groups.has(c)),'Saved']) category.add(new Option(key,key));
     search.value='';
-    search.placeholder=army==='cis'?'Find a droid or vehicle…':'Find a unit…';
+    search.placeholder=army==='cis'?'Find a droid or vehicle…':'Find a unit or prop…';
     armyButtons.forEach(node=>node.setAttribute('aria-pressed',node.dataset.army===army));
   }
   selectArmy(army);

@@ -221,6 +221,20 @@ The viewer samples static poses. The exports contain the skeleton and
 skin. To key the fold in Unreal, lift before swinging back and inverting
 the center pad. Direct interpolation between endpoints can cross the floor.
 
+## Field equipment
+
+Each prop is authored in millimeters, standing on Y = 0 and looking along
++Z. The viewer scales the preview. Exports restore the physical scale. The
+body bone starts at the ground pivot so that loose props and assembled
+stations can use the same mounting points. The dimensions are working
+estimates. Use the reference drawer for the proportion checks.
+
+The supply crate has seven joints. Stow either handle, lower the two front
+catches and raise the lid by 103° on its rear pin. The editor also offers an
+undivided liner. The four stack pads sit 701.4 mm above the floor. Use this
+height for the pivot of the next closed crate in a column. Allow room for
+the handle ends when lifting.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

@@ -242,4 +242,8 @@ export const studies={
   apCab: art("2qGKEa","Isaiah","AT-AP · rear quarter","Three views of the 3D walker. Look down across the flat roof, shoulder breaks, aft equipment tray and sloping panel beside the visor."),
   apTop: model("c721bd590a6d465387895d56a2c8aa9a","ARKON MAREK","AT-AP · upper deck","High front view. Check the split glazing, narrower top gun, interrupted sheet edges and compressed stance from above."),
   apFoot: study("https://steamcommunity.com/sharedfiles/filedetails/?id=2903842293","BUTTHE4D","AT-AP · game prop","AT-AP first three in-game views. Use the deployed left broadside for the center knee and ankle, the opposite view for the muzzle and the rear for the four ports."),
+  cubeMain: art("oJzrvO","Kyle Marhem","Republic stores · close view","Kyle Marhem’s texture study of the Digital Shipyard model. Use the face with the carry bar to measure the lid band, center, gap and grip."),
+  cubeRim: art("zPV8EL","Spectre Studio 3D","Crate · three-quarter view","Spectre Studio’s digital model. Follow the stepped lid, perimeter lip, turned edge and arc cut from each quarter panel."),
+  cubeTop: model("34b1c6affe9c472096b0470f79b3e02a","Mistory09","Clone Wars crate","Elevated view of Mistory09’s cubical store. Compare the concentric face rims and the squared seams. Its panelled top differs from the separate cap."),
+  cubeGrip: model("8043d2146c234a42a93f9aed8251ad19","Sox","Storage crate","The low angle on the dark blue 3D study shows the depth of the channels. Only the case proportions and corners inform the shape."),
 };

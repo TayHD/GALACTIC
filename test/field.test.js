@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Box3,Vector3} from 'three';
+import {configuration} from '../src/armory/catalog.js';
+import {references} from '../src/armory/sources.js';
+import {UNIT} from '../src/model/materials.js';
+import {riggedSubject} from '../src/rig/index.js';
+import {poseBatch} from '../src/rig/pose.js';
+import {compareProportions} from '../src/references/measure.js';
+
+function subject(id,options={},count) {
+  const spec={...configuration(id),...options};
+  const s=riggedSubject(spec);
+  const library=references(id,spec);
+  assert.ok(library.keys.length>=3);
+  assert.equal(s.model.userData.dimensions.metersPerUnit,.001);
+  const {rows}=compareProportions(s);
+  assert.ok(rows.length>0);
+  if(count!==undefined)assert.equal(rows.length,count);
+  for(const row of rows){
+    assert.ok(library.keys.includes(row.study),row.study);
+    assert.ok(row.within,id+' / '+row.label+' '+row.value+' target '+row.target);
+  }
+  return s;
+}
+
+// Check every rigid vertex, including nested joints and mirrored carries,
+// against a fresh build at the requested endpoint. Inverse bind drift and
+// a reversed latch can hide in the whole-prop bounds.
+function equivalent(a,b) {
+  assert.equal(a.children.length,b.children.length);
+  let error=0;
+  const used=new Set();
+  for(const [i,mesh] of a.children.entries()){
+    const {position,skinIndex,skinWeight}=mesh.geometry.attributes;
+    const target=b.children[i].geometry.attributes.position;
+    assert.equal(position.count,target.count);
+    for(let j=0;j<position.count;j++){
+      assert.equal(skinWeight.getX(j),1);
+      const k=skinIndex.getX(j);
+      assert.ok(k>0);
+      used.add(k);
+      error=Math.max(error,Math.abs(position.getX(j)-target.getX(j)),
+        Math.abs(position.getY(j)-target.getY(j)),Math.abs(position.getZ(j)-target.getZ(j)));
+    }
+  }
+  assert.ok(error<1e-6,'Maximum vertex error '+error);
+  assert.equal(used.size,a.userData.joints.length-1);
+}
+
+function bounds(s,b,keys) {
+  const u=s.model.userData.dimensions.display*UNIT;
+  const box=new Box3(),v=new Vector3();
+  for(const mesh of b.children){
+    const {position,skinIndex}=mesh.geometry.attributes;
+    for(let i=0;i<position.count;i++){
+      if(!keys||keys.includes(b.userData.joints[skinIndex.getX(i)].name))
+        box.expandByPoint(v.fromBufferAttribute(position,i).divideScalar(u));
+    }
+  }
+  assert.ok(!box.isEmpty());
+  return box;
+}
+
+test('Supply crate lid, catches and both handles carry the complete mesh to all endpoints',()=>{
+  const closed=subject('cube',{},12),open=subject('cube',{handles:'in',lid:'open'},8);
+  const secured=subject('cube',{handles:'in'},11);
+  assert.equal(closed.rig.bones.length,7);
+  const a=poseBatch(closed),b=poseBatch(open);
+  equivalent(poseBatch(closed,'open'),b);
+  equivalent(poseBatch(open,'carry'),a);
+  equivalent(poseBatch(open,'secure'),poseBatch(secured));
+  const bin=bounds(closed,a);
+  assert.ok(Math.abs(bin.min.y)<.001&&Math.abs(bin.max.y-704)<.001);
+  assert.ok(bounds(open,b,['cube_lid']).max.z< -321);
+  assert.ok(bounds(open,b,['cube_latch_l','cube_latch_r']).max.y<650);
+  const empty=subject('cube',{inside:'empty'});
+  equivalent(poseBatch(empty,'open'),poseBatch(subject('cube',{inside:'empty',lid:'open',handles:'in'})));
+});

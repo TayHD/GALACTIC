@@ -1,4 +1,5 @@
 import {arcChecks,torrentChecks,btlChecks} from './aircraft.js';
+import {fieldChecks} from './field.js';
 import {reconChecks,podChecks} from './walkers.js';
 import {barcChecks} from './speeders.js';
 import {saberChecks} from './armor.js';
@@ -386,6 +387,8 @@ function trooperChecks({model,head,config}) {
 function machineChecks({model,config}) {
   const rows=[];
   const {machine}=config;
+  const field=fieldChecks(model,config,extent);
+  if(field)return field;
   if(machine==='atap')return podChecks(model,config,extent);
   if(machine==='atrt')return reconChecks(model,config,extent);
   if(machine==='barc')return barcChecks(model,config,extent);

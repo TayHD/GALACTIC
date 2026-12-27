@@ -42,7 +42,10 @@ const laat=mirror(shape(pale,'M27 15H19L3 32v3l17-9 4-1Z')+shape('#923b32','M27 
   shape(pale,'M23 17h10l3 14v7q0 5-8 5t-8-5v-7Z')+
   shape('#923b32','M26 18h4l2 12h-8Z')+spot(ink,28,21,2.1)+spot(ink,28,27,2.7)+
   pair(dark,24,37,3.3)+pair(ink,24,37,2.35)+pair(pale,24,37,1.06);
-const badges={laat,b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
+const cube=shape(gray,'M8 11H48V49H8Z')+shape(pale,'M7 6H49V11H7Z')+
+  line(ink,2,'M7 29H49M28 11V49')+spot(ink,28,29,9)+spot(steel,28,29,7)+
+  line(ink,2.8,'M21 15H35')+pair(rust,13,13,1.8);
+const badges={cube,laat,b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
 export function machineBadge(spec,vehicle) {
   return '<svg class="badge" aria-hidden="true" viewBox="0 0 56 56">'+(badges[spec.machine]||(vehicle?tank:droid))+'</svg>';
 }

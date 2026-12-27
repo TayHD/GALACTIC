@@ -58,4 +58,7 @@ export const machines={
   atap:["apOrtho apFoot apCab apTop",
     "Narrowed the rear stance, inverted the folding pad and tapered both trusses. Lowered the upper trunnion, lengthened the chin barrel and rebuilt the cheek slopes and stern.",
     "The side and front study sets the folded pose. Deployed pins use the game prop. Pivot travel, tread undersides, controls and an 11 m roof height are estimates."],
+  cube:["cubeMain cubeRim cubeTop cubeGrip",
+    "Sized the lid, bevels and fold-out handles from the Republic case. Four individual plates return around a central boss. The handles fold down against their mounting plates.",
+    "The body is about 65 cm across before the raised plates. The catches, hinges, stacking pads and optional internal dividers are working details inferred for field use."],
 };

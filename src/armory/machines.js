@@ -1,5 +1,6 @@
 // Geometry families and the parts that fit them. Each preset stores a
 // complete, serializable selection. The editor and tests share this table.
+import {fieldEquipment} from './field.js';
 export const machines=[];
 export const chassis={};
 export const machineCategories=[];
@@ -554,3 +555,5 @@ define('viper',service,'Viper',['Recon','droid'],['Overview','Sensors','Grippers
   [.308,.109,0,s.mode==='down'?1.273:1.069,.131,1.184,.842,.124],
   [-.494,.123,0,s.mode==='down'?.581:.618,.123,s.mode==='down'?1.133:1.821,1.228,.155]][i],{keywords:'Viper probe droid spy reconnaissance surveillance recon remotes'});
 unit('viper','Viper recon droid');
+
+fieldEquipment(define,unit,option);
