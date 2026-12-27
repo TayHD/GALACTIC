@@ -61,18 +61,18 @@ function skirtArmor(h,m,holes) {
     // from pale ground when the tank is seen from above.
     tile(m.edge,.01,1.56,.002,.034,7,40,1,9);
     // Lip course between the launch mouths and the deck.
-    for(const [a,b] of [[.05,.39],[1.02,1.27],[1.29,1.55]])tile(m.edge,a,b,.445,.515,6,8,3,8);
+    for(const [a,b] of [[.05,.39],[1.02,1.27],[1.29,1.55]])tile(m.plate,a,b,.445,.515,6,8,3,8);
     for(const a of [1.155,1.36])tile(m.skin,a,a+.18,.07,.41,6,6,5,8);
     // Blast from the shells has burnt the plates above each mouth. The
     // stain lies on the armor and narrows along the flow of the gas.
-    for(const a of holes)for(const [w0,w1,end,lift] of [[.12,.05,.655,11.5],[.07,.012,.745,12]]) {
+    for(const a of holes)for(const [w0,w1,end,lift] of [[.1,.03,.62,11.5],[.06,.01,.675,12]]) {
       const burn=plating(h,(u,v)=>noseAngle(d*a+(u-.5)*mix(w0,w1,v),mix(.539,end,v)));
       burn.tile(lift>11.8?m.soot:m.stain,0,1,0,1,lift,3,6,.3);
     }
   }
   const spine=plating(h,(u,v)=>noseAngle((u-.5)*.27,v));
   spine.tile(m.skin,.02,.98,.53,.74,13,8,6,16);
-  for(const u of [.04,.9])spine.tile(m.edge,u,u+.06,.54,.73,16,2,6,8);
+  for(const u of [.04,.9])spine.tile(m.plate,u,u+.06,.54,.73,16,2,6,8);
 }
 
 export function bow(g,m) {
@@ -173,7 +173,7 @@ function stern(deck,m) {
   const parts=[[.03,.135],[.145,.25],[.26,.37]];
   for(const s of sides)for(const [i,[a,b]] of parts.entries()) {
     const [u,w]=s>0?[a,b]:[-b,-a];
-    belt.tile(m.edge,u,w,.03,.43,7,8,4,9);
+    belt.tile(m.plate,u,w,.03,.43,7,8,4,9);
     belt.tile(m.skin,u,w,.53,.95,9.5,8,5,12);
   }
   for(const s of sides)belt.tile(m.under,...(s>0?[.03,.37]:[-.37,-.03]),.44,.52,2,24,1);
@@ -295,7 +295,7 @@ export function driver(g,m) {
     armor(m.plate,[[-372,648],[-200,672],[-20,632],[-20,470],[-222,470],[-292,524]],16,13,12);
     armor(m.skin,[[-205,448],[-20,448],[-20,292],[-50,284]],14,11,10);
     armor(m.skin,[[24,612],[112,568],[252,372],[238,318],[150,310],[150,372],[24,372]],16,13,12);
-    armor(m.edge,[[-46,254],[262,276],[282,308],[-60,290]],16,13,10);
+    armor(m.plate,[[-46,254],[262,276],[282,308],[-60,290]],16,13,10);
     for(let i=0;i<6;i++)armor(m.black,[[-186+i*22,560],[-172+i*22,560],[-172+i*22,640-i*3],[-186+i*22,640-i*3]],5,17,2);
     tube(side,m.under,[285,319,380,455,540,610,645].map(y=>[width(1,y),y,1]),1.72);
     for(const z of [23,65,107]){
