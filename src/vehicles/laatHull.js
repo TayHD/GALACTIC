@@ -3,8 +3,9 @@ import {axial,shaft} from '../machines/hardware.js';
 
 import {bowHalf,mount} from './laatShell.js';
 
-export function fairing(g,m,at=mount,reach=1) {
+export function fairing(g,m,at=mount,reach=1,radius=1) {
   const shroud=group(g,'Chin fairing',at,[0,.617,0]);
+  shroud.scale.setScalar(radius);
   axial(shroud,m.under,[[-53,69],[-40,64],[-17,64],[-13,61]],60,null,false);
   cylinder(shroud,m.bearing,[0,0,-45],64,13,'z',64,40);
   ring(shroud,m.black,[0,0,-16],61,3.55,'z',48);
@@ -36,29 +37,33 @@ export function nose(parent,m) {
   for(const s of sides) {
     const h=group(part,'Chine');h.scale.x=s;
     bowHalf(h,m);
-    fairing(h,m);
+    const {ball}=fairing(h,m,mount,2.05,.62);
+    ball.rotation.y=-.617;
   }
-  const blade=group(part,'Nose splitter',[0,0,789]);
+  const blade=group(part,'Nose splitter',[0,0,682]);
   // Continue the keel radius up the centre of the bow. A straight
   // splitter would float over the plating below the chin guns.
   const point=(u,v)=>{
-    const [y,z,w]=through([[13.5,-75,8],[14,-52,9],[18,-26,10],[25,-9,11],[44,1,11],
-      [88,6,12],[133,7,13],[175,9,13],[217,9,14]],v);
+    const [y,z,w]=through([[2.2,-54,6],[4.6,-37,6],[12,-17,7],[26,-5,7],[47,2,8],
+      [71,4,8],[103,4,8],[146,4,8],[211,5,10]],v);
     return [u*w,y,z-u*u*2.1];
   };
-  surface(blade,m.olive,12,48,(u,v)=>point(2*u-1,v));
+  surface(blade,m.bearing,12,48,(u,v)=>point(2*u-1,v));
   for(const s of sides) {
     tube(blade,m.edge,Array.from({length:40},(_,j)=>point(s,j/39)),1.88,false,7,1);
   }
-  box(blade,m.edge,[0,228,3],[37,63,16],2.5);
-  box(blade,m.under,[0,207,9],[23,31,9],2);
-  for(let j=0;j<5;j++)box(blade,m.edge,[0,196+j*5,14],[21,2.43,4]);
-  box(blade,m.bearing,[0,253,12],[66,12,9],2.2);
-  box(blade,m.window,[0,253,17],[48,6,7],1.51);
+  const visor=group(blade,'Telemetry block',[0,232,2]);
+  visor.scale.setScalar(.72);
+  box(visor,m.edge,[0,-4,1],[37,63,16],2.5);
+  box(visor,m.under,[0,-25,7],[23,31,9],2);
+  for(let j=0;j<5;j++)box(visor,m.edge,[0,-36+j*5,12],[21,2.43,4]);
+  box(visor,m.bearing,[0,21,10],[66,12,9],2.2);
+  box(visor,m.window,[0,21,15],[48,6,7],1.51);
   for(const s of sides) {
-    cylinder(blade,m.pin,[s*29,250,16],4.26,19,'y',4.26,12);
-    cylinder(blade,m.bearing,[s*26,159,9],2.13,29,'x',2.13,14);
-    const sensor=group(blade,'Air data probe',[s*41,229,2],[0,s*.125,0]);
+    cylinder(visor,m.pin,[s*29,18,14],4.26,19,'y',4.26,12);
+    cylinder(blade,m.bearing,[s*12,159,2.8],1.73,14,'x',2.13,14);
+    const sensor=group(visor,'Air data probe',[s*41,-3,0],[0,s*.125,0]);
+    sensor.scale.z=.6;
     shaft(sensor,m.edge,[0,0,-19],[0,0,2],7,5);
     shaft(sensor,m.pin,[0,0,2],[0,0,37],3.4,2.9);
     cylinder(sensor,m.bearing,[0,0,12],4,3,'z',4,12);

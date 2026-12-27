@@ -21,8 +21,8 @@ function airframe(root,m,c) {
   const parent=group(root,'Fuselage');
   const pod=nose(parent,m);
 
-  section(parent,m.edge,[[rampStation-5,106,29,52],[rampStation+33,142,23,59],
-    [212,153,19,58],[289,149,18,56]]);
+  section(parent,m.edge,[[rampStation-5,106,41,52],[rampStation+33,136,37,59],
+    [-179,141,16,58],[212,144,19,58],[274,139,18,56]]);
   troopBay(parent,m,c);
   tail(parent,m);
   keel(parent,m);
@@ -32,9 +32,20 @@ function airframe(root,m,c) {
 }
 
 export function laat(root,m,c) {
-  republicFinish(tooling(m,0xd1d3cb,0xb1b4b1,0x575a5a,.19));
-  m.olive=metal('Nose fairing',0x828154,.49,.31,1);
+  // Light ceramic fleet finish and the color breaks on the flight deck,
+  // wing root, launch barrels and nose. Keep this stock local to the /i.
+  republicFinish(tooling(m,0xd9d7cc,0xbebdb4,0x525556,.15));
+  m.panel=metal('Republic red',0x78323d,.438,.224,1.23);
+  m.oxide=metal('Red shell edge',0x55232d,.453,.303,1.09);
+  m.trim=metal('Ceramic edges',0xe4e2d8,.418,.19,.92);
+  m.olive=metal('Nose fairing',0x515539,.476,.142,1.14);
+  m.exchanger=metal('Burnished exchanger',0x956f5e,.49,.535,1.14);
+  m.warning=metal('Caution enamel',0xc97331,.49,.24,1.19);
   glazing(m);
+  m.shield.color.setHex(0x151f25);
+  m.shield.opacity=.455;
+  m.hood.color.setHex(0x10181d);
+  m.hood.opacity=.733;
   const frame=group(root,'LAAT/i',[0,hoverHeight*.967,0]);
   frame.scale.setScalar(.967);
   displayScale(root,.01,frame.scale.x,frame.position.toArray());

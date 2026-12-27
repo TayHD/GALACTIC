@@ -1,10 +1,10 @@
 import {Vector3} from 'three';
 
-// User's first 596 x 335 open-cage model and the third Joazzz render
-// (774 x 396). Fits include camera roll. The landmark residuals are
+// Eisenheld, open bay, 1920 × 1080 and Joazzz, closed hull, 774 × 396.
+// Fits include camera roll. The landmark residuals are
 // perspective checks and do not establish physical dimensions.
 const cameras={
-  open:[.333,.037,3824.61,259.29,158.10,.322,.021],
+  open:[-.6474,.276,2904.72,1047.17,432.60,.93105,-.12116],
   closed:[-1.112,-.178,4727.62,421.80,212.06,.415,.232],
   carrier:[.673,.525,3724.988,495.743,182.438,.225,.231]
 };
@@ -21,7 +21,7 @@ export function project(point,camera) {
 
 // Sample the visible surface in the reference projection. A well origin
 // would miss changes to the length, pitch and rise of the glass itself.
-function hoodProfile(frame,inverse,station) {
+function hoodProfile(frame,inverse,station,camera) {
   const glass=frame.getObjectByName(station).getObjectByName('Canopy shell')
     .children.find(o=>o.material?.name==='Smoke glass');
   const mat=inverse.clone().multiply(glass.matrixWorld);
@@ -29,7 +29,7 @@ function hoodProfile(frame,inverse,station) {
   const p=new Vector3();
   let right=-Infinity,top=Infinity;
   for(let i=0;i<positions.count;i++) {
-    const [x,y]=project(p.fromBufferAttribute(positions,i).applyMatrix4(mat),'closed');
+    const [x,y]=project(p.fromBufferAttribute(positions,i).applyMatrix4(mat),camera);
     right=Math.max(right,x);
     top=Math.min(top,y);
   }
@@ -47,46 +47,41 @@ export function gunshipChecks(model) {
   }
   const rows=[];
   const pair=key=>points[key];
-  const separation=key=>pair(key).at(-1).x-pair(key)[0].x;
-  const span=separation('Navigation lamp');
-  // Neo Terra Rex, underside, at 442px across the crop. Wingtip
-  // boundaries 26..373. Ball centers 62..338 and 139..263.
-  for(const [key,label,pixels] of [['Wing turret','Wing ball centers',276],['Side turret','Side ball centers',124]]) {
-    if(pair(key).length)rows.push({label,value:100*separation(key)/span,
-      target:100*pixels/347,spread:2.1,study:'laatPlan'});
+  // Eisenheld's first render. Use the forward corners of the two red
+  // tips as a reference. Foreshortening changes the chord of the far tip.
+  const open=(name,n=0)=>project(pair(name)[n],'open');
+  const span=open('Navigation lamp',2)[0]-open('Navigation lamp')[0];
+  const near=open('Wing turret'),far=open('Wing turret',1);
+  const glass=hoodProfile(frame,inverse,'Pilot well','open');
+  for(const [label,size,pixels,spread] of [
+    ['Wing ball centers',far[0]-near[0],1392-369,2.1],
+    ['Glass past chin',glass.right-open('Chin cannon')[0],1490-1429,1.8],
+    ['Near tube rise',open('Launcher muzzle')[1]-open('Back cap')[1],300-224,1.1]
+  ])rows.push({label,value:100*size/span,target:100*pixels/(1537-305),spread,study:'laatCabin',
+    unit:'% of projected horizontal span'});
+  // Neo Terra Rex, underside at 442 px. Wingtip boundaries 26..373,
+  // broadside trunnions 139..263. The wing stations differ between builds.
+  if(pair('Side turret').length) {
+    const separation=key=>pair(key).at(-1).x-pair(key)[0].x;
+    rows.push({label:'Side ball centers',value:100*separation('Side turret')/separation('Navigation lamp'),
+      target:100*124/347,spread:2.1,study:'laatPlan'});
   }
   // Compare the X components of attachment points in the closed view.
   // Use the drum end to near muzzle projected distance as the denominator.
   const lateral=(key,n=0)=>project(pair(key)[n],'closed')[0];
   const length=lateral('Launcher muzzle')-lateral('Back cap');
-  const pilot=hoodProfile(frame,inverse,'Pilot well');
-  const gunner=hoodProfile(frame,inverse,'Gunner well');
-  // At 774 pixels the front glass ends near column 719. Its crown and
-  // the second crown are at rows 209 and 156. Allow for the metal hoop
-  // and slightly different views of the remix and the open cage model.
+  const pilot=hoodProfile(frame,inverse,'Pilot well','closed');
+  const gunner=hoodProfile(frame,inverse,'Gunner well','closed');
+  // The two glass crowns are at rows 209 and 156. The remix has a
+  // longer nose and a different ramp, so isolate the shared features.
   const muzzle=project(pair('Launcher muzzle')[0],'closed');
   for(const [label,separation,px,spread] of [
     ['Launcher separation',lateral('Launcher muzzle',1)-lateral('Launcher muzzle'),52,3.4],
     ['Chin to near muzzle',lateral('Chin cannon')-muzzle[0],111,4],
-    ['Glass past muzzle',pilot.right-muzzle[0],719-540,2.8],
     ['Front crown drop',pilot.top-muzzle[1],209-86,2.5],
     ['Tandem rise',pilot.top-gunner.top,209-156,2.1]
   ])rows.push({label,value:100*separation/length,target:100*px/358,spread,
     study:'laatAccess',unit:'% of the near launcher in side view'});
-  const ramp=frame.getObjectByName('Loading ramp');
-  if(ramp.rotation.x>-Math.PI/2) {
-    const panel=ramp.getObjectByName('Ramp shell');
-    const mat=inverse.clone().multiply(panel.matrixWorld);
-    panel.geometry.computeBoundingBox();
-    const {min,max}=panel.geometry.boundingBox;
-    const pos=y=>project(new Vector3(-97,y,0).applyMatrix4(mat),'closed');
-    const [x,y]=pos(min.y),[a,b]=pos(max.y);
-    // Jamb corners near (175,170) and (255,274), partially occluded by
-    // the wing and lower door guide. Compare the same side of the ramp.
-    rows.push({label:'Closed ramp rake',value:Math.atan2(x-a,y-b)*180/Math.PI,
-      target:Math.atan2(80,104)*180/Math.PI,spread:4.5,study:'laatAccess',
-      unit:'degrees from vertical in side view'});
-  }
   return {unit:'% of wingspan from below',rows};
 }
 

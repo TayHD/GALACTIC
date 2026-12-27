@@ -90,13 +90,13 @@ export function beam(g,m,at,wing=false) {
   const pivot=group(turret,'Beam elevation');
   // Local boresight +X, altitude about Z. Larger manned ball on the stub.
   const ball=group(pivot,'Ball frame');
-  ball.scale.setScalar(wing?.907:1);
+  ball.scale.setScalar(wing?.788:.954);
   ellipsoid(ball,m.shield,[0,0,0],[76,76,76],null,40);
-  strap(ball,m,78,11);
+  strap(ball,m,78,wing?11:13);
   ring(ball,m.edge,[0,-14,0],76.6,2.9,'y',44);
   for(const rot of [0,Math.PI/2]) {
     const cradle=group(ball,'Vertical arch',[0,0,0],[0,rot,Math.PI/2]);
-    strap(cradle,m,77.8,rot?7:5.8);
+    strap(cradle,m,77.8,wing?8:rot?14:11);
   }
   for(const s of sides) {
     const rib=group(ball,'Stiffening rib',[0,0,0],[0,0,s*.894]);
@@ -113,21 +113,30 @@ export function beam(g,m,at,wing=false) {
     cylinder(ball,m.under,[0,0,s*80],8,4,'z',7,16);
     rivet(ball,m,[0,0,s*82],4.3,'z',m.pin);
   }
+  if(!wing) {
+    // Reinforced brow above the observer's sight, with two safety bars.
+    const brow=group(ball,'Sight hood',[0,0,0],[-Math.PI/2,0,0]);
+    strap(brow,m,79.4,29,.203,.008,m.skin);
+    for(const a of [.081,.103])strap(brow,m,80.2,21,.011,a,m.warning);
+  }
   trackingUnit(ball,m,wing);
   return turret;
 }
 
 export function outrigger(g,m) {
-  const cradle=group(g,'Side mount',[162,141,280]);
-  // A fork picks up the trunnion from below the forward bulkhead.
-  flange(cradle,m,[13,0,16],37,23,'x');
-  cylinder(cradle,m.bearing,[62,0,0],9,109,'x',11,24);
-  for(const s of sides) {
-    bar(cradle,m.under,[-13,-85,26+s*19],[70,-50,s*13],10,14,1.56);
-    bar(cradle,m.bearing,[70,-50,s*13],[83,0,s*9],7,9,1.14);
-    bar(cradle,m.edge,[0,4,s*23+16],[89,2,s*12],6,8,1.8);
-    cylinder(cradle,m.pin,[71,-48,s*13],8,12,'z',8,14);
+  // A low dogleg yoke sweeps forward from the door jamb. Its vertical
+  // trunnion and the smaller horizontal journal meet below the equator.
+  const cradle=group(g,'Side mount',[127,89,248]);
+  cylinder(cradle,m.under,[0,-18,0],19,64,'y',19,22);
+  const beamArm=[[1,14],[70,14],[96,-11],[96,-73],[80,-73],[80,-17],[64,-3],[1,-3]];
+  panel(cradle,m.edge,beamArm,10,1.6,[0,0,0],[-Math.PI/2,0,0]);
+  for(const x of [85,91])shaft(cradle,m.pin,[x,5,17],[x,5,67],1.75,1.75,12);
+  for(const z of [-10,-5,0,5]) {
+    bar(cradle,m.bearing,[9,5.2,z],[65,5.2,z],2.6,2.6,.47);
   }
-  flange(cradle,m,[76,0,0],25,14,'x');
-  beam(cradle,m,[166,0,0]);
+  cylinder(cradle,m.under,[88,8,76],12.7,31,'y',12.7,18);
+  cylinder(cradle,m.trim,[88,24,76],10.5,5,'y',10.5,18);
+  flange(cradle,m,[101,14,76],16,11,'x',m.bearing,6);
+  cylinder(cradle,m.bearing,[114,14,76],9,26,'x',10,18);
+  beam(cradle,m,[187,14,76]);
 }

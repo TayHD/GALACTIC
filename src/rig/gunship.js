@@ -25,7 +25,7 @@ function setup({rig,model,config,find,all,bind,xyz}) {
     for(const front of [true,false]) {
       const leaf=find(station,front?'Forward leaf':'Aft leaf');
       const key='door_'+(front?'forward':'aft')+'_'+code(side);
-      const pivot=xyz(leaf,134,333,front?175:-139);
+      const pivot=xyz(leaf,89,304,front?106:-169);
       bind(leaf,key,hull,pivot);
       slides.push({side,front,key});
     }

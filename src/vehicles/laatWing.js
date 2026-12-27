@@ -1,50 +1,71 @@
-import {group,box,panel,cylinder,tube,surface,sides,tau,through,mix} from '../model/geometry.js';
+import {group,box,panel,cylinder,tube,surface,sides,tau,through,mix,clamp} from '../model/geometry.js';
 import {axial,bar,shaft} from '../machines/hardware.js';
 import {rivet} from './chassis.js';
 import {beam} from './laatSystems.js';
 
-// The panel is a tapered airfoil with a swept leading edge. Cut the
-// outboard well in both surfaces so the couplings go through the wing.
+// Straight leading edge, raked trailing edge and 22.4 degrees of anhedral.
+// Use the same stations for the skins, return edges, hardpoints and sockets.
+const cant=.412;
+const depth=u=>413-149*u-31*Math.max(0,(u-.959)/.041);
+const leading=u=>-55-14*Math.max(0,(u-.974)/.026)**2;
+const dihedral=x=>211.5+(713.5-x)*cant;
+const span=776;
 export function foilPoint(u,v,h=0) {
-  return [100+u*770,552-320*u+17*Math.sin(Math.PI*u)+h,-88-u*153-v*(509-227*u)];
+  const x=86+span*u;
+  return [x,dihedral(x)+h,leading(u)-depth(u)*v];
 }
-const station=.781;
-const chord=.597;
-const thickness=(u,v)=>(51-40*u)*(.21+.79*Math.sin((v**.55)*Math.PI));
+const station=(713.5-86)/span;
+const chord=111/depth(station);
+const inner=2*station-1;
+const thickness=(u,v)=>(13.8-6.8*u)*(.36+.64*Math.sin((clamp(v)**.58)*Math.PI)**.67);
 const skin=(u,v,h,s=1)=>foilPoint(u,v,s*(thickness(u,v)+h));
 const path=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
 
 function sockets(g,m) {
   const center=foilPoint(station,chord);
   const bore=(t,r)=>{
-    const x=station+Math.sin(t*tau)*r/838;
+    const u=station+Math.sin(t*tau)*r/(span*Math.hypot(1,cant));
     const z=center[2]+Math.cos(t*tau)*r;
-    return [x,(-88-153*x-z)/(509-227*x)];
+    return [u,(leading(u)-z)/depth(u)];
   };
-  // Radial quads connect the circular lip to a rectangle whose four
-  // corners coincide exactly with sample indices. No disc covers the ball.
+  // Radial strips stop at the lip of a true through-hole. Four corners
+  // of the patch land exactly on sample indices, including the clipped tip.
   const rim=(t,v,d=0,s=1)=>{
     const a=t*tau,x=Math.sin(a),z=Math.cos(a);
     const r=1/Math.max(Math.abs(x),Math.abs(z));
-    const p=bore(t,78);
-    return skin(mix(p[0],station+x*.219*r,v),mix(p[1],chord-z*(z>0?chord-.054:1-chord)*r,v),d,s);
+    const [u,w]=bore(t,66);
+    return skin(mix(u,station+x*(1-station)*r,v),mix(w,chord-z*(z>0?chord:1-chord)*r,v),d,s);
   };
   for(const s of sides) {
-    surface(g,m.skin,64,12,(u,v)=>rim(u,v,0,s),{wrap:true});
-    surface(g,m.skin,6,3,(u,v)=>skin(mix(.562,1,u),.054*v,0,s));
-    surface(g,m.edge,64,3,(u,v)=>skin(...bore(u,78+9*v),1.4,s),{wrap:true});
-    tube(g,m.bearing,path(64,t=>skin(...bore(t,79),1.8,s)),2.05,false,6,1);
-    for(let j=0;j<12;j++)rivet(g,m,skin(...bore(j/12,84),2,s),1.37,'y');
+    surface(g,m.skin,96,16,(u,v)=>rim(u,v,0,s),{wrap:true,reverse:s>0});
+    surface(g,m.edge,72,3,(u,v)=>skin(...bore(u,66+8*v),1.35,s),{wrap:true,reverse:s>0});
+    tube(g,m.bearing,path(64,t=>skin(...bore(t,67),1.8,s)),1.9,false,6,1);
+    for(let j=0;j<12;j++)rivet(g,m,skin(...bore(j/12,71),2,s),1.37,'y');
+    for(const k of [.25,.75]) {
+      surface(g,m.olive,24,4,(u,v)=>{
+        const t=k+.091*(2*u-1);
+        return skin(...bore(t,80+12.5*v),1.86,s);
+      },{reverse:s>0});
+    }
   }
-  surface(g,m.gun,64,3,(u,v)=>{
-    const p=bore(u,78);
+  surface(g,m.gun,72,3,(u,v)=>{
+    const p=bore(u,66);
     return foilPoint(...p,thickness(...p)*(2*v-1));
   },{wrap:true});
-  const socket=group(g,'Wing socket',center,[0,0,-.404]);
-  cylinder(socket,m.under,[0,0,0],6,168,'x',6,16);
+  const socket=group(g,'Wing socket',center,[0,0,-Math.atan(cant)]);
+  // Teardrop gearbox fairing. Its curved root returns into the back
+  // of the bearing, clear of the sweep of the framed glass.
+  const counterweight=(u,v)=>{
+    const a=u*tau;
+    const [w,h,z]=through([[49,34,0],[50,35,12],[46,31,34],[32,23,55],[14,14,66],[4,7,69]],v);
+    const x=w*Math.sin(a),y=h*Math.cos(a);
+    return [x,y,-z-Math.sqrt(68**2-x*x-y*y)];
+  };
+  surface(socket,m.skin,44,21,(u,v)=>counterweight(u,v),{wrap:true,caps:[false,true]});
+  for(const v of [.16,.76])tube(socket,m.edge,path(44,u=>counterweight(u,v)),1.33,false,6,1);
   for(const s of sides) {
-    box(socket,m.under,[0,0,s*80],[45,19,14],1.7);
-    cylinder(socket,m.bearing,[0,0,s*75],9,17,'z',9,18);
+    cylinder(socket,m.bearing,[0,0,s*67],7,12,'z',7,18);
+    box(socket,m.under,[0,0,s*71],[32,11,12],1.7);
   }
   beam(g,m,center,true);
 }
@@ -52,6 +73,7 @@ function sockets(g,m) {
 function rocket(g,m,index) {
   const p=group(g,'Wing rocket');
   p.userData.rack=index;
+  p.scale.setScalar(.704);
   axial(p,m.edge,[[-76,8.8],[-75,10.3],[-65,10.3],[-63,9.7],[49,9.7],[58,8.3],[72,4],[77,1.5]],16);
   cylinder(p,m.bearing,[0,0,-74],8,6,'z',8,14);
   cylinder(p,m.black,[0,0,-77],6,3,'z',6,14);
@@ -65,64 +87,92 @@ function rocket(g,m,index) {
 
 function wingRack(g,m,loaded) {
   const rack=group(g,'Stores pylon');
-  for(const v of [.31,.49]) {
-    bar(rack,m.under,skin(.302,v,6,-1),skin(.621,v,6,-1),13,23,1.52);
-    bar(rack,m.bearing,skin(.318,v,11,-1),skin(.614,v,11,-1),8,14,1.52);
+  const mount=(x,z,h)=>[x,dihedral(x)-h,z];
+  for(const z of [-234,-170]) {
+    bar(rack,m.under,mount(497,z,10),mount(606,z,10),8,14,1.3);
+    bar(rack,m.bearing,mount(501,z,14),mount(602,z,14),5,9,1);
   }
   for(let k=0;k<4;k++) {
-    const u=.363+k*.0714;
-    const rail=group(rack,'Release rail',skin(u,.411,32,-1));
+    const rail=group(rack,'Release rail',mount(514+k*25,-202,25));
     rail.userData.rack=k+1;
-    for(const s of sides)box(rail,m.bearing,[0,20,34*s],[12,19,16],1.67);
-    box(rail,m.under,[0,13,0],[19,7,97],1.4);
-    for(const d of sides)box(rail,m.pin,[d*8,9,0],[2.7,5,82]);
+    for(const s of sides)box(rail,m.bearing,[0,10,32*s],[9,11,14],1.33);
+    box(rail,m.under,[0,8,0],[16,5,78],1.25);
+    for(const d of sides)box(rail,m.pin,[d*6,5,0],[1.8,3,68]);
     if(loaded)rocket(rail,m,k+1);
   }
 }
 
 function intake(g,m) {
-  const h=group(g,'Wing root intake',[0,0,-101],[0,0,-.402]);
-  // Stations expressed in the rotated wing-root plane.
-  h.position.set(112,552,-109);
-  const mouth=[[7,-11],[7,39],[15,53],[33,62],[58,66],[161,57],[200,43],[240,22],[267,4],[267,-11]];
-  const scales=(n,k)=>mouth.map(([x,y])=>[129+(x-129)*n,20+(y-20)*k]);
-  const taper=(x,y,z)=>[x,y,z-.18*x];
-  for(const [d,w,a,b,mat] of [[-4,24,1.03,1.14,m.oxide],[5,13,1,1,m.panel],[13,8,.92,.77,m.trim],[16,8,.89,.663,m.under],[18,7,.865,.594,m.gun]]) {
-    panel(h,mat,scales(a,b),w,1.12,[0,0,d],null,taper);
-  }
-  for(let i=0;i<18;i++) {
-    const x=24+i*11.9;
-    const height=Math.min(37,30+.277*(x-24),41-.159*Math.max(x-128,0))-1;
-    box(h,m.bearing,[x,4+height*.5,22-.18*x],[4.6,height,3],.64,[0,.174,-.074]);
-  }
-  for(const y of [5,9])bar(h,m.edge,[21,y,23],[237,y,-15],1.5,2);
-  // The fillet runs aft onto the wing, widening to meet its upper skin
-  // and the cylindrical launch pod. Remaining lips overlap the airfoil.
-  const fillet=(u,v,h=0)=>{
-    const a=.081+u*(.281-.082*v);
-    const point=skin(a,.091+.66*v,h);
-    const lip=(1-v*v)*(1-u*u);
-    return [point[0],point[1]+(47+15*u)*lip,point[2]+v*29*u];
+  // A tapered wedge saddles the root of the airfoil. The front opening
+  // under the drum broadens at the inboard end and fades into the tip.
+  const h=group(g,'Wing root intake');
+  const face=(u,v,w=0)=>{
+    const x=mix(148,427,u),y=mix(dihedral(x)+5,341+207*(1-u),v);
+    const z=mix(mix(-109,-138,u),-138,v);
+    return [x,y,z+w];
   };
-  surface(g,m.panel,28,25,(u,v)=>fillet(u,v));
-  for(const s of [0,1]) {
-    surface(g,m.oxide,17,7,(u,v)=>{
-      const [x,y,z]=fillet(u,s);
-      return [x,y-v*(s?7:51),z];
-    });
+  const fair=(u,v,d=0)=>{
+    const [x,y,z]=face(u,1);
+    return [x,y+1.2*Math.sin(Math.PI*v)+d,mix(z,-389+59*u,v)];
+  };
+  // A white keyline separates the diagonal red leading plate from
+  // the heat-stained service cover. Split the surface at the boundary.
+  const split=u=>.617-.224*u;
+  for(const [mat,l,r] of [[m.panel,()=>0,split],[m.trim,split,u=>split(u)+.038],
+    [m.panel,u=>split(u)+.038,u=>split(u)+.076],[m.skin,u=>split(u)+.076,()=>1]]) {
+    surface(h,mat,20,8,(u,v)=>fair(u,mix(l(u),r(u),v)));
   }
-  for(const u of [.066,.364,.711,.794])tube(g,m.oxide,path(24,v=>fillet(u,v,2)),1.56,false,6,1);
-  surface(g,m.edge,13,14,(u,v)=>fillet(.13+u*.53,.187+.463*v,1.86));
-  for(const u of [.148,.624])for(const v of [.213,.395,.617])rivet(g,m,fillet(u,v,3.6),2.04,'y');
-  for(let i=0;i<4;i++) {
-    const v=.249+i*.052;
-    tube(g,m.bearing,path(13,t=>fillet(.224+.329*t,v,4.6)),2.57,false,7,1);
+  surface(h,m.oxide,18,10,(u,v)=>face(u,v));
+  surface(h,m.edge,16,5,(u,v)=>{
+    const [x,y,z]=fair(u,1);
+    return [x,mix(y,dihedral(x)+2,v),z-14*v*(1-u)];
+  });
+  for(const u of [0,1])surface(h,m.edge,5,10,(a,b)=>{
+    const [x,y,z]=fair(u,b);
+    return [x,mix(y,dihedral(x)+2,a),z];
+  });
+  const inlet=(u,v,d=0)=>face(.074+.83*u,.13+.71*v,d);
+  surface(h,m.trim,18,4,(u,v)=>inlet(u,v,1.4));
+  surface(h,m.under,18,4,(u,v)=>inlet(.018+.96*u,.048+.896*v,2.3));
+  for(let i=0;i<17;i++) {
+    const u=.039+i*.057;
+    bar(h,m.bearing,inlet(u,.055,4),inlet(u,.94,4),4.4,4.7,.92);
+  }
+  for(const v of [0,1])tube(h,m.edge,path(16,u=>inlet(u,v,2.8)),1.75,false,7,1);
+  const edge=t=>.055+.079*Math.min(1,Math.max(0,Math.min((t-.188)*7,(.84-t)*7)));
+  surface(h,m.trim,42,4,(u,v)=>fair(u,edge(u)*v,1.24));
+  tube(h,m.under,path(40,t=>fair(t,edge(t)*.682,1.84)),1.28,false,6,1);
+  for(const v of [.045,.965])tube(h,m.edge,path(16,u=>fair(u,v,1.17)),1.11,false,6,1);
+  for(const u of [.184,.296,.921])tube(h,m.under,path(23,v=>fair(u,v,.64)),.81,false,6,1);
+  surface(h,m.edge,11,7,(u,v)=>fair(.327+u*.466,.685+.266*v,1.24));
+  for(const u of [.351,.777])for(const v of [.722,.902])rivet(h,m,fair(u,v,2.08),1.88,'y');
+  for(let i=0;i<5;i++) {
+    const v=.727+i*.042;
+    tube(h,m.bearing,path(9,t=>fair(.427+.259*t,v,1.66)),1.73,false,7,1);
+  }
+
+  // Ventral housing and three parallel cooling lines seen from below.
+  const belly=(u,v,t)=>{
+    const x=mix(84,360+3*v,u);
+    return [x,mix(347-27*u,dihedral(x),t),mix(-102-8*u,-360+22*u,v)-6*t*(1-2*v)];
+  };
+  for(const i of [0,1]) {
+    surface(h,i?m.edge:m.oxide,12,4,(u,t)=>belly(u,i,t));
+    surface(h,m.panel,10,4,(v,t)=>belly(i,v,t));
+  }
+  surface(h,m.oxide,12,14,(u,v)=>belly(u,v,0));
+  for(const u of [.18,.6,.948])tube(h,m.edge,path(8,v=>belly(u,v,0)),2,false,6,1);
+  for(const u of [.695,.778,.861]) {
+    const [x,y]=belly(u,.5,0);
+    box(h,m.under,[x,y,-219],[21,7,148],1.4);
+    cylinder(h,m.bearing,[x,y-5,-219],6.3,133,'z',6.3,14);
+    for(const z of [-285,-154])cylinder(h,m.pin,[x,y-5,z],7.4,7,'z',7.4,14);
   }
 }
 
 function wingTip(parent,m) {
   const tip=group(parent,'Tip fairing',foilPoint(1,0));
-  const shape=[[-1,1],[2,5],[11,10],[32,13],[119,15],[241,13],[274,10],[282,7],[284,3]];
+  const shape=[[-1,1],[3,4],[11,6],[32,8],[119,9],[189,8],[211,7],[225,6],[233,3]];
   const profile=(u,v)=>{
     const [d,w]=through(shape,v);
     return [3.5*Math.sin(u*tau),w*Math.cos(u*tau),-d];
@@ -132,20 +182,26 @@ function wingTip(parent,m) {
     tube(tip,m.oxide,path(40,v=>profile(s>0?.02:.477,v)),2.54,false,8,1);
     shaft(tip,m.edge,[0,6*s,-1],[-12,7*s,-8],2.7,2.1,12);
   }
-  for(const d of [31,137,253])rivet(tip,m,[4,0,-d],1.26,'x');
-  box(tip,m.bearing,[4,0,-142],[4,9,77],1.6);
-  box(tip,m.hot,[6,0,-142],[2,6,37],.98);
+  for(const d of [28,123,201])rivet(tip,m,[4,0,-d],1.26,'x');
+  box(tip,m.bearing,[4,0,-118],[4,9,77],1.6);
+  box(tip,m.hot,[6,0,-118],[2,6,37],.98);
 }
 
 export function liftingPlane(g,m,c) {
   const wing=group(g,'Wing skin');
   for(const s of sides) {
-    surface(wing,m.skin,22,36,(u,v)=>skin(.562*u,v,0,s));
-    surface(wing,m.panel,18,36,(u,v)=>{
-      const t=(.291+.094*v)*u;
-      return skin(t,v,1.13,s);
-    });
-    surface(wing,m.panel,4,34,(u,v)=>skin(.953+.045*u,v,1.28,s));
+    // Red flashes on the leading shoulders taper to a point just
+    // inboard of the stores, aligned with the diagonal intake stripes.
+    const tip=.54;
+    const flash=u=>.038+.75*(1-(u/tip)**1.39);
+    for(const [mat,l,r] of [[m.trim,()=>0,()=>.028],[m.panel,()=>.028,flash],[m.skin,flash,()=>1]]) {
+      surface(wing,mat,28,24,(u,v)=>{
+        const x=tip*u;
+        return skin(x,mix(l(x),r(x),v),0,s);
+      },{reverse:s<0});
+    }
+    surface(wing,m.skin,5,36,(u,v)=>skin(mix(tip,inner,u),v,0,s),{reverse:s<0});
+    surface(wing,m.panel,6,34,(u,v)=>skin(.953+.045*u,v,1.28,s),{reverse:s<0});
     for(const v of [.103,.832,.889,.95]) {
       tube(wing,v===.889?m.under:m.edge,path(32,u=>skin(u,v,1.13,s)),v===.889?1.43:1,false,6,1);
     }
@@ -154,7 +210,7 @@ export function liftingPlane(g,m,c) {
       for(const v of [.056,.126,.29,.514,.66,.818,.909])rivet(wing,m,skin(u+.008,v,1.51,s),1.32,'y');
     }
     // Access hatches and control surfaces.
-    for(const [a,b,l,r] of [[.104,.233,.223,.683],[.313,.433,.683,.786],[.635,.878,.114,.168],
+    for(const [a,b,l,r] of [[.104,.233,.223,.683],[.313,.433,.683,.786],[.635,.878,.027,.080],
       [.38,.597,.899,.988],[.648,.902,.899,.988]]) {
       const points=[[a+.009,l],[b-.009,l],[b,l+.016],[b,r-.016],[b-.009,r],[a+.009,r],[a,r-.016],[a,l+.016],[a+.009,l]];
       tube(wing,m.under,path(40,t=>skin(...through(points,t,.18),1.87,s)),1.32,false,6,1);
@@ -163,9 +219,9 @@ export function liftingPlane(g,m,c) {
   }
   for(const end of [0,1]) {
     surface(wing,end?m.oxide:m.edge,3,36,(u,v)=>foilPoint(end,v,(2*u-1)*thickness(end,v)));
-    surface(wing,m.edge,32,5,(u,v)=>foilPoint(u,end,(2*v-1)*thickness(u,end)));
+    surface(wing,m.edge,72,5,(u,v)=>foilPoint(u,end,(2*v-1)*thickness(u,end)));
   }
-  tube(wing,m.bearing,path(18,u=>foilPoint(u,0)),2.83,false,7,1);
+  tube(wing,m.bearing,path(64,u=>foilPoint(u,0)),2.83,false,7,1);
   wingTip(wing,m);
   for(const k of [.09,.882]) {
     const light=group(wing,'Navigation lamp',foilPoint(1,k));

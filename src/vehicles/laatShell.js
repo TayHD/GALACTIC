@@ -1,11 +1,12 @@
-import {tube,surface,sides,through,mix,clamp} from '../model/geometry.js';
+import {box,cylinder,group,tube,surface,sides,through,mix,clamp} from '../model/geometry.js';
 import {rivet} from './chassis.js';
+import {vent} from '../machines/hardware.js';
 import {ridge,apronWidth} from './laatCockpit.js';
 
 const path=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
 const line=(h,m,fn,r=1,n=36)=>tube(h,m,path(n,fn),r,false,6,1);
 const turn=.32;
-const shoulderZ=554;
+const shoulderZ=524;
 const angle=u=>Math.max(0,(u-turn)/(1-turn))*Math.PI/2;
 const eased=x=>x*x*(3-2*x);
 
@@ -13,9 +14,9 @@ const eased=x=>x*x*(3-2*x);
 // tangent width, height, station at the door jamb and centerline station.
 // Continue the tangent into the rounded cheek with an elliptic waterline.
 const lower=[
-  [106,15,245,716],[134,18,245,755],[162,30,246,776],[179,48,250,785],
-  [192,74,260,788],[198,106,270,790],[197,141,280,790],
-  [187,178,294,791],[173,224,310,793],[160,265,326,794]
+  [96,4,244,628],[116,6,244,645],[138,14,244,664],[152,28,246,676],
+  [161,49,247,683],[164,71,248,684],[156,105,249,684],
+  [141,146,251,684],[126,192,253,684],[111,232,255,684]
 ];
 function waterline(u,v) {
   const [w,y,start,end]=through(lower,v/9);
@@ -23,29 +24,29 @@ function waterline(u,v) {
   const t=clamp(u/turn);
   const z=u<=turn?mix(start,shoulderZ,t)+t*t*(t-1)*((end-shoulderZ)*turn/(1-turn)*Math.PI/2-shoulderZ+start):
     shoulderZ+(end-shoulderZ)*s;
-  const x=w*(1-.049*eased(t))*c*(1+.13*s*s);
-  return [x,y-(1.5+v*.16)*eased(t)-.18*v*v*s*s,z];
+  const taper=.172+.262*eased(clamp((v-5)/3));
+  const bow=c/Math.sqrt(1-.905*s*s*eased(clamp((v-6.58)/1.42)));
+  return [w*(1-taper*eased(t))*bow,y-1.8*eased(t),z];
 }
 
-// Shoulder section rolls from the door belt into the tandem coaming.
-// The fore-aft panels follow the same compound curve as the hull.
+// The upper cabin narrows above a distinct lower lobe. The narrow
+// forepeak carries the coaming all the way forward to the splitter.
 function shoulder(u,t) {
   const p=waterline(u,8);
   const a=angle(u);
-  const z=u<=turn?mix(278,shoulderZ,u/turn):shoulderZ+(796-shoulderZ)*Math.sin(a);
+  const z=u<=turn?mix(246,shoulderZ,u/turn):shoulderZ+(686-shoulderZ)*Math.sin(a);
   const w=apronWidth(z);
   const top=ridge(z);
   const [x,y,start]=p;
   const d=top-y;
-  const bend=(u<=turn?1:Math.cos(a));
   const curve=[
     waterline(u,7),p,
-    [x-11*bend,y+d*.166,mix(start,z,.19)+16*bend*(1-u)],
-    [x-23*bend,y+d*.367,mix(start,z,.29)+34*bend*(1-u)],
-    [mix(w,x,.701),y+d*.555,mix(start,z,.43)+54*bend*(1-u)],
-    [mix(w,x,.566),y+d*.738,mix(start,z,.49)+59*bend*(1-u)],
-    [mix(w,x,.407),y+d*.889,mix(start,z,.71)+45*bend*(1-u)],
-    [mix(w,x,.226),top-4,mix(start,z,.91)+26*bend*(1-u)],
+    [mix(w,x,.872),y+d*.11,mix(start,z,.14)],
+    [mix(w,x,.774),y+d*.287,mix(start,z,.38)],
+    [mix(w,x,.699),y+d*.523,mix(start,z,.562)],
+    [mix(w,x,.627),y+d*.754,mix(start,z,.753)],
+    [mix(w,x,.509),y+d*.906,mix(start,z,.886)],
+    [mix(w,x,.306),top-3,mix(start,z,.957)],
     [w,top,z],[w*.678,top+.94,z]
   ];
   return through(curve,(1+t*7)/9);
@@ -70,10 +71,10 @@ const upper=(u,v,d)=>displaced(shoulder,u,v,d);
 // The wide bottom lip pulls back under the spherical mount. A second
 // continuous rim rolls into the dark seat behind the gun.
 const mouth=[
-  [.496,5.37],[.576,6.53],[.686,7.16],[.797,7.04],[.89,6.22],
-  [.93,5.06],[.94,3.95],[.918,2.86],[.853,2.05],
-  [.765,1.71],[.68,1.53],[.59,1.49],[.493,1.79],
-  [.428,2.42],[.416,3.32],[.444,4.37]
+  [.515,5.62],[.603,6.24],[.708,6.49],[.784,6.32],[.855,5.78],
+  [.883,5.04],[.886,4.17],[.858,3.39],[.802,2.82],
+  [.728,2.56],[.646,2.37],[.561,2.29],[.482,2.48],
+  [.433,2.98],[.428,3.77],[.463,4.71]
 ];
 const curve=[mouth.at(-1),...mouth,...mouth.slice(0,2)];
 const square=[[turn,8],[1,8],[1,0],[turn,0],[turn,8]];
@@ -84,7 +85,7 @@ const outer=(t,v)=>{
   return [mix(u,x,v),mix(w,y,v)];
 };
 const sweep=.617;
-export const mount=[86,89,686];
+export const mount=[68,67,632];
 function opening(h,m) {
   surface(h,m.skin,128,20,(u,v)=>waterline(...outer(u,v)),{wrap:true});
   const lip=(u,v)=>{
@@ -92,32 +93,100 @@ function opening(h,m) {
     const x=(p[0]-mount[0])*Math.cos(sweep)-(p[2]-mount[2])*Math.sin(sweep);
     const y=p[1]-mount[1];
     const a=Math.atan2(y,x);
-    const [r,d]=through([[64,-21],[66,-19],[68,-17],[70,-13]],v);
+    const [r,d]=through([[40,-14],[41,-12],[42,-10],[44,-8]],v);
     const b=[mount[0]+r*Math.cos(a)*Math.cos(sweep)+d*Math.sin(sweep),mount[1]+r*Math.sin(a),
       mount[2]-r*Math.cos(a)*Math.sin(sweep)+d*Math.cos(sweep)];
-    const roll=6.8*Math.sin(v*Math.PI);
+    const roll=4.7*Math.sin(v*Math.PI);
     return p.map((n,i)=>mix(b[i],n,v)+[Math.sin(sweep),0,Math.cos(sweep)][i]*roll);
   };
   surface(h,m.under,128,8,lip,{wrap:true});
-  surface(h,m.olive,128,4,(u,v)=>low(...outer(u,v*.128),1.49),{wrap:true});
+  surface(h,m.skin,128,4,(u,v)=>low(...outer(u,v*.128),1.49),{wrap:true});
   surface(h,m.edge,128,6,(u,v)=>lip(u,.89+.11*v),{wrap:true});
   line(h,m.trim,t=>low(...edge(t),1.6),2.2,128);
   line(h,m.bearing,t=>low(...outer(t,.132),1.1),.98,128);
-  // The upper face of the trim fans into a narrow olive eyebrow.
-  surface(h,m.olive,56,9,(u,v)=>{
-    const t=mix(.017,.377,u);
-    return low(...outer(t,.119+v*(.004+.736*Math.sin(u*Math.PI)**.41)),1.23);
+  // A swept green chevron follows the chine and curls down the bow.
+  // Both halves turn in under the vertical splitter. Leave an ivory
+  // margin above the chin gun instead of painting the gun surround.
+  const flash=[[.365,4.43,.441,7.41],[.46,5.48,.495,7.45],[.544,6.32,.588,7.35],
+    [.628,6.683,.669,7.259],[.721,6.768,.739,7.211],[.799,6.549,.812,7.18],
+    [.86,6.232,.863,7.18],[.901,5.62,.902,7.19],[.927,4.2,.927,7.21]];
+  surface(h,m.olive,44,13,(u,v)=>{
+    const [a,b,c,d]=through(flash,u);
+    return low(mix(a,c,v),mix(b,d,v),1.35);
+  });
+  surface(h,m.olive,12,24,(u,v)=>low(.927+.073*u,mix(1.93,7.21+.065*u,v),1.35));
+  surface(h,m.olive,9,11,(u,v)=>{
+    const w=mix(1.93,4.2,v);
+    return low(.927-u*(.0005+.0345*Math.sin(Math.PI*v)),w,1.35);
   });
   for(let j=0;j<20;j++)rivet(h,m,low(...outer(j/20,.071),2.1),1.29);
 }
 
+// A through opening behind each observation ball. The two jambs and
+// the arched lintel meet the shell at its true waterlines. Return them
+// into the cross passage beneath the gunner's seat.
+const hatch=[.052,.139];
+const divide=4.54;
+const lintel=u=>.117+.187*Math.sqrt(Math.max(0,1-(2*u-1)**2));
+function passage(h,m) {
+  const [a,b]=hatch;
+  surface(h,m.skin,14,22,(u,v)=>waterline(mix(a,b,u),divide*v));
+  surface(h,m.skin,44,28,(u,v)=>shoulder(mix(a,b,u),mix(lintel(u),1,v)));
+  // The passage is transverse. Both halves meet at the center line.
+  const jamb=(edge,side)=>{
+    const lining=(u,v)=>{
+      const [x,y,z]=edge(u);
+      return [x*(1-v),y,z];
+    };
+    surface(h,m.under,32,4,lining,{reverse:side<0});
+    surface(h,m.edge,32,4,(u,v)=>lining(u,v*.068),{reverse:side<0});
+    line(h,m.trim,t=>edge(t),2.08,32);
+    line(h,m.bearing,t=>lining(t,.078),1.47,32);
+    for(const t of [.18,.5,.82])rivet(h,m,edge(t),1.96,'x',m.bearing);
+  };
+  for(const [u,s] of [[a,-1],[b,1]]) {
+    jamb(t=>t<.8?waterline(u,mix(divide,8,t/.8)):shoulder(u,lintel(0)*(t-.8)/.2),s);
+  }
+  jamb(t=>shoulder(mix(a,b,t),lintel(t)),1);
+  jamb(t=>waterline(mix(a,b,t),divide),-1);
+  for(const z of [306,323,340,357,374])box(h,m.deck,[65,59,z],[130,4,15],1.21);
+  // Recessed side consoles and the hydraulic return on the forward
+  // bulkhead. Tilt the fittings with the inboard face of the jamb.
+  for(const side of sides) {
+    const service=group(h,'Access console',[75,142,side>0?299:386],[side>0?.037:.021,side>0?0:Math.PI,0]);
+    box(service,m.bearing,[0,0,1],[49,127,5],1.56);
+    box(service,m.gun,[0,0,4],[42,116,4],1.25);
+    vent(service,m,[0,29,7],34,41,6);
+    box(service,m.under,[0,-22,7],[33,49,3],1.35);
+    for(const x of [-9,9]) {
+      cylinder(service,m.pin,[x,-21,11],4,42,'y',4,12);
+      for(const y of [-41,-2])cylinder(service,m.bearing,[x,y,11],6,6,'y',6,12);
+      tube(service,m.black,[[x,-44,11],[x,-51,12],[x,-57,9],[x,-63,1]],1.68,false,6,2);
+    }
+    for(const y of [-41,42])rivet(service,m,[20,y,7],1.55,'z');
+    tube(service,m.edge,[[side*31,-22,0],[side*31,-21,9],[side*31,19,9],[side*31,20,0]],2.12,false,7,2);
+  }
+  // Caution bars bracket the observer's passage above the ball yoke.
+  for(const [u,count] of [[.019,2],[.146,3]]) {
+    for(let i=0;i<count;i++) {
+      surface(h,m.warning,5,5,(t,v)=>upper(u+i*.012+.008*t+.004*v,.061+.064*v,1.59));
+    }
+    line(h,m.under,t=>upper(u+.012*count*t,.049,1.33),.88,8);
+  }
+}
+
 function skins(h,m) {
-  surface(h,m.skin,40,48,(u,v)=>waterline(turn*u,8*v));
+  for(const [a,b,w] of [[0,hatch[0],8],[hatch[1],turn,28]]) {
+    surface(h,m.skin,w,48,(u,v)=>waterline(mix(a,b,u),8*v));
+  }
+  passage(h,m);
   opening(h,m);
-  surface(h,m.skin,88,42,shoulder);
-  line(h,m.edge,t=>upper(t,.011,1),2.3,82);
-  line(h,m.trim,t=>upper(t,.032,1.3),1.5,82);
-  line(h,m.under,t=>upper(t,.039,.64),.65,82);
+  for(const [a,b,w] of [[0,hatch[0],9],[hatch[1],1,82]]) {
+    surface(h,m.skin,w,42,(u,v)=>shoulder(mix(a,b,u),v));
+    line(h,m.edge,t=>upper(mix(a,b,t),.011,1),2.3,w);
+    line(h,m.trim,t=>upper(mix(a,b,t),.032,1.3),1.5,w);
+    line(h,m.under,t=>upper(mix(a,b,t),.039,.64),.65,w);
+  }
   line(h,m.under,t=>upper(t,.541,.45),.91,82);
   // Keep the keel center flat and round into the beam at the two bilges.
   surface(h,m.skin,63,9,(u,v)=>{
@@ -130,9 +199,10 @@ function skins(h,m) {
     for(const v of [.058,.49,.594,.791])rivet(h,m,upper(u+.007,v,1),1.35,'x');
   }
   for(const v of [2.1,2.34])line(h,m.edge,t=>low(turn*t,v,.6),1.2);
-  surface(h,m.panel,82,9,(u,v)=>upper(u,.885+.115*v,1.04));
-  line(h,m.oxide,t=>upper(t,.884,1.45),1.32,82);
-  for(const u of [.108,.245,.464,.679,.779,.902]) {
+  const sill=u=>.795+.125*(1-eased(clamp(u/.124)))+.069*eased(clamp((u-.74)/.19));
+  surface(h,m.panel,98,13,(u,v)=>upper(u,mix(sill(u),1,v),1.34));
+  line(h,m.oxide,t=>upper(t,sill(t),1.76),1.32,98);
+  for(const u of [.245,.464,.679,.779,.902]) {
     const p=(x,y,d)=>upper(u+.018*x,.112+.217*y,d);
     surface(h,m.edge,5,8,(x,y)=>p(x,y,1.23));
     line(h,m.under,v=>p(.99,v,1.33),.82,9);
@@ -163,19 +233,6 @@ function service(h,m) {
     if(t<.64)return low(a,.81+t*7.19/.64,d);
     return upper(a,(t-.64)*1.43,d);
   };
-  const slot=(u,v,d)=>{
-    const w=.0285*(.11+.89*Math.sqrt(1-clamp((v-.79)/.21)**2));
-    return pos(.088+(2*u-1)*w,.1+.845*v,d);
-  };
-  for(const [mat,w,d] of [[m.edge,1.3,1.52],[m.under,1.1,2.4],[m.stock,1,3.1],[m.trim,.361,3.75]]) {
-    surface(h,mat,9,44,(u,v)=>slot(.5+(u-.5)*w,v,d));
-  }
-  for(const s of sides) {
-    line(h,m.bearing,t=>slot(.5+.57*s,t,3.56),2.6,48);
-    line(h,m.skin,t=>slot(.5+.71*s,t,2.85),2.89,48);
-    for(const v of [.15,.425,.53,.83])rivet(h,m,slot(.5+.725*s,v,3),1.94,'x');
-  }
-  for(const v of [.193,.324,.557])line(h,m.black,t=>slot(.086+.836*t,v,4.4),1.49);
   const panelPoint=(a,t,d)=>pos(.201+.082*a,.503+t*.094,d);
   for(const [mat,w,d] of [[m.edge,1.16,1.43],[m.under,1,2.81],[m.gun,.867,4.07]]) {
     surface(h,mat,13,8,(u,v)=>panelPoint(.5+(u-.5)*w,.5+(v-.5)*w,d));
@@ -194,7 +251,7 @@ export function bowHalf(h,m) {
 }
 
 export const roofJoint=(v,u=0)=>{
-  if(v<=.772)return shoulder(u,.349+.651*v/.772);
+  if(v<=.772)return shoulder(u,(3+4*v/.772)/7);
   const [x,y,z]=shoulder(u,1);
   return [x*(1-v)/.228,y,z];
 };
