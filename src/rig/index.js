@@ -21,6 +21,8 @@ const humanoid={
 };
 
 const mechanical={
+  water:fieldRig('Water cask',[['seat','Seat'],['carry','Carry'],['raise','Lift plug'],['open','Open']],
+    'Fold both carry rings up on the cross pins. Lift the plug clear before setting it down on the top panel.'),
   drum:fieldRig('Coolant drum',[['raise','Raise'],['clear','Clear'],['off','Uncap'],['service','Service'],['seat','Seal']],
     'Lift the cap clear of the neck before placing it beside the drum. Service releases the front port block.'),
   cargo:fieldRig('Cargo chest',[['lifted','Raise'],['clear','Clear'],['aside','Remove'],['unpack','Lift tray'],['closed','Seat']],

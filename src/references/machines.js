@@ -73,4 +73,7 @@ export const machines={
   drum:["drumBody drumSocket drumCap drumFill",
     "Fitted a common profile to the open and closed drums. Four of the five ribs stop short of the front service block. Its rails remain on the drum when the fittings are lifted away.",
     "The 53 cm diameter and coolant role are inferred. The panel follows the narrower version. The red front view has a wider insert. The neck threads and port seats are functional interpretations."],
+  water:["waterBody waterRim waterTiles",
+    "Matched the rounded profile in two angles, the off-center filler and the placement of the lifting eyes. Each drop ring pivots clear of the shell on its own saddle.",
+    "A 42 cm maximum diameter, potable water use, cap and colored rim identification are estimates. The first model governs the oval rings and rounded lower edge."],
 };

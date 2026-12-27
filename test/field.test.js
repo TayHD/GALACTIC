@@ -193,3 +193,24 @@ test('Coolant drum opens above the rim and clears the manifold seat',()=>{
   assert.ok(Math.abs(seated.min.z-256)<.001&&seated.max.y<520);
   assert.ok(Math.abs(bounds(released,d,mount).min.z-seated.min.z-118)<.001);
 });
+
+test('Water cask has two working rings and a removable stopper',()=>{
+  const seated=subject('water',{},16);
+  assert.equal(seated.rig.bones.length,5);
+  const up=subject('water',{rings:'up'},14),a=poseBatch(seated),b=poseBatch(up);
+  equivalent(poseBatch(seated,'carry'),b);
+  equivalent(poseBatch(up,'seat'),a);
+  const open=subject('water',{plug:'open'}),lifted=subject('water',{plug:'raise'});
+  equivalent(poseBatch(seated,'open'),poseBatch(open));
+  equivalent(poseBatch(seated,'raise'),poseBatch(lifted));
+  for(const sign of [-1,1]){
+    const joint=['water_ring_'+(sign>0?'front':'back')];
+    const old=bounds(seated,a,joint),carrying=bounds(up,b,joint);
+    assert.ok(old.min.y<431&&carrying.min.y>477);
+    assert.ok((sign===1?carrying.max.z:-carrying.min.z)>238);
+  }
+  const key=['water_plug'];
+  assert.ok(bounds(lifted,poseBatch(lifted),key).min.y>630);
+  const plug=bounds(open,poseBatch(open),key);
+  assert.ok(Math.abs(plug.min.y-559)<.001&&plug.max.x< -48);
+});

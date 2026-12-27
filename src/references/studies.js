@@ -263,4 +263,7 @@ export const studies={
   drumSocket: model("d05cc75aabd6450994fab229d59c9fb1","Himar Bravo González","Drum · forward face","The straight view shows two round connectors with a radial bolt circle. Match the five ring levels and the wall above the port plate. Color omitted."),
   drumCap: model("13e1b92e8292461584916fc513f63d08","Himar Bravo González","Drum · cap detail","Companion to the forward face. The cap has a stepped outer lip, broad facets and a sunken top. Count this pair as one study."),
   drumFill: model("6a146d5c2fa24e139c37ef38c57fb0e3","tegnemaskin","Drum · service angle","Top front view of the XL model. Use the lip around the filler, paired ports and rounded shoulder. The wider bands on this version differ from the five-ring pattern."),
+  waterBody: art("L3o21v","Luke Massassi","Small barrel","First two digital views. Read the curve from rim to waist, the equal courses of pads and the oval drop rings. Third and fourth views show adjacent full casks."),
+  waterRim: model("6f21006a86cc477bbee7f3b9f31307de","LarsH.","Barrel · rim and ring","Check the inset top within the cylindrical chime, the position of the eye bracket and the tiles around the belly."),
+  waterTiles: model("6ed514eec0054b1aaf12c82392520551","SLASH / RENDAR","Barrel · block spacing","The largest of the three game props has raised rectangular blocks in two separate courses and a darker shell at the bottom. Its ring shape is more angular."),
 };

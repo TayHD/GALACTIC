@@ -4,6 +4,16 @@ export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
   const lid=option('Lid',['closed','Closed'],['open','Open']);
+  define('water',category,'Fluids',['Water','cask'],['Overview','Stopper','Ring'],{
+    plug:option('Stopper',['seat','Seated'],['raise','Lifted'],['open','Set aside']),
+    rings:option('Carry rings',['down','Down'],['up','Raised'])
+  },(s,i)=>[
+    [-.527,.296,0,s.plug==='raise'?.911:.805,0,1.618,s.plug==='raise'?2.311:1.88,.196],
+    [-.44,.927,.112,1.565,0,1.186,1.058,.105],
+    [.577,.28,0,1.296,.514,.825,.641,.098]
+  ][i],{...prop,keywords:'Republic water cask barrel canister supplies hydration storage drum'});
+  unit('water','Water cask');
+
   define('drum',category,'Fluids',['Coolant','drum'],['Overview','Filler','Couplings'],{
     cap:option('Cap',['seat','Sealed'],['raise','Lifted'],['off','Removed']),
     ports:option('Port block',['lock','Attached'],['free','Released'])

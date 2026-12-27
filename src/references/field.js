@@ -191,7 +191,35 @@ function drumChecks({parts,at,size,one,gap,camera,scale,rows},c) {
   return {unit,rows};
 }
 
-const checks={drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
+function waterChecks({parts,at,pos,size,one,box,gap,camera,scale,rows},c) {
+  const unit='% of barrel diameter';
+  // Two 960 px wide views of the same model. The support bands
+  // foreshorten into ellipses. Fit their four extremes and match the
+  // projecting plugs, brackets and the two courses separately.
+  const width=size('Cask course').x,rim=box('Top rim');
+  const check=scale(width,420,'waterBody',unit);
+  check('Body height',rim.max.y,579,9);
+  check('Rim diameter',rim.max.x-rim.min.x,313,8);
+  check('Chime height',rim.max.y-rim.min.y,51,5);
+  check('Pad height',one('Cask course').getSize(new Vector3()).y,58,4);
+  check('Row spacing',gap('Cask course','y'),71,5);
+  check('Ring width',size('Lifting eye').x,98,7);
+  check('Fill offset',pos('Fill port').x,91,5);
+  rows.push({label:'Rows',value:parts('Cask course').length,target:2,unit:'rows',spread:0,study:'waterTiles'});
+  const origin=new Vector3(0,295,0);
+  const front=camera('waterBody','front',origin,[.01254,.39011,.76926,463.702,267.842,480,270,1300.73]);
+  const side=camera('waterBody','side',origin,[-1.11138,.39459,.70405,493.85,265.13,480,270,1254.94]);
+  const eye=parts('Lifting eye').find(o=>at(o).z>0);
+  for(const [j,view] of [front,side].entries()){
+    view('Upper center',new Vector3(0,rim.max.y,0),j?495:462,j?69:53,6);
+    view('Socket',pos('Fill port',0,14,0),j?520:537,59,6);
+    view('Eye pin',at(eye),j?620:459,j?154:176,6);
+    if(c.rings==='down')view('Lower grip',at(eye,0,-46,8),j?628:459,j?190:217,6);
+  }
+  return {unit,rows};
+}
+
+const checks={water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   return inspect?.(vehicleViews(model,c.machine,extent),c);

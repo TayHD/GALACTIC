@@ -260,6 +260,10 @@ out along the positive Z axis. Its support rails stay attached to the
 drum. Allow about 720 mm to the right of the drum's local center
 (negative X) for the unseated cap.
 
+The water cask has five joints. Each ring turns 90° from the hanging
+position. Lift the stopper by 92 mm, move it across the top and lower
+it onto the flat inset. The cask is 579 mm high at the rim.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The
