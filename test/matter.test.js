@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {MATTER,matterOf,reliefOf,response} from '../src/model/matter.js';
+import {MATTER,causeOf,matterOf,reliefOf,response} from '../src/model/matter.js';
 import {makeMaterials} from '../src/model/materials.js';
 import {grainStock} from '../src/model/finishMaps.js';
 import {tooling,metal} from '../src/machines/hardware.js';
@@ -77,4 +77,20 @@ test('grain stock is four square layers with a level mean slope',()=>{
     for(let i=l*layer+k;i<(l+1)*layer;i+=4)sum+=bytes[i];
     assert.ok(Math.abs(sum/65536-128)<1.5,'layer '+l+' leans');
   }
+});
+
+test('wear follows the assembly a part belongs to',()=>{
+  const root=new T.Group(),m={};
+  tooling(m);
+  const at=(...names)=>names.reduce((g,name)=>{const c=new T.Group();c.name=name;g.add(c);return c;},root);
+  const part=(...names)=>causeOf(box(at(...names),m.skin,[0,0,0],[4,4,4]),root);
+  assert.equal(part('Heavy laser','Barrel').tip,true);
+  assert.ok(part('Pod housing','Exhaust block').soot>.5);
+  assert.ok(part('Left leg','Boot').scuff>part('Left leg','Knee').scuff);
+  assert.ok(part('Command hatch','Lid hinge').scuff>.5);
+  // The nearest name wins. A hatch on a gun is still a hatch.
+  assert.equal(part('Long cannon','Upper hatch').soot,undefined);
+  assert.equal(part('Hull skin'),null);
+  const g=at('Hull skin');g.userData.cause={soot:.2};
+  assert.deepEqual(causeOf(box(g,m.skin,[0,0,0],[4,4,4]),root),{soot:.2});
 });

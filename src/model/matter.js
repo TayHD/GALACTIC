@@ -91,3 +91,26 @@ export function reliefOf(o) {
   if(type==='CylinderGeometry')return Math.max(p.radiusTop,p.radiusBottom)<=6&&p.height<=9?'stud':null;
   return null;
 }
+
+// Where wear comes from, read from the names of a part and its assemblies.
+// soot: hot gas and carbon. scuff: boots, hands, hinges and ground contact.
+// The nearest name that says something decides. `userData.cause` overrides.
+const causes=[
+  [/muzzle|\bbarrel|laser barrel|slotted jacket|long cannon|heavy laser$|light blaster|cheek blaster|chin cannon|tail cannon|wing gun|rear gun|twin blaster|paired wrist/i,{soot:1,tip:true}],
+  [/exhaust|heat exchanger|heat sink|radiator bank|bay radiator|launch chamber/i,{soot:.75}],
+  [/cooling vane|cooling block|louver|louvre|\bvent|distributor/i,{soot:.34}],
+  [/boot|foot|pedal|toe|sole|cleat|\bpad\b|center pad|front pad|hind pad|talon|skid|digit|instep/i,{scuff:1}],
+  [/hatch|latch|door pull|hand grip|holdfast|tie-down|ramp|threshold|door stop|hinge|\blid\b|catch|recovery eye|crown rail|access p|trigger|drum shoe/i,{scuff:.8}],
+  [/deck tread|forward leaf|aft leaf|door guide|runner$|pilot cover/i,{scuff:.5}],
+  [/knee|elbow|greave|shin|lower leg|forearm|dorsal glove|finger/i,{scuff:.62}],
+  [/pauldron|shoulder bell|shoulder shield|shoulder cap|utility case|belt/i,{scuff:.4}],
+];
+export function causeOf(o,root=null) {
+  for(let a=o;a&&a!==root;a=a.parent) {
+    if(a.userData.cause!==undefined)return a.userData.cause;
+    // A mesh carries the name of its material, which says nothing here.
+    if(!a.name||a.isMesh)continue;
+    for(const [pattern,cause] of causes)if(pattern.test(a.name))return {...cause,group:a.id};
+  }
+  return null;
+}

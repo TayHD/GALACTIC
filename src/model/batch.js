@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {reliefOf} from './matter.js';
+import {causeOf,reliefOf} from './matter.js';
 
 // The source model keeps every part editable. A second, static draw list
 // groups surfaces by material, avoiding a WebGL draw call per fastener.
@@ -67,7 +67,7 @@ export function batchModel(root,byPart=false,binding=null) {
       const count=idx?idx.count:position.count;
       if(byPart) {
         ranges.push([io,io+count]);
-        parts.push({first:vo,end:vo+position.count,relief:reliefOf(obj)});
+        parts.push({first:vo,end:vo+position.count,relief:reliefOf(obj),cause:causeOf(obj,root)});
       }
       for(let j=0;j<count;j+=3) {
         const a=idx?idx.getX(j):j;
