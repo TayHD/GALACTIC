@@ -46,3 +46,50 @@ establishes working travel. Check the open rack, gun bearings and hatch
 with the dedicated rig tests. The [section tests](../test/sw-armor.test.js)
 sample the crown and skirt near the measured stations. The allowances cover
 the crown rails, the raised outer lips and uncertainty near open bores.
+
+## Fixed hull and fitting pass
+
+This check reuses the recorded studies. The measurements below compare
+the assembled geometry at d1c9485 with the revised fittings in the same
+local frames. They do not represent a new inspection of the private images.
+
+For the AAT, cut the entire projected outline at each longitudinal station.
+The widest edge at 80% L is below the outer launch chamber. The five rays
+through the skirt measure the skin and can land inside that mouth. Keep
+both tests and sight down each chamber to check for an obstructed bore.
+
+| AAT station | SW study, % L | d1c9485 | Current |
+| --- | ---: | ---: | ---: |
+| 74.0% L | 72.82 | 73.25 | 72.81 |
+| 80.0% L | 67.80 | 68.06 | 67.78 |
+| 86.0% L | 60.64 | 60.32 | 60.53 |
+| 91.9% L | 49.29 | 47.82 | 49.33 |
+
+The paired elevations constrain the AAT pilot dome and hull blasters.
+The forward shoulder turns more gently toward the nose. The six apertures
+follow the local slope to keep similar projected diameters. The aft deck,
+turret and main gun retain their original mounts. The sealed vehicle is
+the comparison preset. The open commander and launcher still have gaps
+in their separate equipment evidence.
+
+For the TX-130, compare the level twin mount, sealed hatch and parked
+side guns. The visor moves together with its surround. The circular seal
+under the lid stays on the same race. A wider flange and reshaped shield
+retain the hinge, bore and trunnion positions. The beam shield is separate.
+
+| Assembly | Baseline for percentage | Study | d1c9485 | Current |
+| --- | --- | ---: | ---: | ---: |
+| AAT pilot dome | Bow width | 15.90 | 14.67 | 15.90 |
+| AAT hull blaster spacing | Bow width | 19.40 | 19.95 | 19.40 |
+| AAT outer port spacing | Bow width | 81.70 | 82.57 | 81.72 |
+| Saber visor setback | Runner length | 57.64 | 57.01 | 57.64 |
+| Saber outer lamp span | Frontal span | 10.06 | 10.46 | 10.06 |
+| Saber lid width | Frontal span | 17.32 | 16.49 | 17.30 |
+| Saber bore spacing | Twin shield width | 21.64 | 22.78 | 21.63 |
+| Saber crown above bores | Twin shield width | 65.90 | 66.80 | 65.92 |
+
+The [AAT](../src/references/tankMeasures.js) and
+[Saber](../src/references/armor.js) records identify de Nanteuil’s
+elevations and Antal’s front view, with view notes in the
+[study library](../src/references/studies.js). These are checks on
+proportions. They do not establish the unseen interior or approve the art.

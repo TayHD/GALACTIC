@@ -40,3 +40,43 @@ test('AAT skirt carries its beam forward on both sides of the nose',()=>{
     assert.ok(Math.abs(width/1669-target)<.024,'Bow width '+width);
   }
 });
+
+// Cut every triangle edge in plan. Individual horizontal rays can hit the
+// throat or miss a lip entirely, especially at the 80% station.
+function projectedWidth(part,z) {
+  const inverse=part.matrixWorld.clone().invert();
+  let lo=Infinity,hi=-Infinity;
+  part.traverse(o=>{
+    if(!o.isMesh)return;
+    const transform=inverse.clone().multiply(o.matrixWorld);
+    const {index,attributes:{position}}=o.geometry;
+    const p=new Vector3(),q=new Vector3();
+    const at=(v,i)=>v.fromBufferAttribute(position,index?index.getX(i):i).applyMatrix4(transform);
+    for(let i=0;i<(index?.count??position.count);i+=3){
+      at(p,i+2);
+      for(let j=0;j<3;j++){
+        at(q,i+j);
+        if((p.z<z)!==(q.z<z)){
+          const x=p.x+(q.x-p.x)*(z-p.z)/(q.z-p.z);
+          lo=Math.min(lo,x);
+          hi=Math.max(hi,x);
+        }
+        p.copy(q);
+      }
+    }
+  });
+  assert.ok(Math.abs(lo+hi)<.1,'Asymmetric projected bow at '+z);
+  return hi-lo;
+}
+
+test('AAT projected shoulder includes the lower lips of the open cells',()=>{
+  const {model}=createMachine(configuration('aat'));
+  const bow=model.getObjectByName('Armored bow');
+  model.updateWorldMatrix(true,true);
+  // Near 80% L the widest point sits BELOW the outer port. Include
+  // the undercut in this silhouette, keeping the waterline test above.
+  for(const [station,target] of [[400,.7282],[500,.678],[600,.6064],[700,.4929]]) {
+    const width=projectedWidth(bow,station+13.5);
+    assert.ok(Math.abs(width/1669-target)<.005,'Projected bow width '+width+' at '+station);
+  }
+});

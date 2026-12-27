@@ -56,8 +56,8 @@ function glacis(g,m) {
     [0,0,-39,64,78,10,6],[9,0,-37,61,77,8,7]]);
   for(const s of sides) {
     const lamp=group(chin,'Headlight',[s*35,0,11]);
-    port(lamp,m,[0,0,0],31,m.light,'z',m.edge);
-    ring(lamp,m.under,[0,0,8],25,2.41,'z');
+    port(lamp,m,[0,0,0],28.5,m.light,'z',m.edge);
+    ring(lamp,m.under,[0,0,7.5],23,2.2,'z');
     for(const d of sides)rivet(chin,m,[s*68,d*24,10],2.5);
     wings(g,m,s);
   }
@@ -168,7 +168,7 @@ function bridge(g,m) {
     wall.scale.x=s;
     chine(wall,m.skin,[[-628,172,152,329,32,8,11],[-582,179,151,345,34,16,14],
       [-313,181,137,340,38,19,11],[-215,184,144,319,36,13,11],[-148,183,146,284,39,9,11]]);
-    const visor=group(wall,'Pilot slit',[120,289,-149],[0,.046,0]);
+    const visor=group(wall,'Pilot slit',[120,289,-159.5],[0,.046,0]);
     const shape=[[-74,22],[77,20],[80,-24],[-72,-17]];
     panel(visor,m.edge,shape,33,2.27);
     panel(visor,m.under,shape.map(([x,y])=>[x*.986,y*.903]),9,1.59,[0,0,17]);

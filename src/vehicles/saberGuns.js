@@ -68,9 +68,11 @@ function lid(g,m,open) {
   const hatch=group(g,'Lid hinge',[0,19,-105],[open?-1.661:0,0,0]);
   pivot(hatch,m,[0,0,0],10.4,83,m.edge,1);
   const cap=group(hatch,'Cupola lid',[0,0,105]);
-  loft(cap,m.panel,[[-2,99],[3,104],[6,104],[13,94],[23,69],[28,27]],null,56);
+  // The outer flange overhangs the circular seal on either side. Keep
+  // the fore-aft chord clear of the hinge throughout the opening arc.
+  loft(cap,m.panel,[[-2,104,99],[3,109,104],[6,109,104],[13,98,94],[23,69],[28,27]],null,56);
   cylinder(cap,m.under,[0,-4,0],87,7);
-  ring(cap,m.edge,[0,3,0],102,2.03);
+  ring(cap,m.edge,[0,3,0],102,2.03).scale.x=107/102;
   ring(cap,m.oxide,[0,21,0],67,3.87);
   cylinder(cap,m.edge,[0,-8,0],77,6);
   cylinder(cap,m.under,[0,-11,0],64,5);
@@ -97,7 +99,7 @@ function mount(g,m,twin,rise) {
   // The notched shield is cut through around the two sleeves. The
   // armor stays fixed on the post while the receiver tilts through it.
   const shield=group(fixed,'Splinter plate',[0,31,-26],[-.138,0,0]);
-  const cheek=twin?[[30,-22],[64,-22],[64,67],[29,86],[16,74],[6,64],[0,62],
+  const cheek=twin?[[30,-22],[67.5,-22],[67.5,70],[30,89.5],[16,76],[6,64],[0,62],
     [0,26],[29,26],[33,20],[33,-11]]:
     [[29,-21],[64,-21],[65,79],[40,117],[0,72],[0,28],[22,28],[30,21],[30,-14]];
   for(const d of sides){

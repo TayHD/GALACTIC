@@ -7,14 +7,17 @@ import {opening,rivet,fasteners,flange} from './chassis.js';
 // Its six shell ports go through the skin into deep lined chambers.
 const bowSections=[[.984,0],[.998,.056],[1,.268],[.986,.443],[.971,.568],
   [.899,.709],[.79,.818],[.62,.904],[.42,.965],[.2,.996],[0,1.016]];
-const shoulder=.155,cellHalfWidth=.093;
+const cellHalfWidth=.093;
+// Plan-view half beam. The long shoulder starts its turn earlier, then
+// carries more width into the central roll. Zero and full beam stay fixed.
+function bowX(a) {
+  const q=Math.cos(a)**2;
+  return Math.sin(a)*(1+.12*q+.16*q**3);
+}
 function noseAngle(a,v,lift=0) {
   const [r,t]=through(bowSections,v,.826);
   const notch=clamp((.38-Math.abs(a))/.066)*clamp((.49-v)/.33);
-  // Carry the shoulder forward before turning into the central bow.
-  // Both the beam and centerline tip remain at their original datums.
-  const flare=1+shoulder*Math.cos(a)**2;
-  return [Math.sin(a)*(680*r*flare+lift),118+t*170+notch*36+lift*v,-21+Math.cos(a)*(864*r+lift)];
+  return [680*r*bowX(a)+lift*Math.sin(a),118+t*170+notch*36+lift*v,-21+Math.cos(a)*(864*r+lift)];
 }
 function seam(g,m,curve,steps,r=1.57) {
   tube(g,m,Array.from({length:steps+1},(_,i)=>curve(i/steps)),r,false,6);
@@ -24,7 +27,8 @@ function aperture(g,m,az) {
   const phi=cellHalfWidth,v0=.034,v1=.424;
   // The three mouths have similar frontal diameters even though
   // the outer one sits on a more oblique part of the skirt.
-  const halfAngle=.045/(Math.cos(az)*(1+shoulder*(1-3*Math.sin(az)**2)));
+  const slope=(bowX(az+.001)-bowX(az-.001))/.002;
+  const halfAngle=.045/slope;
   const rim=opening(g,m.skin,noseAngle,az-phi,az+phi,v0,v1,halfAngle,.102,56);
   const mid=V(...noseAngle(az,(v0+v1)*.5));
   const n=V(Math.sin(az)*.49,0,Math.cos(az)).normalize();
@@ -46,7 +50,7 @@ export function bow(g,m) {
   // Avoid a collapsed final ring at radius zero under the central hull.
   const top=.96;
   const skin=(a,b,v0,v1,n,j)=>surface(h,m.skin,n,j,(u,v)=>noseAngle(mix(a,b,u),mix(v0,v1,v)));
-  const holes=[.502,.698,.9];
+  const holes=[.476,.683,.89];
   for(const d of sides) {
     const center=holes.map(a=>a*d).sort((a,b)=>a-b);
     let prev=d===1?0:-end;
@@ -70,7 +74,7 @@ export function bow(g,m) {
     vent(h,m,[d*378,171,-38],176,62,7,[0,Math.PI,0],m.under);
     // The fine joints stop at the lip. A continuous stepped seam
     // turns back around the launch cells on top of the bow.
-    for(const a of [.389,.6,.799,1.14,1.391]) {
+    for(const a of [.37,.58,.787,1.14,1.391]) {
       seam(h,m.edge,t=>noseAngle(a*d,t*.437,1.62),27,1.43);
     }
     const outline=[[0,.514],[.389,.514],[.66,.545],[.83,.584],
@@ -221,8 +225,8 @@ export function driver(g,m) {
   formed(face,m.skin,[[-115,279],[115,279],[115,300],[28,352],[26,501],[-26,501],[-28,352],[-115,300]],19,
     (x,y,z)=>[x,y,z+449-.685*(y-324)-.00235*x*x],undefined,undefined,14);
   const cab=group(face,'Pilot dome',[0,538,252],[-.944,0,0]);
-  ellipsoid(cab,m.under,[0,0,4],[100,122,39],undefined,40);
-  ellipsoid(cab,m.trim,[0,0,11],[97,118,47],undefined,48);
+  ellipsoid(cab,m.under,[0,0,4],[108.4,122,39],undefined,40);
+  ellipsoid(cab,m.trim,[0,0,11],[105,118,47],undefined,48);
   // Fair the flanks of the raised spine into the sloping casemate.
   loft(face,m.skin,[[316,34,17,0,399],[338,110,50,0,364,.62],
     [366,144,67,0,336,.64],[436,137,70,0,285,.75],
@@ -249,7 +253,7 @@ export function driver(g,m) {
       box(detail,m.edge,[5,0,1],[7,52,8],1.25);
       for(const y of [-27,27])cylinder(detail,m.edge,[0,y,0],8,17,'x');
     }
-    const pop=group(side,'Hull blaster',[136,351,307],[.054,0,0]);
+    const pop=group(side,'Hull blaster',[132.25,351,307],[.054,0,0]);
     axial(pop,m.edge,[[-96,35],[-29,31],[33,23],[79,17],[92,14]],28);
     cylinder(pop,m.bearing,[0,0,99],13,25,'z',11);
     port(pop,m,[0,0,112],10.6,m.black,'z',m.gun);
