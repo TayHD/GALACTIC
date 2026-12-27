@@ -21,7 +21,6 @@ export const studies={
   gonkGrey: model("14f77062bf884c01bfad060a6378d27c","aclarke064","Gonk droid","Front orbit. Check the depth of the window frame and the double lip of the band."),
   gonkWars: model("b2d843529a094460ae3bf98ab412af4e","Gwyn","Clone Wars gonk droid","Untextured orbits. Compare the split side hull, stacked side sockets and separate toes."),
   ewebGar: model("cea104918ccb404b9ddcacdd3c2ea9e2","Foxtrott","E-Web · Grand Army of the Republic","Side orbit. Measure the muzzle, flare, yoke, receiver, hand bails and leg spread against the full gun length."),
-  ewebWars: model("05e7a18aeeb94478b45454eaa609346f","zakeriiino","E-Web · Clone Wars","Default and rear views. Compare the ring base, sloped yoke cheeks, rear control face and slatted power case with its lead."),
   ewebLegion: model("6e6a7cea389548a9b9565428bc9fb68e","Alatyr","E-Web · Republic Commando II","Orbits around the tripod version. Check the fins and dome of the power case and the slack in the lead. Later gun with three legs."),
 
   // Separatist supply equipment
@@ -458,7 +457,7 @@ export const studies={
   screenArc: model("a7a4ef70d758481bbf446e8b592e4d63","Mistory09","Clone Wars · shield","The 3D view shows a center crease, borders inside the wings and angled lower corners. Different upper cut and smaller opening."),
   screenFoot: art("141VGq","Luke Massassi","Kashyyyk · back support","Digital views 1, 2 and 7–8. Match the rear grip and trapezoidal ground plate. The upper edge of this barrier is solid."),
   powerGame: study("https://steamcommunity.com/sharedfiles/filedetails/?id=3311632009","OrdinalLabs / R4V3NGaming after zakeriiino","Class 4T3 · game prop","Fifth screenshot. Use the detached case for the ventilated banks, handles, offset tower and raised charge indicator. This is a derivative of the Clone Wars model."),
-  powerForm: model("05e7a18aeeb94478b45454eaa609346f","zakeriiino","Clone Wars · power unit","At the right of the model, count seven slots between the uprights on the short end. The cable leaves the side of the terminal. Same design family as the Workshop version."),
+  powerForm: model("05e7a18aeeb94478b45454eaa609346f","zakeriiino","Clone Wars · E-Web and power unit","Gun: compare the ring base, sloped yoke cheeks, rear control face and four round feet. Power unit: at the right of the model, count seven slots between the uprights on the short end. The cable leaves the side of the terminal. Same design family as the Workshop version."),
   powerDeck: art("oAxQAJ","Ivanov Alvarado","Generator · deck","Third render. The inset top panel has twin runners and a heavy ribbed lead seated in a stepped coupling. Use only the generator."),
   powerBank: art("58xRlJ","Ben Nadler","Power unit · game model","First VR game model render, bottom left. Look for the inset fins, three service ports and the relief between the upper and lower castings."),
   powerHose: art("ybkJA5","Sergey Kolesnik","Generator · lead","3D views 1–3. A socket collar supports the lead as it drops to ground level and curls around to the far fitting. Different case end."),

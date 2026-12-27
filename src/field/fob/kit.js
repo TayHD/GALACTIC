@@ -97,7 +97,9 @@ export function kit(m,c) {
       const at=([y,r],i)=>[r*Math.sin((i+offset)*tau/n),y,r*Math.cos((i+offset)*tau/n)];
       for(let j=1;j<profile.length;j++)for(let i=0;i<n;i++){
         const a=at(profile[j-1],i),b=at(profile[j-1],i+1),c=at(profile[j],i),d=at(profile[j],i+1);
-        p.push(...a,...b,...c,...c,...b,...d);
+        // A row on the axis closes to a point and needs one triangle.
+        if(profile[j-1][1])p.push(...a,...b,...c);
+        if(profile[j][1])p.push(...c,...b,...d);
       }
       const geo=new BufferGeometry().setAttribute('position',new Float32BufferAttribute(p,3));
       geo.computeVertexNormals();

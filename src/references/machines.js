@@ -232,7 +232,7 @@ export const machines={
   gnkStation:["gonkBlue gonkField gonkGrey gonkWars",
     "Matched the band, roof and lower hull heights and widths to two front views. Recessed the instrument window and lengthened the bellows after the soles hovered over the pad.",
     "The droid follows the studies. The deck, cabinet, bays and leads are an original station with no source. White enamel replaces the painted schemes shown."],
-  ewebNest:["ewebGar ewebWars ewebLegion barrierPost",
+  ewebNest:["ewebGar powerForm ewebLegion barrierPost",
     "Matched the Clone Wars gun in profile: muzzle, flare, yoke, flared receiver, hand bails and four legs. Moved the barrel flare forward after comparison. The slatted case follows two of the studies.",
     "Gun length of 1.9 m is estimated. The horseshoe of cover plates is original, using the section of the portable barricade. Leg travel, thumb triggers and wing hinges are inferred."],
   reel:["palletTop reelFrame reelWeb reelCord",

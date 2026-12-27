@@ -67,7 +67,7 @@ function ewebNest({one,box,size,pos,scale,rows,parts},c) {
   check('Receiver height',one('Receiver casing').getSize(new Vector3()).y,54,6);
   check('Yoke height',one('Yoke cheek').getSize(new Vector3()).y,75,9);
   check('Leg spread',size('Gun foot').x,180,15);
-  rows.push({label:'Folding legs',value:parts('Gun leg').length,target:4,spread:0,study:'ewebWars',unit:'legs'});
+  rows.push({label:'Folding legs',value:parts('Gun leg').length,target:4,spread:0,study:'powerForm',unit:'legs'});
   return {unit,rows};
 }
 
