@@ -1,19 +1,24 @@
 // Sewn radial panels and rigid segmented plates have different profiles.
 // The opposite shoulders of the same design can differ in width.
-import {group,box,panel,patch,cylinder,tube,surface,sides,tau,through,mix,clamp} from './geometry.js';
+import {group,box,panel,patch,cylinder,tube,surface,sides,tau,through,mix,clamp,V} from './geometry.js';
 
 function pad(g,m,point,material,width=.04,height=3.4) {
-  surface(g,m.lining,16,9,(u,v)=>point(u,v,-4));
-  surface(g,m.lining,16,9,(u,v)=>point(u,v,0));
+  // Callers sweep a pad either way around the body. Compare its winding with
+  // the lift direction once, so the outside faces out on both shoulders.
+  const at=(u,v,h)=>V(...point(u,v,h)),mid=at(.5,.5,0);
+  const flip=at(.51,.5,0).sub(mid).cross(at(.5,.51,0).sub(mid)).dot(at(.5,.5,1).sub(mid))<0;
+  const sheet=(mat,nu,nv,f,inward=false)=>surface(g,mat,nu,nv,f,{reverse:inward!==flip});
+  sheet(m.lining,16,9,(u,v)=>point(u,v,-4),true);
+  sheet(m.lining,16,9,(u,v)=>point(u,v,0));
   for(const edge of [0,1]) {
-    surface(g,m.lining,16,2,(u,v)=>point(u,edge,-4*v));
-    surface(g,m.lining,2,9,(u,v)=>point(edge,v,-4*u));
+    sheet(m.lining,16,2,(u,v)=>point(u,edge,-4*v),edge===0);
+    sheet(m.lining,2,9,(u,v)=>point(edge,v,-4*u),edge===0);
   }
   const inset=(u,v,lift)=>point(mix(width,1-width,u),mix(.058,.942,v),lift);
-  surface(g,material,16,9,(u,v)=>inset(u,v,height+.68*Math.sin(u*Math.PI)*Math.sin(v*Math.PI)));
+  sheet(material,16,9,(u,v)=>inset(u,v,height+.68*Math.sin(u*Math.PI)*Math.sin(v*Math.PI)));
   for(const edge of [0,1]) {
-    surface(g,material,16,2,(u,v)=>inset(u,edge,v*height));
-    surface(g,material,2,9,(u,v)=>inset(edge,v,u*height));
+    sheet(material,16,2,(u,v)=>inset(u,edge,v*height),edge===1);
+    sheet(material,2,9,(u,v)=>inset(edge,v,u*height),edge===1);
   }
 }
 

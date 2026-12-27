@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {Box3,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {extent} from '../src/references/measure.js';
-import {riggedSubject} from '../src/rig/index.js';
+import {detachedWeapon,riggedSubject} from '../src/rig/index.js';
+import {facingAway} from './facing.mjs';
 import {facets} from '../src/machines/sheet.js';
 import {group} from '../src/model/geometry.js';
 
@@ -140,4 +141,19 @@ test('feet keep the outline the game plants them on',()=>{
     for(const [value,target] of [[front,toe],[-back,heel],[level,ankle]])
       assert.ok(Math.abs(value*exportScale-target)<.002,id+' '+value*exportScale+' vs '+target);
   }
+});
+
+// The game bakes the rigged body with its bind gloves and a loose rifle.
+// It also ships a squad leader that is not a preset of its own.
+const leader={optic:'finder',shoulder:'arc'};
+for(const [label,build] of [
+  ['clone',()=>riggedSubject(configuration('p1'))],
+  ['squad leader',()=>riggedSubject({...configuration('p1'),...leader})],
+  ['DC-15A',()=>detachedWeapon(configuration('p1'))],
+  ['E-5',()=>detachedWeapon(configuration('b1'))],
+  ['rolling droideka',()=>riggedSubject(configuration('ddkWheel'))],
+  ['sniper droideka',()=>riggedSubject(configuration('ddkSniper'))]
+])test('exported '+label+' has no inside-out part',()=>{
+  const faults=[...facingAway(build().model)].map(([name,share])=>name+' '+(100*share).toFixed(2)+'%');
+  assert.deepEqual(faults,[]);
 });

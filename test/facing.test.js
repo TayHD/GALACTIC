@@ -17,10 +17,7 @@ const known={
   aat:['Armored bow / Shell underlayer','Armored bow / Machined shell','Armored bow / Carbon steel'],
   vulture:['Wing box / Oiled bearing'],
   hmp:['Intake hood / Shell underlayer','Outboard armor / Shell underlayer','Aft fan deck / Shell underlayer',
-    'Outboard shield / Machined shell','Lower cheek / Keel plating','Optic housing / Armored deck'],
-  p1:['Body armor / Ivory plastoid'],
-  b1:['Cranial casting / Cast shell'],
-  droideka:['Dorsal carapace / Machined shell','Talon / Shell underlayer','Forward shell / Bronzium shell']
+    'Outboard shield / Machined shell','Lower cheek / Keel plating','Optic housing / Armored deck']
 };
 
 test('the facing check tells an inside-out box from a sound one',()=>{
