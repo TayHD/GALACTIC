@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {reliefOf} from './matter.js';
 
 // The source model keeps every part editable. A second, static draw list
 // groups surfaces by material, avoiding a WebGL draw call per fastener.
@@ -38,7 +39,7 @@ export function batchModel(root,byPart=false,binding=null) {
       'Thigh':7,'Knee':8,'Greave':9,'Boot':10,'Equipment belt':11,'Hip protection':12,
       'Reinforced cuirass':2,'Katarn shoulder':3,'Katarn backpack':13};
     let vo=0,io=0;
-    const ranges=[],equipment=[];
+    const ranges=[],parts=[],equipment=[];
     for(const obj of objects) {
       const {position,normal}=obj.geometry.attributes;
       let anchor=obj.parent;
@@ -64,7 +65,10 @@ export function batchModel(root,byPart=false,binding=null) {
         norm.setXYZ(vo+j,v.x,v.y,v.z);
       }
       const count=idx?idx.count:position.count;
-      if(byPart) ranges.push([io,io+count]);
+      if(byPart) {
+        ranges.push([io,io+count]);
+        parts.push({first:vo,end:vo+position.count,relief:reliefOf(obj)});
+      }
       for(let j=0;j<count;j+=3) {
         const a=idx?idx.getX(j):j;
         const b=idx?idx.getX(j+1):j+1;
@@ -84,7 +88,7 @@ export function batchModel(root,byPart=false,binding=null) {
     geo.setAttribute('stencil',coords).setAttribute('margin',margins).setAttribute('boxEdge',sides);
     geo.setIndex(new T.BufferAttribute(index,1));
     if(binding)binding.assign(geo,objects);
-    if(byPart) geo.userData.ranges=ranges;
+    if(byPart) Object.assign(geo.userData,{ranges,parts});
     // Keep only the ranges for framing the actual handheld geometry.
     // Each one is a view onto an existing vertex buffer.
     if(equipment.length) {

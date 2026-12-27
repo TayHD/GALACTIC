@@ -172,7 +172,7 @@ function abdomen(g,m) {
     const a=(2*u-1)*1.26,c=Math.cos(a),s=Math.sin(a);
     const bottom=697+92*clamp((c-.3)*1.54)**.82;
     return [(107+5*v)*s,mix(bottom,810,v),-(86+16*v)*c-4*(1-v)*c];
-  });
+  },{reverse:true});
   const tabs=group(g,'Torso controls',[82,743,66],[0,.82,0]);
   for (let j=0;j<2;j++) {
     box(tabs,m.inlay,[j*11,0,0],[5,25,3],.8);

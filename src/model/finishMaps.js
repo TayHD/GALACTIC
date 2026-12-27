@@ -70,6 +70,25 @@ export function detailMap(kind) {
   return tex;
 }
 
+// The same stock as plain bytes, one 256 pixel layer after another, for a
+// game that samples a texture array. Slopes in RG, roughness in B.
+export const GRAIN=['sprayed','brushed','weave','rubber'];
+export function grainStock() {
+  const layers=GRAIN.map(kind=>{
+    const tex=detailMap(kind),{data}=tex.image;
+    for(let i=0;i<data.length;i+=4) {
+      // Three bits less per channel keep the relief and halve the file.
+      for(let k=0;k<3;k++)data[i+k]=Math.min(255,Math.round((data[i+k]-128)/6)*6+128);
+      data[i+3]=255;
+    }
+    tex.dispose();
+    return data;
+  });
+  const out=new Uint8Array(layers.length*layers[0].length);
+  layers.forEach((data,i)=>out.set(data,i*data.length));
+  return out;
+}
+
 export function surfaceMaps() {
   const textures=new Map();
   return {wear:microSurface(),detail(kind){

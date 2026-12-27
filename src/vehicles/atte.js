@@ -1,7 +1,7 @@
 import {group,box,cylinder,panel,ring,tube,sides,V,tau,surface,mix} from '../model/geometry.js';
 import {axial,bar,pivot,strut,port,vent,tooling,metal} from '../machines/hardware.js';
 import {displayScale} from '../model/vehicleScale.js';
-import {flange,chine,fasteners,rivet,republicFinish} from './chassis.js';
+import {flange,chine,fasteners,rivet,republicFinish,working} from './chassis.js';
 import {ballGun} from './walker.js';
 import {suspension,walkerMeters} from './atteSuspension.js';
 import {controls} from './cloneCrew.js';
@@ -423,5 +423,7 @@ export function atte(g,m,c) {
   suspension(g,m,c);
   face(front,m,c);
   tail(rear,m,c);
-  return battery(front,m,c,true);
+  const parts=battery(front,m,c,true);
+  working(hull,'Barrel','Projectile cannon');
+  return parts;
 }

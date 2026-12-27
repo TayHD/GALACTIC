@@ -7,6 +7,7 @@ import {references,studies} from '../src/armory/sources.js';
 import {createMachine} from '../src/machines/index.js';
 import {batchModel} from '../src/model/batch.js';
 import {physicalScale} from '../src/model/vehicleScale.js';
+import {reliefOf,response} from '../src/model/matter.js';
 import {compareProportions} from '../src/references/measure.js';
 import {riggedSubject} from '../src/rig/index.js';
 import {poseBatch} from '../src/rig/pose.js';
@@ -112,6 +113,22 @@ test('the roof gun can turn past the raised mast',()=>{
   const aim=poseBatch(rigged(),'aim');
   for(const id of ['main','fore','aft','side_l','side_r'])
     assert.ok(joint(aim,id+'_muzzle').y>joint(batch,id+'_muzzle').y+10*unit,id+' elevates');
+});
+
+test('burnt and dusty stock stays matte and working lines are not seams',()=>{
+  const {m}=createMachine(configuration('turboWreck'));
+  for(const key of ['char','voids','deck','keel']) {
+    const {roughness,metalness}=response(m[key]);
+    assert.ok(roughness>=.8&&metalness===0,key);
+  }
+  for(const key of ['scorch','burnt','frame','rib'])assert.equal(response(m[key]).type,'cast',key);
+  for(const [id,...names] of [['saber','Side access panel','Smoke tube'],['laat','Hand grip','Door hydraulics'],['turbo','Relay dish']]) {
+    const {model}=createMachine(configuration(id));
+    for(const name of names) {
+      const parts=model.getObjectsByProperty('name',name).flatMap(o=>o.children).filter(o=>o.isMesh);
+      assert.ok(parts.length&&parts.every(o=>reliefOf(o)===null),id+' '+name);
+    }
+  }
 });
 
 test('right turn steers toward the right side',()=>{

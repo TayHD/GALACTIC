@@ -1,7 +1,7 @@
 import {displayScale} from '../model/vehicleScale.js';
 import {group,loft,sides} from '../model/geometry.js';
 import {tooling,metal} from '../machines/hardware.js';
-import {republicFinish} from './chassis.js';
+import {republicFinish,working} from './chassis.js';
 import {launcher,tail,keel} from './laatDrive.js';
 import {liftingPlane} from './laatWing.js';
 import {glazing,outrigger} from './laatSystems.js';
@@ -61,5 +61,7 @@ export function laat(root,m,c) {
     launcher(bank,m);
     if(c.pods==='four')outrigger(bank,m);
   }
+  working(frame,'Hand grip','Access console','Threshold beam','Door hydraulics','Pilot station',
+    'Vertical arch','Stiffening rib','Sight hood','Ball frame','Air data probe','Wing rocket');
   return {head,weapon:frame};
 }

@@ -1,7 +1,7 @@
 import {group,sides} from '../model/geometry.js';
 import {displayScale} from '../model/vehicleScale.js';
 import {metal,tooling} from '../machines/hardware.js';
-import {republicFinish} from './chassis.js';
+import {republicFinish,working} from './chassis.js';
 import {saberSkid} from './saberSkid.js';
 import {saberHull} from './saberHull.js';
 import {saberCannon,saberTurret} from './saberGuns.js';
@@ -19,5 +19,7 @@ export function saber(root,m,c) {
   for(const s of sides)saberSkid(g,m,s);
   const weapon=saberCannon(g,m,-1,c);
   saberCannon(g,m,1,c);
-  return {head:saberTurret(g,m,c),weapon};
+  const head=saberTurret(g,m,c);
+  working(g,'Side access panel','Smoke tube','Turret tube','Trigger grip');
+  return {head,weapon};
 }

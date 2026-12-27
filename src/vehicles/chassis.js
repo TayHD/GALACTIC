@@ -90,3 +90,12 @@ export function republicFinish(m) {
   m.warning=metal('Caution enamel',0xe6a84d,.452,.32,1.184);
   return m;
 }
+
+// Thin dark tubes and small dark cylinders count as seams and studs, which
+// a game may shade into the plate or leave out. Handles, hoses, bores and
+// lines look the same by size but do a job. Name their groups to keep them.
+export function working(root,...names) {
+  root.traverse(o=>{
+    if(o.isMesh&&names.includes(o.parent.name))o.userData.relief=null;
+  });
+}

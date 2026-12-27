@@ -28,7 +28,7 @@ Studies: `laatPlates`, `laatPanels`, `laatGame` and `laatCabin`.
 
 | Fault | What the studies show | Change |
 | --- | --- | --- |
-| The hull, roof, doors, nose cones and chevron faced inward. The studio view hid it. A baked export turned them almost black | One pale airframe | Faces wound outward, with a test |
+| The hull, roof, doors, nose cones and chevron faced inward. The studio view hid it. Their baked exposure came out near 0.3 where the wings had about 0.9, so they were shaded as if indoors | One pale airframe | Faces wound outward, with a test |
 | Seams were dark tubes drawn on smooth skin, with dark rivets beside them | Lapped plates with an edge and a gap | Plates with a chamfer and return in [lapped.js](../src/vehicles/lapped.js) |
 | Doors were one flat sheet with slots | Heavy mullions, a kick plate and a head rail | Raised armor around each slot, on the same leaves and tracks |
 | The wing was one bare surface | Large plates, grey service bays, separate flaps on hinges | Thirteen plates a side, hinge line and flap pins |
