@@ -96,11 +96,13 @@ export function reliefOf(o) {
 // soot: hot gas and carbon. scuff: boots, hands, hinges and ground contact.
 // The nearest name that says something decides. `userData.cause` overrides.
 const causes=[
-  [/muzzle|\bbarrel|laser barrel|slotted jacket|long cannon|heavy laser$|light blaster|cheek blaster|chin cannon|tail cannon|wing gun|rear gun|twin blaster|paired wrist/i,{soot:1,tip:true}],
+  [/muzzle|\bbarrel|laser barrel|slotted jacket|long cannon|heavy laser$|light blaster|cheek blaster|chin cannon|tail cannon|wing gun|rear gun|twin blaster|paired wrist|weapon spar/i,{soot:1,tip:true}],
+  // A Vulture walks on the ends of its wing blades.
+  [/blade shell/i,{scuff:1,tip:true}],
   [/exhaust|heat exchanger|heat sink|radiator bank|bay radiator|launch chamber/i,{soot:.75}],
   [/cooling vane|cooling block|louver|louvre|\bvent|distributor/i,{soot:.34}],
-  [/boot|foot|pedal|toe|sole|cleat|\bpad\b|center pad|front pad|hind pad|talon|skid|digit|instep/i,{scuff:1}],
-  [/hatch|latch|door pull|hand grip|holdfast|tie-down|ramp|threshold|door stop|hinge|\blid\b|catch|recovery eye|crown rail|access p|trigger|drum shoe/i,{scuff:.8}],
+  [/boot|foot|pedal|toe cap|wedge toe|and toe|sole|cleat|\bpad\b|center pad|front pad|hind pad|talon|skid|digit|instep/i,{scuff:1}],
+  [/hatch|latch|door pull|hand grip|holdfast|tie-down|ramp|threshold|door stop|hinge|\blid\b|catch|recovery eye|crown rail|access p|\btrigger|drum shoe/i,{scuff:.8}],
   [/deck tread|forward leaf|aft leaf|door guide|runner$|pilot cover/i,{scuff:.5}],
   [/knee|elbow|greave|shin|lower leg|forearm|dorsal glove|finger/i,{scuff:.62}],
   [/pauldron|shoulder bell|shoulder shield|shoulder cap|utility case|belt/i,{scuff:.4}],

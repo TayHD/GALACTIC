@@ -91,6 +91,11 @@ test('wear follows the assembly a part belongs to',()=>{
   // The nearest name wins. A hatch on a gun is still a hatch.
   assert.equal(part('Long cannon','Upper hatch').soot,undefined);
   assert.equal(part('Hull skin'),null);
+  // Toe is an angle on a Vulture's leg, and an outrigger is no trigger.
+  assert.equal(part('Hip pin','Toe','Upper wing','Outrigger','Root plate'),null);
+  assert.equal(part('Blade','Blade shell').scuff,1);
+  assert.equal(part('Blade','Weapon spar').tip,true);
+  assert.ok(part('Tread and toe').scuff>.5);
   const g=at('Hull skin');g.userData.cause={soot:.2};
   assert.deepEqual(causeOf(box(g,m.skin,[0,0,0],[4,4,4]),root),{soot:.2});
 });
