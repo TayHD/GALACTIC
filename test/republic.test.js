@@ -33,7 +33,7 @@ function compare(subject,n) {
 test('AT-TE silhouette and loaded tripod stance use the weighted support geometry',()=>{
   const walker=rigged('atte');
   assert.equal(walker.rig.bones.length,41);
-  compare(walker,14);
+  compare(walker,16);
   const helmet=new Box3().setFromObject(walker.head,true).expandByScalar(6*UNIT);
   const face=new Triangle();
   walker.model.getObjectByName('Cannon hood').traverse(o=>{

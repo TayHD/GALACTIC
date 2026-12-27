@@ -463,6 +463,14 @@ function machineChecks({model,config,exportScale=1}) {
     add('Center drive setback',bow.max.z-axle.z,length,311/6,1.1,'atteProfile');
     if(config.stance==='standard') {
       add('Ankle spacing',pos(find('Front pad')).z-pos(find('Hind pad')).z,length,540/6,1.5,'atteProfile');
+      // The walker faces right in Joazzz's orthographic side mesh,
+      // displayed at 880 px. Measure pivot centers, excluding the soles.
+      const fore=pos(find('Front pad')),aft=pos(find('Hind pad'));
+      const center=pos(find('Center pad'));
+      add('Center pad along wheelbase',center.z-aft.z,fore.z-aft.z,100*(380-96)/(669-96),1.1,'atteRemix');
+      rows.at(-1).unit='% of outer ankle spacing';
+      add('Center drive alignment',Math.abs(axle.z-center.z),fore.z-aft.z,0,.7,'atteRemix');
+      rows.at(-1).unit='% of outer ankle spacing';
       // Front wireframe, 900-pixel crop at 626 wide. The transverse
       // beam is 292 ± 9 pixels and the main feet are 477 pixels apart.
       const legs=model.getObjectsByProperty('name','Center pad');
