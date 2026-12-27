@@ -13,7 +13,10 @@ kept here. The older ArtStation entries could not be reopened in this pass
 (the site refused the request), so their measured targets stand unchanged.
 
 Joint names, joint transforms, grips, muzzles and standing height match the
-starting commit in every figure.
+starting commit in every figure. So do the sole outlines about the ankle
+joint, because the game plants feet from fixed sizes. In metres, toe, heel
+and ankle height: clone 0.189, 0.074, 0.082; B1 0.223, 0.079, 0.108; B2 0.235,
+0.081, 0.105.
 
 ## Clone and squad leader
 
@@ -91,7 +94,10 @@ carry about ±0.7.
 | Calf, widest | 4.8 | 3.6 | 4.8 |
 | Ankle, width | 2.4 | 2.5 | 2.0 |
 
-Still open: the fingers are square bars. The chest keeps its measured
+The claws, first left as square bars, now use tapered links on turned pins.
+The BX and the electrostaff share them.
+
+Still open: the chest keeps its measured
 section and looks narrower than `b1Rigged`. The head is unchanged.
 
 ## B2 super battle droid

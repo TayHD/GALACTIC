@@ -35,7 +35,7 @@ export function boot(g,m) {
   // Welt, a rubber forefoot and a separate heel block.
   const base=(y,x,d,z,p=.74)=>[y,x,d,0,z,p];
   loft(g,m.gasket,[base(12.6,32,76.4,35),base(15.4,32,76.4,35)],shape,48);
-  loft(g,m.sole,[base(7.6,33,77,35),base(8.8,34.4,78.6,35),base(12.4,34.4,78.6,35),base(13.4,33.2,77.4,35)],shape,52);
+  loft(g,m.sole,[base(7.6,35,78.6,35),base(8.8,36.4,80,35),base(12.4,36.4,80,35),base(13.6,34,77.8,35)],shape,52);
   for(const [z,d,x] of [[66,47,31.5],[-21.5,20.5,31]])
     loft(g,m.tread,[base(2.2,x-1.6,d-1.6,z),base(3.6,x,d,z),base(8.2,x+.6,d+.4,z)],shape,40);
   // Lugs stay inside the outline of the sole.

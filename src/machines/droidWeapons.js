@@ -1,8 +1,18 @@
-import {group,V,box,ellipsoid} from '../model/geometry.js';
-import {bar} from './hardware.js';
+import {group,V,box,cylinder} from '../model/geometry.js';
+import {bar,linkage} from './hardware.js';
+import {facets} from './sheet.js';
 import {grips,buildBlaster} from './blasters.js';
 
 export function digit(g,m,knots,r,mat=m.skin) {
+  // All links share the plane of the curl, so every pin runs parallel.
+  const across=V();
+  for(let i=2;i<knots.length;i++) {
+    const [a,b,c]=knots.slice(i-2,i+1).map(k=>V(...k));
+    across.add(b.clone().sub(a).cross(c.sub(b)));
+  }
+  if(across.lengthSq()<1e-6)across.set(0,1,0);
+  across.normalize();
+  const face=dir=>across.clone().cross(V(...dir)).normalize().toArray();
   const start=knots[0];
   g=group(g,'Finger',start);
   knots=knots.map(p=>p.map((x,i)=>x-start[i]));
@@ -12,9 +22,16 @@ export function digit(g,m,knots,r,mat=m.skin) {
       g=group(g,'Tip',pivot);
       knots=knots.map(p=>p.map((x,axis)=>x-pivot[axis]));
     }
-    bar(g,mat,knots[i-1],knots[i],2*r,1.8*r,1.14,[1,0,0]);
-    const p=knots[i-1];
-    ellipsoid(g,m.edge,p,[r*1.15,r*1.15,r*1.15],null,12);
+    const p=knots[i-1],q=knots[i],last=i===knots.length-1;
+    const [piece,len]=linkage(g,'Digit link',p,q,face(q.map((x,k)=>x-p[k])));
+    // Tapered link with a flat back. The last one narrows to a pad.
+    const row=(t,w,d)=>[[-w*.55,t*len,d*r],[w*.55,t*len,d*r],[w,t*len,d*r*.5],[w,t*len,-d*r*.8],
+      [w*.6,t*len,-d*r],[-w*.6,t*len,-d*r],[-w,t*len,-d*r*.8],[-w,t*len,d*r*.5]];
+    facets(piece,mat,[row(0,r*.8,.8),row(.24,r*1.02,.98),row(.7,r*.95,.92),row(1,r*(last?.66:.8),last?.58:.8)]);
+    // Turned pin across the bend.
+    const pin=group(piece,'Digit pin');
+    cylinder(pin,m.edge,[0,0,0],r*1.12,r*2.05,'x',r*1.12,18);
+    cylinder(pin,m.under,[0,0,0],r*.6,r*2.36,'x',r*.6,12);
   }
 }
 // Mechanical clasp for a vertical handle. The rear face meets the wrist.

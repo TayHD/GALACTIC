@@ -117,3 +117,27 @@ test('clone soles touch the ground and no lug leaves the outline of the boot',()
     for(const axis of ['x','z'])assert.ok(lugs.min[axis]>=welt.min[axis]&&lugs.max[axis]<=welt.max[axis],side+' '+axis);
   }
 });
+
+test('feet keep the outline the game plants them on',()=>{
+  for(const [id,name,joint,toe,heel,ankle] of [['p1','Boot','foot_l',.1891,.0740,.0823],
+    ['b1','Pedal','ankle_l',.2233,.0791,.1079],['b2','Foot','ankle_l',.2347,.0808,.1048]]) {
+    const {model,rig,exportScale=1}=riggedSubject(configuration(id));
+    const foot=model.getObjectByName('Left leg').getObjectByName(name);
+    const pin=rig.bone(joint).getWorldPosition(new Vector3());
+    const ahead=new Vector3(0,0,1).transformDirection(foot.matrixWorld).setY(0).normalize();
+    let front=-1,back=1;
+    const v=new Vector3();
+    foot.traverseVisible(o=>{
+      if(!o.isMesh)return;
+      const p=o.geometry.attributes.position;
+      for(let i=0;i<p.count;i++) {
+        const z=v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).sub(pin).dot(ahead);
+        front=Math.max(front,z);
+        back=Math.min(back,z);
+      }
+    });
+    const level=pin.y-extent(foot).min.y;
+    for(const [value,target] of [[front,toe],[-back,heel],[level,ankle]])
+      assert.ok(Math.abs(value*exportScale-target)<.002,id+' '+value*exportScale+' vs '+target);
+  }
+});
