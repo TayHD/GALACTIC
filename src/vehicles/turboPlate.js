@@ -35,6 +35,11 @@ export function sheet(g,mat,outline,holes,thickness,bevel=1.2,pos,rot,backed=tru
   }
   return mesh(g,geo,mat,pos,rot);
 }
+// A raised field on a larger plate. It has no back and keeps its own face.
+export const inset=(g,mat,outline,thickness,bevel=1.2,pos,rot)=>{
+  const area=outline.reduce((n,[x,y],i)=>{const [a,b]=outline[(i+1)%outline.length];return n+x*b-a*y;},0);
+  return sheet(g,mat,area<0?outline.toReversed():outline,[],thickness,bevel,pos,rot,false);
+};
 export const rect=(x0,x1,y0,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
 
 // Local +Z is outward. Corners run around the plate from the lower left.

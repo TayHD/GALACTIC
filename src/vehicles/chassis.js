@@ -7,10 +7,10 @@ export function fixture(g,name,point,normal) {
   item.quaternion.setFromUnitVectors(V(0,0,1),V(...normal).normalize());
   return item;
 }
-export function rivet(g,m,p,r=3,axis='z',finish=m.under) {
+export function rivet(g,m,p,r=3,axis='z',finish=m.bolt??m.under) {
   return cylinder(g,finish,p,r,1.6*r,axis,.9*r,8);
 }
-export function fasteners(g,m,a,b,n,r=3,axis='z',mat=m.under) {
+export function fasteners(g,m,a,b,n,r=3,axis='z',mat=m.bolt??m.under) {
   for(let i=0;i<n;i++)rivet(g,m,a.map((x,j)=>mix(x,b[j],i/(n-1))),r,axis,mat);
 }
 export function flange(g,m,p,r,t,axis='z',mat=m.edge,n=10) {

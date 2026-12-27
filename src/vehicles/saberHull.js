@@ -1,4 +1,4 @@
-import {box,cylinder,group,loft,panel,ring,sides,tube} from '../model/geometry.js';
+import {box,cylinder,group,loft,mix,panel,ring,sides,tube} from '../model/geometry.js';
 import {bar,port,vent} from '../machines/hardware.js';
 import {chine,fasteners,flange,opening,rivet} from './chassis.js';
 import {deckPlate} from './saberSkid.js';
@@ -14,11 +14,15 @@ function wings(g,m,s) {
   const offset=d=>(x,z)=>y(x,z)+d;
   deckPlate(side,m.under,shape,offset(-13),15);
   deckPlate(side,m.panel,shape,y,13);
-  deckPlate(side,m.trim,[[91,291],[255,428],[321,425],[320,-261],[164,-270],[94,102]],offset(7),3.6);
-  deckPlate(side,m.panel,[[110,291],[257,410],[308,410],[307,-235],[161,-246],[114,126]],offset(10),3.1);
-  deckPlate(side,m.oxide,[[107,109],[305,114],[305,119],[106,115]],offset(12),2);
-  deckPlate(side,m.trim,[[239,-282],[316,-278],[316,-543],[270,-618],[239,-618]],offset(7),4);
-  for(const z of [-216,-164,-126,-52,36,141,194,265,318,362])rivet(side,m,[303,y(303,z)+12,z],2.57,'y');
+  // A bevelled lip, an open groove and the raised field inside it.
+  const rim=[[91,291],[253,428],[321,425],[320,-541],[270,-622],[170,-630],[170,-255],[56,-203],[56,255]];
+  const field=[[100,288],[256,420],[314,417],[313,-536],[266,-614],[177,-621],[177,-249],[63,-198],[63,252]];
+  deckPlate(side,m.black,rim,offset(3),2);
+  deckPlate(side,m.panel,field,offset(9),7);
+  // One pale recognition band crosses the wide end of the deck.
+  deckPlate(side,m.trim,[[143,307],[205,357],[313,348],[313,300]],offset(12),2.4);
+  for(const z of [118,-92])deckPlate(side,m.under,[[z>0?68:68,z],[313,z+5],[313,z+9],[68,z+4]],offset(12.6),1.6);
+  for(const z of [-216,-52,194])rivet(side,m,[299,y(299,z)+13,z],3.4,'y');
   for(const z of [-302,-428,-530]) {
     const latch=group(side,'Deck catch',[303,y(303,z)+10,z],[.044,0,0]);
     box(latch,m.under,[0,0,0],[29,4,39],1.6);
@@ -156,8 +160,12 @@ function afterbody(g,m,open) {
   panel(door,m.trim,inset(.952,.966),7,1.75,[0,0,-12]);
   panel(door,m.edge,inset(.896,.912),6,1.37,[0,0,-16]);
   for(const s of sides){
-    panel(door,m.panel,[[7,24],[55,24],[89,112],[7,112]].map(([x,y])=>[s*x,y]),4,1.56,[0,0,-20]);
-    panel(door,m.panel,[[7,125],[92,125],[58,204],[7,204]].map(([x,y])=>[s*x,y]),4,1.56,[0,0,-20]);
+    for(const [lo,hi] of [[27,103],[134,201]])for(let i=0;i<7;i++) {
+      // Each blade is cut to the slope of the six sided frame.
+      const y=lo+(hi-lo)*i/6,edge=y<112?mix(56,92,(y-24)/88):mix(92,60,(y-125)/79);
+      box(door,m.bearing,[s*(8+edge)/2,y,-19],[edge-9,5,9],1,[.5,0,0]);
+    }
+    panel(door,m.black,[[7,22],[55,22],[91,112],[91,125],[58,205],[7,205]].map(([x,y])=>[s*x,y]),2,.4,[0,0,-17]);
     fasteners(door,m,[s*55,25,-18],[s*96,102,-18],4,2.55);
     cylinder(door,m.bearing,[s*33,0,0],12,41,'x');
   }
