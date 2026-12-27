@@ -1,6 +1,6 @@
 # GALACTIC
 
-A procedural Three.js viewer for Republic and Separatist forces. Explore clone equipment, battle droids, walkers, tanks, speeders and artillery. Swap gear, compare 3D references, inspect wear and poses, save configurations locally and export GLB models or PNG renders.
+A procedural Three.js viewer for Republic and Separatist forces. Explore clone equipment, battle droids, walkers, tanks, speeders, artillery and battlefield props. Swap gear, compare 3D references, inspect wear and poses, save configurations locally and export GLB models or PNG renders.
 
 Both armies use the [shared modeling standard](AGENTS.md), [asset review](docs/asset-review.md) and [skeletal export guide](docs/rigging.md).
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. Append `#b1`, `#b2`, `#droideka` or `#rc` to open a particular unit.
+Open the URL printed by Vite. Append `#b1`, `#b2`, `#droideka`, `#rc` or `#supplyCrate` to open a particular model.
 
 ## Build and verify
 
@@ -21,11 +21,12 @@ Open the URL printed by Vite. Append `#b1`, `#b2`, `#droideka` or `#rc` to open 
 - `npm test` checks the catalog, generated geometry, export atlas and camera framing.
 - `npm run review -- gar` and `npm run review -- cis` list model review coverage for each army.
 - `node test/validate.mjs path/to/model.glb` checks an exported GLB.
+- [Convert static or rigged GLBs to FBX](docs/rigging.md) with Blender 4.3+.
 
 ## Source guide
 
 - `src/armory` contains the catalog, equipment options, editor and reference links.
-- `src/model`, `src/machines` and `src/vehicles` generate meshes in code.
+- `src/model`, `src/machines`, `src/vehicles` and `src/props` generate meshes in code.
 - `src/finish.js` and `src/model/materials.js` handle weathering and surface details.
 - `src/bake.js` prepares textures for export.
 

@@ -6,6 +6,27 @@ The **Rigged mesh** download always uses the bind pose. **Static model** keeps
 the displayed equipment selection. A snapshot records the current view.
 Check poses contain no animation clips.
 
+## Static FBX for level placement
+
+Choose **Static model** and pass its GLB to Blender 4.3 or later.
+For an opaque prop such as a crate, use the following command.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 \
+  --python tools/ue_fbx.py -- --static --output Export --check path/to/crate.glb
+```
+
+This produces one static mesh in centimeters. Each input file keeps its
+own placement origin. Surfaces with the same baked shader share a material
+slot. Distinct emissive colors keep separate slots. The Blender check
+reimports the file, checks the bounds and origin, counts triangles per
+material and compares the embedded maps. Check tangents, normal convention,
+collision and material connections in the target engine.
+
+The static path expects the viewer's three-map opaque atlas. Transparent
+deflectors need the GLB. For a movable lid, joint or mechanism, export
+**Rigged mesh** and omit `--static`.
+
 ## Republic humanoids
 
 The 89-joint profile targets UE5 Mannequin Simple. It includes five spine
