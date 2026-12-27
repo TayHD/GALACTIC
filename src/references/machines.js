@@ -55,4 +55,7 @@ export const machines={
   barcBike:["barcGame",
     "The solo saddle sits between two open rear compressors. The sloped lip, inner channel, grip spread, foot supports and cannon ends now align in the DICE studio and garage angles.",
     "The bike measures about 5.32 m with a 1.85 m rider. The chosen stance keeps both boots on the boards. The game rider extends the legs forward."],
+  atap:["apOrtho apFoot apCab apTop",
+    "Narrowed the rear stance, inverted the folding pad and tapered both trusses. Lowered the upper trunnion, lengthened the chin barrel and rebuilt the cheek slopes and stern.",
+    "The side and front study sets the folded pose. Deployed pins use the game prop. Pivot travel, tread undersides, controls and an 11 m roof height are estimates."],
 };

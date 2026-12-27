@@ -467,3 +467,60 @@ test('BARC sidecar clears the cases, retains occupied handles and traverses empt
   assert.ok(bounds(bank,'handlebars').min.distanceTo(bounds(loaded,'handlebars').min)>5*UNIT);
   assert.ok(joint(bank,'repeater').y>joint(loaded,'repeater').y+8*UNIT);
 });
+
+test('AT-AP folds the weighted center shoe between the rear legs and keeps the links rigid',()=>{
+  const pod=rigged('atap',{crew:'empty'});
+  assert.equal(pod.rig.bones.length,18);
+  compare(pod,29);
+  const u=UNIT*3.078;
+  const {metersPerUnit}=pod.model.userData.dimensions;
+  const a=poseBatch(pod),lift=poseBatch(pod,'lift'),fold=poseBatch(pod,'stow'),step=poseBatch(pod,'step');
+  const close=(a,b)=>assert.ok(Math.abs(a/u-b)<.0001,a/u+' vs '+b);
+  assert.ok(Math.abs(bounds(a,'turret_yaw').max.y/u*metersPerUnit-11)<.005);
+  const length=(pose,i,j)=>joint(pose,i).distanceTo(joint(pose,j));
+  for(const p of [a,lift,fold,step]){
+    for(const chain of [
+      ['brace_hip','brace_elbow','brace_knee','brace_ankle'],
+      ['hip_l','knee_l','ankle_l'],['hip_r','knee_r','ankle_r']
+    ])for(let j=1;j<chain.length;j++){
+      const [from,to]=chain.slice(j-1,j+1);
+      assert.ok(Math.abs(length(p,from,to)-length(a,from,to))<1e-6);
+    }
+    close(bounds(p,'ankle_r').min.y,0);
+    close(bounds(p,'ankle_l').min.y,p===step?15:0);
+    assert.ok(bounds(p,'brace_ankle').min.y>-1e-6);
+  }
+  close(bounds(a,'brace_ankle').min.y,0);
+  close(joint(a,'brace_ankle').z,-2);
+  close(joint(fold,'brace_ankle').z,-170);
+  close(joint(fold,'brace_ankle').y,125);
+  close(bounds(fold,'brace_ankle').max.y,125+62*.68);
+  assert.ok(bounds(lift,'brace_ankle').min.y>27*u);
+  assert.ok(bounds(fold,'brace_ankle').min.y>bounds(fold,'ankle_l').max.y);
+  close(joint(step,'ankle_l').z,-117);
+  close(joint(step,'ankle_r').z,-138);
+});
+
+test('AT-AP re-deploys from a folded stagger and slides three separate barrels',()=>{
+  const folded=rigged('atap',{crew:'empty',support:'stowed'});
+  compare(folded,28);
+  const pod=rigged('atap',{turret:'turn',support:'stowed',stance:'staggered'});
+  compare(pod,22);
+  const u=UNIT*3.078;
+  const rest=poseBatch(pod,'brace'),fire=poseBatch(pod,'fire');
+  const direct=poseBatch(rigged('atap'));
+  for(const {name} of direct.userData.joints){
+    assert.ok(joint(rest,name).distanceTo(joint(direct,name))<1e-6,name);
+    if(name==='root')continue;
+    const from=bounds(rest,name),to=bounds(direct,name);
+    assert.ok(from.min.distanceTo(to.min)<1e-6&&from.max.distanceTo(to.max)<1e-6,name);
+  }
+  assert.ok(Math.abs(joint(rest,'axial_recoil').z-joint(fire,'axial_recoil').z-12*u)<1e-6);
+  for(const [parent,tube,d] of [['turret_pitch','turret_recoil',7],['chin_pitch','chin_recoil',4]]) {
+    const barrel=pose=>joint(pose,tube).clone().sub(joint(pose,parent));
+    assert.ok(Math.abs(barrel(rest).length()-barrel(fire).length()-d*u)<1e-6);
+    const forward=new Vector3(0,0,1).applyAxisAngle(new Vector3(1,0,0),d===7?-.12:Math.PI/18);
+    if(d===7)forward.applyAxisAngle(new Vector3(0,1,0),.52);
+    assert.ok(forward.distanceTo(barrel(fire).normalize())<1e-6);
+  }
+});

@@ -68,3 +68,60 @@ export function reconChecks(model,c,extent) {
   }
   return {unit,rows};
 }
+
+export function podChecks(model,c,extent) {
+  const {parts,at,box,one,pos,gap,size,camera,scale,rows}=vehicleViews(model,'Assault walker',extent);
+  const unit='% of floor to shield';
+  // de Nanteuil's paired views at 1640 px. Sole 789, canopy 32.
+  // Use the turret itself as the datum. An occupied seat may stand taller.
+  const h=box('Gunner shield').max.y-box('Main shoe').min.y;
+  const check=scale(h,757,'apOrtho',unit);
+  const muzzle=box('Axial tube').max.z;
+  check('Muzzle to hip shell',muzzle-box('Hip casing').min.z,1084,9);
+  check('Muzzle to front lip',muzzle-box('Assault pod').max.z,429,8);
+  check('Main sleeve',one('Muzzle sleeve').getSize(new Vector3()).z,101,6);
+  check('Axial bore height',pos('Axial tube').y,569,6);
+  check('Lower bore height',pos('Chin tube').y,403,6);
+  check('Lower muzzle setback',muzzle-box('Chin tube').max.z,337,7);
+  check('Shoulder height',box('Outboard cheek').max.y,638,7);
+  check('Side skirt base',box('Outboard cheek').min.y,379,6);
+  check('Side skirt width',size('Outboard cheek').x,402,8);
+  check('Deck height',box('Deck slope').max.y,647,7);
+  check('Upper trunnion',pos('Upper battery').y,675,6);
+  check('Turntable setback',muzzle-pos('Upper battery').z,778,8);
+  check('Hip axle height',pos('Rear hip').y,495,6);
+  check('Hip casing diameter',one('Hip casing').getSize(new Vector3()).y,152,6);
+  check('Hip spacing',gap('Rear hip'),354,6);
+  check('Pad spacing',gap('Rear heel'),354,6);
+  check('Main pad width',one('Main shoe').getSize(new Vector3()).x,256,6);
+  if(c.stance==='standard') {
+    check('Knee pin height',pos('Rear knee').y,214,7);
+    check('Knee to ankle lead',pos('Rear heel').z-pos('Rear knee').z,94,7);
+    check('Hip to ankle lead',pos('Rear heel').z-pos('Rear hip').z,171,7);
+  }
+  if(c.turret==='center') {
+    check('Upper muzzle setback',muzzle-box('Upper tube').max.z,287,7);
+    check('Upper shield width',size('Gunner shield').x,85,6);
+    check('Upper shield length',size('Gunner shield').z,211,7);
+  }
+  if(c.support==='stowed') {
+    check('Inverted sole height',box('Brace shoe').max.y,338,8);
+    check('Upper fold height',pos('Brace elbow').y,355,7);
+    check('Lower fold height',pos('Brace knee').y,178,8);
+    check('Lower fold lead',pos('Brace knee').z-pos('Rear hip').z,147,10);
+    check('Inverted pad width',size('Brace shoe').x,168,8);
+  }else{
+    // The second AT-AP game capture, cropped to 752 x 550. Resolve the
+    // camera from hull and rear leg landmarks, then project the otherwise
+    // hidden forward link centers on the outer ends of their pins.
+    const view=camera('apFoot','deployed',new Vector3(0,200,0),
+      [1.37399,.22447,1.02478,351.14,251.24,383.94,284.65,649.29]);
+    view('Deployed elbow',at(parts('Brace elbow')[0],14,0,0),444,296,10);
+    view('Forward knee',at(parts('Brace knee')[0],12,0,0),368,356,9);
+    view('Brace ankle',at(parts('Brace heel')[0],10,0,0),357,395,13);
+    view('Hip cap',at(parts('Rear hip')[1],13,0,0),606,210,9);
+    view('Axial muzzle',pos('Muzzle sleeve'),16,161,7);
+    if(c.stance==='standard')view('Rear knee cap',at(parts('Rear knee')[1],11,0,0),561,363,8);
+  }
+  return {unit,rows};
+}

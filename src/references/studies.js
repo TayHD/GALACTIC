@@ -238,4 +238,8 @@ export const studies={
   barcScout: art("lVXoza","Alexander Ivanov","GAR · BARC","The rider and empty-saddle views show where the boots bear, the outswept cheek vanes and the upper cannon brackets. The rear view shows a taper to a dark tail cone."),
   barcForest: art("eRBW3Y","Kim Betsgren","BARC · surface study","Rear plan and low side render show the vented backs of the outboard pods and how narrow the open beam is. The mud is specific to the setting."),
   barcPod: art("5WO41J","Trey Underhill","BARC · enclosed sidecar","Shaded and clay views of a custom closed pod. Use its vertical bow, outboard vane, lower guns and crossbeam as a packaging study only. It does not document an exposed gunner."),
+  apOrtho: art("LRdYeA","Eudes de Nanteuil","AT-AP · game study","Second render, paired front and side with center foot folded. Check pod, stance and all three guns against the same scale. UE5 render shows the bow grille."),
+  apCab: art("2qGKEa","Isaiah","AT-AP · rear quarter","Three views of the 3D walker. Look down across the flat roof, shoulder breaks, aft equipment tray and sloping panel beside the visor."),
+  apTop: model("c721bd590a6d465387895d56a2c8aa9a","ARKON MAREK","AT-AP · upper deck","High front view. Check the split glazing, narrower top gun, interrupted sheet edges and compressed stance from above."),
+  apFoot: study("https://steamcommunity.com/sharedfiles/filedetails/?id=2903842293","BUTTHE4D","AT-AP · game prop","AT-AP first three in-game views. Use the deployed left broadside for the center knee and ankle, the opposite view for the muzzle and the rear for the four ports."),
 };

@@ -359,7 +359,6 @@ function battery(g,m,c,heavy=false){
   const {helmet}=controls(h,m,c,{position:[0,41,-171],scale:heavy?.20:.23,lean:.274,grip:[149,185,331],knee:[124,-47,225],foot:[143,-322,187],toe:.085},[0,78,-80])||{};
   return {weapon:gun,head:helmet||h};
 }
-export {battery as driverBattery};
 export function atte(g,m,c) {
   republicFinish(tooling(m,0xd5d4ca,0xadaea8,0x464646,.324));
   m.copper=metal('Sleeve ribs',0x75645a,.498,.481,1.181);

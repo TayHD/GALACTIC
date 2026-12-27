@@ -102,17 +102,17 @@ export function cloneCrew(g,c,profile) {
 // Seated controls with the same handle coordinates for a parked vehicle.
 export function controls(g,m,c,profile,pivot) {
   const occupied=c.crew!=='empty';
-  const {scale,grip,position}=profile;
+  const {scale,grip,position,hardware=1}=profile;
   const seated=occupied&&cloneCrew(g,c,{...profile,helmet:c.crew,seat:true});
   for(const s of sides) {
     const [x,y,z]=occupied?seated.grips[s]:[s*grip[0]*scale+position[0],grip[1]*scale+position[1],grip[2]*scale+position[2]];
-    const width=63*scale,d=x-s*(width*.55+4),r=10.73*scale;
+    const width=63*scale,d=x-s*(width*.55+4*hardware),r=10.73*scale;
     bar(g,m.bearing,pivot,[d*.733,y,z+17*scale],12*scale,25*scale,1.38,[0,1,0]);
     tube(g,m.bearing,[[d*.706,y,z+16*scale],[d,y,z],[x,y,z]],r*.71);
     cylinder(g,m.black,[x,y,z],r,width,'x');
-    cylinder(g,m.edge,[x+s*width*.5,y,z],r*1.29,5.41,'x');
+    cylinder(g,m.edge,[x+s*width*.5,y,z],r*1.29,5.41*hardware,'x');
     box(g,m.under,[d,y,z],[15*scale,42*scale,34*scale],2.21);
-    cylinder(g,m.hot,[d,y+21*scale,z],3.12*scale,3);
+    cylinder(g,m.hot,[d,y+21*scale,z],3.12*scale,3*hardware);
     tube(g,m.gun,[[d,y-12*scale,z],[d*.82,y-41*scale,z+28*scale],[0,pivot[1]-28*scale,pivot[2]]],2.84*scale);
   }
   return seated;

@@ -203,6 +203,24 @@ The three covered cases are fixtures on the chassis. Their individual
 straps and latches have no secondary controls. The enclosed sidecar is
 based on one custom exterior study. Its opening and load are estimates.
 
+## AT-AP
+
+The attack pod has 18 joints including the root. Both rear legs have
+independent hip, knee and ankle pins. Each foot rests on the ground in
+the aligned and staggered configurations. **Step up** lifts one pad
+while keeping both rear soles level. The center support has four pins.
+**Half fold** samples the lift before the shoe turns sole-up. **Folded**
+and **Tripod** can be inspected from either starting configuration.
+
+The axial barrel slides in a fixed socket. The lower gun has an elevation
+hinge and a slide. The top gun has a turntable, trunnion and slide.
+**Cannon check** exercises all three. The gunner is rigid on the turntable.
+Select **Empty seat** to use a separate character. Scale assumes 11 m from
+ground to the ridge of the hood. The fold path and travel are estimates.
+The viewer samples static poses. The exports contain the skeleton and
+skin. To key the fold in Unreal, lift before swinging back and inverting
+the center pad. Direct interpolation between endpoints can cross the floor.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The
