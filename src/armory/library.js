@@ -77,9 +77,9 @@ export function showReferences(root,id,subject,custom,spec) {
     }
     const published=[[length,'long'],[diameter,'diameter'],[height,'high']]
       .filter(([value])=>value).map(([value,axis])=>value+' m '+axis);
-    node(section,'p','Published · '+published.join(' · '));
+    node(section,'p',(source.working?'Working estimate · ':'Published · ')+published.join(' · '));
     node(section,'p',source.note);
-    link(section,source,source.credit);
+    if(source.url)link(section,source,source.credit);
   }
   if(subject&&keys.length)dimensions(root,compareProportions(subject),keys);
   if(!keys.length)return;

@@ -21,6 +21,7 @@ import {stapProfile} from './stap.js';
 import {mttProfile} from './mtt.js';
 import {carrierProfile} from './carrier.js';
 import {gunshipProfile} from './gunship.js';
+import {crateProfile} from './crate.js';
 import {rigTrooper} from './trooper.js';
 
 const humanoid={
@@ -30,6 +31,7 @@ const humanoid={
 };
 
 const mechanical={
+  supplyCrate:crateProfile,cargoBox:crateProfile,
   mtt:mttProfile,carrier:carrierProfile,
   aat:tankProfile,ddt:tankProfile,persuader:persuaderProfile,hailfire:hailfireProfile,stap:stapProfile,
   b1:battleDroidProfile,b2:superBattleDroidProfile,bx:commandoProfile,magna:magnaProfile,

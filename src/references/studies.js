@@ -6,6 +6,14 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  // Separatist supply equipment
+  stores: art("YKBoLq","Azhar Uddin · Separatist Crisis","Barrels & Crates","Sheet 14, bottom right, gives a square and two wide cases. Compare the blue pair at the front of render 6. The upper and lower handling bands break at each recessed channel. The lock sits about halfway up the side. Sheet 15 shows the diagonal panel lines and corner breaks. The middle row shows the ribbed drums and both shipping frames."),
+  storeCube: model("8043d2146c234a42a93f9aed8251ad19","Sox","Star Wars Storage Crate","Front quarter of the blue box. A narrow lid sits above four rounded quadrants. The central disk lies below the outer skin. Its surround is wider than the one on Uddin’s blue case."),
+  storeCross: model("89c7107542ef43abbe53be246bca4227","ContagiousStorm","Star Wars Crate · high and low poly","The two front views show a single boss at the intersection of the channels. Follow the seam around the top and onto the side. The high poly version rounds the outer corners more strongly."),
+  storeLid: art("v2eraa","Aaron Palmer","Star Wars Clone Wars Crates","The small central render shows the square container with its cover lifted clear. The casting continues below the rim. The interior and bottom are hard to read in this view."),
+  storeLong: model("3b542a59ca614af7ba2d5b40db3fc24f","tegnemaskin","Star Wars Cube Crate XL","The high front quarter shows a pair of top fittings directly above the two on the long side. The lid controls sit down in a shallow pocket. The corner cuts are wider here."),
+  storeLoose: model("c78d2ffe50174ec5aac2543193e5b8b5","SLASH / RENDAR","Sci-Fi Crates · Star Wars Crates","Compare the blue and green cases with the loose lid on the white box. The narrow end has one boss. The long wall has two. All three use a thin removable cover and very little corner rounding."),
+
   // Platoon Attack Craft. The artist's separate game renders and this
   // orthographic sheet use the same Hao Dinh model. Count it once.
   pacPlate: study("https://www.deviantart.com/unusualsuspex/art/Platoon-Attack-Craft-ortho-%5BNew%5D-529270614","Hao Dinh (multihawk) · plate by unusualsuspex","Platoon Attack Craft · orthographic views","Top and side at left show five pods, a forked stern, twelve rack bays and a narrow steering waist. Front below locates the single light. Perspective at right shows the open arch and circular end boss."),

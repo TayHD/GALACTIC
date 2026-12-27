@@ -417,3 +417,23 @@ joint, giving 69 with a half load and 125 with all 112 places filled.
 The rack layout and working travel are estimates from one open-bay
 study. The exported skeleton contains the selected bind pose. Recreate
 the lift solve and the order of operations in a DCC or Control Rig.
+
+## CIS freight containers
+
+The square crate is 0.90 m on each side. The cargo box is 1.80 m wide
+and occupies two stations. These are working dimensions for arranging
+cover. Both exports use the floor below the center of the container as
+their origin. A pair of square cases fits on the sealed cargo box at
+X = ±0.45 m, Y = 0.90 m and Z = 0. Keep the top of the stack clear
+before lifting a cover.
+
+Each wall lock turns a quarter turn about its local Z axis. The square
+case has four locks. The wide case has six. **Lift lid** raises the lid
+0.23 m above its seat. To reach **Set behind** in a DCC, move the clear
+lid past the back of the case before tipping it upright and lowering it.
+The check poses show the endpoints. The lid has no hinge.
+
+**Sealed** and **Set behind** both retain the lid joint, giving seven
+or nine joints including the root. Select **Removed** to export just
+the open tub and its locks. The unseen liner, lock travel and open lid
+placement are provisional.

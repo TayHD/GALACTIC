@@ -1,6 +1,12 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  supplyCrate:["stores storeCube storeCross storeLid",
+    "A recessed round coupling divides each wall into four blue panels. Narrow lifting channels wrap onto the removable lid. A thin handling strip crosses each corner above the foot and below the lid.",
+    "Uddin sets the face divisions. Sox shows larger bosses and Palmer shows a loose lid. The lock internals, underside, stacking pads, open storage well and placement of the loose cover are working designs."],
+  cargoBox:["stores storeLong storeLoose",
+    "Two square stations share a single hollow tub and one lid. One coupling sits on each end. The broad side plates bridge the space between the two locks. The lid has matching top fittings and two stiffeners underneath.",
+    "The case follows the double-width model in Uddin’s lineup. SLASH / RENDAR shows a plainer, loose cover. Top fittings follow the XL study. The quarter-turn locks, liner, gasket and stacking pads are provisional."],
   carrier:["pacPlate pacFlanks",
     "Five drive pods sit outside each pontoon. An arch separates the steering platform from the narrow prow. Both ends of the removable cage have a slotted boss between the tall side frames.",
     "Two independent carrier studies. Dinh sets the working dimensions and bay spacing. Morthon shows the instruments. Neither shows pilots or a loaded rack. The two-tier, 32-place layout, lift and hinge travel are provisional."],

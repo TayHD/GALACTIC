@@ -19,6 +19,8 @@ const defoliator=[
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  supplyCrate:{lid:{closed:'stores storeCube storeCross',open:[['Removed cover','storeLid']]}},
+  cargoBox:{lid:{closed:'stores storeLong storeLoose',open:[['Removed cover','storeLoose']]}},
   carrier:{
     crew:{both:deckPilot,solo:deckPilot},
     load:{full:carrierCargo,half:carrierCargo,empty:cage}

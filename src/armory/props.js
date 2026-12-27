@@ -1,0 +1,16 @@
+// One entry per piece of equipment. Open and closed builds share an ID.
+export function registerProps(define,unit,option) {
+  const group='Battlefield props';
+  const studio={vehicle:true,orbitFit:true,reserveControls:true};
+  const lid=option('Lid',['closed','Sealed'],['open','Set behind'],['off','Removed']);
+  for(const wide of [false,true]) {
+    const id=wide?'cargoBox':'supplyCrate';
+    const heading=wide?['Cargo','box']:['Supply','crate'];
+    define(id,group,wide?'Freight':'Stores',heading,['Overview','Coupling','Top'],{lid},(s,i)=>[
+      [wide?-.49:-.66,s.lid==='closed'?.345:.585,0,.74,0,wide?3.4:2.18,2.12,.2],
+      [-.246,.15,wide?-.74:0,.74,.726,.967,.806,.124],
+      [wide?-.21:-.37,1.238,0,s.lid==='closed'?1.435:1.19,0,wide?3.345:2.017,wide?2.28:1.947,.196]
+    ][i],{...studio,keywords:'CIS Separatist supply crate storage cargo box container logistics cover depot'});
+    unit(id,wide?'CIS cargo box':'CIS supply crate');
+  }
+}

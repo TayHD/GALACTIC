@@ -1,4 +1,5 @@
-// Published dimensions provide scale. They do not count as model studies.
+// Published dimensions and explicitly marked working estimates set the
+// export scale. Neither counts as a model study.
 // The reference span is in sculpting coordinates with accessories removed.
 // Keep the same factor throughout a family, even in a different stance.
 const standing=(slug,title,height,span,note)=>({
@@ -12,7 +13,10 @@ const tank={
   credit:'Star Wars Databank · AAT',length:9.19,axis:'length',span:1669.05,
   note:'The fixed bow and rear access cover set the length. Turning the turret leaves the hull and crew at the same scale.'
 };
+const freight={working:true,height:.9,span:900,
+  note:'The 0.90 m module is a layout choice for low cover. A double-width box accepts two square crates. Keep the origin on the floor below the center of the well.'};
 export const dimensions={
+  supplyCrate:freight,cargoBox:freight,
   carrier:{
     url:'https://www.deviantart.com/unusualsuspex/art/Platoon-Attack-Craft-ortho-%5BNew%5D-529270614',
     credit:'Hao Dinh · orthographic plate by unusualsuspex',length:26,height:6.76,axis:'length',span:1664,
