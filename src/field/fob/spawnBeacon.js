@@ -120,16 +120,27 @@ function mast(g,k,pose) {
 }
 
 function signal(g,k) {
-  // A soft projected cone in the manner of the command posts. The game can
-  // hide this part and draw its own light.
-  const beam=metal('Rally projection glass',0x2f8fe0,.2,.05,0,0x1670cc);
-  Object.assign(beam,{transparent:true,opacity:.17,depthWrite:false,emissiveIntensity:.75});
-  const n=k.seg(40),cone=surface(g,beam,n,1,(u,v)=>{
-    const r=54+v*250;
-    return [r*Math.sin(u*tau),150+v*1050,r*Math.cos(u*tau)];
-  },{wrap:true});
-  cone.name='Rally projection';
-  cone.castShadow=cone.receiveShadow=false;
+  // Light, not a shape. Dark albedo with strong emission and little opacity
+  // adds to the scene behind it. Four bands fade to nothing at the top. A
+  // game can hide this group and draw one additive cone with a gradient.
+  const beam=group(g,'Rally projection'),n=k.seg(36);
+  const radius=v=>54+v*250,height=v=>150+v*1050;
+  const stops=[0,.16,.36,.62,1],strength=[.2,.115,.055,.02];
+  for(const [i,opacity] of strength.entries()){
+    const mat=metal('Rally light '+(i+1),0x000000,1,0,0,0x2f9df0);
+    Object.assign(mat,{transparent:true,opacity,depthWrite:false,emissiveIntensity:2.6});
+    mat.userData.light=true;
+    for(const core of [1,.45]){
+      const part=surface(beam,mat,core<1?Math.max(5,n>>1):n,1,(u,v)=>{
+        const t=stops[i]+(stops[i+1]-stops[i])*v,r=radius(t)*core;
+        return [r*Math.sin(u*tau),height(t),r*Math.cos(u*tau)];
+      },{wrap:true});
+      // Upward normals keep the studio's edge reflection off the beam.
+      const {normal}=part.geometry.attributes;
+      for(let j=0;j<normal.count;j++)normal.setXYZ(j,0,1,0);
+      part.castShadow=part.receiveShadow=false;
+    }
+  }
 }
 
 export function spawnBeacon(g,m,c) {

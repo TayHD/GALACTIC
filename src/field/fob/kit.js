@@ -86,6 +86,16 @@ export function kit(m,c) {
     fine:(level,build)=>{if(lod<=level)build();},
     box(g,mat,p,d,b=0,rot,taper){
       if(!taper&&(!b||lod===3||(lod===2&&Math.min(...d)<60)))return box(g,mat,p,d,0,rot);
+      if(taper&&(lod===3||(lod===2&&Math.min(...d)<200))){
+        // Small tapered parts drop their chamfer at a distance.
+        const o=box(g,mat,p,d,0,rot),v=o.geometry.attributes.position;
+        for(let i=0;i<v.count;i++){
+          const t=v.getY(i)/d[1]+.5;
+          v.setX(i,v.getX(i)*(1+(taper[0]-1)*t));v.setZ(i,v.getZ(i)*(1+(taper[1]-1)*t));
+        }
+        o.geometry.computeVertexNormals();
+        return o;
+      }
       const edge=Math.min(b||.01,Math.min(...d)*.36);
       return mesh(g,chamfered(d,edge,taper),mat,p,rot);
     },

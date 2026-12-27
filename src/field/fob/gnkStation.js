@@ -78,20 +78,21 @@ function gonkLeg(g,k,s) {
 function cell(g,k,p,used=false) {
   const {m}=k,c=group(g,'Power cell',p);
   k.cyl(c,m.cover,[0,75,0],54,150,'y',54,16);
-  k.fine(1,()=>k.hoop(c,m.dark,60,50,8,46,16));
+  k.fine(0,()=>k.hoop(c,m.dark,60,50,8,46,16));
   k.cyl(c,used?m.dead:m.beam,[0,158,0],44,20,'y',38,14);
 }
 function round(g,k,p) {
   const {m}=k,c=group(g,'Ammunition pack',p);
-  k.box(c,m.brick,[0,66,0],[92,132,150],8);
-  k.box(c,m.brass,[0,142,0],[62,22,116],3);
+  k.box(c,m.brick,[0,66,0],[92,132,150],k.lod?0:8);
+  k.box(c,m.brass,[0,142,0],[62,22,116],k.lod?0:3);
   k.fine(1,()=>k.box(c,m.dark,[0,66,0],[96,18,154]));
 }
 
 function cabinet(g,k,pose) {
   const {m}=k,{state}=k,bare=state==='build',wreck=state==='wreck';
   const c=group(g,'Supply cabinet',[0,70,-390]);
-  k.box(c,m.frame,[0,40,0],[1860,80,470],8);
+  k.box(c,m.dark,[0,20,0],[1780,60,410],0);
+  k.box(c,m.frame,[0,72,0],[1860,44,480],9);
   // Open-topped bays leave the stock visible from the play camera.
   for(const s of sides){
     const bay=group(c,'Supply bay',[s*600,0,0]);
@@ -99,6 +100,20 @@ function cabinet(g,k,pose) {
     k.box(bay,m.dark,[0,330,-10],[560,520,400],0).name='Bay core';
     for(const x of sides)k.box(bay,panel,[x*290,430,0],[36,700,460],8);
     k.box(bay,panel,[0,430,-216],[560,700,28],7);
+    // Outer flank: two posts, a sunken louvre bank and a charge bottle
+    // held in brackets, so the end wall has depth from above and beside.
+    const flank=group(bay,'Bay flank',[s*308,0,0]);
+    for(const z of sides)k.box(flank,m.frame,[s*16,440,z*200],[52,730,68],k.lod?0:12);
+    k.box(flank,m.frame,[s*8,772,0],[50,56,340],k.lod?0:10);
+    k.fine(2,()=>k.box(flank,m.dark,[s*3,420,0],[10,600,330]));
+    k.fine(1,()=>{for(let i=0;i<(k.lod?3:7);i++)k.box(flank,m.cover,[s*12,(k.lod?560:570)+i*(k.lod?68:28),0],[14,k.lod?34:14,310],0,[0,0,-s*.4]);});
+    k.cyl(flank,wreck?m.char:m.cover,[s*62,300,0],62,380,'y',62,16);
+    k.cyl(flank,m.edge,[s*62,510,0],46,44,'y',26,14);
+    k.fine(2,()=>{for(const y of [180,420])k.box(flank,m.brick,[s*58,y,0],[142,30,136],0);});
+    k.fine(1,()=>{for(const x of [-190,0,190])k.box(bay,m.frame,[x,430,-240],[64,660,24],k.lod?0:6);});
+    // Rolled lip and kick plate step the front face in and out.
+    if(!bare)k.box(bay,m.frame,[0,756,228],[640,44,62],12);
+    k.box(bay,m.frame,[0,124,206],[590,74,70],12);
     if(!bare)k.box(bay,panel,[0,660,214],[560,150,30],7);
     k.fine(2,()=>k.box(bay,m.brick,[0,706,231],[470,30,6]));
     k.fine(1,()=>{for(const x of sides)k.box(bay,m.edge,[x*290,784,0],[44,16,470],k.lod?0:4);});
@@ -153,15 +168,31 @@ function leads(g,k) {
 
 function deck(g,k) {
   const {m}=k,d=group(g,'Charging deck');
-  k.box(d,m.dark,[0,16,0],[1960,32,1330],6);
-  k.box(d,m.frame,[0,48,0],[1900,40,1270],10);
-  k.facet(d,m.cover,[[66,372],[78,372],[84,350],[84,40]],8);
-  d.children.at(-1).position.z=250;
-  k.hoop(group(d,'Charge ring',[0,0,250]),m.beam,86,292,30,8,32,8);
+  // An open skid: runners on corner jacks, a sunken grated floor between
+  // raised side sills, and a ramp at the front for carts and the droid.
+  k.box(d,m.dark,[0,36,-20],[1960,40,1210],0);
   for(const s of sides){
-    k.fine(2,()=>k.box(d,m.caution,[s*700,70,560],[380,6,60]));
-    k.box(d,m.paint,[s*900,74,240],[70,24,640],7);
+    k.box(d,m.frame,[s*985,76,-30],[150,112,1250],14);
+    k.box(d,m.paint,[s*985,137,150],[104,20,760],6);
+    k.fine(1,()=>{for(const z of [-250,60,370])k.box(d,m.dark,[s*1061,78,z],[14,54,190],0);});
+    for(const z of sides){
+      const jack=group(d,'Corner jack',[s*1010,0,z*560-30]);
+      k.box(jack,m.edge,[0,92,0],[170,150,170],16,undefined,[.82,.82]);
+      k.fine(2,()=>k.cyl(jack,m.dark,[0,11,0],104,22,'y',88,12));
+      k.fine(2,()=>k.box(jack,m.brick,[0,169,0],[84,10,84]));
+    }
+    k.fine(2,()=>k.box(d,m.caution,[s*600,59,470],[420,8,54]));
   }
+  k.box(d,m.frame,[0,52,622],[1800,74,150],8,[.42,0,0]);
+  k.fine(2,()=>{
+    const n=k.lod>1?4:9;
+    for(const s of sides)for(let i=0;i<n;i++)
+      k.box(d,m.edge,[s*(420+i*(n>4?56:126)),62,170],[n>4?22:46,16,470]);
+  });
+  k.facet(d,m.frame,[[54,400],[70,400],[76,384],[76,40]],8);
+  k.facet(d,m.cover,[[74,340],[84,328],[84,40]],8);
+  for(const part of d.children.slice(-2))part.position.z=250;
+  k.hoop(group(d,'Charge ring',[0,0,250]),m.beam,86,282,30,8,32,8);
 }
 
 export function gnkStation(g,m,c) {
@@ -182,7 +213,7 @@ export function gnkStation(g,m,c) {
       rest(loose,z>700?0:90);
     }
     for(const s of sides){
-      const lid=group(g,'Torn lid',[s*(s<0?1040:640),s<0?270:893,s<0?-80:-300],[s<0?.1:-.05,.24,s<0?1.2:.03]);
+      const lid=group(g,'Torn lid',[s*(s<0?1230:640),s<0?270:893,s<0?-80:-300],[s<0?.1:-.05,.24,s<0?1.2:.03]);
       k.box(lid,s<0?m.paint:m.char,[0,0,0],[612,34,456],8);
       if(s<0)rest(lid);
     }
@@ -193,6 +224,6 @@ export function gnkStation(g,m,c) {
   gonk(droid,k);
   for(const s of sides)gonkLeg(droid,k,s);
   if(state!=='build')leads(droid,k);
-  if(state==='build')buildSite(g,k,1130,900);
+  if(state==='build')buildSite(g,k,1230,900);
   if(state==='hurt')debris(g,k,[[700,820,150,110,.4],[420,960,100,130,1.1],[-880,840,90,100,.3]]);
 }
