@@ -361,3 +361,26 @@ The interior drive, empty cell pattern and nested barrel travel are
 provisional. A real-time controller should extend the barrel before
 lowering it. The exported file contains the selected bind pose and
 independent rigid influences.
+
+## STAP patrol platform
+
+The [Databank height](https://www.starwars.com/databank/stap) of
+2.09 m runs from the lowest tip to the level blaster hood. The hover
+gap, elevated barrels, B1 and receiver are outside that measurement.
+The empty platform has 11 joints. Either rider brings the total to 19.
+
+- **Raise guns** and **Level guns** move the cowl on the upper column
+  pin. The handlebars stay fixed. **Spin rotors** turns each impeller
+  around its local Z axis inside the stationary nacelle.
+- **Press pedals** turns both pedal axles about local X. Align each
+  cylinder and rod along local Y toward its partner. Drive the ankle
+  from the original foot offset in the pedal frame. Solve the hip and
+  knee with the original link lengths and restore the foot orientation
+  relative to the pedal. See the [pose check](../src/rig/stap.js).
+- The pilot's trunk, arms, closed hands and optional receiver share
+  one influence. **Pilot scan** turns the head above the neck.
+  **Bank right** lifts and rolls the entire assembly.
+
+Two model studies show a mounted B1. The exact finger contacts, pedal
+linkage and travel limits are provisional. The exported skeleton
+contains rigid joints. Recreate the leg solve in a DCC or Control Rig.

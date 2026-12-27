@@ -17,6 +17,7 @@ import {magnaProfile} from './magna.js';
 import {tankProfile} from './tank.js';
 import {persuaderProfile} from './persuader.js';
 import {hailfireProfile} from './hailfire.js';
+import {stapProfile} from './stap.js';
 import {gunshipProfile} from './gunship.js';
 import {rigTrooper} from './trooper.js';
 
@@ -27,7 +28,7 @@ const humanoid={
 };
 
 const mechanical={
-  aat:tankProfile,ddt:tankProfile,persuader:persuaderProfile,hailfire:hailfireProfile,
+  aat:tankProfile,ddt:tankProfile,persuader:persuaderProfile,hailfire:hailfireProfile,stap:stapProfile,
   b1:battleDroidProfile,b2:superBattleDroidProfile,bx:commandoProfile,magna:magnaProfile,
   droideka:destroyerProfile,ddkSniper:destroyerProfile,hmp:gunshipProfile
 };

@@ -1,5 +1,5 @@
 import {box,cylinder,group,loft,panel,ring,tau,sides,tube,V} from '../model/geometry.js';
-import {axial,bar,pivot,port,strut} from '../machines/hardware.js';
+import {axial,bar,pivot,port,linkage} from '../machines/hardware.js';
 import {facing,formed} from '../machines/sheet.js';
 import {rivet} from './chassis.js';
 import {pedalPitch,pedalCenter} from './stapControls.js';
@@ -54,13 +54,25 @@ function footrest(g,m,s) {
   for(let j=-4;j<=4;j++)box(pad,m.gun,[0,-1.6,j*17],[53,3.2,9],1.11);
   box(pad,m.edge,[0,1,83],[62,21,7],1.88);
   box(pad,m.under,[0,-9,-82],[61,16,8],2.1);
-  const toe=V(0,-28,37).applyEuler(pad.rotation).add(pad.position).toArray();
+  const toe=V(0,-29,37).applyEuler(pad.rotation).add(pad.position).toArray();
   const axle=V(0,-25,-4).applyEuler(pad.rotation).add(pad.position).toArray();
-  pivot(pad,m,[0,-25,-4],12,57,m.under,2);
-  pivot(h,m,[149,453,-115],16,51,m.bearing,1);
-  bar(h,m.under,[149,453,-115],axle,23,19,2.16,[0,1,0]);
-  strut(h,m,[147,460,-101],toe,8.4,.44,m.bearing);
-  pivot(pad,m,[0,-27,37],9.74,44,m.bearing,1);
+  pivot(pad,m,[0,-25,-4],12,59.2,m.under,2).name='Pedal axle';
+  pivot(pad,m,[0,-29,37],9.74,44,m.bearing,1);
+  const base=[149,444,-116],pin=[149,433,-158];
+  pivot(h,m,base,14,82,m.bearing,1);
+  for(const d of sides) {
+    const x=149+36*d;
+    bar(h,m.under,[x,base[1],base[2]],[x,axle[1],axle[2]],8,16,1.6,[0,1,0]);
+    cylinder(h,m.edge,[x,axle[1],axle[2]],9.7,8.5,'x',9.7,24);
+    rivet(h,m,[x+4*d,axle[1],axle[2]],3.23,'x');
+  }
+  bar(h,m.under,base,[149,433,-152],32,10,1.73,[0,1,0]);
+  pivot(h,m,pin,9,34,m.bearing,1);
+  const [sleeve]=linkage(h,'Pedal cylinder',pin,toe);
+  const [rod]=linkage(h,'Pedal rod',toe,pin);
+  loft(sleeve,m.under,[[9.25,5.7],[10,8.3],[38,8.3],[40,9.5],[46,9.5],[46,5.5],[9.25,5.7]],null,24,false);
+  ring(sleeve,m.bearing,[0,43,0],9.3,1.4,'y',24);
+  cylinder(rod,m.pin,[0,28,0],4.3,36,'y',4.3,20);
 }
 
 function turbine(g,m,s,on) {
