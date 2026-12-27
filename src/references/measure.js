@@ -14,6 +14,7 @@ import {hailfireChecks} from './hailfireMeasures.js';
 import {mttChecks} from './mttMeasures.js';
 import {carrierChecks} from './carrierMeasures.js';
 import {stapChecks} from './stapMeasures.js';
+import {vultureChecks} from './vultureMeasures.js';
 import {crateChecks,barrierChecks,cellChecks,boxChecks,drumChecks,palletChecks,transferChecks,chargerChecks} from './propMeasures.js';
 
 // Only measure geometry that contributes to the surface. The hierarchy
@@ -435,6 +436,7 @@ function machineChecks({model,config,exportScale=1}) {
   if(machine==='torrent')return torrentChecks(model,config,extent);
   if(machine==='btlb')return btlChecks(model,config,extent);
   if(machine==='arc170')return arcChecks(model,config,extent);
+  if(machine==='vulture')return vultureChecks(model,config,extent);
   if(machine==='laat')return gunshipChecks(model);
   if(machine==='laatc')return laatCarrierChecks(model,extent);
   const find=name=>model.getObjectByName(name);

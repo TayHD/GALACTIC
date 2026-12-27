@@ -6,7 +6,7 @@ import {createTrooper} from '../src/model/index.js';
 import {facingAway} from './facing.mjs';
 
 // Presets that ship in a game build. Add a new one here when it is pinned.
-const shipped=['p1','b1','b2','droideka','laat','atte','saber','mtt','aat','vulture','hmp',
+const shipped=['p1','b1','b2','droideka','laat','atte','saber','mtt','aat','vulture','vultureWalk','vultureRack','hmp',
   'barricade','supplyCrate','cargoBox','powerCell','charger','drum','cube','wall',
   'laatc','turbo','turboDamaged','turboWreck',
   'rayShield','shieldField','spawnBeacon','gnkStation','ewebNest'];

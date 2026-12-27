@@ -43,8 +43,7 @@ The DDT shares this hull and gains the same armor in its own colors.
 1. **Skirt was one blank sheet.** Thick radial plates now cover the deck, with
    wide joints, a raised center plate and a dark lip course.
 2. **Shell ports looked unused.** Each mouth has a shell nose over a black
-   backing, which also keeps it dark at a distance. Launch blast has stained
-   the plates above.
+   backing, which also keeps it dark at a distance.
 3. **Casemate was a smooth egg.** Two courses of applied cheek plate, a sill, a
    louvre bank and split roof armor give it edges.
 4. **Turret was a bun.** Armor hangs in two courses around a waist groove, and
@@ -57,10 +56,10 @@ keel rail and seams, so shape and shadow separate it from sand.
 
 Third pass, after a look in the game: alternating dark plates made the skirt
 read as a wheel. All plates now share one tan within a tenth in value. Dark is
-kept for seams, ports, undersides, vents and short scorch marks.
+kept for seams, ports, undersides and vents. Scorch marks were
+removed: on the deck they read as dark triangular holes.
 
-Open: the plate divisions follow perspective views and are not measured. At the
-far level the scorch marks break into triangles.
+Open: the plate divisions follow perspective views and are not measured.
 
 ## HMP
 
@@ -82,17 +81,40 @@ longer does. The deck still breaks up at 3,400 triangles.
 
 ## Vulture droid
 
-Studies: `vultureWing`, `vultureSpar`, `vultureStand`. The preset had no
-reference entry before this pass.
+Studies: `vultureWing`, `vultureSpar`, `vultureStand`. The first pass kept a
+wrong layout: four single vanes gripped at mid-length by bare links around a
+round body. The model was rebuilt from measured views.
 
-1. **Weapon spars were painted like the wing.** The lower third of each blade
-   is now a bare two-rail casting with a dark slot, clamped in a collar.
-2. **Colors were thin decals.** Strakes, bands and side panels are thick plates,
-   which stay whole when a distant level merges nearby surfaces.
-3. **Wing box was plain.** It has cheek plates, vents and a leading edge.
-4. **Head was a smooth egg.** Crown plates, a ridge, a nose cap and heavier
-   frames set the eye slits into the shell.
-5. **Glossy finish.** Matte paint, with metal only on the weapons and joints.
+1. **Blades are stacked pairs.** Two hollow blades per side share one block with
+   two short cannons. They open to the front like jaws.
+2. **Body is a thin wing.** The broad leading edge droops to both hips, where a
+   pointed fin hides the joint. Two slim guns lie flat on top.
+3. **Head is a large smooth dome** over the rear edge of the wing. Each eye is
+   a thin bar above a wider pointed blade. A slim strut lifts it for the walk.
+4. **Feet are the bare spars.** Broad bolted steel wedges that start at almost
+   half the blade depth and end in an upright chisel.
+5. **Paint is one weathered finish.** Gray and deep blue blocks, four worn pale
+   triangles on each upper blade and three on each side of the wing.
+6. **Walking legs cross at the hip.** The upper blade runs outboard of the lower
+   one and becomes the front leg. The feet stand 3.0 m apart along the body
+   and lean outward, the front pair more than the rear pair.
+7. **Three stances, one set of parts.** See `docs/rigging.md`.
 
-Open: no ratios are measured. The feet keep their rubber treads, which the
-walking study does not show.
+| Ratio | Model | Study | Source |
+| --- | ---: | ---: | --- |
+| Body width / standing height | 46.7 | 43.4 | Boitte, front |
+| Body center above ground | 59.3 | 57.4 | Boitte, front |
+| Head width / body width | 38.3 | 38.4 | Boitte, front |
+| Head center above body center | 19.5 | 17.4 | Boitte, front |
+| Bare spar tip | 12.1 | 9.9 | Boitte, front |
+| Painted blade / blade length | 89.0 | 89.1 | A308 Digital |
+| Blade depth / blade length | 14.4 | 17.3 | A308 Digital |
+| Root block / blade length | 16.5 | 18.5 | A308 Digital |
+| Head length / blade length | 24.8 | 22.2 | A308 Digital |
+
+Open: the crossed legs, open jaws, wing thickness, neck and paint layout follow art direction,
+not a measured study. DrEgguin's blades run parallel with a gap of 62 % of the
+blade depth, and Boitte's legs meet near the top with the feet closer together
+(27 % of the height along the body, 50 % across it). Boitte's head hangs nose
+down, while ours is held almost level. A308 Digital has a narrower head (27 % of body width). The collar
+rings stand at 22 % of the blade, between two studies (18 % and 25 %).

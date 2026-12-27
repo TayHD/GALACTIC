@@ -1,248 +1,383 @@
-import {group,box,cylinder,surface,V,ring,tube,panel,ellipsoid,mix,through,sides,tau,clamp,loft} from '../model/geometry.js';
-import {bar,barrel,axial,linkage,shaft,pivot,vent,strut,port,metal,tooling} from './hardware.js';
+import {box,cylinder,group,mix,sides,surface,through} from '../model/geometry.js';
+import {displayScale} from '../model/vehicleScale.js';
+import {axial,metal,tooling} from './hardware.js';
+import {hinge,slide} from '../field/hardware.js';
 import {plating} from '../vehicles/panels.js';
-import {flange,rivet} from '../vehicles/chassis.js';
+import {rivet} from '../vehicles/chassis.js';
 
-// Four bladed walking vanes. The table describes height, spanwise
-// deflection, distance from the central axle, width, and camber.
-// The leading edge stays fair even as the foot is moved outboard.
-const section=[
-  [2,79,388,11,9],[62,78,392,18,12],[191,69,395,26,16],
-  [302,57,383,34,19],[349,54,374,44,20],[413,47,366,68,27],
-  [487,38,347,73,33],[655,21,291,83,38],[811,4,234,84,36],[906,-1,192,82,37],
-  [981,-13,156,72,35],[1063,-24,117,55,27],[1165,-39,74,37,16],[1294,-52,19,4,4]
-];
-function vane(g,m,s,d,c) {
-  const h=group(g,'Walking vane');
-  h.scale.set(s,1,d);
-  const step=c.legs==='stride'?s*d*118:c.legs==='wide'?136:0;
-  const sweep=v=> {
-    const [y,def,z,w,t]=through(section,v,.938);
-    const weight=(1-clamp(y/862));
-    return [y,451+def+weight*(c.legs==='wide'?59:0),z+step*weight*weight,w,t];
+// Vulture droid in millimetres, +Z forward. Each side carries a stacked pair
+// of long bowed blades on one shoulder. The same joints reach every stance:
+//
+//   shoulder   turns the pair about the lateral pin, level or straight down
+//   hip        runs the pin out, which makes room for the lean
+//   splay      leans the pair, so that the feet stand wider than the roots
+//   toe        turns the front leg outward, so the cross also shows from the front
+//   outrigger  carries the upper blade out past the lower one
+//   carriage   runs each blade across the root block, from an open gap to a cross
+//   blade      hinges each blade on its carriage and scissors the pair open
+//   spar       runs the weapon out of the front of the blade
+//   neck       swings the strut up and forward from the wing
+//   reach      telescopes that strut
+//   head       levels the sensor dome
+export const bladeLength=6960,bodyWidth=3040;
+const aft=-2750,front=aft+bladeLength,shellEnd=3444,rootX=1600;
+const rad=Math.PI/180,scissor=21,splay=9.5,toe=7,footY=520;
+// The legs cross at the hip, so the upper blade runs outboard of the lower.
+export const outboard=480;
+const walkGap=-500,tilt=14;
+// Depth of a foot below the shoulder pin after the lean and the toe-out.
+const foot=(x,side)=>{
+  const c=Math.cos(scissor*rad),q=Math.sin(scissor*rad);
+  const down=front*c-footY*q,out=side*(walkGap+footY*c+front*q);
+  return down*Math.cos(splay*rad)-(x*Math.cos(toe*rad)+out*Math.sin(toe*rad))*Math.sin(splay*rad);
+};
+const inner=foot(-215,-1),outer=foot(outboard-215,1);
+const at=(flight,walk,rack)=>({flight,walk,rack});
+export const travel={
+  // The feet are the spar tips, footY out from the pin line of a spread blade.
+  height:at(1760,inner,1500),
+  body:at(0,tilt,0),shoulder:at(0,90-tilt,0),
+  hip:at(0,210,0),splay:at(0,splay,0),toe:at(0,-toe,0),
+  // The jaws open to the front in the air and nearly touch at the rear.
+  gap:at(130,walkGap,30),outrigger:at(0,outboard,0),
+  blade:at(-6,-scissor,0),spar:at(0,0,-900),
+  // Trims the outboard foot to the ground, because the pair leans.
+  reachOut:at(0,(inner-outer)/Math.cos(scissor*rad)/Math.cos(splay*rad),-900),
+  neck:at(0,90,0),reach:at(0,-450,0),head:at(6,-84,0)
+};
+
+// Blade outline by share of its length from the aft tip: inner edge beside
+// the gap, then outer edge. The step near the front clears the weapon spar.
+const outline=[[0,430,440],[.07,285,625],[.18,110,860],[.32,10,985],[.47,0,1000],
+[.6,30,950],[.645,90,915],[.675,400,893],[.75,520,815],[.83,585,705],[.89,610,642]];
+// Monotone cubic through the rows, so that the long edges carry no corners.
+const slope=(i,k)=>{
+  const d=j=>(outline[j+1][k]-outline[j][k])/(outline[j+1][0]-outline[j][0]);
+  if(i===0)return d(0);
+  if(i===outline.length-1)return d(i-1);
+  const a=d(i-1),b=d(i);
+  return a*b<=0?0:2*a*b/(a+b);
+};
+const edge=t=>{
+  const j=Math.max(1,outline.findIndex(r=>r[0]>=t-1e-9)),a=outline[j-1],b=outline[j];
+  const w=b[0]-a[0],q=(t-a[0])/w;
+  return [1,2].map(k=>(1+2*q)*(1-q)**2*a[k]+q*(1-q)**2*w*slope(j-1,k)+
+    q*q*(3-2*q)*b[k]+q*q*(q-1)*w*slope(j,k));
+};
+// Outboard distance of the shell. The outer edge curls in over the gap and
+// both ends sweep toward the hull, as in the top views.
+const bow=(y,z)=>455-350*Math.max(0,y/1000)**1.9-430*((z-300)/3600)**2;
+
+// A worn triangle of paint. The brush line wavers and the point is blunt.
+function pennant(skin,mat,v0,v1,u0,u1,lift,n=12) {
+  const at=(q,k)=>.0004*Math.sin(q*13+k*4+v0*90);
+  plating(skin.group,(u,v)=>{
+    const half=mix(.5,.025,u),mid=mix(v0,v1,.5+(v-.5)*2*half);
+    return skin.sample(mix(u0,u1,u)+at(v,1)*10,mid+at(u,v>.5?2:3)*(1-u*.6),0);
+  }).tile(mat,0,1,0,1,lift,n,3,8);
+}
+
+function shell(blade,m,light,upper) {
+  const g=group(blade,'Blade shell');
+  const span=(shellEnd-aft)/bladeLength;
+  const outer=(u,v)=>{
+    const t=v*span,[lo,hi]=edge(t),y=mix(lo,hi,u),z=aft+t*bladeLength;
+    return [bow(y,z)+78*Math.sin(Math.PI*u)*Math.min(1,(hi-lo)/500),y,z];
   };
-  const face=(u,v,height=0)=>{
-    const [y,x,z,w,t]=sweep(v);
-    const k=2*u-1;
-    return [x+w*k,y,z+t*(1-k*k*.891)+height];
+  const inner=(u,v)=>{
+    const [x,y,z]=outer(u,v),t=v*span,[lo,hi]=edge(t);
+    return [x-26-150*Math.sin(Math.PI*u)**.7*Math.min(1,(hi-lo)/700),y,z];
   };
-  const back=(u,v,height=0)=>{
-    const [y,x,z,w,t]=sweep(v);
-    const k=2*u-1;
-    return [x+w*k,y,z-t*(.375+.072*Math.cos(k*Math.PI))+height];
-  };
-  const f=plating(h,face),b=plating(h,(u,v)=>back(1-u,v));
-  surface(h,m.edge,26,88,(u,v)=>face(u,v));
-  surface(h,m.under,17,65,(u,v)=>back(u,v),{reverse:true});
+  // At a distance the bands are cut into the skin itself. Plates laid over a
+  // skin would tear when a distant level is simplified.
+  const n=light?16:64;
+  if(light)for(const [mat,v0,v1,rows] of [[m.plate,0,.135,2],[m.skin,.135,.213,1],[m.edge,.213,.277,1],[m.blue,.277,.55,4],
+    [m.skin,.55,.66,2],[m.plate,.66,.755,1],[m.blue,.755,.866,2],[m.plate,.866,1,2]])
+    surface(g,mat,6,rows,(u,v)=>outer(u,mix(v0,v1,v)));
+  else surface(g,m.skin,14,64,outer);
+  surface(g,m.lining,light?4:10,light?12:52,inner,{reverse:true});
   for(const i of [0,1]) {
-    surface(h,m.edge,66,2,(u,v)=>face(i,u).map((a,j)=>mix(a,back(i,u)[j],v)),{reverse:i===1});
-    surface(h,m.edge,15,2,(u,v)=>face(u,i).map((a,j)=>mix(a,back(u,i)[j],v)),{reverse:i===0});
+    surface(g,m.edge,n,light?1:2,(u,v)=>outer(i,u).map((a,j)=>mix(a,inner(i,u)[j],v)),{reverse:i===1});
+    surface(g,m.edge,light?4:10,1,(u,v)=>outer(u,i).map((a,j)=>mix(a,inner(u,i)[j],v)),{reverse:i===0});
   }
-  for(const [v0,v1,mat] of [[.291,.397,m.trim],[.4,.691,m.blue],[.694,.822,m.skin],[.825,.911,m.blue],[.913,.994,m.skin]]){
-    f.tile(mat,.013,.983,v0,v1,5,8,7,6.4);
+  if(light) {
+    if(upper)for(let k=0;k<4;k++)pennant({...plating(g,outer),group:g},m.pale,.284+k*.066,.35+k*.066,.05,.76,26,2);
+    const frame=plating(g,(u,v)=>inner(1-u,v));
+    for(const v of [.27,.42,.57,.72])frame.tile(m.edge,.07,.93,v-.008,v+.008,40,3,1,30);
+    return;
   }
-  // The lower third is the weapon spar: a bare casting in two rails with a
-  // dark slot between them, clamped into a collar at the end of the wing.
-  for(const [a,b] of [[.02,.41],[.59,.98]]) {
-    f.tile(m.steel,a,b,.007,.136,8,4,6,10);
-    f.tile(m.steel,a,b,.144,.262,11,4,5,13);
-  }
-  f.tile(m.black,.41,.59,.012,.262,2.5,2,8,4);
-  f.tile(m.under,.004,.996,.266,.288,13,12,1,15);
-  for(const v of [.05,.095,.17,.225])for(const u of [.2,.8])rivet(h,m,f.sample(u,v,v<.14?9:12),4);
-  // Raised armor strakes run the length of the wing on both edges.
-  f.tile(m.trim,.687,.969,.311,.791,12,3,16,8);
-  f.tile(m.navy,.013,.122,.301,.834,12,2,16,8);
-  f.tile(m.edge,.74,.92,.44,.6,15,2,5,4);
-  for(const u of [.227])f.line(m.under,u,.308,u,.784,5.5,1.27,24);
-  for(const v of [.452,.607,.764]) {
-    f.line(m.under,.13,v,.68,v,5.7,1.28,8);
-    for(const u of [.09,.858])rivet(h,m,f.sample(u,v+.016,12.5),3.08);
-  }
-  for(let j=0;j<5;j++)f.line(m.edge,.011,.753+j*.011,.985,.753+j*.011,8.22,4.61,19);
-  // Three tapered silver recognition chevrons sit under the waxed edge.
-  for(let j=0;j<3;j++){
-    surface(h,m.silver,10,9,(u,v)=>{
-      const at=.445+.068*j+.066*u;
-      const lo=.14;
-      const hi=.65-.485*Math.abs(2*u-1);
-      return f.sample(mix(lo,hi,v),at,8.5);
-    },{reverse:true});
-  }
-  for(let k=0;k<3;k++)f.tile(m.edge,.11+k*.136,.17+k*.136,.818,.846,11,2,2,7);
-  b.tile(m.under,.071,.934,.274,.82,4,9,33,8.3);
-  for(let j=0;j<7;j++) {
-    const v=.335+j*.061;
-    b.tile(m.edge,.162,.863,v,v+.049,5.81,8,6,6);
-  }
-  // The lock runs down the inner side to a narrow black contact pad.
-  const tread=plating(h,(u,v)=>{
-    const t=1-u;
-    const [y,x,z,w,r]=sweep(v*.33);
-    const f=clamp(w*.47+5,9,25);
-    return [x+(2*t-1)*f,y-2,z-r*.32-31*Math.sin(Math.PI*t)-4];
-  });
-  tread.tile(m.black,0,1,0,1,2.3,13,22,7);
-  for(let k=0;k<8;k++){
-    const v=.113+.094*k;
-    tread.tile(k===7?m.edge:m.bearing,.147,.851,v,v+.051,12,6,3,12);
-  }
-  const claw=group(h,'Landing pad');
-  for(const sign of sides){
-    const path=Array.from({length:9},(_,j)=>back(.5+sign*.312,(j+1)*.033,-3));
-    tube(claw,m.bearing,path,6);
-  }
-  const [,tx,tz]=sweep(0);
-  box(claw,m.under,[tx,7,tz-17],[24,14,49],2.38);
-  const row=group(h,'Pivot case',[453,824,218],[-.389,0,0]);
-  panel(row,m.edge,[[-56,-136],[37,-142],[65,-61],[59,111],[13,142],[-43,125],[-62,39]],27,3.17,[0,0,-18]);
-  panel(row,m.trim,[[-48,-94],[34,-96],[47,-34],[31,99],[-29,108],[-46,47]],16,2.1,[0,0,-33]);
-  pivot(row,m,[0,0,-44],36,164,m.under,2);
-  flange(row,m,[0,78,-46],24,13,'-z',m.edge,8);
-  for(const y of [-79,63]) {
-    bar(row,m.bearing,[-62,y,-21],[57,y,-21],18,42,2.03);
-    for(const x of [-49,49])rivet(row,m,[x,y,-42],6);
-  }
-  const pc=[453,805,155];
-  strut(h,m,pc,[452,847,38],25,.41,m.under);
-  bar(h,m.bearing,[451,826,12],pc,73,54,3.53,[0,1,0]);
-  pivot(h,m,pc,28,149,m.bearing,1);
-  // Cannons follow the inside of the four legs.
-  const muzzle=group(h,'Laser bank',[462,658,253],[1.223,0,0]);
-  box(muzzle,m.bearing,[0,0,32],[73,36,207],3.13);
-  for(const x of [-26,0,26]){
-    cylinder(muzzle,m.under,[x,16,31],12,178,'z',10,22);
-    for(const z of [41,76,111])ring(muzzle,m.edge,[x,16,z],12,2.34,'z',17);
-    barrel(muzzle,m,[x,16,106],63,8,m.bearing,1.216);
+  // Irregular blocks of paint on long plates with open joints.
+  const skin={...plating(g,outer),group:g};
+  const row=(v0,v1,mats,cuts=[.03,.36,.7,.97],lift=17)=>{
+    for(let i=0;i<mats.length;i++)skin.tile(mats[i],cuts[i]+.012,cuts[i+1]-.012,v0+.003,v1-.003,lift+(i%2?9:0),5,6,lift+9);
+  };
+  skin.tile(m.plate,.05,.95,.03,.135,15,6,6,20);
+  row(.14,.212,[m.skin,m.plate,m.plate],[.03,.44,.72,.97]);
+  const rings=group(g,'Collar ring'),collar=plating(rings,outer);
+  for(let j=0;j<5;j++)collar.tile(m.edge,.01,.99,.219+j*.0125,.226+j*.0125,42,10,1,40);
+  row(.28,.34,[m.plate,m.blue],[.03,.3,.97]);
+  row(.345,.445,[m.blue,m.blue],[.03,.52,.97]);
+  row(.45,.55,[m.plate,m.blue],[.03,.4,.97]);
+  row(.555,.66,[m.skin,m.plate,m.blue],[.03,.24,.6,.97]);
+  row(.665,.75,[m.plate,m.skin],[.03,.62,.97]);
+  row(.755,.86,[m.blue,m.plate],[.03,.35,.97]);
+  skin.tile(m.plate,.06,.94,.866,.985,15,5,5,20);
+  if(upper)for(let k=0;k<4;k++)pennant(skin,m.pale,.284+k*.066,.35+k*.066,.05,.76,30);
+  for(let k=0;k<4;k++)skin.tile(m.black,.1+k*.04,.12+k*.04,.575,.62,34,1,3,8);
+  for(const v of [.17,.34,.51,.63,.8])for(const u of [.09,.63])
+    rivet(g,m,skin.sample(u,v,24),11,'x',m.edge);
+  // Working parts in the hollow of the blade: frames, a stringer and two
+  // actuators that lie below the rim.
+  const frame=plating(g,(u,v)=>inner(1-u,v));
+  for(const v of [.17,.27,.37,.47,.57,.67,.77])frame.tile(m.edge,.07,.93,v-.006,v+.006,44,8,1,50);
+  for(const [v0,v1] of [[.18,.262],[.278,.362],[.378,.462],[.478,.562],[.578,.662]])
+    frame.tile(m.under,.17,.56,v0+.008,v1-.008,14,4,4,18);
+  frame.tile(m.bearing,.6,.655,.13,.84,34,1,28,40);
+  const x=(y,z)=>bow(y,z)-178;
+  for(const [z0,z1,y,r] of [[-1490,-90,300,52],[60,1260,285,46]]) {
+    axial(g,m.bearing,[[z0,r*.5,r*.5,x(y,z0),y],[z0+90,r,r,x(y,z0),y],[z1-300,r,r,x(y,z1),y],
+      [z1-280,r*.55,r*.55,x(y,z1),y],[z1,r*.55,r*.55,x(y,z1),y]],16);
   }
 }
 
-function core(g,m,c) {
-  const h=group(g,'Wing box',[0,815,0]);
-  const sections=[[-417,23,-6,13],[-386,68,-3,19],[-276,91,0,36],[-228,132,1,54],[-180,232,0,61],[-140,318,0,69],
-    [-98,382,1,70],[-32,407,0,73],[41,402,0,69],[119,364,0,63],[218,271,-4,54],[288,144,-11,37],[311,63,-11,21],[315,19,-16,8]];
-  const shape=(u,v,s)=>{
-    const [z,w,y,d]=through(sections,v,.856);
-    const k=u*2-1;
-    return [k*w,y+s*(7+d*(1-k*k)*.986),z];
+// The spar slides on the inner edge. Its point is also the walking foot.
+function spar(g,m,c,light,reach) {
+  const h=slide(g,'Weapon spar',[0,0,0],'spar','z',reach[c.stance],reach);
+  // A broad steel wedge follows the hollow of the blade. It starts at almost
+  // half the depth of the blade and ends in a flat upright chisel.
+  const start=1405,len=front-start;
+  const low=t=>mix(92,footY-62,t**1.15),high=t=>mix(540,footY+62,t);
+  const thick=t=>t>.93?mix(40,5,(t-.93)/.07):40;
+  const face=(u,t,d)=>{
+    const y=mix(low(t),high(t),u),z=start+t*len;
+    return [bow(y,z)-mix(236,62,Math.min(1,t*1.5))+d*thick(t),y,z];
   };
-  const top=plating(h,(u,v)=>shape(1-u,v,1));
-  const belly=plating(h,(u,v)=>shape(u,v,-1));
-  for(const [panel,s] of [[top,1],[belly,-1]]){
-    surface(h,s>0?m.skin:m.under,38,68,(u,v)=>panel.sample(u,v));
-    panel.tile(m.blue,.008,.992,.407,.477,6,26,4,8);
-    panel.tile(m.trim,.412,.588,.068,.24,8,6,6,10);
-    if(s>0)for(const [a,b] of [[.05,.4],[.6,.95]]) {
-      // Thick cheek plates over the reactor and a dark leading edge.
-      panel.tile(m.plate,a<.5?.05:.69,a<.5?.31:.95,.54,.7,9,6,6,11);
-      // Stop short of the fixed lasers so both barrels stay clear.
-      panel.tile(m.skin,a<.5?.07:.69,a<.5?.31:.93,.715,.86,7,6,5,9);
-      panel.tile(m.edge,a<.5?.03:.52,a<.5?.48:.97,.885,.965,6,10,3,8);
-      panel.tile(m.under,a<.5?.16:.72,a<.5?.28:.84,.585,.65,12,3,2,4);
-      for(let i=0;i<4;i++)panel.tile(m.steel,a<.5?.17:.73,a<.5?.27:.83,.592+i*.014,.599+i*.014,15,2,1,4);
-    }
-    for(const a of [.364,.551,.831]) panel.line(m.under,.02,a,.98,a,2,1.4,28);
-    for(const d of sides) {
-      const p=(x,v,y=0)=>panel.sample(d>0?x:1-x,v,y);
-      surface(h,s>0?m.edge:m.bearing,19,21,(u,v)=>p(mix(.042+.198*v,.218+.22*v,u),.484+.438*v,s>0?1.2:2),{reverse:d<0});
-      for(const at of [.259,.266,.406]){
-        const seam=Array.from({length:22},(_,i)=>p(at+i*.0032,.389+.473*i/21,3));
-        tube(h,m.under,seam,1.2,false,6);
-      }
-      for(let j=0;j<2;j++)surface(h,m.silver,7,8,(u,v)=>p(.072+j*.11+u*.096,.417+v*(.051-.043*Math.abs(2*u-1)),8.6),{reverse:d<0});
-    }
-  }
+  const nv=light?6:26,nu=light?1:6;
+  surface(h,m.steel,nu,nv,(u,v)=>face(u,v,1));
+  surface(h,m.steel,nu,nv,(u,v)=>face(u,v,-1),{reverse:true});
   for(const i of [0,1]) {
-    surface(h,m.bearing,62,2,(u,v)=>shape(i,u,v*2-1),{reverse:!!i});
-    surface(h,m.bearing,26,2,(u,v)=>shape(u,i,v*2-1),{reverse:!i});
+    surface(h,m.edge,nv,1,(u,v)=>face(i,u,1-2*v),{reverse:i===1});
+    surface(h,m.edge,nu,1,(u,v)=>face(u,i,1-2*v),{reverse:i===0});
   }
-  for(const s of sides){
-    cylinder(h,m.under,[349*s,0,0],62,104,'x');
-    pivot(h,m,[425*s,0,0],54,113,m.edge,2);
-    const gun=group(h,'Forward laser',[s*96,49,159],[.143,0,0]);
-    axial(gun,m.under,[[-82,17],[-28,22],[51,19],[67,13]],29);
-    for(const j of [-51,-41,-31,31,45])ring(gun,m.bearing,[0,0,j],19.71,2.41,'z',23);
-    barrel(gun,m,[0,0,59],c.guns==='out'?114:49,9,m.bearing,1.07);
-    const motor=group(h,'Rear drive',[s*142,1,-168],[0,s*.117,0]);
-    cylinder(motor,m.under,[0,0,-15],45,171,'z',36,31);
-    port(motor,m,[0,0,-104],47,m.black,'-z',m.edge);
-    ring(motor,m.bearing,[0,0,-59],43,6,'z',31);
-    box(h,m.bearing,[s*91,-52,-4],[76,68,224],4.21);
-    vent(h,m,[s*91,-86,-51],48,85,7,[Math.PI/2,0,0],m.under);
-    tube(h,m.edge,[[s*208,-14,-169],[s*289,-17,-139],[s*366,-19,-68],[s*431,-26,-27]],11);
+  const line=z=>{const t=(z-start)/len,p=face(.5,t,0);return [p[0],p[1]];};
+  group(h,'Spar tip',[...line(front),front]);
+  if(light)return;
+  // Raised plates, a bolt row on both long edges, and dark service slots.
+  for(const d of [1,-1]) {
+    const cover=plating(h,(u,v)=>face(d>0?u:1-u,v,d));
+    cover.tile(m.edge,.14,.86,.05,.3,9,5,6,11);
+    cover.tile(m.edge,.14,.86,.33,.6,9,5,6,11);
+    cover.tile(m.black,.44,.56,.12,.26,12,1,4,4);cover.tile(m.black,.44,.56,.38,.55,12,1,4,4);
+    for(let k=0;k<9;k++)for(const u of [.07,.93])rivet(h,m,cover.sample(u,.04+k*.085,4),13,'x',m.bearing);
   }
-  flange(h,m,[0,-84,-11],71,18,'-y',m.under,12);
-  return h;
-}
-function headUnit(g,m,c) {
-  const foot=[0,879,-39];
-  const tilt=c.head==='low',height=tilt?982:1101;
-  const axis=[0,height,49];
-  const [rod,length]=linkage(g,'Sensor mast',foot,axis);
-  box(rod,m.under,[0,length*.51,0],[83,length,47],4.42);
-  for(const x of [-41,41]) {
-    bar(rod,m.edge,[x,0,-16],[x,length,-16],8,18,1.76);
-    bar(rod,m.bearing,[x*.73,0,27],[x*.73,length,27],11,11,2.18);
+  // Bolted blocks carry the load where the shell is cut away.
+  for(const [z,w,l] of [[2330,250,250],[2960,205,220],[3480,160,170]]){
+    const [x,y]=line(z);
+    box(h,m.edge,[x+44,y,z],[56,w,l],16);box(h,m.bearing,[x+74,y,z],[18,w*.52,l*.5],8);
+    for(const a of sides)for(const b of sides)rivet(h,m,[x+76,y+a*w*.36,z+b*l*.34],15,'x',m.steel);
   }
-  for(const p of [foot,axis])pivot(g,m,p,36,137,m.under,2);
-  const h=group(g,'Sensor head',axis,[tilt?-.034:.072,c.head==='look'?.654:0,0]);
-  const profile=[[-196,11,17,25],[-181,63,-5,53],[-148,101,-13,89],[-96,127,4,129],[-22,138,17,147],
-    [51,141,19,146],[147,127,10,127],[213,115,3,107],[291,92,-14,68],[357,51,-32,14],[385,22,-42,-29],[389,9,-43,-34]];
-  const map=(u,v)=>{
-    const a=(.5-u)*Math.PI;
-    const [z,w,b,t]=through(profile,v,.902);
-    return [w*Math.sin(a),mix(b,t,Math.cos(a)),z];
-  };
-  const ex=plating(h,map);
-  surface(h,m.skin,54,66,map);
-  // Thin black returns at the lower edge and a central slot for the neck.
-  function underside(u,v){
-    const [x,,z]=map(u,v);
-    return [x,map(0,v)[1]-2-12*Math.sin(u*Math.PI),z];
+  // Two gun tubes and their clamps lie against the inside.
+  for(const d of sides){
+    const tube=(z,w)=>{const [x,y]=line(z);return [z,w,w,x-88,y+d*36];};
+    axial(h,m.bearing,[tube(1700,30),tube(2700,30),tube(2710,21),tube(3780,21),tube(3790,28),tube(3920,28)],12);
   }
-  surface(h,m.under,54,66,underside,{reverse:true});
-  for(const i of [0,1]){
-    surface(h,m.edge,54,2,(u,v)=>map(u,i).map((x,j)=>j===1?mix(underside(u,i)[1],x,v):x),{reverse:i===1});
-    surface(h,m.under,66,1,(u,v)=>map(i,u).map((x,j)=>j===1?x-2+v*2:x),{reverse:i===0});
-  }
-  ex.tile(m.navy,.003,.993,.21,.338,9,24,4,11);
-  // Nose cap, a ridge between the eyes and crown plates that stand proud
-  // of the recessed sensor slits.
-  ex.tile(m.steel,.005,.995,.862,.983,6,24,6,8);
-  ex.tile(m.plate,.474,.526,.35,.85,10,3,14,11);
-  ex.tile(m.skin,.345,.655,.05,.2,8,12,5,10);
-  for(const d of sides)for(const [a,b,lift] of [[.36,.57,9],[.585,.83,7]])
-    ex.tile(m.plate,d>0?.335:.605,d>0?.395:.665,a,b,lift,3,7,lift+2);
-  for(const y of [.138,.349,.538,.733,.857])ex.line(m.under,.008,y,.99,y,1.4,1.6,36);
+  for(const z of [1850,2560,3180]){const [x,y]=line(z);box(h,m.edge,[x-80,y,z],[96,190,80],14);}
+  const [x,y]=line(1405);
   for(const d of sides) {
-    const side=(u,v,r=0)=>ex.sample(d===1?u:1-u,v,r);
-    plating(h,(u,v)=>side(mix(.009,.314-.129*v,d>0?u:1-u),.067+.641*v)).tile(m.blue,0,1,0,1,7,8,14,9);
-    const path=[[.461,.43,.457],[.491,.422,.454],[.595,.42,.455],[.612,.383,.454],[.663,.39,.455],[.772,.405,.45],[.831,.423,.439],[.843,.432,.438]];
-    const visor=(u,v,r)=>{
-      const [t,a,b]=through(path,v,.333);
-      return side(mix(a,b,u),t,r);
-    };
-    surface(h,m.hot,11,39,(u,v)=>visor(u,v,3.25),{reverse:d<0});
-    for(const s of [0,1])tube(h,m.bearing,Array.from({length:33},(_,i)=>visor(s,i/32,4)),3.4);
-    const cheek=group(h,'Sensor hinge',[d*115,17,-84],[0,d*1.41,0]);
-    cylinder(cheek,m.under,[0,0,0],37,30,'z');
-    port(cheek,m,[0,0,19],26,m.black,'z',m.edge);
+    cylinder(h,m.bearing,[x,y+d*34,1315],24,200,'z',24,14);
+    cylinder(h,m.steel,[x,y+d*34,1195],15,130,'z',15,12);
   }
-  return h;
 }
-export function vulture(g,m,c){
-  tooling(m,0x93948d,0x606770,0x353a46,.452);
-  // Matte fighter paint over bare weapon castings.
-  Object.assign(m.skin,{metalness:.22,roughness:.58});
-  m.plate=metal('Armor plate',0x7c7f7b,.6,.26,1.3);
-  m.steel=metal('Weapon casting',0x76746e,.44,.62,1.25);
-  m.blue=metal('Vulture blue',0x34466b,.53,.3,1.3);
-  m.navy=metal('Hull stripe',0x263044,.5,.34,1.1);
-  m.silver=metal('Wing markings',0xc4c7c4,.58,.14,1.4);
-  m.trim=metal('Wing cap',0x84888a,.5,.3,1.43);
-  const h=group(g,'Ground deployment');
-  const weapon=core(h,m,c);
-  for(const s of sides)for(const d of sides)vane(h,m,s,d,c);
-  const head=headUnit(h,m,c);
-  return {head,weapon};
+
+// Overlapping leaves close the root. Those of the upper and lower blade run
+// past each other, so the plate gets shorter without opening a hole.
+function rootPlate(g,m,upper,light) {
+  const x=upper?176:64;
+  const h=group(g,'Root plate');
+  box(h,m.under,[x,20,-170],[46,360,1120],12);
+  if(light)return;
+  box(h,m.edge,[x+26,24,-170],[26,300,1010],8);
+  for(let i=0;i<4;i++)box(h,i%2?m.bearing:m.steel,[x+36,-100+i*72,-170+i*20],[34,36,1060-i*90],8);
+  for(const z of [-620,-170,280])box(h,m.edge,[x+18,130,z],[110,220,120],16);
+}
+
+function wing(g,m,s,c,light) {
+  const station=group(g,'Wing station',[s*rootX,0,0]);station.scale.x=s;
+  const key=s>0?'l':'r';
+  const turn=hinge(station,'Shoulder',[0,0,0],'shoulder_'+key,'x',travel.shoulder[c.stance],travel.shoulder);
+  const hip=slide(turn,'Hip pin',[0,0,0],'hip_'+key,'x',travel.hip[c.stance],travel.hip);
+  const lean=hinge(hip,'Splay',[0,0,0],'splay_'+key,'y',travel.splay[c.stance],travel.splay);
+  const pair=hinge(lean,'Toe',[0,0,0],'toe_'+key,'z',travel.toe[c.stance],travel.toe);
+  cylinder(hip,m.bearing,[-140,0,0],96,250,'x',96,light?10:24);
+  cylinder(turn,m.bearing,[-25,0,0],140,110,'x',140,light?12:30);
+  box(pair,m.edge,[-10,0,150],[44,230,760],light?0:16);
+  // One block holds the pair. Its two short cannons look out through the jaws.
+  for(const y of [-62,62])axial(pair,m.steel,[[250,34,34,-6,y],[640,34,34,-6,y],[655,25,25,-6,y],[1080,25,25,-6,y],
+    [1090,31,31,-6,y],[1190,31,31,-6,y],[1192,15,15,-6,y]],light?6:16);
+  if(!light) {
+    for(const x of [-52,2])cylinder(turn,m.edge,[x,0,0],164,34,'x',164,30);
+  }
+  for(const up of [1,-1]) {
+    const half=group(pair,up>0?'Upper wing':'Lower wing');half.scale.y=up;
+    const tag=key+(up>0?'_upper':'_lower');
+    const track=up>0?slide(half,'Outrigger',[0,0,0],'outrigger_'+key,'x',travel.outrigger[c.stance],travel.outrigger):half;
+    const carriage=slide(track,'Blade carriage',[0,0,0],'carriage_'+tag,'y',travel.gap[c.stance],travel.gap);
+    rootPlate(carriage,m,up>0,light);
+    const blade=hinge(carriage,'Blade',[0,0,0],'blade_'+tag,'x',travel.blade[c.stance],travel.blade);
+    shell(blade,m,light,up>0);
+    const run=group(blade,'Spar guide');
+    run.userData.tag=tag;
+    spar(run,m,c,light,up>0?travel.reachOut:travel.spar);
+    // Rename the joint for its own blade. All four share one builder.
+    run.getObjectByName('Weapon spar').userData.motion.key='spar_'+tag;
+  }
+}
+
+// Crescent hull. The leading edge is one wide arc, and the trailing edge runs
+// back from each root to a point beneath the head.
+const half=bodyWidth/2;
+const plan=x=>{
+  const k=Math.min(1,Math.abs(x)/half);
+  return [1130-690*k**2.1,-850+560*k**1.15,mix(150,62,k**1.3),mix(105,48,k**1.3)];
+};
+function hull(g,m,c,light) {
+  const h=group(g,'Crescent hull');
+  const side=up=>(u,v)=>{
+    const x=(2*u-1)*half,[z0,z1,t,b]=plan(x),k=2*v-1;
+    const d=(up?t:-b)*(1-Math.abs(k)**2.1)**.85;
+    // The sheet droops from the middle to both hips.
+    return [x,d+(up?7:-7)+120*(1-(x/half)**2),mix(z1,z0,v)];
+  };
+  const top=side(true),belly=(u,v)=>side(false)(1-u,v);
+  surface(h,m.skin,light?16:48,light?8:22,(u,v)=>top(1-u,v));
+  surface(h,m.under,light?16:40,light?5:18,belly,{reverse:true});
+  for(const i of [0,1]){
+    // The rim is a thick band with a machined face, not a knife edge.
+    surface(h,m.edge,light?16:60,light?1:2,(u,v)=>{
+      const p=top(u,i);return [p[0],p[1]-14*(1-v),p[2]+(i?1:-1)*8*Math.sin(Math.PI*v)];
+    },{reverse:i===0});
+    surface(h,m.under,light?5:14,light?1:2,(u,v)=>{const a=top(i,u),b=side(false)(i,u);return a.map((n,j)=>mix(b[j],n,v));},{reverse:i===1});
+  }
+  const deck=plating(h,(u,v)=>top(1-u,v));
+  const flat=plating(h,(u,v)=>top(u,1-v));
+  const wedge=(mat,a,b,v0,v1,lift)=>{
+    for(const q of [0,1])plating(h,(u,v)=>{
+      const V=mix(v1,v0,v),w=.5-mix(b,a,q?1-u:u)*mix(.3,1,(V-v0)/(v1-v0));
+      return top(q?1-w:w,V);
+    }).tile(mat,0,1,0,1,lift,light?2:6,light?2:9,lift+4);
+  };
+  const mark=(a,b,v0,v1,lift)=>{
+    for(const q of [0,1])plating(h,(u,v)=>{
+      const w=mix(a,b,.5+(q?.5-v:v-.5)*mix(1,.1,u));return top(q?1-w:w,mix(v0,v1,u));
+    }).tile(m.pale,0,1,0,1,lift,light?1:6,light?1:3,8);
+  };
+  const lay=x=>{const [z0,z1,t]=plan(x);return [120*(1-(x/half)**2)+7+t*(1-Math.abs(2*(430-z1)/(z0-z1)-1)**2.1)**.85,z0];};
+  // Broad light and dark wedges fan out from the head.
+  for(const [mat,a,b,lift] of [[m.plate,.004,.092,14],[m.skin,.1,.19,19],[m.blue,.198,.285,14],[m.skin,.293,.375,19],[m.plate,.383,.47,14]])
+    wedge(mat,a,b,.26,.95,lift);
+  mark(.225,.285,.3,.52,30);mark(.155,.21,.3,.5,30);mark(.29,.335,.24,.42,30);
+  for(const s of sides) {
+    // Two slim teardrop guns lie flat on the wing.
+    const [y]=lay(470);
+    axial(h,m.steel,[[60,6,5,s*470,y+16],[170,40,30,s*470,y+26],[330,54,40,s*470,y+34],[520,40,30,s*470,y+34],
+      [700,17,17,s*470,y+34],[1160,14,14,s*470,y+34]],light?6:18);
+    // Drive slots sit in the trailing edge.
+    const [,z1]=plan(900),lift=120*(1-(900/half)**2);
+    const drive=group(h,'Drive slot',[s*900,lift,z1+42],[0,-s*.335,0]);
+    box(drive,m.edge,[0,0,0],[640,104,170],light?0:18);
+    box(drive,m.exhaust,[0,0,-80],[560,56,34],0);
+    if(!light)for(let i=0;i<7;i++)box(drive,m.black,[-276+i*92,0,-90],[16,66,36],3);
+    // A pointed fin stands on each end of the wing and hides the hip.
+    const fin=(u,v)=>{
+      const z=mix(560,-900,v),e=Math.min(1,v/.62),y=mix(0,260,e**1.4)*(1-.35*Math.max(0,(v-.62)/.38));
+      const low=mix(-60,-150,Math.min(1,v*1.8))*(1-Math.max(0,(v-.7)/.3))+150*Math.max(0,(v-.7)/.3);
+      return [half-16+22*Math.sin(Math.PI*u)*Math.min(1,4*v*(1-v)+.1),mix(low,y+12,u),z];
+    };
+    const f=group(h,'Hip fin');f.scale.x=s;
+    const nu=light?2:8,nv=light?6:24;
+    surface(f,m.plate,nu,nv,fin,{reverse:true});
+    surface(f,m.under,nu,nv,(u,v)=>{const p=fin(u,v);p[0]-=70*Math.sin(Math.PI*Math.min(1,Math.max(.02,v)))+6;return p;});
+    for(const i of [0,1]){
+      surface(f,m.edge,nv,1,(u,v)=>{const p=fin(i,u);p[0]-=(1-v)*(70*Math.sin(Math.PI*Math.min(1,Math.max(.02,u)))+6);return p;},{reverse:!!i});
+    }
+  }
+  // Keel and ventral radiator, seen when a droid walks or hangs overhead.
+  box(h,m.edge,[0,10,120],[560,60,1000],light?0:24);
+  if(light)return;
+  for(let i=0;i<7;i++)box(h,i%2?m.bearing:m.black,[0,-24,-270+i*130],[430,22,76],6);
+  for(let i=0;i<5;i++){
+    const u=.2+i*.022;
+    for(const [p,q] of [[u,u+.01],[1-u-.01,1-u]])flat.tile(m.black,p,q,.8,.9,26,1,3,8);
+  }
+  for(const u of [.2,.4])for(const v of [.35,.65,.82])for(const w of [u,1-u])
+    rivet(h,m,deck.sample(w,v,20),12,'y',m.edge);
+}
+
+// Capsule head: a low blunt snout, widest and tallest behind the middle.
+const capsule=[[820,30,-30,20],[790,110,-70,96],[660,235,-108,205],[420,360,-130,330],[120,455,-140,425],
+  [-250,518,-140,475],[-560,500,-130,455],[-800,405,-105,360],[-940,250,-62,215],[-990,60,-5,55]];
+function head(g,m,c,light) {
+  const neck=hinge(g,'Neck',[0,90,-60],'neck','x',travel.neck[c.stance],travel.neck);
+  // One slim strut in two stages. It lies back along the wing in flight.
+  axial(neck,m.edge,[[-430,58,58],[-40,70,70],[0,60,60]],light?8:20);
+  cylinder(neck,m.bearing,[0,0,0],84,230,'x',84,light?10:24);
+  const reach=slide(neck,'Neck stage',[0,0,0],'reach','z',travel.reach[c.stance],travel.reach);
+  axial(reach,m.steel,[[-560,40,40],[230,40,40]],light?8:18);
+  const h=hinge(reach,'Head',[0,0,-560],'head','x',travel.head[c.stance],travel.head);
+  cylinder(h,m.bearing,[0,0,0],70,240,'x',70,light?10:24);
+  const shape=group(h,'Sensor capsule',[0,150,0]);
+  const dome=(u,v)=>{
+    const a=(.5-u)*Math.PI,[z,w,b,t]=through(capsule,1-v,.9);
+    return [-1.11*w*Math.sin(a),b+1.04*(t-b)*Math.max(0,Math.cos(a))**1.02,.95*z];
+  };
+  surface(shape,m.skin,light?16:40,light?14:44,(u,v)=>dome(u,1-v));
+  surface(shape,m.under,light?4:20,light?14:30,(u,v)=>{const [x,,z]=dome(u,1-v);const [, ,b]=through(capsule,v,.9);return [x,b-26*Math.sin(Math.PI*u),z];},{reverse:true});
+  const p=plating(shape,(u,v)=>dome(u,1-v));
+  // Each eye is a thin bar that steps out into a wider pointed blade below.
+  const wide=v=>v<.2?mix(.006,.036,v/.2):v<.55?.036:v<.58?mix(.036,.013,(v-.55)/.03):.013;
+  for(const d of sides) {
+    const eye=grow=>plating(shape,(u,v)=>{
+      const w=wide(v)+grow,x=.045-grow*.5+w*(d>0?u:1-u);
+      return dome(.5+d*x,1-mix(.1,.37,v));
+    });
+    if(!light)eye(.016).tile(m.black,0,1,-.03,1.03,9,4,30,8);
+    eye(0).tile(m.eye,0,1,0,1,light?26:14,light?1:3,light?10:30,8);
+  }
+  // Pale hexagon on the crown.
+  const top=dome(.5,.4);
+  for(const [r,y,mat] of [[128,6,m.pale],[88,12,m.plate],[46,18,m.pale]])cylinder(shape,mat,[0,top[1]+y,top[2]],r,16,'y',r,6);
+  if(light)return shape;
+  // V runs from the snout to the back. A smooth dome in few large plates.
+  p.tile(m.plate,.02,.98,.03,.09,8,22,3,12);
+  for(const [a,b] of [[.03,.3],[.7,.97]]){p.tile(m.skin,a,b,.1,.5,9,9,12,14);p.tile(m.plate,a,b,.512,.84,9,9,10,14);}
+  p.tile(m.skin,.312,.688,.512,.84,11,14,10,14);
+  p.tile(m.plate,.04,.96,.853,.95,8,22,4,12);
+  return shape;
+}
+
+export function vulture(g,m,c) {
+  tooling(m,0x646b72,0x4a5058,0x272b31,.44);
+  Object.assign(m.skin,{metalness:.26,roughness:.5});
+  Object.assign(m.edge,{metalness:.36,roughness:.5});
+  m.plate=metal('Second hull course',0x41474e,.54,.28,1.45);
+  m.steel=metal('Weapon casting',0x6b6e6f,.44,.62,1.25);
+  m.lining=metal('Blade lining',0x3f454b,.62,.36,1.2);
+  m.eye=metal('Photoreceptor',0xd9281c,.3,.1,.05,0xf0190c);
+  m.eye.emissiveIntensity=1.1;
+  m.steel.userData.matter='steel';
+  m.blue=metal('Hull blue',0x2f3a4d,.56,.28,1.45);
+  m.pale=metal('Worn white',0x92948e,.66,.16,1.45);
+  // The drives are only lit in the air.
+  m.exhaust=metal('Drive glow',c.stance==='flight'?0xff7d86:0x2a1719,.3,.1,.05,c.stance==='flight'?0xff3b52:0);
+  if(c.stance==='flight')m.exhaust.emissiveIntensity=1.7;
+  const display=.21,root=group(g,'Vulture');
+  root.userData.fieldId='vulture';
+  root.scale.setScalar(display);
+  displayScale(g,.001,display);
+  const lift=slide(root,'Flight datum',[0,0,0],'lift','y',travel.height[c.stance],travel.height);
+  const frame=hinge(lift,'Airframe',[0,0,0],'body','x',travel.body[c.stance],travel.body);
+  const light=c.detail==='light';
+  hull(frame,m,c,light);
+  for(const s of sides)wing(frame,m,s,c,light);
+  return {head:head(frame,m,c,light),weapon:frame};
 }

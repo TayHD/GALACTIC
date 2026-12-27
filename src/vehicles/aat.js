@@ -147,8 +147,6 @@ export function aat(g,m,c) {
   // One livery. Neighbouring plates differ by less than a tenth in value,
   // so joints and shadow describe the armor and not a color pattern.
   m.plate=metal('Second hull course',specialist?0x7b7c82:0x725e40,.64,.17,1.3);
-  m.soot=metal('Launch scorch',specialist?0x4c4d52:0x2e261f,.88,.08,.7);
-  m.stain=metal('Heat stain',specialist?0x5c5d62:0x46392c,.8,.1,.9);
   m.trim=metal('Pale cap',0x8f7a57,.55,.18,1.07);
   if(specialist)m.trim=metal('Hatch trim',0xaaa796,.442,.36,1.11);
   bow(g,m);

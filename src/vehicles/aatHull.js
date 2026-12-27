@@ -48,7 +48,7 @@ function aperture(g,m,az) {
 }
 // Thick radial armor over the pressed skirt. Wide joints run down to the
 // skin. The flank plates are darker, and the center plate stands proud.
-function skirtArmor(h,m,holes) {
+function skirtArmor(h,m) {
   for(const d of sides) {
     const shell=plating(h,(u,v)=>noseAngle(d*(d>0?u:1-u),v));
     const tile=(mat,a,b,...rest)=>d>0?shell.tile(mat,a,b,...rest):shell.tile(mat,1-b,1-a,...rest);
@@ -63,12 +63,6 @@ function skirtArmor(h,m,holes) {
     // Lip course between the launch mouths and the deck.
     for(const [a,b] of [[.05,.39],[1.02,1.27],[1.29,1.55]])tile(m.plate,a,b,.445,.515,6,8,3,8);
     for(const a of [1.155,1.36])tile(m.skin,a,a+.18,.07,.41,6,6,5,8);
-    // Blast from the shells has burnt the plates above each mouth. The
-    // stain lies on the armor and narrows along the flow of the gas.
-    for(const a of holes)for(const [w0,w1,end,lift] of [[.1,.03,.62,11.5],[.06,.01,.675,12]]) {
-      const burn=plating(h,(u,v)=>noseAngle(d*a+(u-.5)*mix(w0,w1,v),mix(.539,end,v)));
-      burn.tile(lift>11.8?m.soot:m.stain,0,1,0,1,lift,3,6,.3);
-    }
   }
   const spine=plating(h,(u,v)=>noseAngle((u-.5)*.27,v));
   spine.tile(m.skin,.02,.98,.53,.74,13,8,6,16);
@@ -82,7 +76,7 @@ export function bow(g,m) {
   const top=.96;
   const skin=(a,b,v0,v1,n,j)=>surface(h,m.skin,n,j,(u,v)=>noseAngle(mix(a,b,u),mix(v0,v1,v)));
   const holes=[.502,.698,.9];
-  skirtArmor(h,m,holes);
+  skirtArmor(h,m);
   for(const d of sides) {
     const center=holes.map(a=>a*d).sort((a,b)=>a-b);
     let prev=d===1?0:-end;
