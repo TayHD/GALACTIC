@@ -49,3 +49,23 @@ export function barrierChecks({find,pos,size,extent,add,rows}) {
   rise('Shoe height','Front shoe',27.7);
   return {unit:'% of panel width',rows};
 }
+
+// This_Guy446, 720 px front view. The near edges of the foot and
+// insulator sit at y=375 and 104. Compare points on the same meridian.
+// The collar is 120 px across and the base 96 px. Use the mean diameter
+// to allow for perspective. The five dark slots span y=132..173.
+// The lower edge of the metal collar is at y=199. The foot starts
+// around y=340. The cap seat omits a fraction of a millimetre of air.
+export function cellChecks({find,pos,size,extent,add,rows}) {
+  const foot=find('Cell foot'),cap=find('Insulating cap');
+  const floor=extent(foot).min.y;
+  const height=extent(find('Cap seat')).max.y-floor+size(cap).y;
+  const ratio=(label,v,target,spread)=>add(label,v,height,target,spread,'chargeCan');
+  ratio('Diameter',(size(foot).x+size(cap).x)/2,39.9,3.3);
+  ratio('Foot',size(foot).y,12.9,2.2);
+  ratio('Fins',size(find('Cooling fins')).y,15.1,1.8);
+  ratio('Index band',size(find('Index band')).y,4.4,1.2);
+  ratio('Vent position',height-(pos(find('Collar rib')).y-floor),17.9,2.3);
+  ratio('Collar height',height-(extent(find('Knurled ring')).min.y-floor),33.9,2.3);
+  return {unit:'% of capped height',rows};
+}

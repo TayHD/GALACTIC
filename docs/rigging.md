@@ -479,3 +479,14 @@ transverse pin. A single panel has four joints including the root.
 
 The hinge and folding mechanism are provisional. The overhead plating
 and rear bracing are easier to inspect from the back of a single panel.
+
+## CIS power cell
+
+The origin lies on the bottom of the rubber foot. The capped cartridge
+is 268 mm high and needs 105 mm of width. These are working dimensions.
+The standalone rig has a root, a cell and an insulating cap. To take
+off the cap, turn it 60 degrees about Y, lift it past the terminals and
+move it sideways before lowering it to the floor. The lift check uses
+42 mm of travel. **Set beside** exports the cap resting on the ground.
+Both options keep the same cell origin and physical scale. The contact
+layout, motion and resting position are provisional.

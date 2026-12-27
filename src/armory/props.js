@@ -26,4 +26,13 @@ export function registerProps(define,unit,option) {
     ][i];
   },{...studio,keywords:'CIS barricade cover shield wall blast defense defence barrier fortification folding modular'});
   unit('barricade','CIS blast barrier');
+
+  define('powerCell',group,'Field supply',['Power','cell'],['Overview','Contacts','Gauge'],{
+    cap:option('Insulator',['on','Fitted'],['off','Set beside'])
+  },(s,i)=>[
+    [-.44,.34,s.cap==='off'?.39:0,.87,0,1.22,2.18,.21],
+    [.693,.82,0,1.641,0,1.04,.93,.155],
+    [-.214,.161,0,.72,.28,.757,.888,.124]
+  ][i],{...studio,keywords:'CIS stores power cell supply energy cartridge ammunition reload battery storage'});
+  unit('powerCell','CIS power cell');
 }

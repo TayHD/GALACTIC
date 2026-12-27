@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  powerCell:["chargeCan pickup gaugeCell chargeHead",
+    "A slotted collar and a short rubber foot frame the blue cartridge. Two recessed gauges sit opposite each other. A keyed insulator covers the contacts and can rest beside the cartridge.",
+    "The pickup studies govern the proportions. The opaque sleeve, protected terminals and loose cap are a field design for the ammunition tray. Cap removal and turn angle remain provisional."],
   barricade:["cisBarrier barrierPost barrierRake barrierStand",
     "A sloped blast plate carries a smaller semicircular shield between two short shoes. The two end fittings mate at a vertical pin. Each rear brace folds into the space between the raised ribs.",
     "Only DICE shows this CIS face. Other low barrier studies inform the end posts, rake, linked panels and deployed supports. The two DICE ports show one model. The 3.60 m spacing, hinge and brace travel are original layout choices. The fully folded rear view remains provisional."],

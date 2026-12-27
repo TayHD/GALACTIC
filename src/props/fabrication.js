@@ -1,5 +1,5 @@
 import {Shape,Path,Vector2,ExtrudeGeometry} from 'three';
-import {group,mesh,box,panel,cylinder,sides} from '../model/geometry.js';
+import {group,mesh,box,panel,cylinder,sides,surface,tau} from '../model/geometry.js';
 import {metal} from '../machines/hardware.js';
 
 export function depotMaterials(m) {
@@ -19,6 +19,17 @@ export const outline=(x,y,c)=>[
   [x-c,y],[x,y-c],[x,-y+c],[x-c,-y],[-x+c,-y],[-x,-y+c],[-x,y-c],[-x+c,y]
 ];
 export const up=[-Math.PI/2,0,0];
+
+// A turned section goes up the outer face and returns along the bore.
+// Use separate rings at each shoulder for a sharp change in the normals.
+export function turned(g,m,path,n=40) {
+  for(let i=1;i<path.length;i++) {
+    surface(g,m,n,1,(u,v)=>{
+      const [r,y]=path[i-1+v];
+      return [r*Math.sin(u*tau),y,r*Math.cos(u*tau)];
+    },{wrap:true});
+  }
+}
 
 export function plate(g,m,x,z,cut,y,h,b=2) {
   return panel(g,m,outline(x-b,z-b,cut),h-b*2,b,[0,y,0],up);

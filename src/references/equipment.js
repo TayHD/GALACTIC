@@ -19,6 +19,7 @@ const defoliator=[
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  powerCell:{cap:{on:[['Top insulator','chargeCan gaugeCell chargeHead']],off:[['Loose insulator','']]}},
   barricade:{
     feet:{down:[['Rear supports','barrierStand barrierFeet barrierRun']],up:[['Folded supports','']]},
     layout:{line:[['Linked panels','barrierRun barrierChain']],corner:[['Corner panels','barrierPost barrierCorner barrierRun']]}
