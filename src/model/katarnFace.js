@@ -9,11 +9,11 @@ const depth=(x,y)=>22+(65.21+.196*(128-y))*Math.sqrt(1-(x/width(y))**2);
 const glassDepth=(x,y)=>depth(x,y)-2.65;
 // Half-width, edge height and bow from the center to the temple.
 const lens=[
-  [8.35,63.5,0],[8.7,68,0],[9.7,78.8,0],[11,92.1,0],[12.4,104.4,0],
-  [12.95,106.7,0],[14,107.96,0],[16,108.75,.25],[23.8,110.1,.96],
-  [34.4,112,1.76],[45.5,114.35,2.32],[53.62,116.25,2.49],[56,117.35,2.48],
-  [57,118.96,2.38],[57.24,121.3,2.21],[57.29,125.95,1.99],
-  [57.03,129,1.88],[56.15,130.15,1.75]
+  [8.15,64.5,0],[8.45,68,0],[9.32,78.8,0],[10.13,92.1,0],[11.22,105.4,0],
+  [11.7,108.05,0],[12.64,109.32,0],[15.6,110.34,.25],[23.8,111.3,.96],
+  [34.4,112.46,1.76],[45.5,113.66,2.32],[53.62,114.58,2.49],[55.35,115.5,2.48],
+  [56.44,117.16,2.38],[56.87,120.2,2.21],[56.9,125.95,1.99],
+  [56.74,129,1.88],[56.15,130.15,1.75]
 ];
 function lensPoint(t,xFraction=1) {
   const [w,h,bow]=through(lens,t,.8);
@@ -61,7 +61,7 @@ export function visor(g,m) {
 // The diagonal seal steps back under the white shell. The dark edges are
 // two planes of rubber, separated from the hard returns of the chin.
 const frown=[
-  [0,63.5,glassDepth(0,63.5)],glass[0],rim[0],[18,57.6],[26.5,51.4],
+  lensPoint(0,0),glass[0],rim[0],[18,57.6],[26.5,51.4],
   [33.55,46.2],[41.5,39.6,87.6],[49.6,32.95,81.35]
 ].map(([x,y,z=depth(x,y)])=>[x,y,z]);
 const sill=[
@@ -72,8 +72,8 @@ const sill=[
 // The arch turns under the cheekbone, leaving a concave pocket. The
 // shoulder of the jaw sweeps diagonally up to the foot of the ear.
 const outside=[
-  frown[5],[33.6,51.9],[34,59.6],[34.65,66.2],[36.45,73.6],[39.55,80.2],
-  [44.9,85.8],[51.6,90.2],[57.9,93.15],[63.13,94.8],
+  frown[5],[33.4,51.9],[33.7,59.6],[34.8,66.2],[37.52,73.6],[42.12,80.2],
+  [47.72,85.8],[53.96,90.2],[59.5,93.15],[63.79,94.8],
   ...[95.55,104.2,114.2,118.2,120.86,125.7,128.7,129.9].map(y=>[width(y),y])
 ];
 const arch=outside.slice(0,11).map(([x,y])=>[x,y,depth(x,y)]);
@@ -134,11 +134,20 @@ function faceGuard(h,m) {
   tube(recess,m.inlay,ledge.slice(1),.45,false,7,4);
   const slots=group(recess,'Cheek vents');
   const ramp=(u,v)=>through([tip,ledge,fold].map(row=>through(row,u,.56)),v,.56);
+  // The upper and lower contours have different point spacing. Solve
+  // for depth along each row to keep the three louvres straight in profile.
   for(let i=0;i<3;i++) {
-    surface(slots,m.recess,6,8,(u,v)=>{
-      const t=.749+.042*i+.017*u;
-      const [x,y,z]=ramp(t,.075+.458*v);
-      return [x+.19,y+.34,z+.1];
+    surface(slots,m.recess,4,10,(u,v)=>{
+      const z=44.3-5.94*i-2.84*u+2.46*v;
+      const row=.052+.453*v;
+      let lo=.55,hi=.94;
+      for(let j=0;j<11;j++) {
+        const t=(lo+hi)/2;
+        if(ramp(t,row)[2]>z)lo=t;
+        else hi=t;
+      }
+      const [x,y]=ramp((lo+hi)/2,row);
+      return [x+.29,y+.44,z];
     });
   }
 }

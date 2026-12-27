@@ -1,6 +1,6 @@
 // Phase II ROTS. Dimensions taken from the front, profile and rear views
 // of the CTD standard and 501st helmets. +Z is forward, +Y is up.
-import {group,loft,box,panel,patch,cylinder,ring,tube,surface,through,sides,coons,mix,clamp} from './geometry.js';
+import {group,loft,box,panel,patch,cylinder,ring,tube,surface,through,sides,coons,mix,clamp,bell} from './geometry.js';
 
 import {barcFace, closedValve, chinSections, fieldChin, engineerVisor, marineCommander} from './fieldHelmets.js';
 import {gunnerMask} from './gunnerMask.js';
@@ -65,8 +65,9 @@ function backPlate(h,m,engineer) {
   for(let i=-1;i<=1;i++) {
     box(e,m.gasket,[4*i,100,10.35],[1.35,4.6,.82],.36);
     const z=7.4*i+2;
-    tube(h,m.inlay,[[68,82,z],[68,68,z],[72,57,z-1],[74,48,z-2],[71,36,z-2],[64,29,z]],1.53,true);
-    tube(h,m.armor,[[68.9,82,z+.3],[68.9,68,z+.3],[73,57,z-.7],[75,48,z-1.7],[72,36,z-1.7],[65,29,z+.3]],.98,true);
+    const conduit=[[68,82,z],[68,68,z],[72,57,z-1],[74,48,z-2],[73.2,38,z-2],[70,31,z-1],[63,26,z]];
+    tube(h,m.inlay,conduit,1.68,true);
+    tube(h,m.armor,conduit.map(([x,y,d])=>[x+.94,y,d+.3]),1.09,true);
   }
 }
 
@@ -80,8 +81,8 @@ const hollow=[[40.5,47.75,68],[37,53.8,66.5],[35.6,60.7,65.8],[36.6,68.6,64],
 
 function cheek(h,m,weld) {
   const plate=group(h,'Sculpted cheek and lens rim');
-  const bottom=[[0,69.7],[3.75,69.7],[5.5,83],[7.4,96.5],[9.2,101.6],[11.4,103.7],[14.4,104],
-    [20.5,103.2],[29,100.7],[38.7,97.4],[46.8,93.4],[50.6,91.4],[52,93],[52.9,98],[53,106.7],[52.1,111.9],[50.5,113.65]];
+  const bottom=[[0,69.7],[3.75,69.7],[5.3,83],[7.8,96.5],[9.5,101.6],[11.9,104.2],[14.4,104.6],
+    [20.5,103.6],[29,100.9],[38.7,97.2],[46.8,93.2],[50.6,91.4],[52.4,93.4],[53.1,98],[53.1,106.7],[52,111.9],[50.5,113.65]];
   if(weld)bottom.splice(0,12,[0,69.7],[3.75,69.7],[5.8,81.3],[9,96],[13.7,101.8],[17.4,104.2],[21.4,105.5],
     [28.1,106.2],[36,106.8],[43,107.4],[48.8,108.2],[50.6,108.9]);
   const lens=bottom.map(([x,y])=>[x,y,depth(x,y)-.4]);
@@ -148,8 +149,8 @@ function grille(h,m) {
     return p;
   }
   surface(grill,m.recess,60,10,(u,v)=>throat(u,v));
-  for(const [a,b] of [[0,.151],[.284,.403],[.531,.622],[.74,.812],[.92,1]]) {
-    surface(grill,m.metal,8,6,(u,v)=>{
+  for(const [a,b] of [[0,.164],[.292,.422],[.549,.645],[.764,.834],[.944,1]]) {
+    surface(grill,m.gun,8,6,(u,v)=>{
       let t=mix(a,b,u);
       return throat(t,v,(1-t*.68)*(.21+1.15*Math.sin(Math.PI*v)));
     });
@@ -163,16 +164,16 @@ function grille(h,m) {
 
 function respirator(h,m,field,type) {
   const cheek=group(h,'Integrated jaw and air intake');
-  const front=[[0,24.6,102.9],[7.4,24.45,102.1],[10.3,23.7,101.4],[13.95,16.1,99.4],
-    [19.4,17.65,98.9],[28,19.3,96.7],[36.7,19.3,92.7],[43,15.8,87.7]];
+  const front=[[0,28.6,102.9],[7.4,28.45,102.1],[10.3,27.7,101.4],[13.95,19.1,99.4],
+    [19.4,23.2,98.9],[28,24.5,96.7],[36.7,24.2,92.7],[43,19.1,87.7]];
   const bottom=[[47.8,13.5,81],[55,14.7,72],[58,18.9,57.3],[62.7,23.7,42.3],[63,26,22],
     [63.7,26,3],[63.4,26,-19],[58,26,-42],[46,26,-59],[30.6,26,-69],[15,26,-73],[0,26,-74]];
   const lines=[
     [...front,...bottom],
-    [[0,27.3,104.6],[6,27.3,104],[11.5,26.8,103],[15.8,24,102],[21.3,24.1,100.8],[29.3,24,98.5],[38.3,24,95],[45.8,19.5,90],
+    [[0,31.3,104.6],[6,31.3,104],[11.5,30.8,103],[15.8,28,102],[21.3,27.8,100.8],[29.3,27.4,98.5],[38.3,27.4,95],[45.8,23.5,90],
       [53.9,18,82],[58.4,19,73],[64.3,24.1,58],[68,28.5,42],[69.6,30.7,22],
       [70,31.2,3],[69.6,31.2,-19],[63.7,31.2,-42],[51.7,31.2,-59],[33.3,31.2,-71.7],[15,31.2,-77],[0,31.2,-78]],
-    [[0,31.2,104.7],[5,31.2,104.3],[10,31.2,103.6],[16.3,31,102.6],[22,31,101.1],[29.4,31,98.9],[37.5,31,96],[46,29.6,91.6],
+    [[0,34.2,104.7],[5,34.2,104.3],[10,34.2,103.6],[16.3,34,102.6],[22,34,101.1],[29.4,34,98.9],[37.5,34,96],[46,29.6,91.6],
       [55.7,28,83.3],[61,28.6,72.2],[65.7,31.3,58.3],[70.2,36.1,42.2],[73.5,41.5,22],
       [73.7,44,3],[73,44,-19],[67,44,-42],[55,44,-59],[36,44,-74],[15,44,-80],[0,44,-81]],
     [[0,43.8,101.2],[4.2,43.7,100.8],[10.2,43.6,99.8],[16.2,43,98.1],[22,42,95.7],[28.8,41.1,93],[36,40.5,89.1],[43.6,40.7,84],
@@ -186,8 +187,16 @@ function respirator(h,m,field,type) {
       [62,65,5],[62,65,-17],[57,65,-36],[46,66,-54],[29,67,-68],[14,68,-71.4],[0,68,-72.2]]
   ];
   if(field) chinSections(type).forEach((points,i)=>lines[i].splice(0,8,...points));
-const cross=(u,v)=>{
+  const seam=v=>9+1.23*Math.sin(Math.PI*v)-2*v*v;
+  const cross=(u,v)=>{
     const p=through(lines.map(row=>through(row,u/19,.88)),v,.91);
+    // The paired filter blisters turn into the side tubes here. Ease
+    // the groove out at both ends so the adjoining patches still meet.
+    if(!field) {
+      const cut=1.48*Math.sin(Math.PI*v)*bell(u-seam(v),.27);
+      p[0]-=cut;
+      p[2]-=cut*.5;
+    }
     if(type==='engineer'&&p[2]<-34) {
       // Shape the return after interpolation. Every sample inside the
       // opening has to clear the recessed louvers, including the corners.
@@ -198,10 +207,16 @@ const cross=(u,v)=>{
     return p;
   };
   surface(cheek,m.armor,114,30,(u,v)=>cross(19*u,v));
-  for(let i=0;type!=='barc'&&i<9;i++) {
+  if(!field) {
+    const joint=Array.from({length:31},(_,i)=>cross(seam(i/30),i/30));
+    tube(cheek,m.inlay,joint,.43,false,6,2);
+  }
+  const slots=field?9:13;
+  for(let i=0;type!=='barc'&&i<slots;i++) {
     // The sealed rider jaw is uninterrupted at the sides.
     surface(cheek,m.indigo,2,10,(u,v)=>{
-      const p=cross(9.39+.29*i+.155*u+.27*v,.50+v*.203+.001*i);
+      const p=field?cross(9.39+.29*i+.155*u+.27*v,.50+v*.203+.001*i):
+        cross(10.12+.138*i+.066*u+.087*v,.49+v*.181+.001*i);
       return [p[0]+.14,p[1]+.088,p[2]+.07];
     });
   }
@@ -211,9 +226,9 @@ const cross=(u,v)=>{
   }
   // A recessed socket folds underneath the surrounding shell.
   const arc=front.slice(3);
-  const lower=[[13.95,16.1,99.4],[16,10.4,95.6],[21.7,6.4,91.3],[28.5,5.1,88.9],[35,6.4,87.4],[40.4,10.4,87.5],[43,15.8,87.7]];
+  const lower=[front[3],[16,10.4,95.6],[21.7,6.4,91.3],[28.5,5.1,88.9],[35,6.4,87.4],[40.4,10.4,87.5],front[7]];
   const border=arc.concat(lower.slice(1,-1).reverse());
-  const centre=[27.8,13.2,91];
+  const centre=[28.1,15.2,91.9];
   function socket(u,v) {
     const p=through([...border.slice(-1),...border,border[0],border[1]],(1+u*border.length)/(border.length+2),.91);
     const [scale,z]=through([[1,0],[.926,-.14],[.874,-1.1],[.81,-4.1],[.745,-8.7],[.03,-10]],v,.68);
@@ -224,14 +239,14 @@ const cross=(u,v)=>{
   patch(cheek,m.armor,[
     [[9.4,12,72],[17,10,70],[27,10,68],[35.8,11.6,65],[44.7,12.5,61],[52,13.5,55],[58,18.9,57.3]],
     [[11,12.8,89],[16.3,8.6,90],[23.1,4.5,87.1],[29.8,4,84],[38.3,5,82],[47.8,8.2,79.2],[55,14.7,72]],
-    [[13.95,16.1,99.4],[15.9,10.3,95.5],[21.8,6.1,91],[28.6,4.8,88.7],[36.6,6.8,87.2],[43.1,10.6,85.4],[47.8,13.5,81]],
-    [[13.9,16.4,99.4],[15.9,10.6,95.6],[21.7,6.4,91.3],[28.5,5.1,88.9],[35,6.4,87.4],[40.4,10.4,87.5],[43,15.8,87.7]]
+    [[13.79,18.88,99.35],[15.9,10.3,95.5],[21.8,6.1,91],[28.6,4.8,88.7],[36.6,6.8,87.2],[43.1,10.6,85.4],[47.8,13.5,81]],
+    lower
   ],.75,6);
   patch(cheek,m.edging,[
-    [[10,11,70],[12,13,88],[13.95,16.1,99.4]],
-    [[9.4,12,74],[9.5,19,90],[10.3,23.7,101.4]],
-    [[7,14,77],[7,21,93],[7.4,24.45,102.1]],
-    [[0,14,77],[0,21,95],[0,24.6,102.9]]
+    [[10,11,70],[12,13,88],front[3]],
+    [[9.4,12,74],[9.5,19,90],front[2]],
+    [[7,14,77],[7,21,93],front[1]],
+    [[0,14,77],[0,21,95],front[0]]
   ],.4);
   patch(cheek,m.edging,[
     [[31,10,55],[33,11,48],[39,13,38],[41,14,28],[45,14,17],
@@ -240,22 +255,27 @@ const cross=(u,v)=>{
       [60,22,3],[59.6,22,-19],[54,22,-41],[43,22,-57],[28,22,-66],[14,22,-70],[0,22,-71]],
     bottom
   ],.84,6);
-  const f=group(h,'Aerator',[28.1,13.6,90.6],[.47,.265,0]);
+  const f=group(h,'Aerator',[28.1,15.8,92.2],[.34,.265,0]);
   cylinder(f,m.recess,[0,0,-3.3],10,7,'z',8.4);
   cylinder(f,m.gasket,[0,0,.04],8.3,1.4,'z',7.8);
   cylinder(f,m.recess,[0,0,1.3],7.35,1.6,'z');
+  ring(f,m.metal,[0,0,1.17],7.29,.53,'z');
   ring(f,m.gun,[0,0,2.05],5.6,.64,'z');
   cylinder(f,m.gun,[0,0,1.97],5.15,.67,'z');
   // A real woven screen remains visible at macro zoom and in the GLB.
   for(let j=-4;j<=4;j++) {
     const reach=Math.sqrt(25-j*j);
     for(let i=-1;i<=1;i+=2) {
-      box(f,m.alloy,[-j*Math.sin(.62*i),j*Math.cos(.62),2.44],[reach*2,.39,.34],0,[0,0,.62*i]);
+      box(f,m.graphite,[-j*Math.sin(.62*i),j*Math.cos(.62),2.44],[reach*2,.39,.34],0,[0,0,.62*i]);
     }
   }
 }
 
-export function phaseTwo(g,m,type) {
+export function phaseTwo(carrier,m,type) {
+  // The line shell has a broader frontal arc and shorter return behind
+  // the ear. Keep the accessory carrier in its original pivot frame.
+  const g=type==='p2'?group(carrier,'Line helmet shell'):carrier;
+  if(type==='p2')g.scale.set(1.028,1,.955);
   const field=type==='barc'||type==='engineer';
   const engineer=type==='engineer';
   dome(g,m,type==='hybrid',engineer||['bacara','arcGunner'].includes(type),type==='arcGunner'||engineer);
@@ -299,7 +319,7 @@ export function phaseTwo(g,m,type) {
     fieldChin(g,m,type);
     return;
   }
-  const v=group(g,'Recessed vocoder',[0,20.35,98],[.39,0,0]);
+  const v=group(g,'Recessed vocoder',[0,23.55,98],[.39,0,0]);
   box(v,m.recess,[0,0,-2.9],[24,10,9],3);
   cylinder(v,m.gun,[0,0,0],4.6,20,'x');
   cylinder(v,m.stock,[0,0,0],5.2,9,'x');

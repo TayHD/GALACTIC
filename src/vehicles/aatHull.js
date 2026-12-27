@@ -5,22 +5,29 @@ import {opening,rivet,fasteners,flange} from './chassis.js';
 
 // AAT. The flared half-disc has a compound roll at the leading edge.
 // Its six shell ports go through the skin into deep lined chambers.
-const bowSections=[[.984,0],[.998,.056],[1,.268],[.986,.443],[.953,.611],
-  [.89,.778],[.792,.883],[.62,.953],[.42,.989],[.2,1.012],[0,1.016]];
+const bowSections=[[.984,0],[.998,.056],[1,.268],[.986,.443],[.971,.568],
+  [.899,.709],[.79,.818],[.62,.904],[.42,.965],[.2,.996],[0,1.016]];
+const shoulder=.155,cellHalfWidth=.093;
 function noseAngle(a,v,lift=0) {
   const [r,t]=through(bowSections,v,.826);
-  const notch=clamp((.412-Math.abs(a))/.066)*clamp((.49-v)/.33);
-  return [Math.sin(a)*(680*r+lift),118+t*170+notch*36+lift*v,-21+Math.cos(a)*(864*r+lift)];
+  const notch=clamp((.38-Math.abs(a))/.066)*clamp((.49-v)/.33);
+  // Carry the shoulder forward before turning into the central bow.
+  // Both the beam and centerline tip remain at their original datums.
+  const flare=1+shoulder*Math.cos(a)**2;
+  return [Math.sin(a)*(680*r*flare+lift),118+t*170+notch*36+lift*v,-21+Math.cos(a)*(864*r+lift)];
 }
 function seam(g,m,curve,steps,r=1.57) {
   tube(g,m,Array.from({length:steps+1},(_,i)=>curve(i/steps)),r,false,6);
 }
 
 function aperture(g,m,az) {
-  const phi=.1, v0=.034,v1=.424;
-  const rim=opening(g,m.skin,noseAngle,az-phi,az+phi,v0,v1,.059,.126,56);
+  const phi=cellHalfWidth,v0=.034,v1=.424;
+  // The three mouths have similar frontal diameters even though
+  // the outer one sits on a more oblique part of the skirt.
+  const halfAngle=.045/(Math.cos(az)*(1+shoulder*(1-3*Math.sin(az)**2)));
+  const rim=opening(g,m.skin,noseAngle,az-phi,az+phi,v0,v1,halfAngle,.102,56);
   const mid=V(...noseAngle(az,(v0+v1)*.5));
-  const n=V(Math.sin(az)*1.27,0,Math.cos(az)).normalize();
+  const n=V(Math.sin(az)*.49,0,Math.cos(az)).normalize();
   const toInner=(t,scale,depth,dy=0)=>V(...rim(t)).sub(mid).multiplyScalar(scale).add(mid).addScaledVector(n,-depth).add(V(0,dy,0)).toArray();
   const bare=(t,x)=>toInner(t,1-.072*x,5*x);
   surface(g,m.trim,56,2,bare,{wrap:true});
@@ -39,12 +46,12 @@ export function bow(g,m) {
   // Avoid a collapsed final ring at radius zero under the central hull.
   const top=.96;
   const skin=(a,b,v0,v1,n,j)=>surface(h,m.skin,n,j,(u,v)=>noseAngle(mix(a,b,u),mix(v0,v1,v)));
-  const holes=[.563,.773,.985];
+  const holes=[.502,.698,.9];
   for(const d of sides) {
     const center=holes.map(a=>a*d).sort((a,b)=>a-b);
     let prev=d===1?0:-end;
     for(const a of center) {
-      const u0=a-.1,u1=a+.1;
+      const u0=a-cellHalfWidth,u1=a+cellHalfWidth;
       skin(prev,u0,0,top,Math.ceil((u0-prev)*52),36);
       skin(u0,u1,0,.034,16,3);
       skin(u0,u1,.424,top,16,24);
@@ -61,14 +68,21 @@ export function bow(g,m) {
     panel(h,m.edge,[[d*22,123],...pts,[d*22,284]],12,1.22,[0,0,-17]);
     box(h,m.edge,[d*369,175,-25],[335,102,23],5);
     vent(h,m,[d*378,171,-38],176,62,7,[0,Math.PI,0],m.under);
-    for(const a of [.445,.668,.879,1.14,1.391]) {
-      seam(h,m.edge,t=>noseAngle(a*d,t*.766,1.62),41,1.43);
-      for(let j=0;j<9;j++) {
-        const p=noseAngle((a+.009)*d,.36+j*.035,1.98);
-        ellipsoid(h,m.edge,p,[2.09,2.09,2.09],undefined,8);
-      }
+    // The fine joints stop at the lip. A continuous stepped seam
+    // turns back around the launch cells on top of the bow.
+    for(const a of [.389,.6,.799,1.14,1.391]) {
+      seam(h,m.edge,t=>noseAngle(a*d,t*.437,1.62),27,1.43);
     }
-    seam(h,m.under,t=>noseAngle(d*1.571*t,.437,1.113),67,1.32);
+    const outline=[[0,.514],[.389,.514],[.66,.545],[.83,.584],
+      [.91,.608],[.96,.573],[1.14,.573],[1.34,.528],[end,.528]];
+    for(let i=1;i<outline.length;i++) {
+      const [a,b]=outline[i-1],[e,f]=outline[i];
+      const trace=(t,delta)=>noseAngle(d*mix(a,e,t),mix(b,f,t)+delta,1.56);
+      seam(h,m.under,t=>trace(t,0),16,1.68);
+      const count=Math.ceil((e-a)*25);
+      for(let j=0;j<count;j++)ellipsoid(h,m.edge,trace((j+.5)/count,-.009),[2,2,2],undefined,8);
+    }
+    seam(h,m.under,t=>noseAngle(d*end*t,.437,1.113),67,1.32);
     const rib=group(h,'Outer duct',[d*232,136,-12]);
     box(rib,m.under,[0,0,-16],[89,56,58],3.44);
     port(rib,m,[0,5,-46],21,m.black,'-z',m.edge);
@@ -139,18 +153,34 @@ function stern(deck,m) {
 
 export function repulsors(g,m) {
   const deck=group(g,'Repulsorlift chassis');
-  const slope=group(deck,'Inclined keel',[0,204,22],[-.8,0,0]);
+  const slope=group(deck,'Inclined keel',[0,204,22],[-.887,0,0]);
   loft(slope,m.edge,[[-26,131,42,0,15,.42],[17,172,61,0,2,.29],
     [474,171,74,0,9,.32],[572,154,70,0,20,.37],[630,123,46,0,24,.41]],null,52);
   // Access plate with an octagonal recess on the underside.
-  const door=group(slope,'Belly hatch',[0,267,-66],[0,Math.PI,0]);
+  const door=group(slope,'Belly hatch',[0,267,-75],[0,Math.PI,0]);
   const oct=[[-124,-98],[-82,-150],[82,-150],[124,-98],[124,98],[82,150],[-82,150],[-124,98]];
+  panel(door,m.under,oct,27,2,[0,0,-15]);
   for(const [size,z,mat] of [[1,0,m.skin],[.93,4,m.under],[.88,7,m.edge]]) {
     panel(door,mat,oct.map(([x,y])=>[x*size,y*size]),7,1.51,[0,0,z]);
   }
   for(const s of sides) {
     fasteners(door,m,[s*118,-94,5],[s*118,94,5],8,2.34);
-    const engine=group(slope,'Lift cylinder',[s*184,258,18]);
+    // Return lines and a latch pad on each side of the belly hatch.
+    tube(door,m.bearing,[[s*92,153,8],[s*92,119,16],[s*98,95,16],
+      [s*98,-95,16],[s*92,-118,16],[s*92,-151,7]],4.2);
+    for(const y of [-84,83])box(door,m.edge,[s*98,y,15],[18,12,13],1.5);
+    const engine=group(slope,'Lift cylinder',[s*194,258,18]);
+    // A window through the outboard sleeve exposes the piston and
+    // leaves a continuous protective saddle on its inboard side.
+    const shield=group(engine,'Lift sleeve',[0,0,0],[0,s*Math.PI/2,0]);
+    const curve=(a,y,r)=>[r*Math.sin(a),y,r*Math.cos(a)];
+    const lip=.77;
+    for(const [r,reverse,mat] of [[70,false,m.skin],[65,true,m.under]]) {
+      surface(shield,mat,34,1,(u,v)=>curve(mix(lip,tau-lip,u),mix(-94,94,v),r),{reverse});
+    }
+    for(const sign of sides) {
+      surface(shield,m.edge,1,1,(u,v)=>curve(sign*lip,mix(-94,94,v),65+u*5),{reverse:sign<0});
+    }
     cylinder(engine,m.under,[0,0,0],50,546);
     cylinder(engine,m.black,[0,-3,0],55,228);
     for(let i=0;i<12;i++){
@@ -164,7 +194,7 @@ export function repulsors(g,m) {
       for(const [y,r] of [[69,59],[79,69],[130,71],[211,80]])ring(end,m.edge,[0,y,0],r,2.67);
       cylinder(end,m.bearing,[0,70,0],60,16);
     }
-    const joint=group(deck,'Lift socket',[s*178,579,-347]);
+    const joint=group(deck,'Lift socket',[s*178,558,-359]);
     pivot(joint,m,[0,0,0],74,117,m.skin,1);
     panel(joint,m.edge,[[-103,-3],[-48,110],[36,124],[95,76],[51,-53]],107,4.5,[-s*23,0,0],[0,Math.PI/2,0]);
   }
@@ -182,32 +212,39 @@ export function driver(g,m) {
     [372,195,316,0,42,.48],[461,183,334,0,-22,.49],
     [547,173,339,0,-102,.49],[614,159,337,0,-161,.46],
     [651,155,317,0,-208,.46],[679,151,289,0,-233,.5],
-    [708,135,204,0,-296,.45],[723,107,122,0,-354,.56]];
+    [708,135,204,0,-333,.45],[723,107,122,0,-375,.56]];
   loft(h,m.skin,sections,null,68);
   const face=group(h,'Pilot cover',[0,0,0]);
   // Separate prow spine, stepped lip, and curved windshield cover.
-  const stem=[[-132,286],[132,286],[132,339],[69,401],[58,514],[-58,514],[-69,401],[-132,339]];
-  formed(face,m.edge,stem,29,(x,y,z)=>[x,y,z+429-.685*(y-324)-.00235*x*x],undefined,undefined,14);
-  formed(face,m.skin,[[-116,294],[116,294],[116,344],[57,401],[48,500],[-48,500],[-57,401],[-116,344]],19,
-    (x,y,z)=>[x,y,z+445-.685*(y-324)-.00235*x*x],undefined,undefined,14);
-  box(face,m.skin,[0,347,435],[167,18,35],3.34);
-  box(face,m.under,[0,331,442],[159,12,27],2.22);
-  box(face,m.trim,[0,342,453],[173,7,12],1.25);
-  const cab=group(face,'Pilot dome',[0,547,219],[-.944,0,0]);
-  ellipsoid(cab,m.under,[0,0,4],[110,153,39],undefined,40);
-  ellipsoid(cab,m.trim,[0,0,11],[107,149,47],undefined,48);
+  const stem=[[-119,274],[119,274],[119,304],[35,357],[33,505],[-33,505],[-35,357],[-119,304]];
+  formed(face,m.edge,stem,77,(x,y,z)=>[x,y,z+414-.685*(y-324)-.00235*x*x],undefined,undefined,14);
+  formed(face,m.skin,[[-115,279],[115,279],[115,300],[28,352],[26,501],[-26,501],[-28,352],[-115,300]],19,
+    (x,y,z)=>[x,y,z+449-.685*(y-324)-.00235*x*x],undefined,undefined,14);
+  const cab=group(face,'Pilot dome',[0,538,252],[-.944,0,0]);
+  ellipsoid(cab,m.under,[0,0,4],[100,122,39],undefined,40);
+  ellipsoid(cab,m.trim,[0,0,11],[97,118,47],undefined,48);
+  // Fair the flanks of the raised spine into the sloping casemate.
+  loft(face,m.skin,[[316,34,17,0,399],[338,110,50,0,364,.62],
+    [366,144,67,0,336,.64],[436,137,70,0,285,.75],
+    [523,109,62,0,221],[588,72,48,0,180],[621,29,27,0,138]],null,56);
   for(const d of sides){
     const side=group(h,'Slab armor',[0,0,0]);
     side.scale.x=d;
     // Shell over the diagonal actuators, wrapping around the cockpit.
-    const rim=[[-415,587],[-392,709],[-183,694],[61,663],[143,589],[322,356],
-      [270,284],[-51,263],[-283,508]];
-    formed(side,m.skin,rim,52,(z,y,x)=>[z,y,x-188+Math.max(0,y-407)*.168+Math.max(0,z-46)*.227],
-      undefined,[0,-Math.PI/2,0],15);
-    tube(side,m.edge,[[218,294,-42],[211,371,-114],[192,474,-226],[184,531,-272]],3.2);
-    tube(side,m.under,[[212,327,2],[212,412,1],[192,538,1],[177,627,1],[171,663,0]],1.57);
+    const rim=[[-408,577],[-392,697],[-183,687],[34,638],[126,584],
+      [291,356],[270,284],[-51,263],[-283,508]];
+    // Turn the cheek around the pilot section. Keep the inspection
+    // cover and the three handles on that same surface.
+    const width=(z,y)=>214-.149*Math.max(0,y-319)-.00049*Math.max(0,z-120+.74*(y-401))**2;
+    const armor=(mat,outline,depth,lift,n)=>formed(side,mat,outline,depth,
+      (z,y,x)=>[z,y,x-width(z,y)+depth*.5-lift],undefined,[0,-Math.PI/2,0],n);
+    armor(m.skin,rim,37,0,16);
+    const hatch=[[42,318],[42,358],[130,358],[130,304],[64,304]];
+    armor(m.under,hatch,6,3,4);
+    armor(m.edge,hatch.map(([z,y])=>[86+(z-86)*.904,331+(y-331)*.837]),6,5,4);
+    tube(side,m.under,[285,319,380,455,540,610,645].map(y=>[width(1,y),y,1]),1.72);
     for(const z of [23,65,107]){
-      const detail=group(side,'Holdfast',[192-Math.max(0,z-46)*.227,541,z],[-.162,.195,.157]);
+      const detail=group(side,'Holdfast',[width(z,541),541,z],[-.162,.195,.157]);
       bar(detail,m.under,[0,-29,0],[0,29,0],12,11,1.45);
       box(detail,m.edge,[5,0,1],[7,52,8],1.25);
       for(const y of [-27,27])cylinder(detail,m.edge,[0,y,0],8,17,'x');

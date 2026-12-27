@@ -37,17 +37,17 @@ function flankWeapons(g,m,s) {
 // A shallow rotating shell. Its front forks straddle the trunnion.
 // The upper and lower side plates follow the tilt of the gun mantlet.
 function gunDeck(h,m) {
-  const rows=[[0,146,166,0,-23,.67],[8,158,182,0,-26,.7],
-    [32,173,193,0,-31,.73],[81,176,192,0,-35,.72],
-    [108,165,174,0,-31,.71],[127,142,152,0,-24,.76],
+  const rows=[[0,157,182,0,-23,.79],[8,171,194,0,-26,.79],
+    [32,187,204,0,-31,.91],[81,189,205,0,-35,.89],
+    [108,172,184,0,-31,.84],[127,142,152,0,-24,.76],
     [137,119,125,0,-23,.86],[138,108,110,0,-22,.91]];
   const bevel=([x,y,z],{j,c})=>[x,y+(j>1?0:clamp(c)*18),z];
   loft(h,m.skin,rows,bevel,68,[true,false]);
   loft(h,m.edge,rows.slice(0,3).map(([y,w,d,...q])=>[y-3,w*.98,d*.98,...q]),bevel,60);
   for(const s of sides) {
-    const p=group(h,'Rear pod',[s*112,68,-186],[0,-s*.34,0]);
-    axial(p,m.edge,[[-68,32],[-62,35],[-44,38],[-17,41],[46,33]],32);
-    port(p,m,[0,0,-65],30,m.under,'-z',m.skin);
+    const p=group(h,'Rear pod',[s*113,68,-169],[0,-s*.54,0]);
+    axial(p,m.edge,[[-58,22],[-51,26],[-31,30],[-12,31],[46,24]],32);
+    port(p,m,[0,0,-56],22,m.under,'-z',m.skin);
     const cheek=group(h,'Turret cheek');
     cheek.scale.x=s;
     // The inside is vertical at the pin. Turn out towards the rear pod.
@@ -62,8 +62,8 @@ function gunDeck(h,m) {
     mast(h,m,[s*117,98,-109],s<0?171:146,2.17,m.edge,[-.051,0,0]);
   }
   const aft=group(h,'Aft port',[0,67,-217]);
-  axial(aft,m.edge,[[-38,34],[-35,39],[-6,45],[17,44]]);
-  port(aft,m,[0,0,-37],33,m.under,'-z',m.skin);
+  axial(aft,m.edge,[[-38,23],[-35,26],[-6,33],[17,32]]);
+  port(aft,m,[0,0,-37],21,m.under,'-z',m.skin);
 }
 
 function mainGun(g,m) {
@@ -81,7 +81,10 @@ function mainGun(g,m) {
   const barrel=group(g,'Long cannon',[0,0,0]);
   axial(barrel,m.under,[[198,25],[247,23],[272,19],[322,16]],32);
   axial(barrel,m.skin,[[298,16],[304,19],[588,18],[609,17],[626,14]],40);
-  axial(barrel,m.gun,[[618,11],[643,11],[882,10],[934,10],[972,9]],40);
+  // Run the bore through the sleeve and the flared muzzle so all
+  // three detail levels share a continuous gun between the collars.
+  axial(barrel,m.gun,[[238,17],[314,15],[587,14],[618,11],[643,11],
+    [882,10],[934,10],[972,9],[1029,8.5],[1040,8.45]],32);
   for(const [z,r,l,f] of [[277,21,9,m.bearing],[306,21,9,m.edge],[589,19,18,m.edge],
     [621,14,14,m.under],[907,14,39,m.edge],[933,12,11,m.bearing],[954,12,14,m.under]]) {
     cylinder(barrel,f,[0,0,z],r,l,'z');

@@ -8,10 +8,11 @@ const rows=[
   [35,50,0,63],[60,47,3,59],[88,42,6,53],[113,36,6,46],
   [132,31.3,3,39],[148,27,0,33],[155,24,-2,28]
 ];
-function arch(u,t,d=0) {
+function arch(u,t,d=0,slim=false) {
   const [z,w,y,h]=through(rows,t,.98);
   const k=Math.cos(u);
-  return [(w+d)*Math.sin(u),y+(h-y+d)*k,z];
+  const inset=slim?clamp((t-.37)/.55):0;
+  return [(w+d)*Math.sin(u),y+(h-y+d)*k+inset*(4-11*k),z];
 }
 
 // A compact version of the same arched shell for repeated passengers.
@@ -49,6 +50,7 @@ export function foldedHead(g,m,compact=false) {
 }
 
 function shell(head,m) {
+  const brow=(u,t,d)=>arch(u,t,d,true);
   const limits=(u)=>[.293+.107*Math.cos(u*1.68),.785-.071*Math.cos(u*1.52)];
   const cut=(i,u)=>[0,...limits(u),1][i];
   for(let i=0;i<3;i++) {
@@ -56,30 +58,30 @@ function shell(head,m) {
       const a=(.5-u)*Math.PI;
       const t=mix(cut(i,a)+(i>0?.00182:0),cut(i+1,a)-(i<2?.00182:0),v);
       const d=(i===2?-.79:0)-((v===0||v===1)?.58:0);
-      return arch(a,t,d);
+      return brow(a,t,d);
     });
     if(i===2) continue;
     for(const start of [0,1]) {
       surface(head,m.edge,56,1,(u,v)=>{
         const a=(.5-u)*Math.PI;
-        return arch(a,cut(i+1,a)+(start?1:-1)*.00182,-.55-v*2.5-(start&&i===1?.79:0));
+        return brow(a,cut(i+1,a)+(start?1:-1)*.00182,-.55-v*2.5-(start&&i===1?.79:0));
       },{reverse:!!start});
     }
   }
   // The keel and the protruding speaker remain visible under the snout.
-  surface(head,m.under,48,36,(u,v)=>arch((.5-u)*Math.PI,v,-2.55));
+  surface(head,m.under,48,36,(u,v)=>brow((.5-u)*Math.PI,v,-2.55));
   surface(head,m.edge,22,40,(u,v)=>{
-    const [x,y,z]=arch(Math.PI*.5,v);
+    const [x,y,z]=brow(Math.PI*.5,v);
     return [x*(2*u-1),y-2-4*Math.sin(u*Math.PI),z];
   });
   for(const s of sides) surface(head,m.skin,36,2,(u,v)=>{
-    const [x,y,z]=arch(s*Math.PI/2,u,u>.78?-1.2:0);
+    const [x,y,z]=brow(s*Math.PI/2,u,u>.78?-.79:0);
     return [x*(1-v*.05),y-2.3*v,z];
   },{reverse:s===1});
   for(const [end,mat] of [[1,m.under],[0,m.edge]]) {
     surface(head,mat,42,3,(u,v)=>{
-      const [x,y,z]=arch((.5-u)*Math.PI,end,end===1?-1.9:-.72);
-      return [x,mix(y,(end?-4:16),v),z-.27*(end?1:-1)];
+      const [x,y,z]=brow((.5-u)*Math.PI,end,end===1?-1.9:-.72);
+      return [x,mix(y,(end?0:16),v),z-.27*(end?1:-1)];
     },{reverse:end===0});
   }
   axial(head,m.under,[[27,26,14,0,-1,.6],[86,23,12,0,0,.57],[150,15,12,0,-4,.63],[157,13,12,0,-4,.7]],24);
@@ -90,7 +92,10 @@ function shell(head,m) {
     const optic=group(head,'Split photoreceptor');
     // Project the round socket onto the sloping brow, then separate the
     // upper and lower apertures with a slim, raised casting.
-    const point=(x,y,d)=>arch(s*(.721+x*.116+y*.092),.549+y*.0195-x*.03,d);
+    const point=(x,y,d)=>{
+      const a=.848*x+.53*y,b=.848*y-.53*x;
+      return brow(s*(.721+a*.116+b*.092),.549+b*.0195-a*.03,d);
+    };
     surface(optic,m.under,36,2,(u,v)=>point(Math.sin(u*tau)*(.87+.13*v),Math.cos(u*tau)*(.87+.13*v),1.15-.98*v),{wrap:true,reverse:s===-1});
     surface(optic,m.lens,32,5,(u,v)=>point(Math.sin(u*tau)*(.01+.91*v),Math.cos(u*tau)*(.01+.91*v),.88+.5*(1-v*v)),{wrap:true,reverse:s===-1,caps:[true,false]});
     surface(optic,m.skin,12,5,(u,v)=>point((u-.5)*2.2,(v-.5)*.584,(1-(2*u-1)**4)*(1.94+.4*Math.sin(v*Math.PI))),{reverse:s===1});
@@ -102,7 +107,7 @@ function rearCasing(head,m) {
     const [z,y,r,w,tilt]=through([[-9,30,31,45,0],[-35,26,28.3,40.5,.39],[-57,8,24,37,.83],[-69,-12,19,31,1.1],[-76,-31,15,27,1.21]],t);
     return [(w+d)*Math.sin(a),y+(r+d)*Math.cos(a)*Math.cos(tilt),z-(r+d)*Math.cos(a)*Math.sin(tilt)];
   };
-  ellipsoid(head,m.edge,[0,31,-17],[46.3,30,31]);
+  ellipsoid(head,m.edge,[0,31,-17],[41.1,28,30]);
   surface(head,m.under,40,22,(u,v)=>bend(v,tau*u,-2),{wrap:true,caps:true});
   for(let i=0;i<4;i++) {
     surface(head,m.skin,40,7,(u,v)=>bend((i+v*.965)/4,u*tau,(v===1||v===0)?-1.44:0),{wrap:true,caps:true});
@@ -112,6 +117,8 @@ function rearCasing(head,m) {
     for(const [top,bottom,topR,r,mat] of [[6,-7,14,14,m.edge],[-7,-21,14.4,13,m.skin],[-21,-25,12,12,m.under],[-25,-36,12.9,11,m.skin],[-35,-64,10.8,6.4,m.edge],[-63,-71,4.1,3.1,m.under]]) {
       cylinder(a,mat,[0,(top+bottom)/2,0],r,top-bottom,'y',topR,24);
     }
+    for(const y of [-10,-17])ring(a,m.under,[0,y,0],13.9,1.18,'y',22);
+    ring(a,m.edge,[0,-25,0],12.8,1.42,'y',22);
     cylinder(head,m.under,[s*48,13,2],12,6,'x');
     cylinder(head,m.skin,[s*51,13,2],10.5,5,'x');
     box(head,m.under,[s*53.6,13,2],[1.25,17,1.3],.41,[.2,0,0]);
@@ -127,7 +134,7 @@ export function b1Head(g,m,config,origin=[0,1034,12],yaw=.15,pitch=.362) {
   loft(link,m.skin,[[4,25,21],[17,24,20],[27,19,16],[43,13,12,0,0,.52],[len-41,12,12,0,0,.46],[len-18,16,18],[len-5,17,18]],null,24);
   for(const s of sides) {
     tube(link,m.under,[[10*s,20,-2],[10*s,49,2],[10*s,len-35,2],[12*s,len-17,0]],1.63);
-    tube(link,m.edge,[[s*11,24,-22],[s*13,43,-28],[s*13,len-18,-34],[s*13,len,-23]],3.9);
+    tube(link,m.edge,[[s*11,14,-12],[s*13,28,-25],[s*13,len-18,-34],[s*13,len,-19]],3.9);
     cylinder(link,m.bearing,[s*13,len-28,-34],4.69,27,'y');
   }
   box(link,m.edge,[0,len*.5,11.95],[9,len*.68,2.5],.83);

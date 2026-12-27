@@ -1,5 +1,5 @@
 import {box,cylinder,group,mix,ring,sides,surface,tau,through,tube} from '../model/geometry.js';
-import {axial,bar,barrel,pivot} from '../machines/hardware.js';
+import {axial,bar,pivot} from '../machines/hardware.js';
 import {fasteners,rivet} from './chassis.js';
 import {plating} from './panels.js';
 
@@ -18,7 +18,12 @@ function cover(g,m,open) {
   for(const s of sides) {
     bar(g,m.edge,[s*78,369,467],[s*78,y,z],12,19,1.76,[0,1,0]);
     pivot(g,m,[77.52*s,y,z],14,9,m.edge,2);
-    bar(hinge,m.skin,[s*32,0,0],[s*32,-29,-13],21,12,1.86);
+    // Twin straps carry the dome over the transverse shaft.
+    const strap=group(hinge,'Hatch strap',[s*32,0,0]);
+    bar(strap,m.edge,[0,0,0],[0,-37,2],23,12,1.86);
+    bar(strap,m.skin,[0,0,5],[0,-39,12],19,10,1.52);
+    cylinder(strap,m.skin,[0,0,0],15,22,'x');
+    for(const y of [-17,-29])rivet(strap,m,[0,y,10-y*.19],1.8,'z',m.edge);
   }
   const door=group(hinge,'Domed hatch',[0,-ry,-19]);
   axial(door,m.under,[[-12,rx-8,ry-9],[-7,rx-3,ry-4],[-1,rx,ry],[3,rx,ry]],72);
@@ -162,7 +167,14 @@ function guns(g,m,raised) {
     const gun=group(cradle,'Repeating blaster',[0,side*10.4,0]);
     cylinder(gun,m.under,[0,0,36],9,10,'z',8,22);
     cylinder(gun,m.pin,[0,0,41],6.65,4,'z',6.3,22);
-    barrel(gun,m,[0,0,41],112.2,3.45,m.bearing,1.7);
+    // One turned tube connects the ferrule to the open muzzle.
+    // Keep the full length even when the smaller bands are pruned.
+    const tube=group(gun,'Barrel',[0,0,41]);
+    axial(tube,m.bearing,[[-2,5.6],[1,5.6],[3,4.3],[14,4.3],[16,3.52],
+      [91,3.18],[93,5.79],[105,6.68],[112.2,6.68],[113,5.9],
+      [113,4.77],[112.2,4.44],[105,4.34]],24);
+    ring(tube,m.metal,[0,0,90],3.32,.65,'z',20);
+    cylinder(tube,m.recess,[0,0,106],4.36,1,'z',4.36,24);
   }
 }
 
@@ -178,7 +190,10 @@ export function mttBay(h,m,c) {
   for(const s of sides) {
     for(const x of [34,55])box(bay,m.black,[s*x,54,268],[8,4,897]);
     for(let i=0;i<10;i++)box(bay,m.under,[s*19,54,673-i*89],[31,3,83],1);
-    box(bay,m.under,[s*96,203,-189],[99,319,8]);
+    // Follow the taper behind the service bulkhead. A rectangular
+    // plate here would poke through the sloping command armor.
+    box(bay,m.under,[s*73,177,-189],[53,267,8]);
+    box(bay,m.under,[s*65,336,-189],[37,52,8]);
     box(bay,m.black,[0,204+s*103,-189],[94,113,8]);
   }
   cover(bay,m,open);

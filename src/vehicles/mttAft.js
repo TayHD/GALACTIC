@@ -46,7 +46,7 @@ function skirt(g,m) {
   // forward two stations dip under the overhang of the command hull.
   const row=(index,z)=>{
     const t=Math.max(0,(z+243)/367);
-    const [x,y]=[[86,60],[136.4,60],[150.4,93],[150.4,227-117*t],[92,309-145*t]][index];
+    const [x,y]=[[86,49],[156,49],[151,99],[129+18*t,247-131*t],[92,309-145*t]][index];
     return [x,y,z];
   };
   const rear=i=>{
@@ -61,28 +61,34 @@ function skirt(g,m) {
       const a=pointAt(i+1),b=pointAt(i);
       return a.map((n,k)=>mix(n,b[k],v));
     };
-    surface(panel,m.under,7,4,point);
+    // Keep a continuous skin beneath the joints. Detached tiles on
+    // the long flat flank lose their edge normals at distance.
+    const dark=i===1||(i===3&&p!==null);
+    surface(panel,dark?m.edge:m.skin,12,5,point);
     return plating(panel,point);
   };
   for(let i=0;i<4;i++) {
     const a=strip(i,null,-243),b=strip(i,-243,124);
-    for(const [start,end] of [[.005,.294],[.299,.626],[.631,.997]]){
-      a.tile(i===1?m.edge:m.skin,start,end,.006,.994,2.8,4,4);
-    }
-    for(const [start,end] of [[.003,.468],[.475,.99]]) {
-      b.tile(i===3?m.edge:m.skin,start,end,.006,.994,i===3?4.53:2.8,4,4);
+    for(const u of [.296,.628])a.line(m.under,u,0,u,1,.45,.97,4);
+    for(const u of [.003,.47])b.line(m.under,u,0,u,1,.45,.97,4);
+    if(i===1) {
+      // Two banks of horizontal slots above the repulsor pads.
+      for(const [section,start,end] of [[a,.592,.891],[b,.319,.789]]) {
+        section.tile(m.under,start,end,.15,.85,1.43,4,1);
+        for(const v of [.26,.51,.76])section.line(m.bearing,start,v,end,v,1.7,1.92,4);
+      }
     }
     if(i===3){
-      b.line(m.skin,.009,.35,.988,.35,4.82,1.27);
-      b.line(m.under,.009,.81,.988,.81,4.82,.89);
+      b.line(m.skin,.009,.35,.988,.35,.82,1.27);
+      b.line(m.under,.009,.81,.988,.81,.52,.89);
     }
     if(i===2) {
       for(const v of [.374,.61,.919]) {
-        a.tile(m.edge,.004,.996,v,v+.019,3.41,7,2);
-        b.tile(m.edge,.004,.989,v,v+.019,3.41,7,2);
+        a.tile(m.edge,.004,.996,v,v+.019,1.42,7,2);
+        b.tile(m.edge,.004,.989,v,v+.019,1.42,7,2);
       }
       for(const u of [.104,.768])for(let k=0;k<6;k++){
-        const aperture=a.at('Side intake',u+k*.026,.154,2.6);
+        const aperture=a.at('Side intake',u+k*.026,.154,.44);
         cylinder(aperture,m.under,[0,0,0],4.65,1.78,'z',4.13,14);
         cylinder(aperture,m.recess,[0,0,.91],3.34,1,'z',3.5,12);
       }
@@ -102,7 +108,7 @@ function skirt(g,m) {
     }
   }
   for(const z of [-681,-519,-344,-154,11]) {
-    const brace=group(g,'Vent sill',[126,60,z]);
+    const brace=group(g,'Vent sill',[125,51,z]);
     box(brace,m.bearing,[0,0,0],[49,9,118],1.78);
     for(let i=-3;i<=3;i++)box(brace,m.black,[0,-4,14*i],[41,3,7],1);
   }

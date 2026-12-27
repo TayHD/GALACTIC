@@ -7,10 +7,10 @@ import {cheekLip,cheekRail,cheekBase,faceplate,visor,vocoder} from './katarnFace
 // scallop in the temple above the coupler. The crown is broad and low.
 const sections=[
   [136.6,68.7,85.85,1.43,.847],[145,68.74,85.19,1.41,.855],
-  [154,67.2,83.18,1.33,.879],[163,63.46,78.91,1.25,.906],
-  [174,56.56,70.98,1.09,.937],[183.8,47.67,61.13,.65,.957],
-  [192,36.1,48.7,.25,.981],[198.4,24.2,33.65,-.2,.996],
-  [202.45,12.48,17.53,-.74,1],[203.6,6.6,8.9,-.95,1],[204,.84,1.1,-1,1]
+  [154,67.65,83.5,1.33,.879],[163,65.22,80.8,1.25,.906],
+  [174,60.18,74.48,1.09,.937],[183.8,53.24,65.8,.65,.957],
+  [192,43.98,54.32,.25,.981],[198.4,31.75,39.92,-.2,.996],
+  [202.45,17.25,21.2,-.74,1],[203.6,8.6,10.8,-.95,1],[204,.84,1.1,-1,1]
 ];
 function cut(a) {
   const c=Math.cos(a);
@@ -46,8 +46,8 @@ function canopy(g,m) {
     const seam=[];
     for(let i=0;i<=66;i++) {
       const a=mix(.664,Math.PI,i/66);
-      const t=.101+.329*Math.sin((a-.664)*1.45);
-      const rear=a>1.75?.23+.1*Math.cos((a-1.75)*2.43)+.098*Math.exp(-((a-1.75)**2)/.6):t;
+      const t=.101+.29*Math.sin((a-.664)*1.45);
+      const rear=a>1.75?.195+.104*Math.cos((a-1.75)*2.25)+.092*Math.exp(-((a-1.75)**2)/.6):t;
       seam.push(meridian(a,rear));
     }
     tube(joint,m.gasket,seam,.49,false,6,2);
@@ -85,16 +85,27 @@ function canopy(g,m) {
 
 function rear(g,m) {
   const yoke=group(g,'Crown heel',[0,0,-82.54],[0,Math.PI,0]);
-  const back=(x,y,z)=>[x,y,z-.012*x*x-.00383*(y-137)**2];
+  const back=(x,y,z)=>[x,y,z-.0085*x*x-.00355*(y-137)**2];
   // The open notch exposes the dark seal below the horseshoe.
-  const heel=[[-23,139],[-21.7,155.6],[-19.5,162],[-15.96,166.5],[-9,169.2],
-    [0,170],[9,169.2],[15.96,166.5],[19.5,162],[21.7,155.6],[23,139],
-    [11.6,138.6],[10.4,149],[8.9,153.8],[6.5,156.7],[0,157.8],
-    [-6.5,156.7],[-8.9,153.8],[-10.4,149],[-11.6,138.6]];
-  panel(yoke,m.armor,heel,5.49,.89,[0,0,1.54],null,back);
-  panel(yoke,m.gasket,[[-10,138.5],[-8.72,151],[-6.7,155],[0,156.8],[6.7,155],[8.72,151],[10,138.5]],
-    2,.65,[0,0,1.75],null,back);
-  for(let i=0;i<4;i++)box(yoke,m.graphite,[0,141.25+3.12*i,3.44-.31*i],[13.6-i*.63,1.59,1.22],.55);
+  // Match the crown at every point across the heel. A triangulated
+  // flat cap here cuts through the curved shell above the opening.
+  const outside=[ [23,138.6],[21.7,155.6],[19.5,162],[15.96,166.5],[9,169.2],[0,170] ];
+  const inside=[ [11.6,138.6],[10.4,149],[8.9,153.8],[6.5,156.7],[3.43,157.58],[0,157.8] ];
+  for(const side of sides) {
+    const arch=group(yoke,'Heel surround');
+    arch.scale.x=side;
+    const edge=(u,w,z)=>{
+      const [x,y]=through(inside,u,.94),[a,b]=through(outside,u,.94);
+      return back(mix(x,a,w),mix(y,b,w),z);
+    };
+    // A rolled edge and a recessed grille share the same inner arch.
+    const roll=[ [0,-1],[0,3.4],[.035,4.25],[.105,4.72],[.895,4.72],[.965,4.25],[1,3.4],[1,-4] ];
+    surface(arch,m.armor,35,14,(u,v)=>edge(u,...through(roll,v,.42)),{reverse:true});
+    // The inner half of the grille goes behind the surround. Each
+    // horizontal row has nonzero width, even at the top of the arch.
+    surface(arch,m.gasket,8,10,(u,v)=>back(12*u,138.6+19.8*v,3.1));
+  }
+  for(let i=0;i<4;i++)box(yoke,m.graphite,[0,141.25+3.12*i,3.44-.22*i],[13.6-i*.63,1.59,1.22],.55);
   const v=group(g,'Spinal exhaust',[0,0,-82],[0,Math.PI,0]);
   for(const s of sides) {
     const rail=group(v,'Rear rail');

@@ -22,23 +22,25 @@ export function trunk(g,m,standing=false) {
     return torso;
   }
   const waist=group(torso,'Waist linkage');
-  const join=676;
   for(const side of sides) {
     const rail=x=>x*side;
     const a=[rail(14),627,-16];
-    const c=[rail(66),join-13,-21];
-    const d=[rail(68),join+31,-23];
+    const c=[rail(58),649,-19];
+    const d=[rail(67),707,-23];
     // The lower bearing crosses the narrow keel. Daylight is visible
     // through both halves of the yoke below the chest.
-    bar(waist,m.skin,a,c,17,19,1.9);
-    bar(waist,m.edge,c,d,17,21,1.7);
+    const bend=[rail(43),634,-17];
+    bar(waist,m.skin,a,bend,15,19,1.9);
+    bar(waist,m.skin,bend,c,15,19,1.9);
+    bar(waist,m.edge,c,d,15,19,1.7);
+    bar(waist,m.under,[rail(62),669,-20],[rail(65),687,-21],17,20,1.51);
     pivot(waist,m,d,14,19,m.edge,0);
     cylinder(waist,m.bearing,[rail(28),a[1],-16],14,8,'x');
   }
   pivot(waist,m,[0,627,-16],17,51,m.edge,0).name='Waist bearing';
   const keel=group(waist,'Keel');
-  panel(keel,m.skin,[[-9,526],[20,539],[31,579],[24,join+15],[4,join+22],[-10,join-8],[-32,581],[-30,548]],31,2.6,[0,0,0],[0,Math.PI/2,0]);
-  panel(keel,m.edge,[[-25,535],[-28,570],[-12,609],[-5,join+9],[8,join+9],[7,594],[-3,541]],20,1.45,[0,0,0],[0,Math.PI/2,0]);
+  panel(keel,m.skin,[[-9,526],[20,539],[31,579],[24,691],[4,698],[-10,668],[-32,581],[-30,548]],31,2.6,[0,0,0],[0,Math.PI/2,0]);
+  panel(keel,m.edge,[[-25,535],[-28,570],[-12,609],[-5,685],[8,685],[7,594],[-3,541]],20,1.45,[0,0,0],[0,Math.PI/2,0]);
   const shell=group(torso,'Chest casting',[0,54,0]);
   shell.scale.x=.84;
   chest(shell,m,true);
@@ -58,19 +60,24 @@ function crewWaist(h,m) {
 }
 
 function chest(h,m,standing=false) {
-  if(standing)loft(h,m.edge,[[613,51,46,0,-4,.39],[619,73,54,0,-4,.32],[634,76,55,0,-5,.32],[683,79,57,0,-6,.35],[729,85,58,0,-7,.35]],null,32);
-  box(h,m.under,[0,639,46],[42,38,4],2,[-.076,0,0]);
-  box(h,m.skin,[0,639,48],[37,35,3],1.6,[-.076,0,0]);
+  if(standing)loft(h,m.edge,[[644,53,45,0,-3,.39],[650,63,54,0,-4,.32],[664,66,55,0,-5,.32],[683,68,57,0,-6,.35],[729,72,58,0,-7,.35]],null,32);
+  else {
+    box(h,m.under,[0,639,46],[42,38,4],2,[-.076,0,0]);
+    box(h,m.skin,[0,639,48],[37,35,3],1.6,[-.076,0,0]);
+  }
   for(const s of sides) {
-    bar(h,m.under,[s*49,621,37],[s*70,704,42],1.6,2,.3);
+    bar(h,m.under,[s*49,standing?650:621,37],[s*(standing?59:70),704,42],1.6,2,.3);
     box(h,m.under,[s*60,675,47],[17,13,3],1.13);
     cylinder(h,m.bearing,[s*60,675,50],4,3,'z',3,12);
   }
+  // Narrow the standing shell independently of the shoulder axle.
+  const body=standing?group(h,'Chest shell'):h;
+  if(standing)body.scale.set(.85,1,.94);
   // A curved front sheet, its lower edge falling away at the flanks.
   const taper=([x,y,z],{j})=>[x,y-(j<4?(4-j)*.251:0)*(
     Math.max(0,Math.min(32,(Math.abs(x)-54)*.88))+Math.max(0,5-z)*.16),z];
-  loft(h,m.under,[[704,96,66,0,-5,.48],[712,98,68,0,-5,.46],[730,97,66,0,-6,.5],[744,94,60],[756,88,59]],taper,52);
-  loft(h,m.skin,[[711,98,68,0,-5,.46],[713,99,69,0,-5,.46],[722,99,69,0,-5,.46],[750,94,66,0,-5,.47],
+  loft(body,m.under,[[704,96,66,0,-5,.48],[712,98,68,0,-5,.46],[730,97,66,0,-6,.5],[744,94,60],[756,88,59]],taper,52);
+  loft(body,m.skin,[[711,98,68,0,-5,.46],[713,99,69,0,-5,.46],[722,99,69,0,-5,.46],[750,94,66,0,-5,.47],
     [779,88,61,0,-4,.5],[808,83,54,0,-4,.54],[829,80,44,0,-5,.62],[844,78,32,0,-6,.6],[852,76,21,0,-6,.6],[856,73,8,0,-6,.55]],taper,60);
   // The shoulder axle is visible at the neck and at both arm sockets.
   cylinder(h,m.under,[0,815,-7],43,73,'x');
@@ -81,45 +88,54 @@ function chest(h,m,standing=false) {
     cylinder(h,m.bearing,[s*95,814,-7],35.3,19,'x');
     cylinder(h,m.under,[s*101,814,-7],40.7,9,'x');
     cylinder(h,m.skin,[s*105,814,-7],38.3,7,'x');
-    tube(h,m.under,[[s*34,854,-9],[s*34,846,20],[s*34,831,36],[s*34,808,49],[s*31,792,53.2],[s*25,788,54]],1.32);
-    tube(h,m.edge,[[s*76,719,58.86],[s*70,762,55],[s*66,784,49.8],[s*65,803,45.4]],.72);
+    tube(body,m.under,[[s*34,854,-9],[s*34,846,20],[s*34,831,36],[s*34,808,49],[s*31,792,53.2],[s*25,788,54]],1.32);
+    tube(body,m.edge,[[s*76,719,58.86],[s*70,762,55],[s*66,784,49.8],[s*65,803,45.4]],.72);
   }
-  tube(h,m.under,[[-28,788,54],[0,788,55],[28,788,54]],1.18);
-  tube(h,m.under,[[0,788,54],[0,771,58.5],[0,755,60.5],[0,714,64]],.78);
-  const access=group(h,'Access plate',[0,738,62],[-.104,0,0]);
+  tube(body,m.under,[[-28,788,54],[0,788,55],[28,788,54]],1.18);
+  tube(body,m.under,[[0,788,54],[0,771,58.5],[0,755,60.5],[0,714,64]],.78);
+  const access=group(body,'Access plate',[0,738,62],[-.104,0,0]);
   box(access,m.under,[0,0,.1],[48,49,3.1],2.4);
   box(access,m.skin,[0,.1,1.36],[46,47,2],2.23);
-  const socket=group(h,'Data socket',[41,750,59],[-.117,.06,0]);
+  const socket=group(body,'Data socket',[41,750,59],[-.117,.06,0]);
   cylinder(socket,m.edge,[0,0,4.5],9.42,9.5,'z');
   port(socket,m,[0,0,10],8,m.recess,'z',m.under);
-  port(h,m,[-51,719,63],4,m.black);
-  vent(h,m,[0,701,54],50,12,3,[0,0,0]);
+  port(body,m,[-51,719,63],4,m.black);
+  vent(body,m,[0,701,54],50,12,3,[0,0,0]);
   box(h,m.under,[0,754,-70],[100,116,10],2.1);
   box(h,m.edge,[0,755,-75],[91,104,10],2.4);
   vent(h,m,[0,773,-80.3],62,41,8,[0,Math.PI,0]);
 }
 
-// The receiver is a tall chamfered casting with an inset spine, a
-// stepped lower plug and separate whip sockets, not part of the head.
+// The receiver flares from a chamfered heel into a rounded upper lid.
+// The two sockets share a shoulder on the left of the central cover.
 function receiver(b,m) {
   const shell=group(b,'Receiver casing');
-  panel(shell,m.skin,[[0,-123],[0,101],[31,119],[57,118],[75,91],[76,-77],[43,-119]],136,3.2,[0,0,0],[0,Math.PI/2,0]);
-  box(shell,m.under,[0,2,-76],[89,171,7],2.21);
-  box(shell,m.edge,[0,1,-79],[82,164,6],1.92);
-  box(shell,m.skin,[0,22,-82],[72,119,4],1.62);
-  vent(shell,m,[0,94,-76],60,19,3,[0,Math.PI,0]);
-  box(shell,m.under,[0,-80,-74],[61,21,8],2);
+  loft(shell,m.skin,[[-110,53,6,0,-35,.38],[-102,60,13,0,-36,.37],[-83,66,24,0,-42,.37],
+    [-67,70,28,0,-43,.37],[-44,74,32,0,-41,.36],[14,82,35,0,-38,.39],
+    [55,85,36,0,-37,.42],[84,83,36,0,-37,.43],[89,82,35,0,-37,.43]],null,52);
+  loft(shell,m.under,[[88,82,35,0,-37,.43],[92,81,34,0,-37,.43]],null,52);
+  loft(shell,m.skin,[[91,82,35,0,-37,.43],[104,80,28,0,-37,.5],
+    [116,79,19,0,-37,.63],[123,74,10,0,-37,.68],[126,62,5,0,-37,.7]],null,52);
+  // The saddle bridges the gap to the back of the shoulder drum.
+  box(shell,m.edge,[0,69,8],[94,45,49],5,[.38,0,0]);
+  box(shell,m.edge,[0,-24,-2],[91,58,16],3.2);
+  const cover=group(shell,'Spine cover',[0,0,-74],[0,Math.PI,0]);
+  const shape=[[-29,-65],[-29,20],[-39,33],[-39,87],[39,87],[39,33],[29,20],[29,-65]];
+  panel(cover,m.under,shape,5,1.22);
+  panel(cover,m.skin,shape,3,.84,[0,0,2.56]);
+  panel(cover,m.edge,[[-29,0],[29,0],[19,-30],[-19,-30]],6,1.2,[0,-65,-2],[.64,0,0]);
+  panel(cover,m.edge,[[4,21],[4,65],[29,65],[29,42],[13,21]],2,.65,[0,0,4.52]);
+  for(let x=10;x<=24;x+=5)box(cover,m.under,[x,51,6.25],[1.4,19,1],.29);
   for(const s of sides) {
-    const rail=group(shell,'Receiver rail',[s*66,0,-39]);
-    box(rail,m.skin,[0,12,0],[17,174,57],2.45);
-    box(rail,m.edge,[0,54,0],[22,22,59],2.1);
-    box(rail,m.under,[0,44,0],[21,5,53],1.12);
-    cylinder(rail,m.edge,[0,87,0],19,18,'x');
-    for(const y of [-58,32])box(rail,m.bearing,[0,y,-29],[9,5,4],.61);
-    const x=s*48;
-    cylinder(shell,m.edge,[x,111,-43],11,23);
-    ring(shell,m.under,[x,123,-43],9.5,1.8);
-    mast(b,m,[x,123,-43],s>0?193:120,2.9);
+    const rail=group(shell,'Receiver rail',[s*54,22,-72],[0,Math.PI-.11*s,0]);
+    for(const y of [-8,9]){
+      box(rail,m.under,[0,y,0],[23,11,4],1.21);
+      box(rail,m.bearing,[0,y,2],[19,7,1.5],.58);
+    }
+    const x=s>0?49:67;
+    cylinder(shell,m.edge,[x,123,-37],6,7);
+    ring(shell,m.under,[x,126,-37],5,1.17);
+    mast(b,m,[x,126,-37],s>0?190:117,1.82);
   }
 }
 
