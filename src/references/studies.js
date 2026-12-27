@@ -6,6 +6,13 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  // Multi-Troop Transport
+  mttFlanks: model("e2dbeaefcf934f6891f06a5b8037dca2","Mind Mulch for The Masses","MTT · multi-troop transport","The high front quarter shows the narrow command hood, swept cooling vanes, exposed drive cylinder and long paired blasters in the low cheeks."),
+  mttSeal: model("7fc2ac4e32984c20a3e080d844f72c30","diabeticspoon92","Multi-Troop Transport · secured","The closed bow shows the shallow V in the upper door, central locks and two lower pivots. The shoulder turns into the bent gun housing. This version uses shorter barrels."),
+  mttDeck: art("xJzryr","Raeqwon Weekes","MTT · low-poly study","Plate 1 shows both ends. Use the upper reliefs, double grille, two diagonal stays and exposed pipe runs between the rear wedges. The straight sides and flat blaster mounts are simplified."),
+  mttDome: art("LeJXJk","Robert Brewin","Droid Deployment Sequence · MTT","The untextured vehicle in views 2 to 4 shows the closed dome below its transverse hinge, visor and continuous sweep of the heavy cheeks. The blasters and aft equipment are absent."),
+  mttCrown: model("1e3f8b10e9aa48989c932981b245ebe3","clarence3d","Multi Troop Transport · upper hull","The high quarter view locates two curved seams on the narrow crown. Compare the dorsal grille and the join between the diagonal side armor and exposed drive unit."),
+
   // Single Trooper Aerial Platform
   stapPlate: art("9EQDGo","Eudes de Nanteuil","STAP · game model","The paired front and side views on plate 2 give the level platform height, narrow bow, twin bores, slanted grip ends, nacelles, wing tips and angles of the two pedals."),
   stapRig: art("RKxPgm","Olivia Olsson","Single Trooper Aerial Platform · Clone Wars study","The mounted pose at the beginning of 3 shows the bent knees, outboard elbows, hands and ankle pivots. The three views in 4 show a longer, pointed fin and a different grille treatment."),
@@ -53,7 +60,7 @@ export const studies={
   magnaMantle: model("a818368f81034c3b93164b7ad7cea8a6","SidewalkNZ","MagnaGuard · crouching study","The crouched model keeps a cloth band above the eyes and clears the left shoulder cap. Use the layering of the wrap only. The head and limb proportions are stylized."),
 
   // Separatist air support
-  mttBays: art("49LvZl","Belcorn wilfred","MTT · folded troops","View 6 isolates two rows of folded B1s on a ground transport. Check the lowered face, raised knees and separated feet beneath each hip. The ground carrier does not establish the design of an HMP cradle."),
+  mttBays: art("49LvZl","Belcorn wilfred","MTT · folded troops","Views 2 and 7 show the split hatch, open throat and lifting links. View 6 isolates the folded B1s with raised knees and separated feet. Plate 8 gives side, front and rear elevations of the armored hull and a shorter rack. This ground carrier does not establish the design of an HMP cradle."),
   b1Fold: art("WXXBlD","Luis Morales","B1 · transit posture","Plate 3 shows the same chassis standing and folded. Compare sole to crown, hip, shoulder and knee levels without the aerial. Plate 4 shows both sides of the folded torso, the crossing fingers and the forward-facing feet. The HMP passengers omit the backpack and stowed blaster."),
   hmpDeck: art("3qQDWB","Fran G Castiglioni","Droid GunShip · circular hull","Render 6 isolates the deck recess, crossed braces, aft slots, segmented exhausts and both wing hinges. Compare the intake width and cheek mounts in 7, the chin mechanism in 8 and the hanging clusters in 4."),
   hmpBelly: art("oAGVmO","Owen Tidy","HMP · underside study","Views 1 and 4 show the tapered neck, cheek batteries and curved outboard shields. The monochrome underside in view 3 separates the two staggered store clusters, central service bay and twin lower prongs."),

@@ -13,6 +13,11 @@ const tank={
   note:'The fixed bow and rear access cover set the length. Turning the turret leaves the hull and crew at the same scale.'
 };
 export const dimensions={
+  mtt:{
+    url:'https://www.starwars.com/databank/mtt',
+    credit:'Star Wars Databank · MTT',length:35.94,height:10.54,axis:'length',span:1700,
+    note:'The transport is measured with both doors shut and the blasters level. Extending the rack changes the overall length.'
+  },
   stap:standing('stap','STAP',2.09,1045.38,
     'The bottom tip and the level blaster hood set the scale. The rider and hover gap are excluded.'),
   hailfire:{

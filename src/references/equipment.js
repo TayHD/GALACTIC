@@ -9,11 +9,16 @@ const b2Modules={twin:'b2Twin b2Shell b2Gauntlet',acm:'b2Cannon b2GunArm',
 const staff='magnaPlate magnaGame magnaDrape';
 const hood='magnaDrape magnaGame magnaMask magnaMantle';
 const igBlaster=[['Chin blaster','igPlate igVents igAngle']];
+const rack=[['Open hatch and rack','mttBays']];
+const cargo=[...rack,['Folded B1','b1Fold mttBays oomWhips']];
 const defoliator=[
   ['AAT front assembly','aatPair aatLift aatKeel aatBores'],
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  mtt:{
+    load:{closed:'mttSeal mttDeck mttFlanks mttDome',full:cargo,half:cargo,empty:rack}
+  },
   stap:{
     crew:{pilot:'stapRig stapPilot',pack:[['Mounted B1','stapRig stapPilot'],['Receiver','b1Plates b1Detail b1Array']]}
   },

@@ -4,8 +4,8 @@ import {joint} from '../machines/b1Limbs.js';
 import {foldedHead} from '../machines/b1Head.js';
 
 // A full-size passenger. The hip axle is the origin and both soles lie
-// on the same plane. Keep this distinct from the closely stacked crew
-// inside the ground carriers, whose shelves use different clearances.
+// on the same plane. The compact version for high-capacity racks keeps
+// every joint and the same contact plane, omitting the finer fittings.
 export const soleDrop=160;
 
 function pin(g,m,p,r,w,mat=m.skin) {
@@ -17,8 +17,19 @@ function pin(g,m,p,r,w,mat=m.skin) {
   }
 }
 
-function torso(g,m) {
+function torso(g,m,compact) {
   const h=group(g,'Transport chassis');
+  if(compact) {
+    cylinder(h,m.edge,[0,0,0],31,111,'x',31,8);
+    box(h,m.edge,[0,74,1],[39,146,49]);
+    loft(h,m.skin,[[113,61,49,0,-3,.5],[199,83,69,0,-4,.46],[255,76,59,0,-5,.48],
+      [305,71,54,0,-5,.59],[355,59,14,0,-7,.56]],null,10);
+    box(h,m.under,[0,245,-70],[94,110,19]);
+    cylinder(h,m.under,[0,309,-7],39,190,'x',39,8);
+    bar(h,m.edge,[0,327,0],[0,385,109],23,32,0);
+    foldedHead(g,m,true);
+    return;
+  }
   pin(h,m,[0,0,0],31,111,m.edge);
   box(h,m.edge,[0,74,1],[39,146,49],1);
   pin(h,m,[0,67,2],15,55);
@@ -39,10 +50,24 @@ function torso(g,m) {
   foldedHead(g,m);
 }
 
-function leg(g,m,s) {
+function leg(g,m,s,compact) {
   const limb=group(g,s<0?'Right folded leg':'Left folded leg');
   const x=74*s;
   const hip=[70*s,0,0],knee=[x,158,182],ankle=[x,62-soleDrop,96];
+  if(compact) {
+    cylinder(limb,m.skin,hip,34,43,'x',34,8);
+    bar(limb,m.edge,hip,knee,43,39,0);
+    bar(limb,m.skin,ankle,knee,38,41,0);
+    const guard=group(limb,'Folded knee',knee);
+    cylinder(guard,m.skin,[0,0,0],27,46,'x',27,8);
+    cylinder(guard,m.edge,[24*s,0,0],19,4,'x',19,8);
+    const foot=group(limb,'Folded foot',ankle);
+    cylinder(foot,m.edge,[0,0,0],22,56,'x',22,8);
+    panel(foot,m.skin,[[43,-56],[42,-24],[9,18],[-11,17],[-44,-16],[-126,-35],[-126,-56]],
+      47,0,[0,0,0],[0,Math.PI/2,0]);
+    box(foot,m.under,[0,-59,41],[51,6,168]);
+    return;
+  }
   pin(limb,m,hip,34,43);
   const [upper,length]=linkage(limb,'Folded thigh',knee,hip);
   loft(upper,m.skin,[[12,15,16],[65,23,23,0,1,.46],[106,24,30,0,-2,.48],
@@ -64,10 +89,20 @@ function leg(g,m,s) {
   box(foot,m.edge,[0,-35,106],[45,4,39],0,[.239,0,0]);
 }
 
-function arm(g,m,s) {
+function arm(g,m,s,compact) {
   const h=group(g,s<0?'Right folded arm':'Left folded arm');
   const a=[s*112,309,-7],w=[s*128,65,196];
   const b=joint(a,w,218,187,[s*.34,-1,-.46]);
+  if(compact) {
+    cylinder(group(h,'Folded shoulder',a),m.skin,[0,0,0],39,47,'x',39,10);
+    cylinder(h,m.under,[137*s,a[1],a[2]],24,5,'x',24,8);
+    bar(h,m.edge,b,a,34,24,0);
+    cylinder(h,m.skin,b,21,36,'x',21,8);
+    bar(h,m.skin,b,w,34,25,0);
+    box(h,m.edge,[s*113,62,205],[39,44,29]);
+    for(const y of [47,75])bar(h,m.skin,[s*108,y,213],[s*45,y,205],11,12,0);
+    return;
+  }
   pin(group(h,'Folded shoulder',a),m,[0,0,0],39,47);
   const [upper,len]=linkage(h,'Arm casting',b,a);
   loft(upper,m.edge,[[6,14,14],[len-94,17,16],[len-17,17,23]],null,10);
@@ -91,12 +126,12 @@ function arm(g,m,s) {
   }
 }
 
-export function stowedB1(m) {
+export function stowedB1(m,compact=false) {
   const h=group(null,'Stowed B1');
-  torso(h,m);
+  torso(h,m,compact);
   for(const s of sides) {
-    leg(h,m,s);
-    arm(h,m,s);
+    leg(h,m,s,compact);
+    arm(h,m,s,compact);
   }
   return h;
 }

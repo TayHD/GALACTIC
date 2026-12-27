@@ -1,6 +1,12 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  mtt:["mttBays mttSeal mttFlanks mttDeck mttDome mttCrown",
+    "A broad upper door rests between two low blaster housings. The ramp closes around its lower edge. The drive cylinders are exposed beneath the bridge. Behind them a wedge of armor rises to two rows of vents and an open service well.",
+    "The Databank sets the overall length and height. Wilfred shows a taller body for its length, so the study supplies front proportions and longitudinal stations separately. Barrel length varies. The underside and hidden magazine are interpretations."],
+  mttDeploy:["mttBays",
+    "The upper door clears the rack and a separate ramp tips down between the blasters. A jointed coupler holds two outward-facing banks of folded B1s. Their feet rest on narrow rails. A curved guard protects the center of each bank.",
+    "One study shows the open mechanism. Its shorter rack has a different capacity. Four levels of fourteen places per side preserve the 112-place load at infantry scale. Shelf spacing, the half-load arrangement and the three-stage drive are provisional."],
   stap:["stapPlate stapWire stapCowl stapRig",
     "Two slender blasters flank a swept hood. The steering column slopes back over the turbines. Both grips stay fixed as the guns rise. Two inclined footplates sit behind a shallow wing on the lower spine.",
     "De Nanteuil sets the bare vehicle proportions. Olsson uses a different lower fin. Use the mounted view for the height of the grips and the knee bend. Only two studies show a rider. The exact grip fit, fan blades and gun travel remain provisional."],

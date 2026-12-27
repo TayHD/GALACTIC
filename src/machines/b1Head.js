@@ -17,32 +17,33 @@ function arch(u,t,d=0) {
 // A compact version of the same arched shell for repeated passengers.
 // The snout points down the chest when folded. Keep the split lenses on
 // the actual brow surface even at the lower tessellation.
-export function foldedHead(g,m) {
+export function foldedHead(g,m,compact=false) {
   const head=group(g,'Folded head',[0,385,109],[1.463,0,0]);
   head.scale.set(.755,1,.88);
   const point=(u,v)=>arch((.5-u)*Math.PI,v);
-  surface(head,m.skin,14,12,point);
-  surface(head,m.edge,2,12,(u,v)=>{
+  const segments=compact?8:14,rows=compact?8:12;
+  surface(head,m.skin,segments,rows,point);
+  surface(head,m.edge,2,rows,(u,v)=>{
     const [x,y,z]=point(0,v);
     return [x*(2*u-1),y-1,z];
   });
-  surface(head,m.edge,14,1,(u,v)=>{
+  surface(head,m.edge,segments,1,(u,v)=>{
     const [x,y,z]=point(u,1);
     return [x,mix(y,-3,v),z];
   });
   axial(head,m.under,[[10,24,12],[113,20,14],[159,13,11]],10);
-  for(const t of [.352,.755]) {
+  if(!compact)for(const t of [.352,.755]) {
     tube(head,m.under,Array.from({length:13},(_,i)=>point(i/12,t)),1.24,false,5);
   }
-  ellipsoid(head,m.edge,[0,30,-16],[46.3,31,33],null,12);
+  ellipsoid(head,m.edge,[0,30,-16],[46.3,31,33],null,compact?8:12);
   axial(head,m.skin,[[-64,21,12,0,4],[-50,33,19,0,15],[-32,37,27,0,24],[-14,42,31,0,30]],12);
   for(const s of sides) {
     const lens=(x,y,d)=>arch(s*(.721+x*.116+y*.092),.549+y*.0195-x*.03,d);
-    surface(head,m.black,14,2,(u,v)=>lens(Math.sin(u*tau)*(.03+.97*v),Math.cos(u*tau)*(.03+.97*v),1.6-v*.73),
+    surface(head,m.black,compact?8:14,compact?1:2,(u,v)=>lens(Math.sin(u*tau)*(.03+.97*v),Math.cos(u*tau)*(.03+.97*v),1.6-v*.73),
       {wrap:true,caps:[true,false],reverse:s===-1});
     surface(head,m.skin,4,1,(u,v)=>lens(2.2*u-1.1,.46*v-.23,1.96),{reverse:s===1});
     cylinder(head,m.under,[s*49,15,2],11,9,'x',11,10);
-    cylinder(head,m.edge,[s*54,15,2],8,2,'x',8,8);
+    if(!compact)cylinder(head,m.edge,[s*54,15,2],8,2,'x',8,8);
   }
   return head;
 }

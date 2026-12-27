@@ -4,6 +4,7 @@ import {commandChecks} from './commandMeasures.js';
 import {tankChecks} from './tankMeasures.js';
 import {persuaderChecks} from './persuaderMeasures.js';
 import {hailfireChecks} from './hailfireMeasures.js';
+import {mttChecks} from './mttMeasures.js';
 import {stapChecks} from './stapMeasures.js';
 
 // Only measure geometry that contributes to the surface. The hierarchy
@@ -124,6 +125,22 @@ function trooperChecks({model,head,config}) {
 
 // Ratios from the projected model, independent of zoom, framing and units.
 // Projected widths are more useful here than the length of a diagonal link.
+function stowedChecks({find,pos,extent,exportScale,rows}) {
+  // Morales, plate 3 at 1080 px. Average the two staggered soles.
+  // Standing y=980 to 60. Folded y=1022 to 526, excluding the
+  // receiver whips. Allow for the angled feet and slight perspective.
+  const passenger=find('Stowed B1'),box=extent(passenger);
+  const height=box.max.y-box.min.y;
+  rows.push({label:'Folded height',value:100*height*exportScale/dimensions.b1.height,
+    target:53.9,spread:3,study:'b1Fold',unit:'% of standing B1 height'});
+  for(const [label,name,y] of [['Shoulders','Folded shoulder',640],
+    ['Knees','Folded knee',759],['Hip axle','Stowed B1',891]]) {
+    const pin=pos(passenger.getObjectByName(name));
+    rows.push({label,value:100*(pin.y-box.min.y)/height,target:Math.round(1000*(1022-y)/496)/10,
+      spread:2.6,study:'b1Fold',unit:'% of folded B1 height'});
+  }
+}
+
 function machineChecks({model,config,exportScale=1}) {
   const rows=[];
   const {machine}=config;
@@ -133,6 +150,11 @@ function machineChecks({model,config,exportScale=1}) {
   const size=part=>extent(part).getSize(new Vector3());
   const gap=(a,b)=>Math.abs(pos(a).x-pos(b).x);
   const add=(label,part,whole,target,spread,study)=>rows.push({label,value:100*part/whole,target,spread,study});
+  if(machine==='mtt'){
+    const checks=mttChecks({model,find,pos,extent,add,rows});
+    if(find('Stowed B1'))stowedChecks({find,pos,extent,exportScale,rows});
+    return checks;
+  }
   if(machine==='stap')return stapChecks({model,find,pos,extent,add,rows});
   if(machine==='hailfire')return hailfireChecks({model,config,find,pos,extent,add,rows});
   if(machine==='persuader')return persuaderChecks({model,find,pos,extent,add,rows});
@@ -213,19 +235,7 @@ function machineChecks({model,config,exportScale=1}) {
       add('Missile span',width(opposite('hardpoint')),hull,86.2,6.5,'hmpFront');
     }
     if(config.bay==='b1') {
-      // Morales, plate 3 at 1080 px. Average the two staggered soles.
-      // Standing y=980 to 60. Folded y=1022 to 526, excluding the
-      // receiver whips. Allow for the angled feet and slight perspective.
-      const passenger=find('Stowed B1'),box=extent(passenger);
-      const height=box.max.y-box.min.y;
-      rows.push({label:'Folded height',value:100*height*exportScale/dimensions.b1.height,
-        target:53.9,spread:3,study:'b1Fold',unit:'% of standing B1 height'});
-      for(const [label,name,y] of [['Shoulders','Folded shoulder',640],
-        ['Knees','Folded knee',759],['Hip axle','Stowed B1',891]]) {
-        const pin=pos(passenger.getObjectByName(name));
-        rows.push({label,value:100*(pin.y-box.min.y)/height,target:Math.round(1000*(1022-y)/496)/10,
-          spread:2.6,study:'b1Fold',unit:'% of folded B1 height'});
-      }
+      stowedChecks({find,pos,extent,exportScale,rows});
     }
     return {unit:'% of projected hull width',rows};
   }

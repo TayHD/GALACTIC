@@ -359,9 +359,10 @@ unit('superTank','Geonosian super tank');
 define('mtt',transports,'MTT',['Multi-troop','transport'],['Overview','Bridge','Bay'],{
   load:option('Deployment bay',['closed','Secured'],['full','Deploy 112 B1s'],['half','Deploy 56 B1s'],['empty','Empty rack']),
   aim:option('Blasters',['level','Level'],['raise','Elevated'])
-},(s,i)=>[[-.888,.169,0,.613,0,3.666,1.93,.278],
-  [.582,.182,0,.821,s.load==='closed'?.441:.248,1.193,.982,.144],
-  [s.load==='closed'?-.466:-1.156,.125,0,.496,s.load==='closed'?1.041:1.233,1.446,1.008,.129]][i],{vehicle:true,keywords:'MTT Trade Federation multi troop transport B1 deployment rack'});
+},(s,i)=>[[-.852,.186,0,.459,s.load==='closed'?-.34:0,3.666,1.93,.278],
+  [.786,.241,0,.599,.118,1.216,.926,.153],
+  s.load==='closed'?[-.434,.139,0,.39,.686,1.024,.864,.143]:
+    [-1.17,.125,0,.347,1.124,1.417,.695,.116]][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'MTT Trade Federation multi troop transport B1 deployment rack'});
 unit('mtt','MTT transport');
 unit('mttDeploy','MTT deployment rack','mtt',{load:'full'});
 
