@@ -303,3 +303,34 @@ The [Databank AAT length](https://www.starwars.com/databank/aat) of
 assembly. The Defoliator uses the same scale. Its provisional extended
 skirt reaches behind that datum. The launcher and command platform
 remain under review.
+
+## NR-N99 Persuader
+
+The bare chassis has 173 joints. Fitting the four riders adds one joint
+at each seated hip. Both builds use the same running gear. The cabling,
+fairings and sight supports stay on the frame.
+
+- Each of the 67 center shoes and 42 shoes on each side is a rigid
+  child of the frame. The preview connects neighboring shoes to draw
+  three closed tracks. The exported hierarchy has no cycles.
+- **Roll forward** advances the three belts by 1.20 m. **Reverse**
+  uses 0.55 m in the opposite direction. The frame stays in place.
+  The lower run travels backwards relative to forward vehicle motion.
+  The central pulley, five return drums and ten side rollers turn
+  around their own X axes. Positive rotation carries the upper runs
+  toward the bow.
+- **Raise guns** and **Lower guns** move both gun pairs with their
+  sights. **Check sights** moves the two optics independently of the
+  cannons. A seated rider and its rifle use one rigid influence.
+
+For continuous rolling, drive the shoes from distance traveled. See
+[trackFrames](../src/vehicles/treads.js) and the per-belt index offset
+in the [rig](../src/rig/persuader.js). Interpolating between check poses
+alone would cut across the return drums. Export includes the joints and
+skin weights. Recreate the path calculation in a Control Rig or DCC.
+
+The [Databank](https://www.starwars.com/databank/nr-n99-persuader-class-tank-droid)
+lists 10.96 m length and 6.20 m height. This model uses the rear tread
+to the level lower muzzle, and the ground to the tall aerial tips. The
+envelope changes a little with track phase. The boarding arrangement
+has one direct model study.

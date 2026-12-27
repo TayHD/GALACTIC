@@ -10,6 +10,7 @@ import {crewMaterials} from './droidCrew.js';
 import {chassisScale} from '../model/exportScale.js';
 
 export const elevation=c=>c.aim==='raised'?-.218:0;
+export const sightPitch=c=>c.aim==='raised'?-.118:.071;
 
 // Tapered socket, fluted jacket and open front. The lips are turned
 // back into the bore. The muzzle cap has eight radial gas ports.
@@ -77,7 +78,7 @@ function optic(g,m,c) {
     pivot(support,m,b,12.4,42,m.bearing,1);
   }
   pivot(support,m,[-13,630,315],17,65,m.bearing,1);
-  const eye=group(support,'Sensor',[-44,630,315],[c.aim==='raised'?-.118:.071,0,0]);
+  const eye=group(support,'Sensor',[-44,630,315],[sightPitch(c),0,0]);
   axial(eye,m.under,[[-17,15],[-8,18],[15,24],[26,24],[37,17],[73,16]],32);
   cylinder(eye,m.verde,[0,0,43],23,12,'z');
   cylinder(eye,m.under,[0,24,46],13,26);
