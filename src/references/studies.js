@@ -6,6 +6,11 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  // Corporate Alliance tracked armor
+  nrBody: art("zPWAGD","Brian Hernandez","NR-N99 · game model","Use the wireframe in 7 for the mast pair, eye centers, both muzzle pairs, drive rim and return wheels. Compare the upper surfaces in 2 and 6, the open links, recessed distributor and lower cannon in 3 and the rear drum, fan of webs and road wheels in 4."),
+  nrRiders: art("6b0KA6","Isaiah","NR-N99 · Snail Tank","The first rendering shows two seated B1s on the near running board. The upper view in 2 shows their rifles, outward orientation and the other board. The cropped front in 3 gives the slits and relative position of the two guns. The plain belt and narrow platforms differ from Hernandez."),
+  nrGuard: model("ba3e2c84e30d44a7b3a319518522b460","Jakob Sailer","NR-N99 Persuader-class droid enforcer","The low front quarter shows the eye guards, articulated stalks, vented lower muzzle, recessed hub and the lower return at the bow. The guns are farther apart in projection. The side fairing hides the road wheels."),
+
   // Trade Federation armor
   aatPair: art("5vW5dO","Eudes de Nanteuil","AAT · paired elevations","Use the second plate at 1600 pixels. The left profile gives the level barrel, skirt depth, slope and rear overhang. The front view gives the six port centers, notch, pilot dome, small hull guns and repeater span. Exclude the display stand on plate 1."),
   aatLift: art("m8Amle","Minh Nhat Le","AAT · game asset","Front in 3 and side in 10. The outer armor rolls into deep oval openings. The underside in 7 exposes a sloped keel, two lift cylinders and three round ports above the overhang. Follow the tapered barrel jacket and handles in 11 and cupola in 12."),

@@ -246,9 +246,9 @@ unit('saberBeam','TX-130 · beam turret','saber',{turret:'beam',crew:'gunner',ai
 define('persuader',armor,'NR-N99',['Persuader','tank droid'],['Overview','Sensors','Cannons'],{
   riders:option('Running boards',['bare','Clear'],['boarded','B1 infantry']),
   aim:option('Cannon elevation',['level','Level'],['raised','Raised'])
-},(s,i)=>[[-.906,.203,0,.683,0,3.26,2.104,.258],
-  [.61,.153,.076,1.059,.417,1.421,1.17,.151],
-  [-1.021,.177,-.542,.571,.378,1.841,1.307,.173]][i],{vehicle:true,keywords:'NR N99 Persuader snail tank Corporate Alliance track tank droid'});
+},(s,i)=>[[s.riders==='boarded'?-1.047:-.843,.153,0,.754,.043,3.03,1.859,.249],
+  [.69,.139,.076,1.068,.569,.956,.76,.125],
+  [-1.133,.197,-.435,s.aim==='raised'?.562:.441,.706,1.565,1.084,.148]][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'NR N99 Persuader snail tank Corporate Alliance track tank droid'});
 unit('persuader','NR-N99 Persuader');
 unit('persuaderB1','NR-N99 · B1 riders','persuader',{riders:'boarded'});
 

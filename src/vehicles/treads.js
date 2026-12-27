@@ -1,4 +1,4 @@
-import {group,mix,tau,box,cylinder,sides,surface,clamp,ring} from '../model/geometry.js';
+import {group,mix,tau,box,cylinder,sides,loft,panel,clamp} from '../model/geometry.js';
 
 // A clockwise chain in the side elevation. The support circles can be
 // different sizes. Each straight section is the outside common tangent
@@ -31,31 +31,70 @@ export function treadPath(wheels) {
   return {length,sample};
 }
 
-export function caterpillar(g,m,wheels,w,step=36,small=false) {
-  const h=group(g,'Continuous track');
+// Equal arcs give shorter chords on a small wheel. Redistribute the
+// fixed perimeter until all pin-to-pin distances match, including the
+// two shoes straddling each tangent. Use one station per shared pin.
+export function trackFrames(path,count,travel=0) {
+  const steps=new Array(count).fill(path.length/count);
+  let points,pitch;
+  for(let pass=0;pass<7;pass++) {
+    let distance=travel;
+    points=steps.map(step=>{
+      const point=path.sample(distance/path.length);
+      distance+=step;
+      return point;
+    });
+    const chords=points.map(([z,y],i)=>{
+      const [nextZ,nextY]=points[(i+1)%count];
+      return Math.hypot(nextZ-z,nextY-y);
+    });
+    pitch=chords.reduce((a,b)=>a+b)/count;
+    for(let i=0;i<count;i++)steps[i]+=pitch-chords[i];
+  }
+  const frames=points.map(([z,y],i)=>{
+    const [nextZ,nextY]=points[(i+1)%count];
+    return [(z+nextZ)/2,(y+nextY)/2,Math.atan2(y-nextY,nextZ-z)];
+  });
+  return {frames,pitch};
+}
+
+// A central tongue enters the clevis on the following shoe.
+function hinge(g,m,x,h,w,pitch) {
+  const end=pitch/2;
+  box(g,m.bearing,[x,h*.15,0],[w*.218,h*.64,pitch*.765],h<15?0:1.17);
+  box(g,m.black,[x,h*.033,pitch*.43],[w*.116,h*.31,pitch*.185]);
+  cylinder(g,m.pin,[x,0,end],h*.104,w*.244,'x',h*.104,12);
+  for(const s of sides) {
+    const lug=group(g,'Knuckle',[x+s*w*.091,0,-end]);
+    box(lug,m.bearing,[0,0,.096*pitch],[w*.049,h*.285,pitch*.094]);
+    const d=w*.025,r=h*.168,b=h*.132;
+    loft(lug,m.metal,[[-d,r],[d,r],[d,b],[-d,b],[-d,r]],null,12,false).rotateZ(-Math.PI/2);
+  }
+}
+
+// The two return wheels share a tangent at the height of the grousers.
+// Keep the open slots between bars. Each shoe is one rigid moving unit.
+export function caterpillar(g,m,wheels,width,step,small=false) {
+  const chain=group(g,'Continuous track');
+  chain.userData.wheels=wheels;
   const path=treadPath(wheels);
-  const n=Math.round(path.length/step);
-  const pitch=path.length/n,h2=pitch*.252;
-  const a=w*.48;
-  const section=[[-a*.963,-h2],[-a,0],[-a*.974,h2*.6],[a*.974,h2*.6],[a,0],[a*.963,-h2],[-a*.963,-h2]];
-  surface(h,m.black,n*2,section.length-1,(u,v,i,j)=>{
-    const [z,y,rot]=path.sample(u);
-    const [x,d]=section[j];
-    return [x,y+d*Math.cos(rot),z+d*Math.sin(rot)];
-  },{wrap:true,reverse:false});
-  for(let i=0;i<n;i++) {
-    const [z,y,rot]=path.sample((i+.5)/n);
-    const plate=group(h,'Tread shoe',[0,y,z],[rot,0,0]);
-    box(plate,i%6===0?m.gun:m.bearing,[0,h2*.74,0],[w,h2*1.44,pitch*.921],small?0:1.73);
-    cylinder(plate,m.metal,[0,h2*.4,pitch*.44],h2*.53,w*1.012,'x',h2*.53,8);
-    box(plate,m.alloy,[0,h2*1.52,-pitch*.14],[w*.934,h2*.48,pitch*.227],small?0:1.06);
+  const count=Math.round(path.length/step);
+  const {pitch,frames}=trackFrames(path,count);
+  chain.userData.pitch=pitch;
+  const h=small?10:20;
+  for(let i=0;i<count;i++) {
+    const [z,y,rot]=frames[i];
+    const shoe=group(chain,'Tread shoe',[0,y,z],[rot,0,0]);
+    for(const s of sides)hinge(shoe,m,s*width*.277,h,width,pitch);
+    box(shoe,i%6===0?m.gun:m.bearing,[0,h*.555,0],[width,h*.406,pitch*.544],small?.79:1.58);
+    // Crown the contact face so the corners clear the ground on the bend.
+    const b=pitch*.104;
+    panel(shoe,m.alloy,[[-b,h*.715],[-b,h*.934],[-b*.8,h*.98],[0,h],[b*.8,h*.98],[b,h*.934],[b,h*.715]],
+      width*.977,0,[0,0,0],[0,Math.PI/2,0]);
     if(!small) {
-      box(plate,m.bearing,[0,h2*1.49,pitch*.151],[w*.65,h2*.355,pitch*.204],.81);
-      for(const s of sides) {
-        box(plate,m.metal,[s*w*.354,h2*1.46,pitch*.139],[w*.065,h2*.47,pitch*.442]);
-        cylinder(plate,m.pin,[s*w*.43,h2*1.53,pitch*.164],h2*.35,h2*.23,'y',h2*.35,6);
-      }
+      box(shoe,m.metal,[0,h*.77,-pitch*.243],[width*.95,h*.081,3.67]);
+      for(const s of sides)cylinder(shoe,m.pin,[s*width*.421,15.18,-8.42],2.42,1.2,'y',2.42,8);
     }
   }
-  return h;
+  return chain;
 }

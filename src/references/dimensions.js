@@ -13,6 +13,11 @@ const tank={
   note:'The fixed bow and rear access cover set the length. Turning the turret leaves the hull and crew at the same scale.'
 };
 export const dimensions={
+  persuader:{
+    url:"https://www.starwars.com/databank/nr-n99-persuader-class-tank-droid",
+    credit:"Star Wars Databank · NR-N99",length:10.96,height:6.2,axis:"length",span:1684.28,
+    note:"Overall length includes the level lower cannon. Height includes the taller aerial."
+  },
   aat:tank,
   ddt:{...tank,note:'The launcher uses the AAT hull scale. No separate overall length is established for this configuration.'},
   tactical:standing('t-series-tactical-droid','T-series Tactical Droid',1.93,1100.57,

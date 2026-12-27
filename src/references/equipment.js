@@ -13,6 +13,7 @@ const defoliator=[
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  persuader:{riders:{boarded:[['Seated B1s','nrRiders'],['E-5 rifles',sharedWeapons.e5]]}},
   aat:{hatch:{closed:'aatLift aatKeel aatCaps',open:'aatOpen'}},
   ddt:{
     bearing:{standard:defoliator,low:defoliator,high:defoliator,slew:defoliator},

@@ -1,6 +1,12 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  persuader:["nrBody nrRiders nrGuard",
+    "The lower guns reach well ahead of the lighter outer pair. Raised guards cover narrow glowing slits. A fan of sloped webs connects the main drive to the rear return. Two shorter track runs support the boards.",
+    "Hernandez governs the proportions and the open tread pattern. Isaiah and Sailer show larger lenses with a different glow. Keep one slit on each dark lens. The transverse measurements come from oblique views. Track pitch, concealed rollers and sight travel remain estimates."],
+  persuaderB1:["nrRiders",
+    "Two B1s sit facing out on each running board. The gun pairs travel inboard of the riders. The bent knees project over the outside of the boards and both feet hang above the ground. Each E-5 rests across the rider’s lap.",
+    "One study shows this seating arrangement. The rifles have separate evidence. Isaiah shows a narrower platform and a different upper gun mount. The seated grip and board width are provisional."],
   aat:["aatPair aatLift aatKeel aatBores aatCaps",
     "The wide flared bow has six recessed tubes. The keel rises behind the skirt between two diagonal lift cylinders. A shallow turret straddles the main cannon. The three repeater barrels on each side share one axle.",
     "De Nanteuil sets the proportions. Le and Crosswhite show more of the underside. The lower access plate, hatch interior and gun limits are interpretations. The fixed hull sets the scale even with the gun elevated."],
