@@ -48,7 +48,15 @@ function cover(g,m,open) {
     }
   }
   const edge=plating(door,dome);
-  edge.tile(m.edge,.001,.999,0,.053,.94,80,2);
+  edge.tile(m.edge,.001,.999,0,.085,5,80,2,6);
+  // The keystone panel is a separate thick plate inside the V joint.
+  const half=y=>y>-.26?mix(.485,.655,(y+.26)/.3):mix(.263,.485,(y+.72)/.46);
+  const keystone=plating(door,(u,v)=>{
+    const y=mix(-.7,.02,v);return face((2*u-1)*half(y)*.95,y);
+  });
+  keystone.tile(m.skin,0,1,0,1,5,18,12);
+  keystone.tile(m.edge,.36,.64,.1,.24,7.5,6,3);
+  for(const s of [.12,.88])keystone.tile(m.edge,s-.035,s+.035,.55,.9,7,2,5);
   for(const y of [-98,-58,0,58,98]) {
     const width=2*(rx-14)*Math.sqrt(1-y*y/((ry-15)**2));
     box(door,m.bearing,[0,y,-14],[width,8,6],1.36);
@@ -123,11 +131,11 @@ function jamb(g,m) {
     const bulge=3+18*Math.sin(Math.PI*v)-34*Math.max(0,1-(v/.32)**2);
     return [mix(x,w,u),mix(y,h,u),mix(z,l,u)+Math.sin(Math.PI*u)*bulge];
   };
-  surface(g,m.under,23,60,face);
+  surface(g,m.plate,23,60,face);
   const side=plating(g,face);
   const cuts=[.002,.288,.51,.73,.996];
-  for(let i=1;i<cuts.length;i++)side.tile(m.skin,.012,.999,cuts[i-1]+.003,cuts[i],2,16,16);
-  side.tile(m.edge,0,.073,.004,.992,2.36,3,60);
+  for(let i=1;i<cuts.length;i++)side.tile(i<2?m.plate:m.skin,.012,.999,cuts[i-1]+.006,cuts[i]-.003,i%2?3.4:5.6,16,16);
+  side.tile(m.edge,0,.085,.004,.992,8,3,60);
   side.line(m.edge,.063,.32,.995,.485,2.1,1,13);
   // The bore is continuous past the aft end of the retracted rack.
   const bore=(u,v)=>{
@@ -154,10 +162,10 @@ function guns(g,m,raised) {
     const [z,w,h,x,y]=through(rows,v,.78);
     return [x+w*Math.cos(tau*u),y+h*Math.sin(tau*u),z];
   };
-  surface(h,m.under,52,35,cowling,{wrap:true});
+  surface(h,m.plate,52,35,cowling,{wrap:true});
   const armor=plating(h,cowling);
   for(const a of [0,.5])for(const [b,t] of [[0,.49],[.495,.837],[.842,.998]]) {
-    armor.tile(t<.99?m.skin:m.edge,a+.001,a+.499,b,t,1.85,26,14);
+    armor.tile(t<.8?m.skin:t<.99?m.plate:m.edge,a+.003,a+.497,b+.004,t-.004,t<.99?2.4:1.85,26,14);
   }
   ring(h,m.bearing,[146.5,84,704],47.5,2.75,'z',48);
   const cradle=group(g,'Blaster cradle',[146.5,84,696],[blasterPitch(raised),0,0]);
