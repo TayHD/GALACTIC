@@ -37,4 +37,10 @@ export const machines={
   atrt2:["rtSurvey rtGame rtPlate rtMechanics rtDriver",
     "The shared walker has new knees, a slotted lower link and two rear equipment rails. The second fit has two shorter tubes, independent recoil slides and canisters on the rear housing.",
     "The three views measure the shared chassis only. These 3D studies show a single gun. An ImageGen turnaround based on our empty walker guides the alternate muzzle sleeves and canister placement. Their dimensions and the paired barrel spacing remain provisional."],
+  saber:["txOrtho txGame txPlan txTwin txArma txCab",
+    "Two thin runners flank the open space below the raised deck. The light housings are separate from the sloped armor. The square front comparison moved the side guns inboard and shortened the paired turret shield. The conduit spacing follows the overhead study.",
+    "The 2005 model sets the forward deck and side gun positions. Daniel P. puts the guns farther out so only the runner channels are compared there. The twin shield uses Antal and the Arma 3 model. The 8.2 m plate length, seat frame, hatch travel and interior depth are estimates."],
+  saberBeam:["txOrtho txGame txPlan txShield txCab",
+    "A single stepped tube passes through a taller, pointed shield. The gunner, split footrests and suspended seat turn together. A rear door opens into the same compartment as the cupola.",
+    "Set the turret forward to compare the side view including the beam muzzle, lid and shield. Traverse hides those measurements. The gunner uses the model scale of 1.85 m standing. The two access hinges, recoil lengths and interior layout are inferred."],
 };

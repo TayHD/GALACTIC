@@ -226,4 +226,11 @@ export const studies={
   rtRear: model("6c070bb32be44b9cbb65c1ed389b0a9f","Neut2000","AT-RT · Battlefront II","Rear game model. Cylindrical hip shafts, two outer foot pads and upright mast."),
   rtDriver: art("8bzlkn","Project Infinity 3D","AT-RT · Rider and lamps","Rigged walker and seated driver, near-front angle. Lamp placement and exposed shoulders."),
   rtPlate: model("d3c25a8a7e6d47359273dd3fee59c3b5","FallenRedn","AT-RT · Side shields","Forward quarter of the game-ready walker. Observe the open keel and centerline pivot under the forked shield."),
+  txOrtho: art("RyrJze","Eudes de Nanteuil","TX-130 · 2005 game study","Image 2 has the square front and side views. Use the runner tips, exposed tube section, window spacing, gun axes and raised beam shield. Image 3 is an Unreal Engine 5 render."),
+  txPlan: art("yDRx23","Daniel P.","Saber-class · turntable","Views 4 through 7 show the side, plan, front and stern. Check axle separation, beam to length, rear aperture bevels and the gap between the hull and each low runner. Uses a different raised deck."),
+  txGame: study("https://steamcommunity.com/sharedfiles/filedetails/?id=1782804806","DICE / Stefano","Battlefront II · TX-130","Screens 1–3, 5 and 6. The model breakdown separates the runners, paired lamp housing, stepped gun bearings, red side decks and six-sided service door."),
+  txTwin: art("6a8yJ6","Marton Antal","TX-130 · twin fitting","Front render, image 9. The paired little muzzles sit low in a broad notched shield. Compare their spacing, the shoulder vents and the relative widths of the dark pilot slits."),
+  txArma: art("2qxV6B","Erick Euler","TX-130 · Arma 3","Images 1 and 3. Two thin tubes through a flat split mantlet, stepped shrouds on the side guns and a square recess in each runner. The V-shaped recess on the nose differs."),
+  txCab: art("gRNZoP","PanMann","Saber · interior study","Images 2–6, 9, 11, 12 and 15. Rear ramp, open well, internal ribs, controls, gunner and access covers. Use for interior arrangement only."),
+  txShield: art("wr3dlX","Agustin Galeano","Saber · beam shield","Image 1. Single heavy tube, angled notched shield, recessed twin lamps and paired towing latches. The forward plate has a different central recess."),
 };

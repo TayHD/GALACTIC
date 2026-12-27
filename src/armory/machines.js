@@ -224,11 +224,12 @@ unit('aatCommand','AAT · command','aat',{hatch:'open',bearing:'slew'});
 const openGunner=[['p1','Phase I'],['p2','Phase II'],['gunner','Vehicle gunner'],['driver','AT-TE crew']];
 define('saber',armor,'TX-130',['Saber','tank'],['Overview','Turret','Cannons'],{
   turret:option('Top turret',['twin','Twin laser turret'],['beam','Beam cannon']),
-  crew:option('Gunner',['sealed','Sealed hatch'],...openGunner),
-  aim:option('Elevation',['level','Level'],['rise','Elevated'],['traverse','Turret angled'])
-},(s,i)=>[[-.71,.344,0,.651,0,3.28,2.015,.214],
-  [.61,.264,0,1.054,-.583,1.553,1.25,.141],
-  [-1.029,.168,-.593,.793,-.361,1.941,1.307,.167]][i],{...republic,keywords:'sabre class fighter tank TX-130 TX130 Republic'});
+  crew:option('Gunner',['sealed','Sealed hatch'],['empty','Open hatch'],...openGunner),
+  aim:option('Elevation',['level','Level'],['rise','Elevated'],['traverse','Turret angled']),
+  ramp:option('Rear hatch',['shut','Raised'],['lower','Lowered'])
+},(s,i)=>[[-.71,.34,0,.526,0,3.22,1.87,.219],
+  [.61,.264,0,.773,-.698,1.282,.954,.149],
+  [-1.029,.168,-.563,.558,-.192,1.83,1.185,.169]][i],{...republic,keywords:'sabre class fighter tank TX-130 TX130 Republic'});
 unit('saber','TX-130 Saber tank');
 unit('saberBeam','TX-130 · beam turret','saber',{turret:'beam',crew:'gunner',aim:'traverse'});
 

@@ -1,0 +1,213 @@
+import {box,cylinder,group,loft,panel,ring,sides,tube} from '../model/geometry.js';
+import {bar,port,vent} from '../machines/hardware.js';
+import {chine,fasteners,flange,opening,rivet} from './chassis.js';
+import {deckPlate} from './saberSkid.js';
+
+function wings(g,m,s) {
+  const side=group(g,'Wing saddle');
+  side.scale.x=s;
+  // The forward corner hangs over the toe. Leave the diagonal edge and
+  // the dark passage underneath it open all the way to the main crossbeam.
+  const shape=[[153,-645],[278,-635],[332,-555],[334,418],[316,433],[278,433],
+    [73,273],[37,239],[37,-191],[153,-240]];
+  const y=(x,z)=>153-.044*z-.017*(x-76);
+  const offset=d=>(x,z)=>y(x,z)+d;
+  deckPlate(side,m.under,shape,offset(-13),15);
+  deckPlate(side,m.panel,shape,y,13);
+  deckPlate(side,m.trim,[[91,262],[286,417],[321,414],[320,-261],[164,-270],[94,102]],offset(7),3.6);
+  deckPlate(side,m.panel,[[110,260],[284,394],[308,395],[307,-235],[161,-246],[114,126]],offset(10),3.1);
+  deckPlate(side,m.oxide,[[107,109],[305,114],[305,119],[106,115]],offset(12),2);
+  deckPlate(side,m.trim,[[239,-282],[316,-278],[316,-543],[270,-618],[239,-618]],offset(7),4);
+  for(const z of [-216,-164,-126,-52,36,141,194,265,318,362])rivet(side,m,[303,y(303,z)+12,z],2.57,'y');
+  for(const z of [-302,-428,-530]) {
+    const latch=group(side,'Deck catch',[303,y(303,z)+10,z],[.044,0,0]);
+    box(latch,m.under,[0,0,0],[29,4,39],1.6);
+    box(latch,m.edge,[0,3,0],[23,6,34],1.46);
+    box(latch,m.bearing,[0,6,0],[5,3,23],1.02);
+  }
+  for(const z of [-548,-360,-178,-31,171]){
+    const rib=group(side,'Wing stay',[0,0,z]);
+    panel(rib,m.under,[[164,61],[276,82],[314,125],[265,140],[149,122]],34,2.15);
+    bar(rib,m.bearing,[227,99,14],[271,133,14],17,18,2.1);
+  }
+  chine(side,m.under,[[-624,252,75,164,42,9,12],[-289,248,83,150,46,6,11],
+    [-115,244,81,143,41,9,11],[140,239,101,134,43,7,9],[282,227,112,133,41,5,5]]);
+}
+
+function glacis(g,m) {
+  const nose=group(g,'Glacis');
+  chine(nose,m.under,[[-665,0,41,102,183,14,25],[-514,0,27,102,210,11,31],[-244,0,28,103,210,18,28],
+    [-79,0,29,148,210,21,39],[145,0,38,143,172,11,23],[242,0,46,135,84,12,8]]);
+  const belly=group(nose,'Ventral spine',[0,23,-245],[Math.PI,0,0]);
+  box(belly,m.black,[0,-12,0],[273,29,713],11);
+  for(let j=-1;j<=1;j++){
+    const section=group(belly,'Keel service hatch',[0,0,j*223]);
+    box(section,m.bearing,[0,4,0],[223,8,210],3.39);
+    box(section,m.under,[0,8,0],[207,5,192],3);
+    for(const d of sides){
+      box(section,m.black,[d*73,10,0],[9,4,164],1.01);
+      fasteners(section,m,[d*95,10,-81],[d*95,10,81],5,2.91,'y',m.edge);
+    }
+    flange(section,m,[0,10,0],56,8,'y',m.bearing,8);
+  }
+  // The two recessed round lights occupy a separate shallow chin.
+  const chin=group(nose,'Bow lamps',[0,72,269]);
+  chine(chin,m.skin,[[-113,0,-36,84,122,18,8],[-50,0,-39,74,85,13,18],
+    [0,0,-39,64,78,10,6],[9,0,-37,61,77,8,7]]);
+  for(const s of sides) {
+    const lamp=group(chin,'Headlight',[s*35,0,11]);
+    port(lamp,m,[0,0,0],31,m.light,'z',m.edge);
+    ring(lamp,m.under,[0,0,8],25,2.41,'z');
+    for(const d of sides)rivet(chin,m,[s*68,d*24,10],2.5);
+    wings(g,m,s);
+  }
+  chine(nose,m.skin,[[-263,0,125,278,223,36,16],[-148,0,117,271,222,31,12],
+    [-55,0,117,235,213,27,14],[51,0,116,184,181,23,12],[124,0,116,153,132,12,16]]);
+  const spar=group(nose,'Prow ridge');
+  chine(spar,m.trim,[[-195,0,136,289,104,15,15],[-133,0,137,271,100,12,11],
+    [-49,0,131,244,97,12,8],[83,0,124,204,89,11,7],[220,0,121,159,80,10,9],
+    [277,0,118,139,77,9,7]]);
+  // Outlined armor panels on the two faces of the shallow central wedge.
+  const slope=(x,z)=>231.4-.316*z;
+  for(const [a,b] of [[-127,-44],[-40,57],[61,209],[213,268]]){
+    const w=z=>78-.062*z;
+    const shape=[[w(a),a],[w(b),b],[-w(b),b],[-w(a),a]];
+    deckPlate(spar,m.edge,shape,slope,4);
+    deckPlate(spar,m.skin,shape.map(([x,z])=>[x*.961,z*.94+.03*(a+b)]),(x,z)=>slope(x,z)+2.6,2.6);
+    if(b-a>66)for(const s of sides)rivet(spar,m,[s*(w(b)-9),slope(0,b-9)+4,b-9],2.42,'y');
+  }
+  for(const s of sides) {
+    const side=group(nose,'Shoulder cheek');
+    side.scale.x=s;
+    bar(side,m.edge,[187,263,-140],[149,158,104],9,7,1.32,[0,1,0]);
+    bar(side,m.trim,[184,261,-134],[150,162,101],4,9,1.07,[0,1,0]);
+    fasteners(side,m,[112,269,-148],[113,164,87],7,2.94,'y');
+  }
+}
+
+// The turret and rear door open into the same hollow space. Sills and
+// seats stay on the hull when either hinge rotates.
+function well(g,m) {
+  const tub=group(g,'Fighting compartment');
+  box(tub,m.under,[0,103,-433],[357,25,513],3.06);
+  for(let i=-5;i<=5;i++)box(tub,m.bearing,[i*25,117,-442],[21,5,468],1.28);
+  box(tub,m.bearing,[0,219,-269],[296,210,15],4.6);
+  const display=group(tub,'Cabin display',[0,216,-288],[.264,Math.PI,0]);
+  box(display,m.under,[0,0,0],[153,83,24],3);
+  for(const s of sides){
+    box(display,m.black,[s*36,6,13],[59,48,6],1.42);
+    for(let i=0;i<5;i++)box(display,m.readout,[s*36,15-6*i,17],[46-3*i,2,2],.56);
+    for(let i=1;i<7;i++)box(display,i===5?m.amber:m.bearing,[s*11*i,-26,13],[7,7,5],.73);
+  }
+  for(const s of sides) {
+    const side=group(tub,'Cabin fittings');
+    side.scale.x=s;
+    for(const z of [-604,-493,-375,-296]){
+      box(side,m.edge,[144,220,z],[17,208,16],2.31);
+      tube(side,m.bearing,[[140,289,z-27],[122,279,z-24],[122,279,z+24],[140,289,z+27]],3.56);
+    }
+    tube(side,m.black,[[139,158,-579],[112,188,-550],[110,252,-362],[86,210,-272]],6.56);
+    for(const z of [-345,-527]){
+      box(side,m.under,[114,134,z],[67,32,111],4.23);
+      box(side,m.black,[114,157,z],[73,16,114],6);
+      box(side,m.under,[137,185,z],[16,92,101],4);
+      box(side,m.black,[124,207,z],[16,71,98],6);
+    }
+    box(side,m.under,[97,290,-618],[54,27,18],2.87);
+    box(side,m.readout,[97,291,-626],[45,11,4],1.23);
+  }
+}
+
+function afterbody(g,m,open) {
+  const hull=group(g,'Afterbody');
+  // Frame the six-sided hatch with cheek pieces. The toe of the hinge
+  // projects aft from the sill so that the door clears the lower pan.
+  for(const s of sides){
+    const h=group(hull,'Rear quarter');
+    h.scale.x=s;
+    const shape=[[54,351],[161,351],[204,262],[197,166],[90,165],[121,233],[121,284],[71,331]];
+    panel(h,m.skin,shape,86,3.21,[0,0,-636]);
+    panel(h,m.under,[[83,333],[151,333],[194,259],[126,259],[126,285]],6,1.39,[0,0,-682]);
+    panel(h,m.panel,[[96,327],[147,327],[184,266],[132,266],[132,286]],5,1.57,[0,0,-687]);
+    panel(h,m.oxide,[[125,249],[192,249],[187,176],[97,176]],9,1.92,[0,0,-681]);
+    panel(h,m.panel,[[129,243],[184,243],[181,182],[106,182]],6,1.44,[0,0,-688]);
+    bar(h,m.edge,[126,253,-684],[191,253,-684],5,7,1.32,[0,0,1]);
+    for(const p of [[137,271],[175,271],[143,319],[136,192],[175,192],[177,233]])rivet(h,m,[...p,-692],2.7);
+  }
+  box(hull,m.under,[0,333,-651],[139,37,88],4.61);
+  box(hull,m.edge,[0,351,-657],[135,12,68],2.53);
+  box(hull,m.panel,[0,349,-691],[119,7,17],1.24);
+  box(hull,m.under,[0,95,-679],[188,42,36],3.8);
+  for(const s of sides) {
+    cylinder(hull,m.edge,[s*79,117,-716],12,21,'x');
+    bar(hull,m.edge,[s*81,105,-676],[s*81,117,-716],14,19,3.54);
+  }
+  const door=group(hull,'Rear ramp',[0,117,-716],[open?-2.032:0,0,0]);
+  const plate=[[-53,6],[-116,121],[-116,140],[-68,222],[68,222],[116,140],[116,121],[53,6]];
+  const inset=(sx,sy)=>plate.map(([x,y])=>[x*sx,112+(y-112)*sy]);
+  panel(door,m.under,plate,19,2.65);
+  panel(door,m.trim,inset(.952,.966),7,1.75,[0,0,-12]);
+  panel(door,m.edge,inset(.896,.912),6,1.37,[0,0,-16]);
+  for(const s of sides){
+    panel(door,m.panel,[[7,24],[55,24],[89,112],[7,112]].map(([x,y])=>[s*x,y]),4,1.56,[0,0,-20]);
+    panel(door,m.panel,[[7,125],[92,125],[58,204],[7,204]].map(([x,y])=>[s*x,y]),4,1.56,[0,0,-20]);
+    fasteners(door,m,[s*55,25,-18],[s*96,102,-18],4,2.55);
+    cylinder(door,m.bearing,[s*33,0,0],12,41,'x');
+  }
+  cylinder(door,m.bearing,[0,0,0],7,146,'x');
+  const lock=flange(door,m,[0,117,-24],47,14,'-z',m.edge,10);
+  port(lock,m,[0,0,14],25,m.bearing,'z',m.trim);
+  box(lock,m.black,[0,0,23],[29,6,4],1.21);
+  for(let i=0;i<14;i++)box(door,m.bearing,[0,19+15*i,12],[103+Math.min(i,13-i)*14,8,5],.97);
+}
+
+function bridge(g,m) {
+  const h=group(g,'Cabin');
+  for(const s of sides){
+    const wall=group(h,'Cabin side');
+    wall.scale.x=s;
+    chine(wall,m.skin,[[-628,172,152,329,32,8,11],[-582,179,151,345,34,16,14],
+      [-313,181,137,340,38,19,11],[-215,184,144,319,36,13,11],[-148,183,146,284,39,9,11]]);
+    const visor=group(wall,'Pilot slit',[120,289,-149],[0,.046,0]);
+    const shape=[[-74,22],[77,20],[80,-24],[-72,-17]];
+    panel(visor,m.edge,shape,33,2.27);
+    panel(visor,m.under,shape.map(([x,y])=>[x*.986,y*.903]),9,1.59,[0,0,17]);
+    panel(visor,m.window,shape.map(([x,y])=>[x*.912,y*.711]),4,.88,[0,0,22]);
+    box(visor,m.trim,[0,21,17],[159,6,19],1.48);
+    fasteners(visor,m,[-69,21,27],[69,21,27],5,2.19);
+    const louver=group(wall,'Eyebrow grille',[145,333,-234],[0,.116,0]);
+    box(louver,m.under,[0,-3,0],[108,37,21],2.67);
+    vent(louver,m,[0,-2,11],102,33,5,undefined,m.edge);
+    box(wall,m.skin,[140,301,-296],[119,73,139],4.26);
+    const side=group(wall,'Side panel',[220,228,-267],[0,Math.PI/2,0]);
+    box(side,m.edge,[0,0,0],[137,134,12],2.5);
+    box(side,m.trim,[0,0,6],[127,120,5],2.04);
+    vent(side,m,[0,-29,10],99,31,6);
+    for(const x of [-53,53])fasteners(side,m,[x,-48,10],[x,51,10],5,2.5);
+  }
+  chine(h,m.trim,[[-364,0,315,348,193,16,8],[-266,0,272,325,200,19,9],[-236,0,239,321,202,12,17],
+    [-151,0,251,310,201,11,13]]);
+  chine(h,m.skin,[[-360,0,307,359,99,11,10],[-274,0,308,342,89,12,8],[-148,0,292,314,75,6,7]]);
+  box(h,m.panel,[0,290,-141],[97,51,41],2.08);
+  box(h,m.oxide,[0,288,-120],[76,42,4],1.56);
+  const roof=group(h,'Turret race',[0,359,-500]);
+  // Annular ceiling and deck share the machined opening through the roof.
+  opening(roof,m.skin,(x,z)=>[x,0,-z],-181,181,-145,145,98,98);
+  opening(roof,m.under,(x,z)=>[x,-27,z],-181,181,-145,145,98,98);
+  loft(roof,m.bearing,[[5,99],[6,95],[-27,95],[-29,99]],null,64,false);
+  for(const s of sides) {
+    box(roof,m.edge,[0,-14,s*144],[361,28,6],1.46);
+    box(roof,m.trim,[s*181,-14,0],[17,29,293],2.32);
+    fasteners(roof,m,[s*173,0,-132],[s*173,0,132],8,2.55,'y');
+    bar(roof,m.bearing,[s*144,0,-117],[s*144,0,116],14,5,1.31,[0,1,0]);
+  }
+  ring(roof,m.under,[0,3,0],110,7);
+  ring(roof,m.edge,[0,5,0],117,3.36);
+}
+
+export function saberHull(g,m,c) {
+  glacis(g,m);
+  well(g,m);
+  afterbody(g,m,c.ramp==='lower');
+  bridge(g,m);
+}

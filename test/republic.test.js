@@ -338,3 +338,55 @@ test('AT-RT fixed leg lengths, shoe contact, boot clearance and independent gun 
   assert.ok(bounds(aim,'recoil_r').max.x>95*UNIT);
   assert.ok(bounds(aim,'recoil_l').max.y>bounds(t,'recoil_l').max.y+22*UNIT);
 });
+
+test('TX-130 side bearings, cupola, sight and both doors follow their rigid pivots',()=>{
+  const twin=rigged('saber'),manned=rigged('saberBeam');
+  const entry=rigged('saber',{crew:'empty',ramp:'lower',aim:'rise'});
+  const exposed=rigged('saberBeam',{crew:'empty',aim:'level'});
+  compare(twin,24);
+  compare(manned,21);
+  compare(entry,23);
+  compare(exposed,27);
+  assert.equal(twin.rig.bones.length,12);
+  assert.equal(manned.rig.bones.length,11);
+  const model=manned.model;
+  function carrier(o){return manned.rig.rules.get(o)||carrier(o.parent)}
+  for(const name of ['Seated clone','Gunner seat','Trigger grip','Splinter plate']){
+    assert.equal(carrier(model.getObjectByName(name)),'turret_yaw');
+  }
+  assert.equal(carrier(model.getObjectByName('Mantlet')),'turret_pitch');
+  assert.equal(carrier(model.getObjectByName('Cupola lid')),'lid');
+  const a=poseBatch(twin),b=poseBatch(twin,'aim'),opened=poseBatch(twin,'service');
+  const parked=poseBatch(entry),closed=poseBatch(entry,'level');
+  const target=poseBatch(manned,'aim'),other=poseBatch(exposed,'aim');
+  const same=(p,q,key)=>{
+    const x=bounds(p,key),y=bounds(q,key);
+    assert.ok(x.min.distanceTo(y.min)<.001*UNIT&&x.max.distanceTo(y.max)<.001*UNIT,key);
+  };
+  for(const key of ['lid','rear_hatch']){
+    same(opened,parked,key);
+    same(a,closed,key);
+  }
+  assert.ok(bounds(opened,'lid').max.y>(96+590)*UNIT);
+  assert.ok(bounds(opened,'rear_hatch').min.y>96*UNIT);
+  assert.ok(bounds(opened,'rear_hatch').min.z< -910*UNIT);
+  // Sending the same pose from two bind orientations gives identical
+  // bore positions. An occupied turret always keeps the lid open.
+  same(target,other,'beam');
+  same(target,other,'turret_pitch');
+  assert.ok(bounds(target,'lid').max.y-bounds(other,'lid').max.y>168*UNIT);
+  for(const key of ['laser_l','laser_r','trunnion_l','trunnion_r']){
+    same(target,b,key);
+    same(a,closed,key);
+  }
+  const distance=(pose,x,y)=>joint(pose,x).distanceTo(joint(pose,y))/UNIT;
+  for(const id of ['l','r']){
+    const barrel='laser_'+id,axis='trunnion_'+id;
+    assert.ok(Math.abs(distance(a,barrel,axis)-214)<.001);
+    assert.ok(Math.abs(distance(b,barrel,axis)-(id==='l'?191:214))<.001);
+    assert.ok(bounds(b,barrel).max.y>bounds(a,barrel).max.y+68*UNIT);
+    assert.ok(Math.abs(distance(b,'tube_'+id,'turret_pitch')-Math.hypot(15,12))<.001);
+  }
+  assert.ok(Math.abs(distance(target,'beam','turret_pitch')-12)<.001);
+  assert.ok(Math.abs(distance(b,'tube_l','tube_r')-30)<.001);
+});

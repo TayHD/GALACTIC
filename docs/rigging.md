@@ -167,6 +167,22 @@ The seated rider is rigid on the chassis. Select **Empty seat** to attach
 a separately animated character. The footrests sit under the boots and
 the hydraulic cylinders mount behind the heels.
 
+## TX-130 Saber
+
+The beam variant has 11 joints. The twin mount has 12. The top assembly
+rotates on `turret_yaw`, carrying the notched shield, gunner, seat and lid.
+The receiver rotates on `turret_pitch`. The independent barrel slides run
+along the bore of the selected mount. Each side laser sits on a horizontal
+trunnion. The pose named **Traverse** gives those trunnions different
+elevations and retracts the left barrel.
+
+Select **Open hatch** for an unoccupied turret. The seated gunner is rigid
+on the turntable when present. **Open hatches** tests both the hinged lid
+and the rear door. The poses keep the lid up while the station is occupied.
+The working scale is 8.2 m from the leading armor plate to the end of the
+aft runner. Fasteners, exhaust vanes and the lowered door add to that span.
+The belly, lift coils, seat supports and linkage travel are estimates.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The
