@@ -14,6 +14,9 @@ const defoliator=[
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  stap:{
+    crew:{pilot:'stapRig stapPilot',pack:[['Mounted B1','stapRig stapPilot'],['Receiver','b1Plates b1Detail b1Array']]}
+  },
   hailfire:{
     payload:{full:'igPlate igGame igVents igAngle',partial:[['Missile hardware','igPlate igGame igVents'],['Salvo in progress','igSalvo']]},
     cannon:{level:igBlaster,down:igBlaster,retract:igBlaster}

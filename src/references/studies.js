@@ -6,6 +6,13 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  // Single Trooper Aerial Platform
+  stapPlate: art("9EQDGo","Eudes de Nanteuil","STAP · game model","The paired front and side views on plate 2 give the level platform height, narrow bow, twin bores, slanted grip ends, nacelles, wing tips and angles of the two pedals."),
+  stapRig: art("RKxPgm","Olivia Olsson","Single Trooper Aerial Platform · Clone Wars study","The mounted pose at the beginning of 3 shows the bent knees, outboard elbows, hands and ankle pivots. The three views in 4 show a longer, pointed fin and a different grille treatment."),
+  stapWire: art("n4EmX","Léo Valentin","STAP · digital model","Use 3 for the side profile, 4 for the underside of the guns and 6 for both ends of the jet pods, the raised heel supports and the lip behind the fin."),
+  stapCowl: model("1a501bfb777048cfae3d049f664b3405","Mind Mulch for The Masses","S.T.A.P · unoccupied platform","High front quarter. Compare the slot above each barrel, exposed control rods, dark intake rings, raised footplates and the central ridge on the lower shield."),
+  stapPilot: model("ed28f1c1b54842768e89b923e6d923ad","Oclusiónsol","STAP · DROIDE","The untextured front quarter shows the driver above the hood, knees on either side of the spine, the near shin behind the turbine and the foot on its angled pad."),
+
   // InterGalactic Banking Clan artillery
   igPlate: art("YBER1V","Eudes de Nanteuil","IG-227 Hailfire droid · game model","Front and side views in 2 at 1600 pixels. Take the tire diameter, guide span, roller stations, hood, launcher centers and blaster from this pair. These wheels stand upright."),
   igGame: art("XBqa9n","Eric Zimmer","Battlefront II · Hailfire droid","The intact model in turnaround 2 shows the front sight, rear hood, launcher tails and center bridge. Use only the rendered left side of 6 for the short open truss, segmented rim, axle covers and raised rail."),

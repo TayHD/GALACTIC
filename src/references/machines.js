@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  stap:["stapPlate stapWire stapCowl stapRig",
+    "Two slender blasters flank a swept hood. The steering column slopes back over the turbines. Both grips stay fixed as the guns rise. Two inclined footplates sit behind a shallow wing on the lower spine.",
+    "De Nanteuil sets the bare vehicle proportions. Olsson uses a different lower fin. Use the mounted view for the height of the grips and the knee bend. Only two studies show a rider. The exact grip fit, fan blades and gun travel remain provisional."],
   hailfire:["igPlate igGame igVents igAngle",
     "The hubless wheels run against two small rollers per side. Open guards span the axles. Each sloped shoulder carries sixteen individual launch tubes. Two thin vanes flank the single blaster beneath the eye.",
     "De Nanteuil sets the proportions in the wheel plane. The splay, brow and slats follow Cheney. Zimmer shows longer missile tails. The spent-cell pattern, internal drive and telescoping barrel are interpretations. No cutaway establishes the stowed travel."],

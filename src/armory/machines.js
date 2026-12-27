@@ -288,9 +288,9 @@ define('stap',speeders,'STAP',['Patrol','platform'],['Overview','Steering','Blas
   crew:option('Rider',['pilot','B1 pilot'],['pack','B1 with receiver'],['empty','Empty platform']),
   drive:option('Turbines',['on','Powered'],['off','Idle']),
   bearing:option('Blasters',['level','Level'],['up','Raised'])
-},(s,i)=>[[-.843,.08,0,1.123,.057,1.897,2.51,.231],
-  [-.978,.179,0,1.621,-.111,1.5,1.342,.157],
-  [-.589,.104,0,1.739,.354,1.314,.997,.135]][i],{vehicle:true,keywords:'STAP B1 single trooper aerial platform reconnaissance speeder'});
+},(s,i)=>[[-.921,.112,0,1.146,-.067,1.852,2.298,.218],
+  [-1.175,.18,0,s.crew==='empty'?1.52:1.735,-.451,1.526,1.288,.176],
+  [-.373,.22,-.058,s.bearing==='up'?1.831:1.735,.04,1.375,1.013,.141]][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'STAP B1 single trooper aerial platform reconnaissance speeder'});
 unit('stap','STAP patrol platform');
 
 const fire=option('Ball turrets',['level','Forward'],['split','Split arcs']);

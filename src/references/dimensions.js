@@ -13,6 +13,8 @@ const tank={
   note:'The fixed bow and rear access cover set the length. Turning the turret leaves the hull and crew at the same scale.'
 };
 export const dimensions={
+  stap:standing('stap','STAP',2.09,1045.38,
+    'The bottom tip and the level blaster hood set the scale. The rider and hover gap are excluded.'),
   hailfire:{
     url:'https://www.starwars.com/databank/hailfire-droid',
     credit:'Star Wars Databank · Hailfire Droid',length:8.5,axis:'length',span:1198.79,
