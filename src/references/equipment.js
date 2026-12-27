@@ -8,7 +8,16 @@ const b2Modules={twin:'b2Twin b2Shell b2Gauntlet',acm:'b2Cannon b2GunArm',
   ha:'droidMod b2Launcher',triple:'',quad:'droidMod'};
 const staff='magnaPlate magnaGame magnaDrape';
 const hood='magnaDrape magnaGame magnaMask magnaMantle';
+const defoliator=[
+  ['AAT front assembly','aatPair aatLift aatKeel aatBores'],
+  ['Defoliator launcher','ddtDeck']
+];
 export const fittings={
+  aat:{hatch:{closed:'aatLift aatKeel aatCaps',open:'aatOpen'}},
+  ddt:{
+    bearing:{standard:defoliator,low:defoliator,high:defoliator,slew:defoliator},
+    hatch:{open:'',closed:''}
+  },
   tactical:{weapon:{pistol:'rgOfficer'}},
   superTac:{weapon:{pistol:'rgOfficer',staff}},
   magna:{

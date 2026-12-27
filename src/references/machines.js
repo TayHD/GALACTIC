@@ -1,6 +1,15 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  aat:["aatPair aatLift aatKeel aatBores aatCaps",
+    "The wide flared bow has six recessed tubes. The keel rises behind the skirt between two diagonal lift cylinders. A shallow turret straddles the main cannon. The three repeater barrels on each side share one axle.",
+    "De Nanteuil sets the proportions. Le and Crosswhite show more of the underside. The lower access plate, hatch interior and gun limits are interpretations. The fixed hull sets the scale even with the gun elevated."],
+  aatCommand:["aatOpen",
+    "The turret turns to starboard. A standing-scale B1 braces both hands against the circular rim. The open lid, commander and aerials travel with the turret.",
+    "Only Cheney shows the mounted commander. The open hatch depth and working space beneath the shoulders remain provisional. The hull dimensions exclude the raised lid and the operator."],
+  ddt:["ddtDeck",
+    "The Defoliator has a long rear skirt, raised turntable, heavy launcher and a split muzzle. The six front ports, central slope and side repeaters use the AAT chassis. The elevated breech clears the deck.",
+    "One Defoliator study. The AAT studies inform the common front assembly only. The offset command platform, rear service panels and range of travel are provisional. Compare the launch tube in its own frame."],
   tactical:["tFront tEyes tBack tRig",
     "The narrowed sensor hood extends well ahead of two recessed light banks. The rounded vocabulator sits below the lip. The fin plate tapers toward the pelvis. The hip and knee pins nearly align over the walking pads.",
     "Clarke governs the standing proportions. The ankle is partly obscured in the side view. The rear equipment hatch and hinge travel differ across the studies."],

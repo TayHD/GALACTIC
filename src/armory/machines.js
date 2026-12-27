@@ -225,10 +225,10 @@ define('aat',armor,'Trade Federation',['AAT'],['Overview','Turret','Launchers'],
   hatch:option('Cupola',['closed','Sealed'],['open','B1 commander']),
   bearing:option('Main cannon',['center','Traversing forward'],['slew','Starboard'],['rise','Elevated'])
 },(s,i)=>[
-  [-.678,.267,0,.862,.039,3.28,2.25,.243],
-  [.725,.209,0,1.309,-.566,1.78,1.43,.241],
-  [-.566,.162,0,.363,1,2.393,1.421,.181]
-][i],{vehicle:true,keywords:'armored armoured assault tank AAT trade federation medium tank'});
+  [s.bearing==='slew'?.419:-.678,.267,0,.862,.039,3.28,2.25,.243],
+  [s.bearing==='slew'?.17:.789,.257,0,s.hatch==='open'?1.497:1.359,-.766,1.43,.967,.185],
+  [-.921,.076,-.774,.382,.894,1.531,.827,.113]
+][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'armored armoured assault tank AAT trade federation medium tank'});
 unit('aat','AAT assault tank');
 unit('aatCommand','AAT · command','aat',{hatch:'open',bearing:'slew'});
 
@@ -327,8 +327,9 @@ define('ddt',artillery,'DDT',['Defoliator','tank'],['Overview','Cupola','Launche
   hatch:option('Cupola',['open','B1 commander'],['closed','Sealed']),
   bearing:option('Launcher',['standard','Raised'],['high','High angle'],['low','Lowered'],['slew','Traverse'])
 },(s,i)=>[[.746,.157,0,.963,.017,3.742,2.355,.238],
-  [1.375,.235,.339,1.465,-.978,1.118,.886,.152],
-  [-.782,.263,0,s.bearing==='high'?1.836:1.604,-.172,1.847,1.429,.164]][i],{vehicle:true,keywords:'DDT Defoliator Deployment Tank Lok Durd AAT Maridun'});
+  [s.bearing==='slew'?1.713:1.216,.235,s.bearing==='slew'?.31:.496,1.531,s.bearing==='slew'?-1.32:-1.069,.97,.817,.129],
+  [-.782,.263,0,s.bearing==='high'?2.089:1.869,-.293,1.879,1.396,.164]
+][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'DDT Defoliator Deployment Tank Lok Durd AAT Maridun'});
 unit('ddt','DDT Defoliator tank');
 
 define('spha',artillery,'SPHA-T',['Heavy','turbolaser'],['Overview','Tower','Emitter'],{

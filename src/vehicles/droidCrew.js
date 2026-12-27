@@ -28,14 +28,14 @@ export function curledHand(g,m,s,wrist,rot=[0,0,0]) {
   return h;
 }
 export function b1Commander(g,config,scale=.31) {
-  const captain=group(g,'B1 commander',[0,-649*scale,-1]);
+  const captain=group(g,'B1 commander',[0,-668*scale,-1]);
   captain.scale.setScalar(scale);
   const m=crewMaterials(config);
-  b1Head(captain,m,{optic:'aerial'},[-16,1013,36],.312,.329);
-  trunk(captain,m);
+  b1Head(captain,m,{machine:'b1',optic:'aerial'},[0,1034,12],.21,.329);
+  trunk(captain,m,true);
   for(const s of sides) {
-    const wrist=[s*171,727,181];
-    b1Arm(captain,m,s,wrist,[s*.731,-1,.377]);
+    const wrist=[s*174,766.6,192];
+    b1Arm(captain,m,s,wrist,[s*1,-.62,-.26],false,[111,868,-7]);
     curledHand(captain,m,s,wrist,[.16,s*.43,0]);
   }
   return captain;

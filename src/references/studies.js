@@ -6,6 +6,15 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  // Trade Federation armor
+  aatPair: art("5vW5dO","Eudes de Nanteuil","AAT · paired elevations","Use the second plate at 1600 pixels. The left profile gives the level barrel, skirt depth, slope and rear overhang. The front view gives the six port centers, notch, pilot dome, small hull guns and repeater span. Exclude the display stand on plate 1."),
+  aatLift: art("m8Amle","Minh Nhat Le","AAT · game asset","Front in 3 and side in 10. The outer armor rolls into deep oval openings. The underside in 7 exposes a sloped keel, two lift cylinders and three round ports above the overhang. Follow the tapered barrel jacket and handles in 11 and cupola in 12."),
+  aatKeel: art("vbkRPa","Vincenzo Crosswhite","AAT · Arma 3 mod","Compare the recess above the pivot in 1 and the sweep of the rear deck in 2. The view from below in 4 reveals the large center access plate, aft heat exchanger and fairings under the bow. Use one mesh across the finishes."),
+  aatBores: art("rvNk2","Oleksandr But","AAT · launcher and flank detail","View 1 isolates the lip and the interior of the bores. Views 2 and 4 show the pilot cover, paired forward guns and two groups of three side barrels. Check the tilted rear mount in 5. Ignore the paint."),
+  aatCaps: art("9mQeXv","Johnathan Mueller","Trade Federation AAT · digital sculpt","The low rear quarter in 4 shows the lift cylinder behind a cutaway plate, the long overhang and the three rear caps. Check the stepped sleeve and muzzle on the upper gun in 5."),
+  aatOpen: art("8bZEen","Jeff Cheney","AAT-1 · commander and cupola","Use the middle row of plate 1 only for the B1 in the circular hatch. The lid stands behind the head and the arms lie over the rim. Exclude the toy-derived design and the other paint options."),
+  ddtDeck: model("f67d47ee593e4b259d2bc88234508ac0","bilharts","Defoliator Tank · oblique study","The long rear skirt extends past the upper deck. The cylindrical launcher has an enlarged receiver, a narrow neck and two curved lips at the open end. Compare their heights and use the projected shoulder-to-lip span. The view does not show the open command station."),
+
   // Separatist command droids
   rgOfficer: model("f464547f6139434e97987616e617ad1d","ForkyForklift","RG4D Blaster Pistol","The oblique profile shows the raised sight tube, ridged rear plug, side cell, perforated sleeve, forward prongs and raked grip. Use the center of the barrel ends for length. The muzzle is farther from the camera."),
   tFront: art("q9DaRN","Andrew Clarke","Separatist Crisis · T-series Tactical Droid","Use the front and side views on plate 3 for the head, shoulder axle, fin plate, knees and foot length. Plate 4 shows the rear hatch, hip covers and projecting vent fins. The caption overlaps the ankles."),
