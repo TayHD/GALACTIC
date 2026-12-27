@@ -122,3 +122,55 @@ test('Ammunition case releases both levers and lifts only the requested insert',
     }
   }
 });
+
+test('Cargo lid lifts, clears the tub and rests behind two removable trays',()=>{
+  const shut=subject('cargo',{},27),lifted=subject('cargo',{lid:'lifted'},14);
+  const open=subject('cargo',{lid:'aside'},14);
+  assert.equal(shut.rig.bones.length,5);
+  equivalent(poseBatch(shut,'lifted'),poseBatch(lifted));
+  equivalent(poseBatch(shut,'aside'),poseBatch(open));
+  equivalent(poseBatch(open,'closed'),poseBatch(shut));
+  const full=poseBatch(shut),clear=poseBatch(shut,'clear'),off=poseBatch(open);
+  const lid=['cargo_lid'],tub=bounds(shut,full,['cargo']);
+  assert.ok(Math.abs(tub.min.y)<.001);
+  assert.ok(bounds(shut,clear,lid).min.y>tub.max.y);
+  const removed=bounds(open,off,lid);
+  assert.ok(removed.max.z<tub.min.z-80&&Math.abs(removed.min.y)<.001);
+  const check=poseBatch(open,'unpack');
+  for(const s of ['l','r']){
+    const tray=['cargo_tray_'+s],old=bounds(open,off,tray);
+    assert.ok(old.max.y<bounds(shut,full,lid).min.y);
+    assert.ok(Math.abs(bounds(open,check,tray).min.y-old.min.y-(s==='l'?241:0))<.001);
+  }
+  const empty=subject('cargo',{bins:'none'});
+  assert.equal(empty.rig.bones.length,3);
+  equivalent(poseBatch(empty,'aside'),poseBatch(subject('cargo',{bins:'none',lid:'aside'})));
+});
+
+// A lip or switch can be higher than the stacking surface. Project each
+// mesh against a translated copy, excluding parts outside the contact
+// height. Count the pads so that a hovering upper crate cannot pass.
+test('Closed stacks clear raised locks and land on every pad',()=>{
+  for(const [id,pitch,n] of [['cargo',694,8],['cube',701.39,4]]){
+    const {model}=subject(id);
+    const frame=model.getObjectByName(id),base=frame.matrixWorld.clone().invert();
+    const bottom=[],top=[];
+    frame.traverseVisible(o=>{
+      if(!o.isMesh)return;
+      o.geometry.computeBoundingBox();
+      const b=o.geometry.boundingBox.clone().applyMatrix4(base.clone().multiply(o.matrixWorld));
+      const item={name:o.parent.name+' / '+o.name,b};
+      if(b.max.y>=pitch-.01)top.push(item);
+      if(b.min.y<20)bottom.push(item);
+    });
+    const contacts=new Set();
+    for(const a of top)for(const b of bottom){
+      const t=b.b.clone().translate(new Vector3(0,pitch-.02,0));
+      if(!a.b.intersectsBox(t))continue;
+      const overlap=a.b.max.y-t.min.y;
+      assert.ok(overlap<.03,id+' '+a.name+' meets '+b.name+' depth '+overlap);
+      contacts.add(b);
+    }
+    assert.equal(contacts.size,n,id);
+  }
+});

@@ -1,17 +1,5 @@
 import {box,cylinder,group,panel,ring,sides} from '../model/geometry.js';
-import {hinge,inventoryTag,liftMark,rim,screw,tray} from './hardware.js';
-
-// Four inset plates around a protected circular boss. The recess is cut
-// into each corner so the dark radial channel has a physical return face.
-function quadrant(x,y,r,b) {
-  const points=[[b,y],[x,y],[x,b]];
-  const a=Math.asin(b/r);
-  for(let i=0;i<=18;i++){
-    const t=a+(Math.PI/2-2*a)*i/18;
-    points.push([r*Math.cos(t),r*Math.sin(t)]);
-  }
-  return points;
-}
+import {hinge,inventoryTag,liftMark,quadrant,rim,screw,tray} from './hardware.js';
 
 function skin(g,m) {
   const disc=group(g,'Hub cover');

@@ -4,6 +4,19 @@ export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
   const lid=option('Lid',['closed','Closed'],['open','Open']);
+  define('cargo',category,'Logistics',['Cargo','chest'],['Overview','Lid','End grip'],{
+    lid:option('Lift-off lid',['closed','Seated'],['lifted','Raised'],['aside','Removed']),
+    bins:option('Trays',['divided','Divided'],['open','Open'],['none','None'])
+  },(s,i)=>{
+    const raised=s.lid==='lifted',open=s.lid==='aside';
+    return [
+      [-.692,open?.655:.406,0,raised?.73:.489,open?-.426:0,2.7,open?2:raised?2.11:1.753,.339],
+      [.344,1.08,0,raised?1.4:.767,.05,2.24,1.32,.27],
+      [-1.941,.27,-.964,.64,0,1.266,.917,.14]
+    ][i];
+  },{...prop,keywords:'Republic field storage double crate cargo chest logistics resupply cover'});
+  unit('cargo','Cargo chest');
+
   define('ammo',category,'Resupply',['Ammunition','box'],['Overview','Packing','Clasp'],{
     lid,contents:option('Rack',['full','Full'],['empty','Empty'])
   },(s,i)=>{

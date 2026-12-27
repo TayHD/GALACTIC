@@ -91,9 +91,26 @@ export function rim(g,mat,profile,segments=6) {
 
 // A slide travels in its parent's local frame. Keep any fixed turn of
 // the payload inside the slider so that the carrier and rig axes agree.
-export function slide(g,label,p,key,axis,offset,poses) {
-  const h=group(g,label,p);
-  h.position[axis]+=offset;
-  h.userData.motion={key,axis,bind:offset,poses,slide:true};
+export function translate(g,label,p,key,offset,poses) {
+  const h=group(g,label,p.map((v,i)=>v+offset[i]));
+  h.userData.motion={key,bind:offset,poses,slide:true};
   return h;
+}
+
+export function slide(g,label,p,key,axis,offset,poses) {
+  const along=v=>[axis==='x'?v:0,axis==='y'?v:0,axis==='z'?v:0];
+  return translate(g,label,p,key,along(offset),
+    Object.fromEntries(Object.entries(poses).map(([k,v])=>[k,along(v)])));
+}
+
+// Four inset plates around a protected circular boss. The recess is cut
+// into each corner so the dark radial channel has a physical return face.
+export function quadrant(x,y,r,b,n=18) {
+  const points=[[b,y],[x,y],[x,b]];
+  const a=Math.asin(b/r);
+  for(let i=0;i<=n;i++){
+    const t=a+(Math.PI/2-2*a)*i/n;
+    points.push([r*Math.cos(t),r*Math.sin(t)]);
+  }
+  return points;
 }

@@ -255,4 +255,8 @@ export const studies={
   ammoWrap: model("41f5e52ba888495a8a1be4caaceba427","tegnemaskin","Ribbed case","Inspect the front-left corner. Count the short wraps around the end and follow the side ribs over the crown. This longer variant has an extra full hoop."),
   insertTop: art("GaykQN","Luke Massassi","Supply inserts","Rendered first two views. Small box proportions, split stripe and recessed handhold inform the loose insert. No printed objects were used."),
   insertEnd: model("db00456beb9f429b87b791fc5eabe276","tegnemaskin","Supply insert end","Raised lid, stepped shoulder and inset end at the right on the Yavin ammunition canister."),
+  cargoShell: art("wJx8dg","Jared Bradshaw","Large crate","Jared Bradshaw’s third item, the digital Large Crate. Compare both left-hand ribs, two front circular caps, split lid plates, triangular end brackets and the red inset. Skip the source sketch."),
+  cargoTop: model("dc7589af1384461f841a49d399fadac7","Reset","Blue crate","Look down at the four columns and two machined centers on the broad side. Ignore the oval grille, which belongs to a different cap."),
+  cargoOpen: model("c78d2ffe50174ec5aac2543193e5b8b5","SLASH / RENDAR","Long case, open","The right-hand light case shows a loose lid and a single full-length hollow shell. The straight end view at center locates the split and round cap."),
+  cargoLine: art("YKBoLq","Azhar Uddin","Logistics set","Bannerlord mod. The inventory lineup, material studies and separate silhouettes show the relative size of the long case and single cube alongside the supply drums."),
 };

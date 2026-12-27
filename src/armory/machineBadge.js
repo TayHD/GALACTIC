@@ -50,7 +50,10 @@ const wall=shape(gray,'M5 16H51V40H5Z')+pair(dark,9,29,4)+shape(steel,'M3 13H11V
 const ammo=shape(gray,'M3 21Q3 14 10 14H46Q53 14 53 21V35Q53 42 46 42H10Q3 42 3 35Z')+
   line(ink,2.1,'M10 14V42M19 14V42M28 14V42M37 14V42M46 14V42M3 25H53')+
   line(rust,3,'M12 23H17M39 23H44');
-const badges={ammo,wall,cube,laat,b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
+const cargo=shape(gray,'M4 16H52V41H4Z')+shape(pale,'M6 12H50V15H6Z')+
+  line(ink,2,'M4 29H52M17 16V41M39 16V41M28 16V41')+
+  pair(ink,17,29,6.5)+pair(steel,17,29,5.17)+line(rust,2.41,'M11 14H17');
+const badges={cargo,ammo,wall,cube,laat,b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
 export function machineBadge(spec,vehicle) {
   return '<svg class="badge" aria-hidden="true" viewBox="0 0 56 56">'+(badges[spec.machine]||(vehicle?tank:droid))+'</svg>';
 }

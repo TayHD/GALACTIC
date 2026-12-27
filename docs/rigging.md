@@ -247,6 +247,13 @@ five inserts each have a sliding carrier. The Lift insert check raises
 the center insert by 116 mm with the lid open. The hoop span is about
 720 mm and the top rises 352 mm above the ground when closed.
 
+The 1.30 m cargo tub has five joints when fitted with its two removable
+trays or three without them. The lid travels 342 mm up and 763 mm back
+before lowering onto the floor. The lid's closed pivot is 610 mm above
+the ground. Seat the lid by reversing these steps. The trays move up
+independently. To stack closed chests, use a 694 mm pitch so the eight
+pads land on the two top panels clear of the red lock and fasteners.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

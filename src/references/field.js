@@ -104,7 +104,58 @@ function ammoChecks({parts,at,size,gap,camera,scale,rows},c) {
   return {unit,rows};
 }
 
-const checks={ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
+function cargoChecks({parts,at,one,pos,size,gap,camera,scale,rows},c) {
+  // 806 x 611 crop of the Large Crate. Focal center (428,268)
+  // recovered from the original 1920 render. Use the projected flat
+  // surface of the discs, keeping the corner bevels out of this fit.
+  const unit='% of tub length';
+  const length=gap('Cargo end');
+  const view=camera('cargoShell','large crate',new Vector3(0,302.5,0),
+    [-.67643,.46496,.43335,438.4,277.63,428,268,975.37]);
+  const check=scale(length,1300,'cargoShell',unit);
+  check('Depth at panel roots',gap('Long side','z'),628,18);
+  check('Body height',one('Cargo tub').max.y,605,13);
+  check('Grip center spacing',gap('Haul bar'),1505,32);
+  check('Grip width',one('Haul bar').getSize(new Vector3()).z,496,29);
+  const hub=one('Hub face').getSize(new Vector3());
+  check('Round cover width',hub.z,258,9);
+  // Read the upper opening between enamel edges, excluding the darker
+  // backing plate which continues beyond the painted bevel.
+  const [left,right]=parts('Cargo enamel').map((p,i)=>one('Cargo enamel',i))
+    .filter(b=>b.min.z>314&&b.max.x<0&&b.min.y>303).sort((a,b)=>a.min.x-b.min.x);
+  scale(length/2,270,'cargoShell','% of bay pitch')('Plate groove',right.min.x-left.max.x,29,5);
+  const front=parts('Cargo station').filter(h=>at(h).z>0).sort((a,b)=>at(a).x-at(b).x);
+  rows.push({label:'Front bosses',value:front.length,target:2,spread:0,study:'cargoTop',unit:'discs'});
+  for(const [j,f] of front.entries()){
+    const plate=f.getObjectByName('Hub face');
+    const name=j?'Far':'Near';
+    view(name+' hub',at(plate,0,0,hub.x/2),[424,651][j],[395,290][j],6);
+    view(name+' upper tangent',at(plate,0,hub.y/2,hub.x/2),[421,653][j],[335,241][j],7);
+    view(name+' lower tangent',at(plate,0,-hub.y/2,hub.x/2),[426,648][j],[456,342][j],8);
+  }
+  view('Grip bracket',pos('Haul bar',245,0,0),170,368,9);
+  if(c.lid==='closed'){
+    const cover=one('Top pallet').getSize(new Vector3());
+    check('Pad width',cover.x,491,11);
+    check('Pad depth',cover.z,479,11);
+    check('Lid panel pitch',gap('Top pallet'),652,9);
+    const targets=[
+      [[140,137],[260,219],[486,154],[344,94]],
+      [[402,83],[545,136],[699,92],[550,49]]
+    ];
+    for(const [j,p] of parts('Top pallet').entries()){
+      for(const [i,[x,z]] of [[-1,-1],[-1,1],[1,1],[1,-1]].entries()){
+        view((j?'Far':'Near')+' pad '+(i+1),at(p,x*cover.x/2,25,z*cover.z/2),...targets[j][i],6);
+      }
+    }
+    view('Lock',pos('Lock indicator'),342,112,8);
+    rows.push({label:'Lock inserts',value:parts('Lock indicator').length,target:1,
+      spread:0,unit:'inserts',study:'cargoShell'});
+  }
+  return {unit,rows};
+}
+
+const checks={cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   return inspect?.(vehicleViews(model,c.machine,extent),c);

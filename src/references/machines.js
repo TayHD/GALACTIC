@@ -67,4 +67,7 @@ export const machines={
   ammo:["ammoForm ammoFinish ammoWrap insertTop insertEnd",
     "Matched the five-hoop case and three bands around each rounded end. The shell separates at the upper joint. Both clasp levers have to come forward to clear it.",
     "Width is estimated at 72 cm. The hinge, padded interior and removable rack load are inferred. The two insert studies support its form but the contents lack an independent third view."],
+  cargo:["cargoShell cargoTop cargoOpen cargoLine",
+    "Two recessed hubs and eight plates span each long side of a continuous box. The raised top panels and triangular grip brackets follow the large crate. Lift the cap off to access the interior.",
+    "Grip projection and 1.30 m case length are estimated. The removable dividers, pads and lock details are inferred. The blue and ochre studies have different lids."],
 };

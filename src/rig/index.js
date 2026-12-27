@@ -21,6 +21,8 @@ const humanoid={
 };
 
 const mechanical={
+  cargo:fieldRig('Cargo chest',[['lifted','Raise'],['clear','Clear'],['aside','Remove'],['unpack','Lift tray'],['closed','Seat']],
+    'Raise the lid, carry it back, then lower it behind the chest. The two inner trays can be lifted separately.'),
   ammo:fieldRig('Ammunition box',[['release','Release'],['open','Open'],['issue','Lift insert'],['secure','Secure']],
     'Release both clasps, then open the lid. With a full rack, Lift insert raises the middle case.'),
   wall:fieldRig('Portable cover',[['deploy','Deploy'],['fold','Stow']],
