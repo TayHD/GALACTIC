@@ -3,8 +3,8 @@ import {axial,shaft} from '../machines/hardware.js';
 
 import {bowHalf,mount} from './laatShell.js';
 
-function fairing(g,m) {
-  const shroud=group(g,'Chin fairing',mount,[0,.617,0]);
+export function fairing(g,m,at=mount,reach=1) {
+  const shroud=group(g,'Chin fairing',at,[0,.617,0]);
   axial(shroud,m.under,[[-53,69],[-40,64],[-17,64],[-13,61]],60,null,false);
   cylinder(shroud,m.bearing,[0,0,-45],64,13,'z',64,40);
   ring(shroud,m.black,[0,0,-16],61,3.55,'z',48);
@@ -23,10 +23,12 @@ function fairing(g,m) {
   ring(gun,m.under,[0,0,23],57.91,1.6,'z',36);
   ring(gun,m.black,[0,0,46],41.72,1.9,'z',36);
   axial(gun,m.edge,[[56,19],[61,19],[66,14],[71,12],[80,9],[84,8]],32);
-  cylinder(gun,m.under,[0,0,134],4.24,116,'z');
-  for(const z of [85,96,119,124,156,172])cylinder(gun,m.pin,[0,0,z],6.4,4.6,'z');
-  axial(gun,m.black,[[168,5],[179,5.6],[194,5.6],[194,4],[184,4]],18,null,false);
+  const bore=z=>76+(z-76)*reach;
+  cylinder(gun,m.under,[0,0,bore(134)],4.24,116*reach,'z');
+  for(const z of [85,96,119,124,156,172])cylinder(gun,m.pin,[0,0,bore(z)],6.4,4.6,'z');
+  axial(gun,m.black,[[168,5],[179,5.6],[194,5.6],[194,4],[184,4]].map(([z,r])=>[bore(z),r]),18,null,false);
   for(let j=-1;j<=1;j++)box(gun,m.edge,[j*5,12,65],[2,5,13],.46);
+  return {ball,gun};
 }
 
 export function nose(parent,m) {

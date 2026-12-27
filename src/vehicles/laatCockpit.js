@@ -12,7 +12,7 @@ export const ridge=z=>591-.394*z-.00865*Math.max(0,z-752)**2;
 export const apronWidth=z=>54*Math.sqrt(1-clamp((z-752)/44)**2);
 const path=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 
-function flightCrew(g,m) {
+export function flightCrew(g,m) {
   const pilot=passenger(m,true);
   pilot.name='Flight crew';
   pilot.getObjectByName('Slung DC-15S').removeFromParent();
@@ -32,7 +32,7 @@ function flightCrew(g,m) {
   }
 }
 
-function consolePanel(g,m) {
+export function consolePanel(g,m) {
   const dash=group(g,'Flight instruments',[0,28,48],[-.25,0,0]);
   box(dash,m.under,[0,0,0],[62,26,14],2.5);
   box(dash,m.gun,[0,0,-7],[61,22,5],1.11);

@@ -19,4 +19,7 @@ export const machines={
   atte:["atteProfile atteRig attePoly atteMesh",
     "Lowered the hull into the braced side profile. Each outer pair folds away from the center. Smaller pads carry splayed forks. The dominant middle drive has a lifting face and a separate two-piece jack. The two-tier sockets sit below a peaked cannon shield.",
     "The low pose follows Michella. Kiselev’s taller walking pose governs lateral spacing only. The guard follows the Maya configuration. The 13.02 m shell length and mechanical travel are working estimates. Seated crew remain rigid with the mount."],
+  laatc:["liftAssembly liftPlan liftPair liftDetail atteProfile atteRig",
+    "The blade-like wings sit behind a single long canopy. The loaded configuration places the two magnetic faces on the AT-TE drive caps. A recessed keel clears the walker’s barrel as the craft uncouples.",
+    "The four models have different cargo and paint. The figure and white airframe use functional accents only. Wing dimensions follow the plan and oblique views. The 30 m span is an estimate. Lift checks cover the braced walker with the gun level."],
 };

@@ -80,3 +80,81 @@ test('AT-TE accepts an empty seat, alternative stances and traverse settings',()
     assert.equal(poseBatch(walker,'target').userData.joints.length,41);
   }
 });
+
+function liftClearance(batch,frame,lift) {
+  // Every point on a triangle lies inside its XZ box. In each vertical
+  // column bound the uppermost point of any walker triangle and the
+  // lowermost point of any carrier triangle. Rewind the vertical lift,
+  // leaving the arms open. Positive clearance covers the whole ascent.
+  const width=432,n=width**2;
+  const ceiling=new Float32Array(n).fill(-Infinity);
+  const floor=new Float32Array(n).fill(Infinity);
+  const start=batch.userData.joints.findIndex(r=>r.name==='chassis');
+  const inv=frame.matrixWorld.clone().invert();
+  const a=new Vector3(),b=new Vector3(),c=new Vector3();
+  const index=x=>Math.floor(x/8)+width/2;
+  for(const mesh of batch.children){
+    const {index:faces,attributes:{position,skinIndex}}=mesh.geometry;
+    const point=(p,i)=>p.fromBufferAttribute(position,faces.getX(i)).applyMatrix4(inv);
+    for(let i=0;i<faces.count;i+=3){
+      const cargo=skinIndex.getX(faces.getX(i))>=start;
+      point(a,i);point(b,i+1);point(c,i+2);
+      const x0=index(Math.min(a.x,b.x,c.x)),x1=index(Math.max(a.x,b.x,c.x));
+      const z0=index(Math.min(a.z,b.z,c.z)),z1=index(Math.max(a.z,b.z,c.z));
+      for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
+        const k=z*width+x;
+        if(cargo)ceiling[k]=Math.max(a.y,b.y,c.y,ceiling[k]);
+        else floor[k]=Math.min(a.y,b.y,c.y,floor[k]);
+      }
+    }
+  }
+  let clearance=Infinity,cell;
+  for(let k=0;k<n;k++){
+    const gap=floor[k]-ceiling[k]-lift;
+    if(gap<clearance){clearance=gap;cell=k;}
+  }
+  const x=(cell%width-width/2)*8,z=(Math.floor(cell/width)-width/2)*8;
+  assert.ok(Number.isFinite(clearance)&&clearance>0,'interference near '+[x,z]+' gap '+clearance);
+  return clearance;
+}
+
+test('LAAT/c hoist aligns both caps, carries a rigid walker and can separate above it',t=>{
+  const ship=rigged('laatc');
+  compare(ship,12);
+  const frame=ship.model.getObjectByName('LAAT/c');
+  const bearing=frame.getObjectsByProperty('name','Lifting seat');
+  const unit=frame.scale.y*UNIT;
+  const {rig}=ship;
+  assert.equal(rig.bones.length,54);
+  for(const cap of bearing){
+    const seat=cap.getWorldPosition(new Vector3());
+    const id=seat.x<0?'magnet_r':'magnet_l';
+    const pad=rig.bone(id).getWorldPosition(new Vector3());
+    assert.ok(pad.distanceTo(seat)<1e-7,'attachment '+id);
+  }
+  const before=poseBatch(ship);
+  const clear=poseBatch(ship,'clear');
+  const delta=(batch,key)=>joint(batch,key).clone().sub(joint(before,key)).divideScalar(unit);
+  assert.ok(delta(clear,'magnet_l').x>150&&delta(clear,'magnet_r').x< -150);
+  assert.ok(delta(clear,'chassis').length()<1e-6);
+  assert.ok(delta(clear,'main_drive_l').length()<1e-6);
+  const lift=delta(clear,'airframe').y;
+  const gap=liftClearance(clear,frame,lift);
+  t.diagnostic('Full lift clearance at open clamps, conservative lower bound '+gap.toFixed(2)+' cm');
+  const carry=poseBatch(ship,'carry');
+  for(const id of ['magnet_l','magnet_r','fore_ankle_l','aft_ankle_r','chassis','driver_pitch']){
+    assert.ok(delta(carry,id).distanceTo(delta(carry,'airframe'))<1e-5,id);
+  }
+});
+
+test('LAAT/c also exports without a walker or pilot',()=>{
+  for(const load of ['empty','open']){
+    const ship=rigged('laatc',{load,crew:'empty'});
+    compare(ship,load==='open'?11:12);
+    assert.equal(ship.rig.bones.length,14);
+    assert.ok(!ship.model.getObjectByName('Flight crew'));
+    assert.ok(!ship.rig.lookup.has('chassis'));
+    const closed=poseBatch(ship,'carry'),opened=poseBatch(ship,'clear');
+    assert.ok(bounds(opened,'magnet_l').min.x-bounds(closed,'magnet_l').min.x>.12);
+  }
+});

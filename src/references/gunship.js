@@ -5,7 +5,8 @@ import {Vector3} from 'three';
 // perspective checks and do not establish physical dimensions.
 const cameras={
   open:[.333,.037,3824.61,259.29,158.10,.322,.021],
-  closed:[-1.112,-.178,4727.62,421.80,212.06,.415,.232]
+  closed:[-1.112,-.178,4727.62,421.80,212.06,.415,.232],
+  carrier:[.673,.525,3724.988,495.743,182.438,.225,.231]
 };
 export function project(point,camera) {
   const [a,b,r,cx,cy,scale,roll]=cameras[camera];
@@ -13,7 +14,7 @@ export function project(point,camera) {
   const right=new Vector3(Math.cos(a),0,-Math.sin(a));
   const up=forward.clone().cross(right);
   const p=point.clone();
-  p.y-=320;
+  p.y-=camera==='carrier'?800:320;
   const x=right.dot(p),y=up.dot(p),mag=scale*r/(r-forward.dot(p));
   return [cx+mag*(x*Math.cos(roll)+y*Math.sin(roll)),cy+mag*(x*Math.sin(roll)-y*Math.cos(roll))];
 }
@@ -87,4 +88,53 @@ export function gunshipChecks(model) {
       unit:'degrees from vertical in side view'});
   }
   return {unit:'% of wingspan from below',rows};
+}
+
+// Chevreux, Blender viewport (842 × 511) and Peña, overhead cargo study.
+// The plan constrains planform ratios. Use the oblique view to check
+// the height of the frame and placement of the fittings separately.
+export function carrierChecks(model,extent) {
+  const frame=model.getObjectByName('LAAT/c');
+  const inv=frame.matrixWorld.clone().invert();
+  const pair=name=>frame.getObjectsByProperty('name',name)
+    .map(o=>o.getWorldPosition(new Vector3()).applyMatrix4(inv)).sort((a,b)=>a.x-b.x);
+  const front=name=>pair(name)[1];
+  const wide=name=>front(name).x-pair(name)[0].x;
+  const span=wide('Carrier wingtip');
+  const beam=extent(frame.getObjectByName('Load beam'),o=>o.name==='Tail gimbal',frame);
+  const cab=extent(frame.getObjectByName('Carrier cockpit'),o=>o.name==='Chin traverse',frame);
+  const rows=[];
+  const ratio=(label,num,px,spread)=>rows.push({
+    label,value:100*num/span,target:100*px/479,spread,study:'liftPlan'
+  });
+  // At 514 px wide, rolled axis from (24,284) to (332,221).
+  // The far fan is foreshortened, so use the mean of the two chords.
+  ratio('Keel to nose',cab.max.z-beam.min.z,314,2.8);
+  ratio('Engine centers',wide('Carrier inlet'),72,1.7);
+  ratio('Engine length',front('Carrier inlet').z-front('Carrier exhaust').z,113,2.4);
+  ratio('Forward beam',cab.max.x-cab.min.x,65,1.6);
+  // Reference left and right wing corners (252,106), (730,482).
+  const px=p=>project(p,'carrier');
+  const width=px(front('Carrier wingtip'))[0]-px(pair('Carrier wingtip')[0])[0];
+  const check=(label,n,d,spread)=>rows.push({
+    label,value:100*n/width,target:100*d/478,spread,study:'liftAssembly',
+    unit:'% of projected horizontal span'
+  });
+  const fan=px(front('Carrier inlet'));
+  const nearChin=px(front('Chin cannon'));
+  const farChin=px(pair('Chin cannon')[0]);
+  const hood=px(frame.getObjectByName('Flight hood').getWorldPosition(new Vector3()).applyMatrix4(inv));
+  const [x,y]=px(front('Service coupling'));
+  check('Projected inlet spacing',fan[0]-px(pair('Carrier inlet')[0])[0],528-434,3.4);
+  check('Chin to near inlet',fan[0]-nearChin[0],528-228,3.2);
+  check('Chin drop',nearChin[1]-fan[1],372-149,2.6);
+  check('Chin separation',nearChin[0]-farChin[0],228-185,1.9);
+  check('Gantry attachment',x-nearChin[0],411-228,2.8);
+  check('Underside drop',y-fan[1],242-149,2.8);
+  check('Canopy hinge setback',hood[0]-nearChin[0],306-228,3.2);
+  if(frame.getObjectByName('Hoist arm').rotation.z===0) {
+    const arm=px(front('Hoist arm'));
+    check('Hoist height',arm[1]-fan[1],227-149,3.2);
+  }
+  return {unit:'% of horizontal span',rows};
 }

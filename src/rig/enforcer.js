@@ -3,7 +3,7 @@ import {vehicle} from './vehicle.js';
 
 const name='AT-TE running gear';
 export const enforcer={
-  name,build:config=>vehicle(config,name,setup),
+  name,build:config=>vehicle(config,name,walkerRig),
   poses:[['bind','Bind pose'],['step','Tripod step'],['target','Traverse']],
   hint:'Six independent legs, four panel hinges, six ball guns and a two-axis driver. Seated crew follow the turret.'
 };
@@ -34,8 +34,8 @@ export function driverAxes({find,bind,xyz},frame,parent) {
   };
 }
 
-function setup(api) {
-  const {model,find,all,bind,rig,config}=api;
+export function walkerRig(api,model=api.model) {
+  const {find,all,bind,rig,config}=api;
   const hull=bind(model,'chassis','root',find(model,'Flexible sleeve'));
   const guns=[],legs=[],doors=[];
   for(const [s,code] of [[1,'l'],[-1,'r']]) {

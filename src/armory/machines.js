@@ -405,6 +405,15 @@ define('laat','Aircraft','LAAT/i',['Republic','gunship'],['Overview','Cockpit','
   {...republic,keywords:'LAAT/i LAAT low altitude assault transport infantry gunship Geonosis',summary:['doors','pods']});
 unit('laat','LAAT/i Republic gunship');
 
+define('laatc','Aircraft','LAAT/c',['Heavy','carrier'],['Overview','Flight deck','Hoist'],{
+  load:option('Lifting gear',['atte','AT-TE attached'],['empty','Empty sling'],['open','Arms open']),
+  crew:option('Cockpit',['pilot','Pilot'],['empty','Empty seat'])
+},(s,i)=>[[-.796,.231,0,s.load==='atte'?.85:.63,0,3.89,2.09,.37],
+  [-.56,.263,-.04,s.load==='atte'?.912:.584,.83,1.36,.938,.121],
+  [-1.84,.016,-.25,s.load==='atte'?.748:.418,-.373,1.578,1.12,.092]][i],
+  {...republic,keywords:'LAAT/c LAAT carrier dropship low altitude assault transport AT-TE Geonosis cargo lifter'});
+unit('laatc','LAAT/c heavy carrier');
+
 define('freeco',speeders,'CK-6',['Freeco','bike'],['Overview','Cabin','Turbines'],{
   crew:option('Rider',['snow','Cold assault'],['marine','Galactic marine'],...openGunner.slice(0,2),['empty','Empty seat']),
   canopy:option('Canopy',['closed','Sealed'],['up','Raised'],['off','Removed']),

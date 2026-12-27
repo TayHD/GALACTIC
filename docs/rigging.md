@@ -80,6 +80,24 @@ and fittings, using an estimated 8.5 mm per design unit.
   its yaw parent and elevate only the pitch child. The seated gunner
   follows the yaw assembly. The hatches have exterior detail only.
 
+## LAAT/c
+
+The carrier has 14 joints in **Empty sling** or **Arms open**. Attaching
+the uncrewed AT-TE adds its 40 non-root joints. Both machines share one
+root at the walker sole height. The estimated wing span is 30 m before
+navigation lights. One design unit on the aircraft is a centimeter.
+
+Use **Carry** to test the combined lift and **Uncouple** to inspect the
+separated position. These are inspection poses only. To reproduce the
+release from the default configuration, keep the walker braced with its
+driver centered and level. Swing the clamps about the model Z axis by
+±25° until clear of the lifting seats. Then move only the airframe up.
+Independent wheel, gun or leg poses change the clearance envelope.
+For separate actors export the empty carrier and a separate, empty-seat
+AT-TE. In glTF coordinates the walker root is 1.4485 m ahead of the
+carrier root with both on the same plane. The sockets are on the centers
+of the outer caps. The single pilot is optional and follows the airframe.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

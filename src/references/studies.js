@@ -200,4 +200,8 @@ export const studies={
   atteRig: art("L4AWLl","Aleksandr Kiselev","AT-TE · Unreal walker","Views 2–5 and orthographic mesh 8. Axle spacing, feet, control cab, high walking position and mechanical hinge axes."),
   attePoly: art("eDGA6","Eduardo Salce","AT-TE · High poly","Maya clay and wireframe views 1–4. Sloping roof planes, rear cheeks and spacing between the two tiers of weapons."),
   atteMesh: art("xz05WX","Haruka S","AT-TE · Maya walker","Side and wire views 5 and 6. Front rail, relief between the hull sections and bow guns."),
+  liftAssembly: art("2Bgzav","Lou Chevreux","LAAT-C · AT-TE lift","Models in images 3–7. Fitted the Blender viewport, image 6. The oblique underside in image 4 shows two lifting spars per side, stepped magnetic heads and pipe routing."),
+  liftPlan: art("9EqvWW","Ricardo Peña","LAAT/C · Cargo carrier","Plan and underside, images 3 and 4. Wing span, engine position, forward chin and relative length of the pressure hull."),
+  liftPair: art("wrvEog","Sercan Çolak","LAAT-C · Turnaround","The two KeyShot views show the double exhaust rings, vent bank and square-section lifting forks."),
+  liftDetail: art("Al5bdm","Outworld Studios","LAAT/C · Cockpit and gantry","Details in images 2–4 and clay views 8–9. Single cockpit, gear attachment, gimbal lips and top cover."),
 };

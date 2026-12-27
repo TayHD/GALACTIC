@@ -93,7 +93,7 @@ export function suspension(g,m,c) {
     ring(catchPlate,m.trim,[-2,0,0],58,2,'x',44);
     for(const z of sides) {
       box(catchPlate,m.under,[-1.3,0,z*21],[2.6,83,19],1.03);
-      box(catchPlate,m.bearing,[-1,0,z*21],[2.3,77,11],.84);
+      box(catchPlate,m.bearing,[-1.39,0,z*21],[2.3,77,11],.84);
     }
     const arm=yoke(h,m,ankle,drive,1.53);
     arm.name='Center fork';
