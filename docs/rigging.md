@@ -235,6 +235,12 @@ undivided liner. The four stack pads sit 701.4 mm above the floor. Use this
 height for the pivot of the next closed crate in a column. Allow room for
 the handle ends when lifting.
 
+The portable cover has four joints, including independently hinged rear
+feet. Each turns up by 90° about its axle, 80 mm above the floor. Allow
+713 mm behind the origin for a deployed foot or 421 mm for a folded one.
+There is 1.73 m of clear space between the feet. The top of the end post
+is 1.04 m above the ground.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

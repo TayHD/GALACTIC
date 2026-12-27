@@ -77,3 +77,23 @@ test('Supply crate lid, catches and both handles carry the complete mesh to all 
   const empty=subject('cube',{inside:'empty'});
   equivalent(poseBatch(empty,'open'),poseBatch(subject('cube',{inside:'empty',lid:'open',handles:'in'})));
 });
+
+test('Portable cover folds the two supports independently, inside the end posts',()=>{
+  const deployed=subject('wall',{},13),folded=subject('wall',{feet:'up'},13);
+  const a=poseBatch(deployed),b=poseBatch(folded);
+  assert.equal(deployed.rig.bones.length,4);
+  equivalent(poseBatch(deployed,'fold'),b);
+  equivalent(poseBatch(folded,'deploy'),a);
+  const wall=bounds(deployed,a,['wall']);
+  assert.ok(Math.abs(wall.min.y)<.001);
+  for(const s of ['l','r']){
+    const key=['wall_shoe_'+s];
+    const inUse=bounds(deployed,a,key),stowed=bounds(folded,b,key);
+    assert.ok(Math.abs(inUse.min.y)<.001&&inUse.min.z< -711);
+    assert.ok(stowed.max.y>452&&stowed.min.y>25);
+    assert.ok(stowed.min.z> -421&&stowed.min.x>wall.min.x&&stowed.max.x<wall.max.x);
+  }
+  const left=bounds(deployed,a,['wall_shoe_l']);
+  const right=bounds(deployed,a,['wall_shoe_r']);
+  assert.ok(left.min.x-right.max.x>1700);
+});

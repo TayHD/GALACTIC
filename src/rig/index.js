@@ -21,6 +21,8 @@ const humanoid={
 };
 
 const mechanical={
+  wall:fieldRig('Portable cover',[['deploy','Deploy'],['fold','Stow']],
+    'Independent rear shoes fold up 90° on the two horizontal pins. Place the front and end pads at ground level.'),
   cube:fieldRig('Supply crate',[['secure','Stowed'],['carry','Carry'],['open','Open']],
     'Lower both front catches before raising the lid. Each carry handle folds against its own face.'),
   laat:gunship,laatc:lifter,atte:enforcer,atap:podRig,atrt:reconRig,saber:saberRig,barc:barcRig,

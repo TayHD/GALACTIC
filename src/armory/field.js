@@ -4,6 +4,15 @@ export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
   const lid=option('Lid',['closed','Closed'],['open','Open']);
+  define('wall',category,'Fieldworks',['Portable','cover'],['Overview','Bracing','Faceplate'],{
+    feet:option('Rear supports',['down','Deployed'],['up','Stowed'])
+  },(s,i)=>[
+    [-.564,.259,0,.64,-.077,3.08,1.82,.322],
+    [2.652,.369,.04,.572,-.186,2.949,1.792,.313],
+    [-.328,.224,0,.81,.194,1.907,1.231,.216]
+  ][i],{...prop,keywords:'Republic deployable barricade barrier battlefield fortification cover shield low wall'});
+  unit('wall','Portable cover');
+
   define('cube',category,'Logistics',['Supply','crate'],['Overview','Lid','Hardware'],{
     lid,handles:option('Handles',['out','Carry'],['in','Stowed']),
     inside:option('Packing',['dividers','Dividers'],['empty','Undivided'])

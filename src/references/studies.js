@@ -246,4 +246,8 @@ export const studies={
   cubeRim: art("zPV8EL","Spectre Studio 3D","Crate · three-quarter view","Spectre Studio’s digital model. Follow the stepped lid, perimeter lip, turned edge and arc cut from each quarter panel."),
   cubeTop: model("34b1c6affe9c472096b0470f79b3e02a","Mistory09","Clone Wars crate","Elevated view of Mistory09’s cubical store. Compare the concentric face rims and the squared seams. Its panelled top differs from the separate cap."),
   cubeGrip: model("8043d2146c234a42a93f9aed8251ad19","Sox","Storage crate","The low angle on the dark blue 3D study shows the depth of the channels. Only the case proportions and corners inform the shape."),
+  wallFront: study("https://steamcommunity.com/sharedfiles/filedetails/?id=2369901892","WUjownik","Modular barricade","Game prop, first straight section and the corner pair. Read the seven openings, long center band, wedge ends and foot offsets against the front span."),
+  wallEnd: art("98rn2o","Morbus Ra","Barrier · section","Morbus Ra’s 3D study. Compare the end cut, upper rail and recessed back of the waist-high barrier. Use the perimeter section only."),
+  wallFeet: model("e6070543262d4b1384145ce2ed7091b5","Positivity","Barrier · back","Look behind the cover for two low supports with separate side rails, casing above the pivots and an open center for the operator."),
+  wallRake: model("c35e5695065b4c51b26724993f31f237","mAlkAvIAn","Sloped screen","The top is shallower than the lower beam. Check the setback of the upright ends relative to the sloping field."),
 };

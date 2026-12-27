@@ -28,7 +28,33 @@ function cubeChecks({box,one,parts,pos,at,camera,scale,rows},c) {
   return {unit,rows};
 }
 
-const checks={cube:cubeChecks};
+function wallChecks({box,one,parts,size,gap,scale,rows}) {
+  // Straight panel, 702 px crop of the game prop. The camera looks down
+  // slightly, so average the two post heights and both edge setbacks.
+  const unit='% of post span';
+  const w=size('Post casting').x;
+  const check=scale(w,648,'wallFront',unit);
+  const height=box('End buttress').max.y;
+  check('End height',height,297,8);
+  check('Post centers',gap('Post casting'),563,12);
+  check('End width',one('Post casting').getSize(new Vector3()).x,70,7);
+  check('Insert width',size('Center insert').x,305,10);
+  check('Insert height',size('Center insert').y,232,10);
+  check('Inner plate width',one('Side insert').getSize(new Vector3()).x,100,8);
+  check('Upper setback',height-box('Main wall').max.y,31,7);
+  check('Bottom beam',box('Main wall').min.y,21,6);
+  check('Slots across rail',gap('Recess'),225,13);
+  check('Slot height',one('Recess').getSize(new Vector3()).y,47,5);
+  check('Slot width',one('Recess').getSize(new Vector3()).x,14,4);
+  rows.push({label:'Upper recesses',value:parts('Recess').length,target:7,spread:0,
+    unit:'openings',study:'wallFront'});
+  // Positivity, 514 px wide rear crop. Read the two foot sockets in
+  // the plane of the panel, before the splayed toes project toward us.
+  scale(w,393,'wallFeet',unit)('Rear hinge spacing',gap('Folding shoe'),332,14);
+  return {unit,rows};
+}
+
+const checks={cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   return inspect?.(vehicleViews(model,c.machine,extent),c);

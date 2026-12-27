@@ -61,4 +61,7 @@ export const machines={
   cube:["cubeMain cubeRim cubeTop cubeGrip",
     "Sized the lid, bevels and fold-out handles from the Republic case. Four individual plates return around a central boss. The handles fold down against their mounting plates.",
     "The body is about 65 cm across before the raised plates. The catches, hinges, stacking pads and optional internal dividers are working details inferred for field use."],
+  wall:["wallFront wallEnd wallFeet wallRake",
+    "Matched the post spacing, rail height and seven recessed channels of the game prop. The shoe pivots sit near the ends, 73 mm farther aft than on the first fit. This clears the outer braces.",
+    "The supports and face detail combine mechanical studies. The folding mechanism and a 1.04 m post height are design estimates."],
 };

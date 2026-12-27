@@ -1,6 +1,7 @@
 import {group} from '../model/geometry.js';
 import {displayScale} from '../model/vehicleScale.js';
 import {storesFinish} from './hardware.js';
+import {barricade} from './barricade.js';
 import {supplyCube} from './supplyCube.js';
 
 // Build loose assets and field layouts from the same full-size parts.
@@ -23,5 +24,6 @@ function prop(build,display) {
   };
 }
 export const fieldBuilders={
+  wall:prop(barricade,0.8),
   cube:prop(supplyCube,1.27)
 };
