@@ -25,6 +25,7 @@ This branch combines both art catalogs. Open `#laat` and `#hmp` for the two guns
 - `node test/validate.mjs path/to/model.glb` checks an exported GLB.
 - [Convert static or rigged GLBs to FBX](docs/rigging.md) with Blender 4.3+.
 - [Assemble a CIS supply point](docs/prop-layouts.md) from individual static downloads.
+- [LAAT/i measurements, finish and reference views](docs/laat-review.md).
 
 ## Source guide
 
