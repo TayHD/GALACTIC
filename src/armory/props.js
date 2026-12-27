@@ -27,6 +27,15 @@ export function registerProps(define,unit,option) {
   },{...studio,keywords:'CIS barricade cover shield wall blast defense defence barrier fortification folding modular'});
   unit('barricade','CIS blast barrier');
 
+  define('ammoBox',group,'Ordnance',['Ammo','box'],['Overview','Tray','Latch'],{
+    lid:option('Lid',['open','Open'],['closed','Secured']),
+    load:option('Supply',['full','Eight cells'],['half','Four cells'],['empty','Empty tray'])
+  },(s,i)=>[
+    [-.498,s.lid==='open'?.598:.387,0,s.lid==='open'?.785:.594,-.14,2.43,2.07,.194],
+    [-.11,1.19,0,s.lid==='open'?.867:1.1,0,2.038,1.45,.2],
+    [.19,.138,.551,.75,.506,.66,.667,.129]
+  ][i],{...studio,keywords:'CIS ammunition case supply cell energy cartridge reload ammo box field chest'});
+  unit('ammoBox','CIS ammo box');
   define('powerCell',group,'Field supply',['Power','cell'],['Overview','Contacts','Gauge'],{
     cap:option('Insulator',['on','Fitted'],['off','Set beside'])
   },(s,i)=>[

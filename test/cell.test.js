@@ -4,9 +4,8 @@ import {configuration} from '../src/armory/catalog.js';
 import {references} from '../src/armory/sources.js';
 import {createMachine} from '../src/machines/index.js';
 import {extent,compareProportions} from '../src/references/measure.js';
-import {batchModel} from '../src/model/batch.js';
 import {riggedSubject,profileFor} from '../src/rig/index.js';
-import {poseBatch} from '../src/rig/pose.js';
+import {matchesBuild} from './propChecks.mjs';
 import {inspectPose} from './rigChecks.mjs';
 
 const base=configuration('powerCell');
@@ -46,15 +45,7 @@ test('the three-joint cell releases the insulator above the terminals and seats 
       near(cell.minY,0);
       assert.ok(cell.count&&cover.count);
       if(pose==='lift')assert.ok((cover.minY-cell.maxY)*subject.exportScale>.035);
-      if(pose!=='off'&&pose!=='on')continue;
-      const baked=poseBatch(subject,pose);
-      const direct=batchModel(createMachine({...spec,cap:pose}).model);
-      assert.equal(baked.children.length,direct.children.length);
-      for(const [i,m] of baked.children.entries())for(const attr of ['position','normal']) {
-        const a=m.geometry.attributes[attr].array,b=direct.children[i].geometry.attributes[attr].array;
-        assert.equal(a.length,b.length);
-        for(let j=0;j<a.length;j++)if(Math.abs(a[j]-b[j])>1e-6)assert.fail(cap+' '+pose+' '+attr+' '+j);
-      }
+      if(pose==='off'||pose==='on')matchesBuild(subject,pose,{cap:pose});
     }
   }
 });

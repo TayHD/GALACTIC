@@ -5,9 +5,8 @@ import {configuration} from '../src/armory/catalog.js';
 import {references} from '../src/armory/sources.js';
 import {createMachine} from '../src/machines/index.js';
 import {extent,compareProportions} from '../src/references/measure.js';
-import {batchModel} from '../src/model/batch.js';
 import {riggedSubject,profileFor} from '../src/rig/index.js';
-import {poseBatch} from '../src/rig/pose.js';
+import {matchesBuild} from './propChecks.mjs';
 import {inspectPose} from './rigChecks.mjs';
 
 const base=configuration('barricade');
@@ -61,15 +60,7 @@ test('skinned brace and joint travel reaches the corresponding placement meshes'
         }
         continue;
       }
-      const baked=poseBatch(subject,pose);
-      const target=pose==='fold'?{...config,feet:'up'}:{...config,layout:pose};
-      const direct=batchModel(createMachine(target).model);
-      assert.equal(baked.children.length,direct.children.length);
-      for(const [i,m] of baked.children.entries())for(const attr of ['position','normal']) {
-        const a=m.geometry.attributes[attr].array,b=direct.children[i].geometry.attributes[attr].array;
-        assert.equal(a.length,b.length);
-        for(let j=0;j<a.length;j++)if(Math.abs(a[j]-b[j])>1e-6)assert.fail(layout+' '+pose+' '+attr+' '+j);
-      }
+      matchesBuild(subject,pose,pose==='fold'?{feet:'up'}:{layout:pose});
     }
   }
 });

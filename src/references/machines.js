@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  ammoBox:["stores fieldChest fieldLid fieldLining",
+    "A recessed center sits between two heavy end guards. Two front catches swing down before the double hinge rotates. The lid protects a rubber tray with two rows of individually seated power cells.",
+    "Uddin governs the rail spacing and front divisions. The other chests inform the opening, liner and grips. The two rows of four, interior, hinge travel and stacked dimensions are working choices. The studies show other counts and pocket depths."],
   powerCell:["chargeCan pickup gaugeCell chargeHead",
     "A slotted collar and a short rubber foot frame the blue cartridge. Two recessed gauges sit opposite each other. A keyed insulator covers the contacts and can rest beside the cartridge.",
     "The pickup studies govern the proportions. The opaque sleeve, protected terminals and loose cap are a field design for the ammunition tray. Cap removal and turn angle remain provisional."],

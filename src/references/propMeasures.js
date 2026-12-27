@@ -69,3 +69,33 @@ export function cellChecks({find,pos,size,extent,add,rows}) {
   ratio('Collar height',height-(extent(find('Knurled ring')).min.y-floor),33.9,2.3);
   return {unit:'% of capped height',rows};
 }
+
+// Uddin, render 16. Rectify the front at (77,66), (646,76), (639,404)
+// and (76,464) in a crop starting at (308,381) of the 1600 px sheet.
+// The beveled corners account for 2–3 percentage points of uncertainty.
+export function boxChecks({find,config,pos,extent,size,add,rows}) {
+  const field=find('Field case');
+  const guards=extent(field,o=>o.name!=='End guard'&&o.parent===field);
+  const width=guards.max.x-guards.min.x;
+  const spacing=name=>{
+    const [a,b]=field.getObjectsByProperty('name',name);
+    return Math.abs(pos(a).x-pos(b).x);
+  };
+  // Centers (219,190), (555,174). Front rails at x=243..292 and
+  // 499..538. The inner opening is about 37% of the case width.
+  add('Catch spacing',spacing('Catch pivot'),width,60,2.3,'stores');
+  add('Rail spacing',spacing('Front rail'),width,44.9,2.5,'stores');
+  add('Rail width',size(find('Front rail')).x,width,7.9,1.4,'stores');
+  add('Recess width',spacing('Front rail')-size(find('Front rail')).x,width,37.1,2.1,'stores');
+  add('Indicator spacing',spacing('Status pad'),width,45,2.3,'stores');
+  if(config.lid==='closed') {
+    // The lid seam drops from y=193 to 175. Status squares near
+    // (267,268) and (518,248) lie halfway down the front.
+    const height=extent(find('Box cover')).max.y-extent(field).min.y;
+    for(const [label,part,target] of [['Lid seam','Hinged lid',69.6],['Indicator height','Status pad',48.4]]) {
+      add(label,pos(find(part)).y-extent(field).min.y,height,target,2.3,'stores');
+      rows.at(-1).unit='% of closed height';
+    }
+  }
+  return {unit:'% of box width',rows};
+}

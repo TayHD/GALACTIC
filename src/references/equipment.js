@@ -13,12 +13,17 @@ const rack=[['Open hatch and rack','mttBays mttRamp']];
 const cargo=[...rack,['Folded B1','b1Fold mttBays oomWhips']];
 const deckPilot=[['Deck pilot',''],['B1 chassis','b1Plates b1Detail b1Array']];
 const cage=[['Carrier cage','pacPlate pacFlanks']];
+const cells=[['Cell pockets','cellTray cellGrid cellInsert'],['Power cartridges','chargeCan pickup gaugeCell chargeHead']];
 const carrierCargo=[...cage,['Loaded shelves',''],['Folded B1','b1Fold mttBays oomWhips']];
 const defoliator=[
   ['AAT front assembly','aatPair aatLift aatKeel aatBores'],
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  ammoBox:{
+    lid:{closed:'stores fieldChest fieldLid',open:'fieldLid fieldLining cellTray'},
+    load:{full:cells,half:cells,empty:[['Empty pockets','cellTray cellInsert']]}
+  },
   powerCell:{cap:{on:[['Top insulator','chargeCan gaugeCell chargeHead']],off:[['Loose insulator','']]}},
   barricade:{
     feet:{down:[['Rear supports','barrierStand barrierFeet barrierRun']],up:[['Folded supports','']]},

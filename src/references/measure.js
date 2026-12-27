@@ -7,7 +7,7 @@ import {hailfireChecks} from './hailfireMeasures.js';
 import {mttChecks} from './mttMeasures.js';
 import {carrierChecks} from './carrierMeasures.js';
 import {stapChecks} from './stapMeasures.js';
-import {crateChecks,barrierChecks,cellChecks} from './propMeasures.js';
+import {crateChecks,barrierChecks,cellChecks,boxChecks} from './propMeasures.js';
 
 // Only measure geometry that contributes to the surface. The hierarchy
 // retains hidden stock parts, for example under the insulated trousers.
@@ -155,6 +155,7 @@ function machineChecks({model,config,exportScale=1}) {
   if(machine==='supplyCrate'||machine==='cargoBox')return crateChecks({find,config,pos,extent,size,add,rows});
   if(machine==='barricade')return barrierChecks({find,pos,size,extent,add,rows});
   if(machine==='powerCell')return cellChecks({find,pos,extent,size,add,rows});
+  if(machine==='ammoBox')return boxChecks({find,config,pos,extent,size,add,rows});
   if(machine==='mtt'||machine==='carrier'){
     const transport=machine==='mtt'?mttChecks:carrierChecks;
     const checks=transport({model,find,pos,extent,add,rows});

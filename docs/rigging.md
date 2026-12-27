@@ -490,3 +490,26 @@ move it sideways before lowering it to the floor. The lift check uses
 42 mm of travel. **Set beside** exports the cap resting on the ground.
 Both options keep the same cell origin and physical scale. The contact
 layout, motion and resting position are provisional.
+
+## CIS ammunition box
+
+The closed box measures 621 × 357 × 362 mm in width, depth and height.
+The origin lies beneath the center of the tray. The working grid fits
+four closed boxes inside one square supply crate. Set the two rows at
+Z = ±188 mm and the floors at Y = 82 and 444 mm relative to the crate.
+This leaves 10 mm below the lower face of the lid braces.
+
+- The two catches rotate separately about local X from 0 to +165 degrees.
+  Release them before opening the lid. Its two hinge pins share one axis
+  at Y = 251 mm and Z = −172 mm. The lid travels from 0 to −105 degrees.
+- The sockets run from negative to positive X at 120 mm intervals.
+  The back row starts at (−180, 33, −62) mm and the front row starts
+  at (−180, 33, 62) mm. Use the same origin for a loose power cell.
+  Lift it above the rim before moving it horizontally.
+- Empty, four-cell and eight-cell loads have five, nine and thirteen
+  joints including the root. Occupied sockets retain their names from
+  `cell_01` to `cell_08`. The partial load keeps 01, 02, 04 and 05.
+  Each cell moves as one piece. Use the loose model for a removable cap.
+
+The interior, catch travel and spacing are working designs. These props
+do not include pickup logic, collision or animation clips.
