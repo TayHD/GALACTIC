@@ -106,6 +106,8 @@ function breastplate(g,m,pack) {
   const h=group(g,'Arched breastplate');
   loft(h,m.bearing,[[752,60,40,0,0],[790,78,58,0,2],[850,104,86,0,3],[900,112,90,0,0],[960,110,92,0,-6],
     [1040,84,76,0,-14],[1080,48,48,0,-18],[1096,20,22,0,-16]],null,52);
+  // Low crown behind the brow, between the two cowls and the keel.
+  ellipsoid(h,m.edge,[0,1076,-34],[42,32,64]);
   // Two breast shells, one above the other. The upper laps the lower.
   const rim=arch(864,92),hem=arch(806,82);
   casting(h,m.edge,trunk,{a:[-1.62,1.62],y:[hem,a=>rim(a)+16],nu:56,nv:8,t:10,bevel:2.2,lift:-9});
@@ -192,8 +194,6 @@ function backShell(h,m,pack) {
 function hood(g,m) {
   const h=group(g,'Integrated sensor head');
   loft(h,m.edge,[[982,42,92,0,-4],[1044,50,81,0,-6],[1076,47,68,0,-6],[1093,41,55,0,-4],[1108,28,36,0,-6],[1112,15,21,0,-8]],null,48);
-  // Low crown behind the brow, between the two cowls and the keel.
-  ellipsoid(h,m.edge,[0,1076,-34],[42,32,64]);
   const profile=[
     [914,25,14,0,111,.6],[921,28,18,0,109,.6],[960,30,23,0,103,.66],[1006,32,32,0,87,.76],[1044,34,37,0,70,.9],
     [1071,35,45,0,37],[1099,32,47,0,2],[1108,25,32,0,-2],[1111,14,22,0,-6]];
