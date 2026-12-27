@@ -170,3 +170,29 @@ export function drumChecks({find,pos,extent,size,add,rows}) {
   ratio('Base diameter',base.max.x-base.min.x,83.1,3);
   return {unit:'% of sealed height',rows};
 }
+
+// Brown, first render (1600 × 842). At the middle of the opening,
+// the roof edge is near y=100, the upper lip at 303, the lower lip
+// at 695 and the foot at 718. Allow for rounded corners and the camera
+// looking down into the bay. Use the fixed case, excluding the grip.
+export function chargerChecks({find,pos,extent,size,add,rows}) {
+  const body=find('Field charger'),hood=find('Contact housing');
+  const base=extent(find('Lower sill')).max.y;
+  const height=extent(find('Roof plate')).max.y;
+  const edge=extent(hood).min.y;
+  add('Contact housing',height-edge,height,32.8,3,'uprightDock');
+  add('Bay height',edge-base,height,63.4,3,'uprightDock');
+  add('Lower sill',base,height,3.7,1.6,'uprightDock');
+  // Fox3D, 720 × 405, right-hand base. The front arc runs x=329..599.
+  // Socket centers x=383 and 535. The mouths are about 75 and 86 px
+  // across. Compare the mean, allowing for foreshortening at the ends.
+  const [a,b]=body.getObjectsByProperty('name','Charging bay');
+  const width=size(hood).x;
+  const measure=(label,value,target)=>{
+    add(label,value,width,target,2.6,'pairedDock');
+    rows.at(-1).unit='% of case width';
+  };
+  measure('Socket pitch',pos(b).x-pos(a).x,56.3);
+  measure('Socket mouth',size(find('Socket mouth')).x,29.8);
+  return {unit:'% of case height',rows};
+}

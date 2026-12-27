@@ -17,6 +17,8 @@ const freight={working:true,height:.9,span:900,
   note:'The 0.90 m module is a layout choice for low cover. A double-width box accepts two square crates. Keep the origin on the floor below the center of the well.'};
 export const dimensions={
   supplyCrate:freight,cargoBox:freight,
+  charger:{working:true,height:.4775,span:1098.25,
+    note:'The fixed roof sets the 477.5 mm working height. Allow extra space for the folding carry grip and for a cell tilted forward out of a socket.'},
   fluidTank:{working:true,height:1.22,span:634.4,
     note:'The shipping rails set the 1.22 m stacking pitch. The drum rests on the same floor as the tank. Fit a supply crate centrally on the two upper runners.'},
   pallet:{working:true,height:.15,span:138,

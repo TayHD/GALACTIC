@@ -70,4 +70,12 @@ export function registerProps(define,unit,option) {
     [-.27,.148,0,.578,.437,1.041,.782,.114]
   ][i],{...studio,keywords:'CIS supply field liquid transfer tank cylinder fuel reservoir coolant valve vessel storage hose drum service bulk'});
   unit('fluidTank','CIS transfer tank');
+  define('charger',group,'Field power',['Field','charger'],['Overview','Contacts','Rear'],{
+    load:option('Bays',['full','Two cells'],['service','Cell tipped'],['one','One cell'],['empty','Empty'])
+  },(s,i)=>[
+    [-.565,.292,0,.93,0,2.19,2.28,.187],
+    [-.325,-.122,-.383,1.144,.274,.975,.68,.122],
+    [-2.654,.278,0,.93,-.16,1.907,2.28,.187]
+  ][i],{...studio,keywords:'CIS charge station field supply power battery charger cell ammunition stores'});
+  unit('charger','CIS field charger');
 }

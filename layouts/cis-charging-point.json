@@ -1,0 +1,15 @@
+{
+  "name": "CIS charging point",
+  "assets": {
+    "FieldCharger-Service": {"machine":"charger","load":"service"},
+    "AmmoBox-Half": {"machine":"ammoBox","lid":"open","load":"half"},
+    "PowerCell-Open": {"machine":"powerCell","cap":"off"},
+    "PowerCell": {"machine":"powerCell","cap":"on"}
+  },
+  "placements": [
+    {"name":"Charging bays","asset":"FieldCharger-Service","mm":[-395,0,-67],"yaw":19},
+    {"name":"Return box","asset":"AmmoBox-Half","mm":[263,0,35],"yaw":-9},
+    {"name":"Ready to charge","asset":"PowerCell-Open","mm":[-186,0,292],"yaw":4},
+    {"name":"Ready to pack","asset":"PowerCell","mm":[-344,0,314]}
+  ]
+}

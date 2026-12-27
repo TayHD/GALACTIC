@@ -7,7 +7,7 @@ import {hailfireChecks} from './hailfireMeasures.js';
 import {mttChecks} from './mttMeasures.js';
 import {carrierChecks} from './carrierMeasures.js';
 import {stapChecks} from './stapMeasures.js';
-import {crateChecks,barrierChecks,cellChecks,boxChecks,drumChecks,palletChecks,transferChecks} from './propMeasures.js';
+import {crateChecks,barrierChecks,cellChecks,boxChecks,drumChecks,palletChecks,transferChecks,chargerChecks} from './propMeasures.js';
 
 // Only measure geometry that contributes to the surface. The hierarchy
 // retains hidden stock parts, for example under the insulated trousers.
@@ -159,6 +159,7 @@ function machineChecks({model,config,exportScale=1}) {
   if(machine==='drum')return drumChecks({find,pos,extent,size,add,rows});
   if(machine==='pallet')return palletChecks({find,pos,extent,size,add,rows});
   if(machine==='fluidTank')return transferChecks({find,pos,size,add,rows});
+  if(machine==='charger')return chargerChecks({find,pos,extent,size,add,rows});
   if(machine==='mtt'||machine==='carrier'){
     const transport=machine==='mtt'?mttChecks:carrierChecks;
     const checks=transport({model,find,pos,extent,add,rows});

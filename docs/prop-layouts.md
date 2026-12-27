@@ -37,6 +37,17 @@ Use a separate output path for each layout. For a single mesh, see
 Import a layout as a scene to retain the individual placement pivots.
 Check collision and material connections in the engine.
 
+## Charging point
+
+[The charging point](../layouts/cis-charging-point.json) distributes
+one tray of eight cells between an open ammo box, two charging bays
+and two loose cartridges. All four props have their own floor pivots.
+Export the **Cell tipped** charger, an **Open** ammo box with **Four
+cells**, and both **Power cell** options. Use the same commands with
+`layouts/cis-charging-point.json` and `ChargingPoint.glb` as the paths.
+The tipped cartridge stays attached to the charger in this static
+scene. See [the charger rig](rigging.md#cis-field-charger) to move it.
+
 ## Edit a layout
 
 Each entry in `assets` selects one download by its configuration fields.

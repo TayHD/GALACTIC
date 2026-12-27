@@ -586,3 +586,25 @@ pose of the probe. The solve is not embedded as a constraint in the file.
 The drum moves as one piece. Use the standalone drum for the removable
 cover and plug. The fittings and connection are working designs. There
 are no animation clips, fluid effects or collision shapes.
+
+## CIS field charger
+
+Seat the two cartridges at X = ±98, Y = 48 and Z = 54 mm in the
+upright build. Use +Z for the open side. The uncapped contact faces
+meet the pads at Y = 302.5 mm. The removable insulators sit at
+X = ±98, Y = 196 and Z = −104 mm on the back. Pull along −Z.
+
+The working envelope with the grip stowed and both cradles upright
+is 411 × 261 mm on the ground and 515 mm high. The grip turns 90°
+about X and reaches 608 mm above the floor. Keep the skids level.
+
+Each ram retracts 20 mm up before the corresponding cradle tips
+28.5° about X. Lift along the tilted cartridge's local Y axis.
+The **Cell tipped** build starts with the right cradle open. Use
+the two-cell build for the neutral skeleton in a new animation.
+Both include 11 joints. The single-cell build uses nine joints
+and the empty build seven.
+
+The contacts and insulator parking positions are working designs.
+The lights indicate the selected load and stay fixed through poses.
+The exports have no animation clips, electrical logic or collision.

@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  charger:["uprightDock pairedDock gripDock ramDock railDock",
+    "Two upright cells sit in tilting cups. A separate pair of contacts retracts above each cartridge. The insulators park between the vents on the back. A hinged grip folds flat against the roof.",
+    "Brown sets the opening height. Fox3D informs socket spacing. The twin frame, rear cap docks, ram stroke and tip angle are original adaptations. Each load has fixed indicator lights."],
   fluidTank:["stores transferFrame transferTank transferRails transferPump transferWheel transferHub",
     "A horizontal cylinder projects through two hexagonal frames. A pair of pressure bands flanks the low display. The discharge end carries a spoked wheel, a lower socket and an upper parking point for the cap.",
     "Uddin’s sheets 5, 6, 14 and 15 govern the silhouette. The rectangular frames inform the stays only. The landing pads, service fittings and connection to the field drum are working designs. The reference does not establish fluid type or flow."],

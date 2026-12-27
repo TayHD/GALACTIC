@@ -7,6 +7,11 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 export const studies={
 
   // Separatist supply equipment
+  uprightDock: art("BXYyEl","Lauryn Brown","Battery Charger","The first two renders show one upright cell, the small gap below the foot, the depth of the overhead contacts and a folding handle across the top. The sliding side fittings are visible on the near wall."),
+  pairedDock: model("177070a1877d413caa2a1259f88baa4f","Fox3D","Power Cell Charging Station","In the open view on the right compare both socket centers, mouth diameters and the short bridge between them. This unit uses a shallow base with a hinged cover."),
+  gripDock: art("kQ6wvy","Guillaume Quertain","Battery Charger","Renders 1, 3 and 6 show a broad grip between raised ears, a protected edge at the top and a low open frame under the case. The sockets are hidden."),
+  ramDock: art("KrmGvB","Brady Jahraus","Magnetic Battery Charger","Compare the side and section views on sheet 3 with the separated parts in 6. The round magnetic head sits inside a stepped housing. The fittings on this version are lateral."),
+  railDock: model("6c2d5a820add406aa914315dbfa65f87","ExpertNewb","Battery Charger","The front view separates the two vertical rails and their bottom pads. Each has its own status light in a shared header. The back is flat and the bays are empty."),
   transferFrame: model("35595be6726f4f398a2bdc05b5bdc214","Krahazik","Antimatter Storage Pod","The long rounded ends project beyond an open protective frame. Compare the two short bands supporting the vessel and its clearance below the top rails. The end faces are square on this pod."),
   transferTank: model("b9c98df2212c4b7a8de9c4b17dc246b3","IgYerm","Tank Container","The upper view of the blue units shows the gap below the top frame, the repeated straps and corner gussets across the ends. Their rectangular frames extend beyond the vessel."),
   transferRails: model("66d93912fe684941bf1e025f7e945297","Kleyx","Tank Container","The upper quarter shows the outer posts and diagonal stays clear of the rolled jacket. The inset circular end is visible on the left. This study uses a much longer tank."),

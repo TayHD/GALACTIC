@@ -14,6 +14,7 @@ const cargo=[...rack,['Folded B1','b1Fold mttBays oomWhips']];
 const deckPilot=[['Deck pilot',''],['B1 chassis','b1Plates b1Detail b1Array']];
 const cage=[['Carrier cage','pacPlate pacFlanks']];
 const cells=[['Cell pockets','cellTray cellGrid cellInsert'],['Power cartridges','chargeCan pickup gaugeCell chargeHead']];
+const docked=[['Power cartridges','chargeCan pickup gaugeCell chargeHead'],['Parked insulators','']];
 const palletDrum=['Supply drum','cisBarrier stores depotDrum'];
 const carrierCargo=[...cage,['Loaded shelves',''],['Folded B1','b1Fold mttBays oomWhips']];
 const defoliator=[
@@ -21,6 +22,10 @@ const defoliator=[
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  charger:{load:{
+    full:docked,one:docked,empty:[['Empty bays','pairedDock railDock']],
+    service:[...docked,['Tipped cradle','']]
+  }},
   fluidTank:{line:{
     sealed:[['Outlet cap','transferPlug transferKey transferKnob']],
     open:[['Parked cap',''],['Open coupling','hoseLever transferPump']],
