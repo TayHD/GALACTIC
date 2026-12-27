@@ -1,5 +1,6 @@
 import {group,box,loft,ellipsoid,cylinder,tube,sides,through,surface,ring,tau,mix,clamp} from '../model/geometry.js';
 import {mast,pivot,linkage,port,axial} from './hardware.js';
+import {dressing} from '../model/plates.js';
 
 // The eyebrow, the lip at the front of the skull and the two eye sockets
 // all follow the same arched cross sections. [Z, radius, skirt Y, peak Y]
@@ -67,6 +68,15 @@ function shell(head,m) {
         return brow(a,cut(i+1,a)+(start?1:-1)*.00182,-.55-v*2.5-(start&&i===1?.79:0));
       },{reverse:!!start});
     }
+  }
+  // The crown splits down the middle. A second joint runs above each eye
+  // to the ear, and screws hold the brow and the snout.
+  const {groove,studs}=dressing(m),plate=(u,t,d=0)=>brow(u,t,d);
+  groove(head,m,plate,t=>[0,.42+.29*t],8,.7);
+  for(const s of sides) {
+    groove(head,m,plate,t=>[s*(1.18-.1*t),.3+.4*t],10,.7);
+    groove(head,m,plate,t=>[s*(.62+.56*t),.405+.02*t],8,.7);
+    studs(head,m,plate,[[s*1.3,.4],[s*1.3,.6],[s*.4,.36],[s*.9,.32],[s*.5,.82],[s*1.1,.8]],1.7,[.04,.012]);
   }
   // The keel and the protruding speaker remain visible under the snout.
   surface(head,m.under,48,36,(u,v)=>brow((.5-u)*Math.PI,v,-2.55));

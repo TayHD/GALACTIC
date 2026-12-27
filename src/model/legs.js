@@ -1,6 +1,6 @@
 import {scoutBoot,scoutGreave,scoutKnee,scoutThigh} from './scoutArmor.js';
 import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,span,sides,bell,clamp,tau} from './geometry.js';
-import {form,plate,trace} from './plates.js';
+import {form,groove,latch,over,plate,raised,studs,trace} from './plates.js';
 
 export function boot(g,m) {
   // The plan narrows at the arch and heel. The toe lifts off the ground.
@@ -24,7 +24,7 @@ export function boot(g,m) {
     const d=mix4(normal);
     return mix4(position).map((x,n)=>x+d[n]*offset);
   };
-  const seam=(points,r=.8)=>tube(g,m.inlay,points,r,false,6,2);
+  const seam=(points,r=.85)=>tube(g,m.gasket,points,r,false,5,1);
   seam([1.4,2.4,3.4,4.4,5.3].map(j=>on(0,j,.1)));
   seam(Array.from({length:15},(_,i)=>on(i*1.8-12.6,5.3-2.9*(Math.abs(i-7)/7)**2,.1)));
   // Heel counter, wrapped from side to side.
@@ -84,14 +84,24 @@ export function greave(g,m,l) {
   const high=a=>l-4+8*Math.cos(a)-15*clamp(-Math.cos(a))**1.5;
   plate(g,m.armor,point,low,high,{nu:64,nv:24});
   loft(g,m.fabric,[[l-40,31,35,0,-4],[l-22,34,39,0,-3],[l+17,34,38]],null,36);
-  trace(g,m.inlay,point,t=>{
+  groove(g,m,point,t=>{
     const a=Math.PI+(2*t-1)*1.15;
     return [a,(arch(a)-1)*k];
-  },.8,-.2,30);
-  for(const s of sides)trace(g,m.inlay,point,t=>{
-    const a=s*1.52;
-    return [a,low(a)+6+(high(a)-low(a)-13)*t];
-  },.62,.1,16);
+  },22);
+  // The two halves close on the flanks, held by a pair of latches.
+  for(const s of sides) {
+    groove(g,m,point,t=>{
+      const a=s*1.52;
+      return [a,low(a)+5+(high(a)-low(a)-10)*t];
+    },12);
+    for(const y of [46,150])latch(g,m,point,s*1.52,y*k,{w:16,h:8.5});
+  }
+  // Rolled cuff at the ankle, a stiffened collar at the knee, and a long
+  // strike plate over the shin crest.
+  raised(g,m.armor,point,[-1.38,1.38],[a=>low(a)+4,a=>low(a)+19],{height:1.7,nu:18,nv:3,bevel:.14,cut:.12});
+  raised(g,m.armor,point,[-.52,.52],[a=>34*k+7*Math.abs(a),a=>166*k-20*Math.abs(a)],{height:2.1,nu:10,nv:12,bevel:.08,cut:.1});
+  groove(g,m,point,t=>[Math.PI+(2*t-1)*1.3,high(Math.PI+(2*t-1)*1.3)-11],14);
+  studs(g,m,point,[[-.36,44*k],[.36,44*k],[-.36,146*k],[.36,146*k],[2.05,190*k],[-2.05,190*k],[2.7,16],[-2.7,16]]);
 }
 
 export function knee(g,m) {
@@ -123,6 +133,8 @@ export function knee(g,m) {
     const rim=[rows[0],rows.map(r=>r.at(-1)),[...rows.at(-1)].reverse()];
     for(const edge of rim)patch(side,m.edging,[edge.map(([x,y,z])=>[x*.9,y*.95,z-10]),edge],.16,4);
   }
+  for(const s of sides)for(const [x,y,z] of [[27,20,49],[28.5,-14,48.5]])
+    cylinder(g,m.graphite,[s*x,y,z],2.6,3,'z',2.2,8);
   panel(g,m.edging,[[-7,-15],[7,-15],[7.6,36],[5.4,43],[-5.4,43],[-7.6,36]],
     7,1.2,[0,0,0],null,(x,y,z)=>[x,y,z+66.5-.0042*(y-4)**2]);
 }
@@ -150,10 +162,24 @@ export function thigh(g,m,l) {
     return l-56+88*clamp((s+.87)/1.13)-21*Math.max(0,s-.22)+9*c;
   };
   plate(g,m.armor,point,low,high,{nu:84,nv:26});
-  trace(g,m.inlay,point,t=>{
+  groove(g,m,point,t=>{
     const a=Math.PI+(2*t-1)*.97;
     return [a,Math.max(low(a)+3,hollow(a)+1)];
-  },.8,-.1,44);
+  },30);
+  // Outer guard, fixed at its corners, and the joint of the front half.
+  const top=a=>Math.min(l-30,high(a)-24);
+  raised(g,m.armor,point,[.74,2.02],[46,top],{height:2.3,nu:14,nv:12,bevel:.07,cut:.12});
+  // An inner step on the guard, scribed on its own raised face.
+  const guard=(a,y,d)=>point(a,y,d+2.35);
+  for(const [a,b] of [[.92,1.84],[1.84,.92]])groove(g,m,guard,t=>[a+(b-a)*t,a<b?70:top(a+(b-a)*t)-24],8);
+  for(const a of [.92,1.84])groove(g,m,guard,t=>[a,70+(top(a)-94)*t],8);
+  studs(g,m,point,[[.88,58],[1.88,58],[.88,l-46],[1.88,l-46],[-.62,40],[-.62,96],[2.62,28],[-2.62,28]],2.5);
+  groove(g,m,point,t=>[-.5,low(-.5)+15+(high(-.5)-low(-.5)-32)*t],10);
+  groove(g,m,point,t=>{
+    const a=-1.9+3.5*t;
+    return [a,high(a)-9];
+  },22);
+  latch(g,m,point,2.3,l*.42,{w:15,h:9});
   // A raised hem bead closes the lower edge above the seal.
   trace(g,m.edging,point,t=>[t*tau,low(t*tau)+8.5],1.5,0,56);
   loft(g,m.fabric,[[-14,33,36],[16,35,38],[40,35,38]],null,36);

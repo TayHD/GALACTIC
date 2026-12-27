@@ -1,4 +1,5 @@
 import {diveMask} from './dive.js';
+import {groove,over,raised,studs} from './plates.js';
 import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,through,sides,tau,insetScrew,mix} from './geometry.js';
 
 // Each row runs from the nose toward the wearer's ear. Neighbouring shells
@@ -6,11 +7,20 @@ import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,through,
 export function helmet(parent,m,arc=false,scuba=false,smooth=false,sonic=false) {
   const head=group(parent,'Phase I helmet',[0,921,6],[.002,.119,0],'YXZ');
   const shell=group(head,'Crown');
-  loft(shell,m.armor,[
+  const dome=over(loft(shell,m.armor,[
     [118,61.2,73.8],[124,61.8,73.6],[133,61.7,73.0],[144,60,71.4],
     [154,57,67.5],[162,53,63],[170,47,56],[178,39,47],[184,29,36],
     [188.3,18,25],[190.4,8,11],[190.8,.5,1]
-  ],null,88);
+  ],null,88),88);
+  // The dome closes on a joint above the brow and one along each side.
+  if(!smooth&&!scuba) {
+    groove(shell,m,dome,t=>[-1.32+2.64*t,2.35],34,.7);
+    for(const s of sides) {
+      groove(shell,m,dome,t=>[s*(1.32+.22*t),2.35+4.9*t],16,.7);
+      groove(shell,m,dome,t=>[s*(1.54+1.32*t),2.75+.5*Math.sin(t*Math.PI)],16,.7);
+      studs(shell,m,dome,[[s*1.2,2],[s*.62,2],[s*1.75,3.2],[s*2.6,3.2]],1.7,[.03,.1]);
+    }
+  }
   // The raised central dorsal fin is a tapered extrusion in the YZ plane.
   if(!smooth) {
     // The aft end projects well past the dome, with a small lamp under
@@ -110,7 +120,7 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false,sonic=false) 
     patch(h,m.edging,[neckRim,backRim],.67);
     const nape=[[42,16.5,27],[46,16.5,20],[51,16.5,8],[51,15,-6],[48,15,-22],[40,15,-38],[26,15,-52],[0,15,-57]];
     patch(h,m.edging,[nape,neckRim],.63);
-    patch(h,m.armor,[
+    const temple=patch(h,m.armor,[
       [[72,41,15],[72,43,-5],[68,42,-32],[56,40,-53],[33,39,-70],[0,39,-76]],
       [[64,62,19],[68,62,-5],[65,62,-32],[52,62,-55],[31,62,-69],[0,62,-74]],
       [[62.5,98,32],[67,97,-5],[65,97,-32],[52,97,-55],[31,97,-69],[0,97,-74]],
@@ -125,6 +135,14 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false,sonic=false) 
       [[33,13,60],[42,18.6,53],[50,23,46]],
       [[32,14,52],[42,16.5,27],[57,25,35]]
     ],.5,3);
+    if(!sonic&&!arc) {
+      // Access plate between the ear and the nape, and a joint over the rim.
+      const side=over(temple,20,false);
+      raised(h,m.armor,side,[.36,.72],[3.4,8.6],{height:1.3,nu:8,nv:6,bevel:.12,cut:.14});
+      studs(h,m,side,[[.42,4.2],[.66,4.2],[.42,7.8],[.66,7.8],[.3,9.6],[.8,9.6]],1.6,[.03,.2]);
+      groove(h,m,side,t=>[.14+.8*t,2.1],16,.7);
+      groove(h,m,side,t=>[.14+.8*t,10.5],16,.7);
+    }
     // Ear housings, screw caps and maintenance access seams.
     tube(h,m.inlay,backRim.slice(2),.62);
     if(sonic)continue;
@@ -138,6 +156,11 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false,sonic=false) 
       cylinder(ear,m.edging,[-2,111,5.6],7.2,1.4,'z',6.3);
       ring(ear,m.inlay,[-2,111,6.3],5.8,.45,'z');
       cylinder(ear,m.armor,[-2,111,6.5],5.5,.9,'z',5.1);
+      cylinder(ear,m.recess,[-2,111,7.1],2,.8,'z',2,10);
+      box(ear,m.gasket,[-.5,79,6.9],[13,1.2,1.4],.3);
+      box(ear,m.armor,[-.5,66,7.3],[14,17,2],.8);
+      box(ear,m.gasket,[-.5,66,8.5],[8,2,1],.3);
+      for(const [x,y] of [[-6,95],[6,95],[-8,53],[9,53]])cylinder(ear,m.graphite,[x,y,7+(84-y)*.03],1.6,1.6,'z',1.4,8);
     } else {
       panel(ear,m.armor,[[-23,42],[-21,128],[-7,137],[10,132],[17,112],[17,43]],10,1.8);
       panel(ear,m.edging,[[-15,49],[-15,121],[-11,126],[8,121],[10,50]],2,.85,[0,0,6]);

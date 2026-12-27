@@ -6,6 +6,7 @@ import {extent} from '../src/references/measure.js';
 import {detachedWeapon,riggedSubject} from '../src/rig/index.js';
 import {facingAway} from './facing.mjs';
 import {facets} from '../src/machines/sheet.js';
+import {reliefOf} from '../src/model/matter.js';
 import {group} from '../src/model/geometry.js';
 
 const band=(root,low,high,accept=()=>true)=>{
@@ -49,9 +50,17 @@ test('B1 legs taper from a deep calf to a slim ankle and the receiver is a capsu
   const width=t=>band(shin,(t-.03)*height,(t+.03)*height,cast).getSize(new Vector3()).x;
   assert.ok(width(.235)>width(.09)*1.7);
   const casing=model.getObjectByName('Receiver casing'),all=extent(casing);
+  // Cut the casing's own faces. Vertices alone miss a long flat side.
   const slice=t=>{
-    const y=all.min.y+(all.max.y-all.min.y)*t;
-    return band(casing,y-.012,y+.012,o=>o.material.name==='Cast shell').getSize(new Vector3()).z;
+    const y=all.min.y+(all.max.y-all.min.y)*t,a=new Vector3(),b=new Vector3(),box=new Box3();
+    const {geometry,matrixWorld}=casing.children.find(o=>o.isMesh&&o.material.name==='Cast shell');
+    const p=geometry.attributes.position,k=geometry.index;
+    for(let i=0;i<k.count;i+=3)for(let j=0;j<3;j++) {
+      a.fromBufferAttribute(p,k.getX(i+j)).applyMatrix4(matrixWorld);
+      b.fromBufferAttribute(p,k.getX(i+(j+1)%3)).applyMatrix4(matrixWorld);
+      if((a.y<=y)!==(b.y<=y))box.expandByPoint(a.lerp(b,(y-a.y)/(b.y-a.y)));
+    }
+    return box.getSize(new Vector3()).z;
   };
   // Parallel faces between the domes, unlike the earlier wedge.
   assert.ok(Math.abs(slice(.35)-slice(.7))<.012);
@@ -156,4 +165,20 @@ for(const [label,build] of [
 ])test('exported '+label+' has no inside-out part',()=>{
   const faults=[...facingAway(build().model)].map(([name,share])=>name+' '+(100*share).toFixed(2)+'%');
   assert.deepEqual(faults,[]);
+});
+
+test('clone joints and fasteners are relief, so the far versions can drop them',()=>{
+  const {model}=riggedSubject(configuration('p1'));
+  const count={seam:0,stud:0};
+  let triangles=0;
+  model.traverseVisible(o=>{
+    if(!o.isMesh)return;
+    const kind=reliefOf(o);
+    if(!kind)return;
+    count[kind]++;
+    triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
+  });
+  assert.ok(count.seam>=60&&count.stud>=100,JSON.stringify(count));
+  // The game spends at most 14% of 68,000 triangles on them.
+  assert.ok(triangles<19000,'relief '+triangles);
 });
