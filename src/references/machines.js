@@ -49,7 +49,7 @@ export const machines={
   persuaderB1:["nrRiders",
     "Two B1s sit facing out on each running board. The gun pairs travel inboard of the riders. The bent knees project over the outside of the boards and both feet hang above the ground. Each E-5 rests across the rider’s lap.",
     "One study shows this seating arrangement. The rifles have separate evidence. Isaiah shows a narrower platform and a different upper gun mount. The seated grip and board width are provisional."],
-  aat:["aatPair aatLift aatKeel aatBores aatCaps",
+  aat:["aatPair aatLift aatKeel aatBores aatCaps aatCourses aatShells aatClay",
     "The wide flared bow has six recessed tubes. The keel rises behind the skirt between two diagonal lift cylinders. A shallow turret straddles the main cannon. The three repeater barrels on each side share one axle.",
     "De Nanteuil sets the proportions. Le and Crosswhite show more of the underside. The lower access plate, hatch interior and gun limits are interpretations. The fixed hull sets the scale even with the gun elevated."],
   aatCommand:["aatOpen",

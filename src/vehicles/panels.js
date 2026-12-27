@@ -28,3 +28,18 @@ export function plating(g,map) {
   }
   return {sample,tile,line,at};
 }
+
+// The same section interpolation as a loft, for armor laid over one.
+// U starts at the bow and turns toward +X. V runs up through the rows.
+export function loftMap(rows,low=rows[0][0],high=rows.at(-1)[0],deform=null) {
+  return (u,v)=>{
+    const y=mix(low,high,v),j=Math.max(1,rows.findIndex(r=>r[0]>=y-1e-6));
+    const [a,b]=[rows[j-1],rows[j]],t=(y-a[0])/(b[0]-a[0]);
+    const at=(i,rest)=>mix(a[i]??rest,b[i]??rest,t);
+    const w=at(1),d=mix(a[2]??a[1],b[2]??b[1],t),p=at(5,1);
+    const s=Math.sin(u*2*Math.PI),c=Math.cos(u*2*Math.PI);
+    const q=n=>Math.sign(n)*Math.abs(n)**p;
+    const point=[at(3,0)+w*q(s),y,at(4,0)+d*q(c)];
+    return deform?deform(point,{s,c,j}):point;
+  };
+}

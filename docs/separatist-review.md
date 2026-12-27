@@ -25,3 +25,23 @@ Studies: `mttFlanks`, `mttSeal`, `mttCrown`, with `mttBays` for the ratios.
 
 Open: the crown and door plates are read from oblique views and are not
 measured. The far level still loses the small gills and side intakes.
+
+## AAT
+
+Studies: `aatCourses`, `aatShells`, `aatClay`, with `aatPair` for the ratios.
+The DDT shares this hull and gains the same armor in its own colors.
+
+1. **Skirt was one blank sheet.** Thick radial plates now cover the deck, with
+   wide joints, a raised center plate and a dark lip course.
+2. **Shell ports looked unused.** Each mouth has a shell nose over a black
+   backing, which also keeps it dark at a distance. Launch blast has stained
+   the plates above.
+3. **Casemate was a smooth egg.** Two courses of applied cheek plate, a sill, a
+   louvre bank and split roof armor give it edges.
+4. **Turret was a bun.** Armor hangs in two courses around a waist groove, and
+   a slab shroud with a cooling slot covers the breech.
+5. **Engine deck had no structure.** Two armor courses meet at a dark gap.
+6. **Glossy cream finish.** Matte field paint with a darker second tone.
+
+Open: the plate divisions follow perspective views and are not measured. At the
+far level the scorch marks break into triangles.
