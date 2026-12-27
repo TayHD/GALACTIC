@@ -38,7 +38,7 @@ function tire(h,m,state){
         const t=mix(a,b,v),x=mix(-72,72,u);
         const r=rimRadius+3+7*Math.sin(u*9+v*13)*(1-Math.abs(v*2-1));
         return [x,Math.cos(t)*r,Math.sin(t)*r];
-      });
+      },{reverse:true});
     }
     return;
   }
@@ -48,7 +48,7 @@ function tire(h,m,state){
       const [x,r]=section[i],a=mix(-2.02,1.74,v)+(v<.03||v>.97?.21*(noise(i,3)-.5):0);
       const fray=v<.08||v>.92?6*noise(i,7):0;
       return [x,Math.cos(a)*(r-fray),Math.sin(a)*(r-fray)];
-    });
+    },{reverse:true});
     lugs(h,m,t=>t>.255&&t<.7);
     for(const [a,x,l] of [[1.77,-46,60],[1.74,12,43],[-1.99,31,25],[-2.0,-34,21]]){
       const strip=group(h,'Loose tread',[x,Math.cos(a)*145,Math.sin(a)*145],[a>0?.38:-.38,0,.1]);

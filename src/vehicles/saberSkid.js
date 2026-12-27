@@ -130,7 +130,7 @@ function drivePod(tail,m) {
   surface(mouth,m.black,5,1,(u,v,i,j)=>{
     const [x,y,z]=front[i];
     return [x,y-(j?6:0),z-(j?60:5)];
-  },{wrap:true,caps:true});
+  },{wrap:true,caps:true,reverse:true});
   const lean=Math.atan2(48,50);
   const louver=group(mouth,'Intake louvers',[448,137,-168],[-lean,0,0]);
   for(let i=0;i<6;i++)box(louver,m.bearing,[0,-29+i*11.6,5],[191,4,13],.9,[.42,0,0]);

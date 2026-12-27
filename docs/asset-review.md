@@ -79,6 +79,11 @@ Run `npm ci` after a fresh checkout, then `npm test` and `npm run build`.
 Use `npm run review -- gar` or `npm run review -- cis` to list missing evidence,
 landmark checks and rig coverage. Use `npm run review -- gar p2` for one
 preset. A narrow review still needs the relevant full-body comparison.
+`test/facing.test.js` looks at each shipped preset from 26 sides and fails
+if a visible part has its normals turned inward. The studio lights both
+sides, so such a part looks right there and bakes black in an export. Pass
+`{reverse:true}` to the surface that built it. The list of known faults in
+that test may only get shorter.
 Validate actual downloads using `node test/validate.mjs path/to/model.glb`.
 Check exported texture channels, UVs, bones, normalized weights and unit
 scale. For a skeletal export, run the Blender round trip with `--check`.

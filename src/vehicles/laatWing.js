@@ -131,7 +131,7 @@ function intake(g,m) {
   for(const u of [0,1])surface(h,m.edge,5,10,(a,b)=>{
     const [x,y,z]=fair(u,b);
     return [x,mix(y,dihedral(x)+2,a),z];
-  });
+  },{reverse:u===0});
   const inlet=(u,v,d=0)=>face(.074+.83*u,.13+.71*v,d);
   surface(h,m.trim,18,4,(u,v)=>inlet(u,v,1.4));
   surface(h,m.under,18,4,(u,v)=>inlet(.018+.96*u,.048+.896*v,2.3));
@@ -160,7 +160,7 @@ function intake(g,m) {
     return [x,mix(347-27*u,dihedral(x),t),mix(-102-8*u,-360+22*u,v)-6*t*(1-2*v)];
   };
   for(const i of [0,1]) {
-    surface(h,i?m.edge:m.oxide,12,4,(u,t)=>belly(u,i,t));
+    surface(h,i?m.edge:m.oxide,12,4,(u,t)=>belly(u,i,t),{reverse:i===1});
     surface(h,m.panel,10,4,(v,t)=>belly(i,v,t));
   }
   surface(h,m.oxide,12,14,(u,v)=>belly(u,v,0),{reverse:true});

@@ -57,7 +57,7 @@ function canopy(frame,m,c,front) {
   // two stations meet on a common plane at the sill between the seats.
   const w=43,d=97;
   const point=(x,z)=>[x,0,z];
-  const edge=opening(frame,m.panel,point,-49,49,-half,half,w,d,64);
+  const edge=opening(frame,m.panel,point,-49,49,-half,half,w,d,64,true);
   surface(frame,m.stock,64,5,(u,v)=>{
     const [x,,z]=edge(u);
     return [x*(1+.095*v),-117*v,z*(1+.067*v)];

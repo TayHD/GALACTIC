@@ -155,7 +155,7 @@ function passage(h,m) {
   for(const [u,s] of [[a,-1],[b,1]]) {
     jamb(t=>t<.8?waterline(u,mix(divide,8,t/.8)):shoulder(u,lintel(0)*(t-.8)/.2),s);
   }
-  jamb(t=>shoulder(mix(a,b,t),lintel(t)),1);
+  jamb(t=>shoulder(mix(a,b,t),lintel(t)),-1);
   jamb(t=>waterline(mix(a,b,t),divide),-1);
   for(const z of [306,323,340,357,374])box(h,m.deck,[65,59,z],[130,4,15],1.21);
   // Recessed side consoles and the hydraulic return on the forward

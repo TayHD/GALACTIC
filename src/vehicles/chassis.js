@@ -29,13 +29,13 @@ export function flange(g,m,p,r,t,axis='z',mat=m.edge,n=10) {
 // Rectangular region of a parametric surface with a genuine opening.
 // Corner samples hit the four corners exactly, leaving no slivers outside
 // the rim. The caller uses the same functions for the bore and its lining.
-export function opening(g,mat,point,u0,u1,v0,v1,ru,rv,n=48) {
+export function opening(g,mat,point,u0,u1,v0,v1,ru,rv,n=48,reverse=false) {
   const uc=(u0+u1)*.5,vc=(v0+v1)*.5;
   function evalPoint(t,f) {
     const a=t*tau,du=Math.sin(a),dv=Math.cos(a),r=1/Math.max(Math.abs(du),Math.abs(dv));
     return point(uc+du*mix(ru,(u1-u0)*.5*r,f),vc+dv*mix(rv,(v1-v0)*.5*r,f));
   }
-  surface(g,mat,n,8,evalPoint,{wrap:true});
+  surface(g,mat,n,8,evalPoint,{wrap:true,reverse});
   return t=>evalPoint(t,0);
 }
 
