@@ -47,16 +47,22 @@ export function hmpOutrigger(g,m,s,c) {
   for(const z of [25,33,41])ring(gun,m.under,[0,0,z],12,2,'z',16);
 }
 
-function store(g,m,point) {
-  const pod=group(g,'Missile',point);
-  axial(pod,m.shell,[[-118,18],[-111,25],[-56,25],[16,24.5],[43,22],[77,22],[91,20]],18);
-  cylinder(pod,m.under,[0,0,-103],26,13,'z',26,18);
-  cylinder(pod,m.black,[0,0,30],24,13,'z',23,16);
-  ring(pod,m.edge,[0,0,-67],25,1.8,'z',20);
-  axial(pod,m.bearing,[[83,21],[99,19],[116,9],[118,6]],10);
-  for(let i=0;i<5;i++){
-    const fin=group(pod,'Fin',[0,0,0],[0,0,i*Math.PI*.4]);
-    box(fin,m.under,[0,23,83],[3.6,9,26],.6,[.094,0,0]);
+function store(g,m,point,offset) {
+  // Keep the existing launch joints inside the bodies. Only the casing
+  // and the clamp move along the bore to follow the swept rail.
+  const joint=group(g,'Missile',point);
+  const pod=group(joint,'Store casing',[0,0,offset]);
+  axial(pod,m.shell,[[-89,18],[-84,19],[-48,19],[-43,25],[41,25],[48,22],[85,22]],18);
+  // Turn back into the tail so the annular nozzle has a deep open lip.
+  axial(pod,m.bearing,[[-93,10],[-118,12],[-118,19],[-111,25],[-90,25],[-86,19]],18,null,false);
+  cylinder(pod,m.recess,[0,0,-94],12,2,'z',12,18);
+  ring(pod,m.edge,[0,0,-111],25,1.65,'z',18);
+  cylinder(pod,m.indigo,[0,0,40],25.4,9,'z',25.4,18);
+  axial(pod,m.bearing,[[82,21],[92,19],[116,9],[118,6]],12);
+  for(let i=0;i<4;i++){
+    const fin=group(pod,'Fin',[0,0,0],[0,0,(i+.5)*Math.PI/2]);
+    box(fin,m.under,[0,24,70],[4,10,45],.72);
+    box(fin,m.edge,[0,18,102],[3,9,28],.56,[.42,0,0]);
   }
 }
 
@@ -71,18 +77,20 @@ export function hmpPod(g,m,s,c) {
   }
   if(c.payload==='empty')return;
   const cradle=group(rack,'Missile carrier',[0,-23,0]);
-  for(const d of sides) {
-    box(cradle,m.under,[d*64,-16,0],[18,27,89],2);
-    cylinder(cradle,m.edge,[d*64,-45,-57],26,112,'z',26,16);
-  }
+  // The reference is swept more sharply. Limit the setback to clear
+  // the extended shield and keep every launch pivot inside its shell.
+  const sweep=x=>20-s*x*.42;
+  bar(cradle,m.edge,[-135,-11,sweep(-135)],[135,-11,sweep(135)],24,20,2,[0,1,0]);
+  bar(cradle,m.edge,[-43,-84,sweep(-43)],[43,-84,sweep(43)],15,11,1.7,[0,1,0]);
   // Five across the upper rail and two on the lower cross member.
   const plan=[[-132,0],[-66,0],[0,0],[66,0],[132,0],[-35,-62],[35,-62]];
   for(const [x,y] of plan) {
-    const z=28-Math.abs(x)*.51;
+    const pivot=28-Math.abs(x)*.51;
+    const z=sweep(x);
     const y0=y-54;
-    box(cradle,m.black,[x,y0+29,z],[22,52,38],2.11);
-    cylinder(cradle,m.under,[x,y0,z-66],32,39,'z',32,20);
-    ring(cradle,m.bearing,[x,y0,z-45],28,3,'z',20);
-    store(cradle,m,[x,y0,z]);
+    box(cradle,m.black,[x,y0+30,z-13],[12,32,44],1.5);
+    cylinder(cradle,m.under,[x,y0,z-30],31,24,'z',31,20);
+    ring(cradle,m.bearing,[x,y0,z-17],28,3,'z',20);
+    store(cradle,m,[x,y0,pivot],z-pivot);
   }
 }

@@ -14,19 +14,22 @@ function shoe(frame,m,position,main) {
   const shoeScale=main?1.365:1;
   shoe.scale.setScalar(shoeScale);
   const g=group(shoe,'Sole',[0,-109,0]);
-  loft(g,m.black,[[0,64],[3,72],[12,72],[18,67]],null,40);
-  loft(g,m.bearing,[[12,71],[17,70],[25,63],[26,57],[30,56],[42,52],[53,45],[58,38]],null,40);
-  ring(g,m.edge,[0,26,0],57,2.4);
-  ring(g,m.black,[0,55,0],40,2);
-  cylinder(g,m.under,[0,65,0],33,21);
-  cylinder(g,m.alloy,[0,75,0],28,17);
+  // The bell flares almost to the tips of the cleats. Leave a short
+  // rubber neck under the axle so the fork can still sweep over it.
+  loft(g,m.black,[[0,74],[3,81],[10,81],[15,78]],null,40);
+  loft(g,m.bearing,[[9,81],[12,84],[18,84],[22,82],[23,78],[57,69],[61,65],[64,57]],null,40);
+  ring(g,m.edge,[0,18,0],82,2.3);
+  ring(g,m.black,[0,61,0],62,2);
+  cylinder(g,m.under,[0,65,0],48,8);
+  cylinder(g,m.alloy,[0,73,0],32,13);
   for(let i=0;i<8;i++) {
     const foot=group(g,'Cleat',[0,i%2,0],[0,tau*i/8,0]);
-    const reach=i%2?74:92;
-    chine(foot,m.edge,[[53,0,1,24,13,4,2],[67,0,0,20,14,4,2],[reach,0,0,8,12,3,2]]);
-    bar(foot,m.skin,[0,54,40],[0,25,59],19,6,.9,[0,1,0]);
-    box(foot,m.under,[0,38,51],[12,9,6],.8,[-.54,0,0]);
-    rivet(foot,m,[0,13,reach-12],3.12,'y',m.bearing);
+    const reach=i%2?87:92;
+    chine(foot,m.edge,[[69,0,1,35,15,4,2],[81,0,0,24,15,4,2],[reach,0,0,8,13,3,2]]);
+    // Paired ribs frame the dark service pockets above each shoe.
+    for(const x of [-12,12])bar(foot,m.edge,[x,57,68],[x,31,75],4,5,.8,[0,1,0]);
+    box(foot,m.under,[0,43,73],[19,12,5],.8,[-.26,0,0]);
+    rivet(foot,m,[0,20,83],3.12,'y',m.bearing);
   }
   for(const side of sides)bar(shoe,m.bearing,[side*24,-40,0],[side*31,1,0],11,39,1.46);
   return shoe;

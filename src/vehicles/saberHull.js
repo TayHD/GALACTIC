@@ -8,14 +8,14 @@ function wings(g,m,s) {
   side.scale.x=s;
   // The forward corner hangs over the toe. Leave the diagonal edge and
   // the dark passage underneath it open all the way to the main crossbeam.
-  const shape=[[153,-645],[278,-635],[332,-555],[334,418],[316,433],[278,433],
-    [73,273],[37,239],[37,-191],[153,-240]];
+  const shape=[[153,-645],[278,-635],[332,-555],[334,426],[316,443],[253,443],
+    [73,289],[37,261],[37,-191],[153,-240]];
   const y=(x,z)=>153-.044*z-.017*(x-76);
   const offset=d=>(x,z)=>y(x,z)+d;
   deckPlate(side,m.under,shape,offset(-13),15);
   deckPlate(side,m.panel,shape,y,13);
-  deckPlate(side,m.trim,[[91,262],[286,417],[321,414],[320,-261],[164,-270],[94,102]],offset(7),3.6);
-  deckPlate(side,m.panel,[[110,260],[284,394],[308,395],[307,-235],[161,-246],[114,126]],offset(10),3.1);
+  deckPlate(side,m.trim,[[91,291],[255,428],[321,425],[320,-261],[164,-270],[94,102]],offset(7),3.6);
+  deckPlate(side,m.panel,[[110,291],[257,410],[308,410],[307,-235],[161,-246],[114,126]],offset(10),3.1);
   deckPlate(side,m.oxide,[[107,109],[305,114],[305,119],[106,115]],offset(12),2);
   deckPlate(side,m.trim,[[239,-282],[316,-278],[316,-543],[270,-618],[239,-618]],offset(7),4);
   for(const z of [-216,-164,-126,-52,36,141,194,265,318,362])rivet(side,m,[303,y(303,z)+12,z],2.57,'y');
@@ -51,8 +51,8 @@ function glacis(g,m) {
     flange(section,m,[0,10,0],56,8,'y',m.bearing,8);
   }
   // The two recessed round lights occupy a separate shallow chin.
-  const chin=group(nose,'Bow lamps',[0,72,269]);
-  chine(chin,m.skin,[[-113,0,-36,84,122,18,8],[-50,0,-39,74,85,13,18],
+  const chin=group(nose,'Bow lamps',[0,72,304]);
+  chine(chin,m.skin,[[-148,0,-36,97,122,18,8],[-50,0,-39,74,85,13,18],
     [0,0,-39,64,78,10,6],[9,0,-37,61,77,8,7]]);
   for(const s of sides) {
     const lamp=group(chin,'Headlight',[s*35,0,11]);
@@ -65,18 +65,25 @@ function glacis(g,m) {
     [-55,0,117,235,213,27,14],[51,0,116,184,181,23,12],[124,0,116,153,132,12,16]]);
   const spar=group(nose,'Prow ridge');
   chine(spar,m.trim,[[-195,0,136,289,104,15,15],[-133,0,137,271,100,12,11],
-    [-49,0,131,244,97,12,8],[83,0,124,204,89,11,7],[220,0,121,159,80,10,9],
-    [277,0,118,139,77,9,7]]);
-  // Outlined armor panels on the two faces of the shallow central wedge.
-  const slope=(x,z)=>231.4-.316*z;
-  for(const [a,b] of [[-127,-44],[-40,57],[61,209],[213,268]]){
-    const w=z=>78-.062*z;
-    const shape=[[w(a),a],[w(b),b],[-w(b),b],[-w(a),a]];
-    deckPlate(spar,m.edge,shape,slope,4);
-    deckPlate(spar,m.skin,shape.map(([x,z])=>[x*.961,z*.94+.03*(a+b)]),(x,z)=>slope(x,z)+2.6,2.6);
-    if(b-a>66)for(const s of sides)rivet(spar,m,[s*(w(b)-9),slope(0,b-9)+4,b-9],2.42,'y');
-  }
+    [-49,0,131,244,97,12,8],[83,0,124,204,89,11,7],[220,0,121,177,80,10,9],
+    [311,0,118,152,77,9,7]]);
+  // A shallow V runs from the pilot glass to the cross tie above the
+  // lamps. The shoulders are separate raised plates over a dark bed.
+  const slope=(x,z)=>240-.286*z;
+  deckPlate(spar,m.under,[[86,-119],[66,304],[-66,304],[-86,-119]],
+    (x,z)=>slope(x,z)-7,27);
+  deckPlate(spar,m.oxide,[[75,-112],[13,205],[-13,205],[-75,-112]],
+    (x,z)=>slope(x,z)+7,2);
+  deckPlate(spar,m.panel,[[64,-106],[9,183],[-9,183],[-64,-106]],
+    (x,z)=>slope(x,z)+9,2.5);
   for(const s of sides) {
+    const rail=group(spar,'Glacis rail');
+    rail.scale.x=s;
+    const edge=[[89,-115],[69,306],[51,306],[14,246],[0,246],[0,198],[16,198],[74,-115]];
+    deckPlate(rail,m.trim,edge,(x,z)=>slope(x,z)+14,18);
+    deckPlate(rail,m.skin,[[84,-90],[66,297],[56,297],[22,239],[22,192],[75,-90]],
+      (x,z)=>slope(x,z)+24,3);
+    for(const z of [24,148,263])rivet(rail,m,[70-.075*z,slope(0,z)+26,z],2.6,'y');
     const side=group(nose,'Shoulder cheek');
     side.scale.x=s;
     bar(side,m.edge,[187,263,-140],[149,158,104],9,7,1.32,[0,1,0]);
@@ -169,12 +176,12 @@ function bridge(g,m) {
     chine(wall,m.skin,[[-628,172,152,329,32,8,11],[-582,179,151,345,34,16,14],
       [-313,181,137,340,38,19,11],[-215,184,144,319,36,13,11],[-148,183,146,284,39,9,11]]);
     const visor=group(wall,'Pilot slit',[120,289,-149],[0,.046,0]);
-    const shape=[[-74,22],[77,20],[80,-24],[-72,-17]];
+    const shape=[[-74,13],[77,24],[80,-33],[-72,-13]];
     panel(visor,m.edge,shape,33,2.27);
     panel(visor,m.under,shape.map(([x,y])=>[x*.986,y*.903]),9,1.59,[0,0,17]);
     panel(visor,m.window,shape.map(([x,y])=>[x*.912,y*.711]),4,.88,[0,0,22]);
-    box(visor,m.trim,[0,21,17],[159,6,19],1.48);
-    fasteners(visor,m,[-69,21,27],[69,21,27],5,2.19);
+    box(visor,m.trim,[0,18.5,17],[159,6,19],1.48,[0,0,.073]);
+    fasteners(visor,m,[-69,13.5,27],[69,23.5,27],5,2.19);
     const louver=group(wall,'Eyebrow grille',[145,333,-234],[0,.116,0]);
     box(louver,m.under,[0,-3,0],[108,37,21],2.67);
     vent(louver,m,[0,-2,11],102,33,5,undefined,m.edge);

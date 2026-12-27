@@ -8,41 +8,45 @@ const hingeArc=.226;
 const polar=(r,a,y)=>[r*Math.sin(a),y,r*Math.cos(a)];
 const height=r=>{
   const t=(r-330)/420;
-  return 128-73*t-46*t**4;
+  return 132-22*t-55*t*t-46*t**4;
 };
 
 // A recessed impeller below a stationary cruciform. Leave the four
 // quadrants open so the pitched vanes can be seen through the grille.
 function crown(g,m) {
   const deck=group(g,'Dorsal socket');
-  loft(deck,m.under,[[-82,240],[-70,327],[-42,335],[79,335],[111,331],[121,322]],null,96);
-  loft(deck,m.edge,[[117,330],[126,328],[130,317],[130,191],[133,179],[122,173],[97,173]],null,112,false);
-  ring(deck,m.skin,[0,130,0],321,3,'y',112);
-  ring(group(deck,'Duct lip'),m.bearing,[0,130,0],183,4,'y',96);
+  loft(deck,m.under,[[-82,240],[-70,327],[-42,335],[79,335],[111,331],[124,322],[100,181],[85,168]],null,96);
+  loft(deck,m.edge,[[117,330],[132,329],[138,317],[115,191],[117,179],[112,173],[91,173]],null,112,false);
+  ring(deck,m.skin,[0,137,0],321,3,'y',112);
+  ring(group(deck,'Duct lip'),m.bearing,[0,117,0],183,4,'y',96);
+  // Drop the inner ends of the service plates into the bellmouth.
+  const lip=r=>115+(r-191)*23/126;
   for(let i=0;i<4;i++) {
     const quadrant=group(deck,'Crown plate',[0,0,0],[0,i*pi/2,0]);
-    const patch=plating(quadrant,(u,v)=>polar(mix(204,304,u),mix(.032,pi/2-.032,v),130));
+    const patch=plating(quadrant,(u,v)=>polar(mix(204,304,u),mix(.032,pi/2-.032,v),lip(mix(204,304,u))));
     patch.tile(i%2?m.indigo:m.blue,0,1,0,1,2,4,30);
-    for(const a of [.086,pi/2-.086])for(const r of [217,291])rivet(quadrant,m,polar(r,a,132),2.37,'y',m.bearing);
+    for(const a of [.086,pi/2-.086])for(const r of [217,291])rivet(quadrant,m,polar(r,a,lip(r)+2),2.37,'y',m.bearing);
   }
   const duct=group(deck,'Lift duct');
-  cylinder(duct,m.black,[0,111,0],172,21,'y',172,88);
+  cylinder(duct,m.black,[0,92,0],172,21,'y',172,88);
   const impeller=group(duct,'Impeller',[0,124,0]);
-  cylinder(impeller,m.gun,[0,0,0],46,4,'y',46,48);
+  // Keep the bank pose pivot on its existing axis above the rotor.
+  const rotor=group(impeller,'Rotor',[0,-18,0]);
+  cylinder(rotor,m.gun,[0,0,0],46,4,'y',46,48);
   for(let i=0;i<44;i++) {
     const a=tau*i/44;
-    surface(impeller,m.bearing,7,3,(u,v)=>polar(40+129*u,a+.38*u+v*.136,2*v-1.1*u));
+    surface(rotor,m.bearing,7,3,(u,v)=>polar(40+129*u,a+.38*u+v*.136,2*v-1.1*u));
   }
   for(let i=0;i<4;i++){
-    const a=pi/4+i*pi/2;
+    const a=i*pi/2;
     const brace=group(duct,'Radial brace',[0,0,0],[0,a,0]);
-    box(brace,m.blue,[0,131,110],[29,8,134],1.6);
-    for(const z of [77,157])rivet(brace,m,[0,135,z],2,'y',m.bearing);
+    box(brace,m.blue,[0,115,110],[48,10,134],1.6);
+    for(const z of [77,157])rivet(brace,m,[0,120,z],2,'y',m.bearing);
   }
-  cylinder(duct,m.edge,[0,132,0],68,11,'y',64,72);
-  ring(duct,m.under,[0,138,0],51,1.5,'y',56);
-  cylinder(duct,m.blue,[0,139,0],47,2,'y',46,60);
-  for(let i=0;i<8;i++)rivet(duct,m,polar(58,i*pi/4,137.8),2,'y');
+  cylinder(duct,m.edge,[0,116,0],68,11,'y',64,72);
+  ring(duct,m.under,[0,122,0],51,1.5,'y',56);
+  cylinder(duct,m.blue,[0,123,0],47,2,'y',46,60);
+  for(let i=0;i<8;i++)rivet(duct,m,polar(58,i*pi/4,121.8),2,'y');
 }
 
 // Each shell has a radial section, two cut edges and a rounded lip.

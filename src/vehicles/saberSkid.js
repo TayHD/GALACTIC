@@ -29,23 +29,26 @@ function forefoot(g,m) {
   const bow=group(g,'Forward wedge');
   const pan=group(bow,'Runner prow');
   shell(pan,m.panel,[[307,252,324,470,624,114,71,2],[319,253,325,470,628,114,71,2],
-    [455,264,332,468,602,114,74,3],[593,286,339,465,554,89,62,4],
-    [622,293,340,465,546,83,60,4]]);
-  shell(pan,m.oxide,[[621,295,343,462,543,81,58,6],[632,298,343,462,540,79,58,6]]);
-  shell(pan,m.panel,[[630,295,342,464,543,82,59,5],[807,326,349,459,498,50,47,7],
-    [834.5,337,350,458,486,44,40,8]]);
+    [455,260,332,468,590,114,64,3],[593,271,329,441,543,89,47,4],
+    [622,274,327,436,532,83,44,4]]);
+  shell(pan,m.oxide,[[621,276,329,434,530,81,42,6],[632,278,328,432,526,79,41,6]]);
+  shell(pan,m.panel,[[630,275,326,435,529,82,43,5],[807,293,316,413,450,54,27,7],
+    [834.5,298,315,410,437,49,24,8]]);
   const y=(x,z)=>116-.184*(z-455);
-  deckPlate(bow,m.trim,[[332,455],[468,455],[465,592],[464,621],[341,621],[336,589]],y);
-  deckPlate(bow,m.skin,[[340,464],[460,464],[457,612],[347,612]],(x,z)=>y(x,z)+1.9,2);
+  deckPlate(bow,m.trim,[[332,455],[468,455],[438,592],[433,621],[329,621],[331,589]],y);
+  deckPlate(bow,m.skin,[[340,464],[460,464],[427,612],[337,612]],(x,z)=>y(x,z)+1.9,2);
   deckPlate(bow,m.trim,[[324,313],[467,313],[468,452],[332,452]],115.7);
   deckPlate(bow,m.skin,[[325,320],[461,320],[460,444],[336,444]],117.4,1.8);
-  deckPlate(bow,m.trim,[[469,441],[572,450],[502,586],[467,613]],
-    (x,z)=>116.4-.179*(z-455)-.294*(x-468));
-  deckPlate(bow,m.warning,[[472,464],[562,467],[554,481],[472,478]],
-    (x,z)=>118.2-.177*(z-455)-.286*(x-468),2);
-  const cap=group(bow,'Nose bumper',[409,24,834.5]);
-  box(cap,m.oxide,[0,0,-1],[143,27,1.7],.88);
-  fasteners(cap,m,[-62,0,1],[61,0,1],6,2.17);
+  deckPlate(bow,m.trim,[[471,456],[572,456],[520,585],[446,600]],
+    (x,z)=>116.4-.262*(z-455)-.41*(x-468));
+  deckPlate(bow,m.warning,[[472,464],[562,467],[554,481],[470,478]],
+    (x,z)=>118.2-.262*(z-455)-.41*(x-468),2);
+  // The narrow toe is a separate wear plate forward of the cross seam.
+  deckPlate(bow,m.skin,[[332,640],[427,640],[405,824],[322,824]],
+    (x,z)=>82-.162*(z-640),3);
+  const cap=group(bow,'Nose bumper',[364,26,834.5]);
+  box(cap,m.oxide,[0,0,-1],[112,26,1.7],.88);
+  fasteners(cap,m,[-47,0,1],[47,0,1],6,2.17);
   for(const z of [395,541]) {
     const mount=group(bow,'Runner latch',[399,z>455?y(399,z)+1:118,z],[z>455?.182:0,0,0]);
     box(mount,m.edge,[0,1,0],[47,4,41],1.38);
@@ -53,7 +56,7 @@ function forefoot(g,m) {
     tube(mount,m.bearing,[[-11,4,-11],[-11,12,-7],[0,15,6],[11,12,-7],[11,4,-11]],2.71);
     for(const d of sides)rivet(mount,m,[d*16,5,12],2.7,'y');
   }
-  bar(bow,m.oxide,[326,9,804],[292,8,620],6,8,1);
+  bar(bow,m.oxide,[294,10,804],[275,8,620],6,8,1);
   fasteners(bow,m,[338,117,322],[343,117,442],5,2.14,'y');
 }
 
@@ -102,8 +105,14 @@ function stern(g,m) {
   deckPlate(tail,m.skin,[[326,-665],[452,-665],[441,-148],[321,-148]],(x,z)=>top(x,z)+2.5,3);
   deckPlate(tail,m.trim,[[469,-676],[616,-676],[614,-148],[452,-148]],outer,3.5);
   deckPlate(tail,m.skin,[[478,-663],[606,-663],[602,-160],[458,-160]],(x,z)=>outer(x,z)+2.89);
-  // A recessed access panel bridges the chamfer behind the axle.
-  const service=group(tail,'Side access panel',[477,0,-365]);
+  // The raised aft skirt slopes back down ahead of the exhaust vanes.
+  const cowl=group(tail,'Drive cowl');
+  shell(cowl,m.panel,[[-661,348,392,524,611,125,80,43],
+    [-576,345,397,557,621,164,109,41],[-206,346,396,558,621,164,109,41],
+    [-141,358,401,535,619,121,78,49]]);
+  deckPlate(cowl,m.oxide,[[399,-570],[552,-570],[552,-212],[399,-212]],164.6);
+  deckPlate(cowl,m.panel,[[404,-562],[547,-562],[547,-218],[404,-218]],166.4);
+  const service=group(tail,'Side access panel',[477,43,-365]);
   box(service,m.under,[0,118,0],[201,8,246],3);
   box(service,m.edge,[0,122,0],[192,7,235],2.8);
   box(service,m.skin,[0,126,0],[176,5,223],1.92);
@@ -113,9 +122,10 @@ function stern(g,m) {
   }
   for(let j=0;j<5;j++)box(service,m.bearing,[9,130,24+j*9],[117,5,4],1.12);
   box(service,m.oxide,[0,92,0],[181,48,238],3.6);
-  const ventFace=group(service,'Side cooler',[97,101,0],[0,Math.PI/2,0]);
-  vent(ventFace,m,[0,0,-5],219,38,6,undefined,m.bearing);
-  for(const x of [-102,102])box(ventFace,m.edge,[x,2,-1],[9,46,9],1.48);
+  const ventFace=group(service,'Side cooler',[150,53,0],[0,Math.PI/2,0]);
+  box(ventFace,m.oxide,[0,0,-11],[229,45,22],2);
+  vent(ventFace,m,[0,0,0],219,38,6,undefined,m.bearing);
+  for(const x of [-102,102])box(ventFace,m.edge,[x,2,-5],[9,46,17],1.48);
   const aft=group(tail,'Exhaust slots',[401,45,-834],[0,Math.PI,0]);
   box(aft,m.under,[0,-2,-1],[143,51,5],2.02);
   vent(aft,m,[0,0,2],134,43,6);
