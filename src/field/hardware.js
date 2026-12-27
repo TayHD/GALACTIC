@@ -114,3 +114,32 @@ export function quadrant(x,y,r,b,n=18) {
   }
   return points;
 }
+
+// Surface of revolution. Follow [height, radius] from the sole up the
+// outside, then back down the bore for an open drum or counterbore.
+// Average the adjacent unit tangents so a long flat does not overwhelm
+// the next bevel. The two cap normals are independent of the profile.
+export function turned(g,mat,profile,n=64,loop=false) {
+  const rows=loop?[...profile,profile[0]]:profile;
+  const part=surface(g,mat,n,rows.length-1,(u,v,i,j)=>{
+    const [y,r]=rows[j];
+    return [Math.sin(u*tau)*r,y,Math.cos(u*tau)*r];
+  },{wrap:true,caps:!loop});
+  const {normal,cut}=part.geometry.attributes;
+  const edge=([y,r],[Y,R])=>Math.hypot(y-Y,r-R);
+  const tangent=(a,b)=>{
+    const l=edge(a,b)||1;
+    return [(b[0]-a[0])/l,(b[1]-a[1])/l];
+  };
+  for(const [j,p] of rows.entries()){
+    const prev=rows[j-1]??(loop?rows.at(-2):p),next=rows[j+1]??(loop?rows[1]:p);
+    const [a,b]=tangent(prev,p),[c,d]=tangent(p,next);
+    const len=Math.hypot(a+c,b+d)||1,x=(a+c)/len,y=-(b+d)/len;
+    for(let i=0;i<n;i++){
+      const t=i*tau/n;
+      normal.setXYZ(j*n+i,x*Math.sin(t),y,x*Math.cos(t));
+      cut.setXY(j*n+i,edge(p,rows[0]),edge(p,rows.at(-1)));
+    }
+  }
+  return part;
+}

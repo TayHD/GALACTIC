@@ -70,4 +70,7 @@ export const machines={
   cargo:["cargoShell cargoTop cargoOpen cargoLine",
     "Two recessed hubs and eight plates span each long side of a continuous box. The raised top panels and triangular grip brackets follow the large crate. Lift the cap off to access the interior.",
     "Grip projection and 1.30 m case length are estimated. The removable dividers, pads and lock details are inferred. The blue and ochre studies have different lids."],
+  drum:["drumBody drumSocket drumCap drumFill",
+    "Fitted a common profile to the open and closed drums. Four of the five ribs stop short of the front service block. Its rails remain on the drum when the fittings are lifted away.",
+    "The 53 cm diameter and coolant role are inferred. The panel follows the narrower version. The red front view has a wider insert. The neck threads and port seats are functional interpretations."],
 };

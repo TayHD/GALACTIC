@@ -21,6 +21,8 @@ const humanoid={
 };
 
 const mechanical={
+  drum:fieldRig('Coolant drum',[['raise','Raise'],['clear','Clear'],['off','Uncap'],['service','Service'],['seat','Seal']],
+    'Lift the cap clear of the neck before placing it beside the drum. Service releases the front port block.'),
   cargo:fieldRig('Cargo chest',[['lifted','Raise'],['clear','Clear'],['aside','Remove'],['unpack','Lift tray'],['closed','Seat']],
     'Raise the lid, carry it back, then lower it behind the chest. The two inner trays can be lifted separately.'),
   ammo:fieldRig('Ammunition box',[['release','Release'],['open','Open'],['issue','Lift insert'],['secure','Secure']],

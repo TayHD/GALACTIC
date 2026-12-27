@@ -4,6 +4,19 @@ export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
   const lid=option('Lid',['closed','Closed'],['open','Open']);
+  define('drum',category,'Fluids',['Coolant','drum'],['Overview','Filler','Couplings'],{
+    cap:option('Cap',['seat','Sealed'],['raise','Lifted'],['off','Removed']),
+    ports:option('Port block',['lock','Attached'],['free','Released'])
+  },(s,i)=>{
+    const off=s.cap==='off',raised=s.cap==='raise',free=s.ports==='free';
+    return [
+      [off?-.49:.48,.237,off?-.493:0,raised?1.081:.895,0,off?2.48:1.508,raised?2.596:2.109,.244],
+      [.516,.697,0,raised?1.883:1.563,0,1.536,1.264,.182],
+      [-.504,.163,0,.807,free?.731:.546,.943,1.025,.145]
+    ][i];
+  },{...prop,keywords:'Republic barrel cylinder supply drum coolant fuel canister fluid ports'});
+  unit('drum','Coolant drum');
+
   define('cargo',category,'Logistics',['Cargo','chest'],['Overview','Lid','End grip'],{
     lid:option('Lift-off lid',['closed','Seated'],['lifted','Raised'],['aside','Removed']),
     bins:option('Trays',['divided','Divided'],['open','Open'],['none','None'])

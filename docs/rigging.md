@@ -254,6 +254,12 @@ the ground. Seat the lid by reversing these steps. The trays move up
 independently. To stack closed chests, use a 694 mm pitch so the eight
 pads land on the two top panels clear of the red lock and fasteners.
 
+The coolant drum has four joints. The cap lifts 165 mm before moving
+to the side. The forward coupling plate can move separately, 118 mm
+out along the positive Z axis. Its support rails stay attached to the
+drum. Allow about 720 mm to the right of the drum's local center
+(negative X) for the unseated cap.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

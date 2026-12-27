@@ -259,4 +259,8 @@ export const studies={
   cargoTop: model("dc7589af1384461f841a49d399fadac7","Reset","Blue crate","Look down at the four columns and two machined centers on the broad side. Ignore the oval grille, which belongs to a different cap."),
   cargoOpen: model("c78d2ffe50174ec5aac2543193e5b8b5","SLASH / RENDAR","Long case, open","The right-hand light case shows a loose lid and a single full-length hollow shell. The straight end view at center locates the split and round cap."),
   cargoLine: art("YKBoLq","Azhar Uddin","Logistics set","Bannerlord mod. The inventory lineup, material studies and separate silhouettes show the relative size of the long case and single cube alongside the supply drums."),
+  drumBody: art("xJ1xxE","Luke Massassi","Open and closed drums","Digital study of the ribbed pattern. Use image 2 for the top and bottom curves and port centers. Images 8 and 9 show a loose service plate and the ends of the lower four ribs."),
+  drumSocket: model("d05cc75aabd6450994fab229d59c9fb1","Himar Bravo González","Drum · forward face","The straight view shows two round connectors with a radial bolt circle. Match the five ring levels and the wall above the port plate. Color omitted."),
+  drumCap: model("13e1b92e8292461584916fc513f63d08","Himar Bravo González","Drum · cap detail","Companion to the forward face. The cap has a stepped outer lip, broad facets and a sunken top. Count this pair as one study."),
+  drumFill: model("6a146d5c2fa24e139c37ef38c57fb0e3","tegnemaskin","Drum · service angle","Top front view of the XL model. Use the lip around the filler, paired ports and rounded shoulder. The wider bands on this version differ from the five-ring pattern."),
 };

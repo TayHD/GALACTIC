@@ -174,3 +174,22 @@ test('Closed stacks clear raised locks and land on every pad',()=>{
     assert.equal(contacts.size,n,id);
   }
 });
+
+test('Coolant drum opens above the rim and clears the manifold seat',()=>{
+  const closed=subject('drum',{},16),lifted=subject('drum',{cap:'raise'},15);
+  const off=subject('drum',{cap:'off'},15);
+  const released=subject('drum',{cap:'off',ports:'free'},11);
+  const a=poseBatch(closed),b=poseBatch(lifted),c=poseBatch(off),d=poseBatch(released);
+  assert.equal(closed.rig.bones.length,4);
+  equivalent(poseBatch(closed,'raise'),b);
+  equivalent(poseBatch(closed,'off'),c);
+  equivalent(poseBatch(closed,'service'),d);
+  equivalent(poseBatch(released,'seat'),a);
+  const cap=['drum_cap'],mount=['drum_manifold'],vessel=bounds(closed,a,['drum']);
+  assert.ok(bounds(lifted,b,cap).min.y>vessel.max.y);
+  assert.ok(bounds(off,c,cap).max.x<vessel.min.x-40);
+  assert.ok(Math.abs(bounds(off,c,cap).min.y)<.001&&Math.abs(vessel.min.y)<.001);
+  const seated=bounds(closed,a,mount);
+  assert.ok(Math.abs(seated.min.z-256)<.001&&seated.max.y<520);
+  assert.ok(Math.abs(bounds(released,d,mount).min.z-seated.min.z-118)<.001);
+});

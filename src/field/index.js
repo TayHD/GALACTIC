@@ -4,6 +4,7 @@ import {storesFinish} from './hardware.js';
 import {barricade} from './barricade.js';
 import {ammoCase} from './ammoCase.js';
 import {cargoChest} from './cargoChest.js';
+import {fluidDrum} from './fluidDrum.js';
 import {supplyCube} from './supplyCube.js';
 
 // Build loose assets and field layouts from the same full-size parts.
@@ -26,6 +27,7 @@ function prop(build,display) {
   };
 }
 export const fieldBuilders={
+  drum:prop(fluidDrum,1.32),
   cargo:prop(cargoChest,0.855),
   ammo:prop(ammoCase,1.415),
   wall:prop(barricade,0.8),

@@ -155,7 +155,43 @@ function cargoChecks({parts,at,one,pos,size,gap,camera,scale,rows},c) {
   return {unit,rows};
 }
 
-const checks={cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
+function drumChecks({parts,at,size,one,gap,camera,scale,rows},c) {
+  const unit='% of drum diameter';
+  const diameter=size('Drum bead').x;
+  // Massassi, second 960 x 540 view. The uncovered drum on the left
+  // and the closed one on the right have different perspective scales.
+  // Recover one surface of revolution from the two ellipse profiles.
+  const check=scale(diameter,530,'drumBody',unit);
+  const body=one('Transport drum'),cap=one('Drum cap');
+  check('Open height',body.max.y,824,12);
+  check('Shoulder diameter',body.max.x-body.min.x,512,13);
+  check('Port spacing',gap('Service port','y'),176,7);
+  check('Plate length',size('Drum manifold').y,307,16);
+  check('Plate width',size('Drum manifold').x,133,10);
+  check('Rib bank height',gap('Drum bead','y'),310,9);
+  check('Cap flange',cap.max.x-cap.min.x,413,12);
+  if(c.cap==='seat')check('Crown height',cap.max.y,847,13);
+  // The broader version confirms five rolled bands with four open
+  // intervals. Its straight view also shows the two recessed sockets.
+  for(const [label,key,target] of [['Rolls','Drum bead',5],['Couplings','Service port',2],
+      ['Socket holes','Socket',20]]) {
+    rows.push({label,value:parts(key).length,target,spread:0,unit:'features',study:'drumSocket'});
+  }
+  const left=camera('drumBody','open drum',new Vector3(0,425,0),
+    [.1777,.15318,.46552,379.67,237.54,480,270,738.69]);
+  const right=camera('drumBody','capped drum',new Vector3(0,425,0),
+    [.24364,.2782,.54288,693.46,260.07,480,270,1492.62]);
+  if(c.ports==='lock')for(const [j,port] of parts('Service port').entries()){
+    const label=j?'Upper coupling':'Lower coupling';
+    left(label,at(port,0,0,16),[333,330][j],[333,238][j],6);
+    right(label,at(port,0,0,16),[670,678][j],[386,284][j],6);
+  }
+  if(c.cap==='seat')right('Crown center',new Vector3(0,cap.max.y,0),705,31,6);
+  else left('Neck center',new Vector3(0,body.max.y,0),374,43,5);
+  return {unit,rows};
+}
+
+const checks={drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   return inspect?.(vehicleViews(model,c.machine,extent),c);
