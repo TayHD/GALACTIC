@@ -60,8 +60,10 @@ clearance throughout animation or engine import compatibility.
 
 The droid read as slim beside the gunship. This pass keeps the joints, bore,
 status lamp, sole outline and every measured ratio above, and rebuilds the
-shells around them. Compared with the turned renders of `b2Scort`,
-`b2Polished` and `b2Front` in front and quarter views.
+shells around them. The new pass looked at one public preview picture each of
+`b2Scort`, `b2Thzzy`, `b2Tiezed`, `b2Bare` and `b2Alloy`, front or front quarter.
+They guided the order of the plates by eye. No model or texture was
+downloaded, traced or converted, and every shape is built in code here.
 
 | # | Fault | Change |
 | ---: | --- | --- |
@@ -90,4 +92,5 @@ rests on the axle, and a lower part would lift its gun.
 
 Still open: chest width at 79.14% sits near the top of its measured band
 (22.6% against 22.16 ± 0.7). A wider barrel at that height would leave the
-supplied model. Side views of the studies could not be turned in this pass.
+supplied model. The 3D viewers did not open in this pass, so
+the new side and rear shapes were not checked against a study.
