@@ -443,3 +443,26 @@ test('Command table lifts the entire rim while the optical head rotates independ
     }
   }
 });
+
+test('Cable reel retracts its brake before turning the barrel and winding',()=>{
+  for(const cable of ['full','bare']){
+    const total=cable==='full'?15:11;
+    const lock=subject('reel',{cable},total);
+    const free=subject('reel',{cable,lock:'free'},total);
+    const turn=subject('reel',{cable,lock:'turn'},total);
+    assert.equal(lock.rig.bones.length,4);
+    const a=poseBatch(lock),b=poseBatch(free),c=poseBatch(turn);
+    equivalent(poseBatch(lock,'free'),b);
+    equivalent(poseBatch(free,'turn'),c);
+    equivalent(poseBatch(turn,'set'),a);
+    const shoe=['reel_release'],drum=['reel_drum'];
+    assert.ok(Math.abs(bounds(free,b,shoe).min.x-bounds(lock,a,shoe).min.x-28)<.001);
+    assert.ok(bounds(free,b,shoe).min.x>bounds(turn,c,drum).max.x);
+    assert.ok(bounds(lock,a,['reel']).equals(bounds(turn,c,['reel'])));
+    for(const batch of [a,b,c]){
+      assert.ok(Math.abs(bounds(lock,batch).min.y)<.001);
+      assert.ok(bounds(lock,batch,drum).min.y>65);
+    }
+    assert.equal(!!lock.model.getObjectByName('Line socket'),cable==='full');
+  }
+});

@@ -91,4 +91,7 @@ export const machines={
   holo:["holoForm holoBanks holoGame holoTerrain holoTopo holoGrid",
     "Matched four raised stations and twelve smaller key banks on a ribbed ring. Recessed the glass inside each casting and checked both edges separately. The terrain uses layered luminous scan lines and three waypoint markers.",
     "The low position follows the pedestal study. A 2.54 m diameter, 286 mm lift and terrain are original field adaptations. The last three studies inform the projection alone. No specific Republic command post or game map is identified."],
+  reel:["palletTop reelFrame reelWeb reelCord",
+    "Matched the industrial spool across the front elevation and footprint. The 38 mm jacket follows a continuous helix. The last quarter turn eases out to clear the socket. Both flanges turn on a fixed spindle.",
+    "Sized to the generator lead. The retractable brake and three-contact socket are inferred. The winding turns as one piece and does not pay out or simulate cable tension."],
 };

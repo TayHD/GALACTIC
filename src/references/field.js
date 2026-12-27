@@ -449,7 +449,38 @@ function holoChecks({parts,size,one,rows,scale,camera,at,pos},c) {
   return {unit,rows};
 }
 
-const checks={holo:holoChecks,pallet:palletChecks,power:powerChecks,screen:screenChecks,medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
+function reelChecks({parts,size,one,gap,rows,scale,pos},c) {
+  // UE5 wire spool sheet 22. In a 760 x 530 crop from (180,20)
+  // the flange is 416 px tall and the skid sits on row 490.
+  const unit='% of flange diameter';
+  const d=size('Outer flange').y;
+  const check=scale(d,416,'palletTop',unit);
+  const skid=size('Tubular skid'),foot=one('Skid sleeve');
+  check('Skid span',skid.x,676,8);
+  check('Axle height',pos('Winding drum').y,275,4);
+  check('Stand spacing',gap('Bearing stand'),619,9);
+  check('End spacing',size('Reel end').x,476,12);
+  check('Bearing housing height',one('Bearing boss').getSize(new Vector3()).y,137,6);
+  check('Skid height',skid.y,55,4);
+  check('Sleeve length',foot.max.x-foot.min.x,153,5);
+  check('Sleeve spread',gap('Skid sleeve'),375,7);
+  check('Drum clearance',one('Outer flange').min.y,68,4);
+  // Plan view in the same wireframe sheet. Compare the long edge
+  // to the short edge without mixing the two projection scales.
+  scale(skid.x,433,'palletTop','% of skid width')('Skid depth',skid.z,195,6);
+  if(c.cable==='full'){
+    const coil=one('Coiled lead');
+    check('Wound width',coil.max.x-coil.min.x,322,7);
+    check('Wound diameter',c.lock==='turn'?coil.max.z-coil.min.z:coil.max.y-coil.min.y,371,6);
+    check('Pitch',(coil.max.x-coil.min.x-38)/8.25,35,2);
+    check('Socket station',pos('Line socket').x,141,7);
+  }
+  rows.push({label:'Bearing stands',value:parts('Bearing stand').length,
+    target:2,spread:0,study:'reelFrame',unit:'stands'});
+  return {unit,rows};
+}
+
+const checks={reel:reelChecks,holo:holoChecks,pallet:palletChecks,power:powerChecks,screen:screenChecks,medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   if(!inspect)return;

@@ -143,3 +143,32 @@ export function turned(g,mat,profile,n=64,loop=false) {
   }
   return part;
 }
+
+// Revolve a radial section through part of a turn, from the inner edge
+// across the top face and down the apron. Flat end caps preserve the
+// seam between adjacent castings. Section coordinates are [radius, Y].
+export function sector(g,mat,width,points,n=8) {
+  const count=points.length;
+  const part=surface(g,mat,count,n,(u,v,i)=>{
+    const [r,y]=points[i],a=width*(v-.5);
+    return [r*Math.sin(a),y,r*Math.cos(a)];
+  },{wrap:true,caps:true});
+  const {normal,cut}=part.geometry.attributes;
+  const dir=([r,y],[x,z])=>{
+    const d=Math.hypot(x-r,z-y);
+    return [(y-z)/d,(x-r)/d];
+  };
+  for(let i=0;i<count;i++){
+    const p=points[i];
+    const [a,b]=dir(points[(i+count-1)%count],p);
+    const [c,d]=dir(p,points[(i+1)%count]);
+    const length=Math.hypot(a+c,b+d),dr=(a+c)/length,dy=(b+d)/length;
+    for(let j=0;j<=n;j++){
+      const angle=width*(j/n-.5);
+      normal.setXYZ(j*count+i,dr*Math.sin(angle),dy,dr*Math.cos(angle));
+      cut.setXY(j*count+i,Math.min(j,n-j)*p[0]*width/n,
+        Math.min(Math.abs(p[0]-points[0][0]),Math.abs(p[0]-points.at(-2)[0])));
+    }
+  }
+  return part;
+}

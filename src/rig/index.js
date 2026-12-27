@@ -21,6 +21,8 @@ const humanoid={
 };
 
 const mechanical={
+  reel:fieldRig('Cable reel',[['free','Release'],['turn','Turn drum'],['set','Lock']],
+    'Pull the brake shoe back first. The cable and both flanges turn together on the central spindle.'),
   holo:fieldRig('Command table',[['low','Lower'],['high','Raise'],['turn','Turn head']],
     'The table rises on a telescoping column. The projection follows the central optical head.'),
   pallet:fieldRig('Cargo pallet',[['up','Raise'],['flat','Stow']],

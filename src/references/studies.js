@@ -277,7 +277,7 @@ export const studies={
   powerDeck: art("oAxQAJ","Ivanov Alvarado","Generator · deck","Third render. The inset top panel has twin runners and a heavy ribbed lead seated in a stepped coupling. Use only the generator."),
   powerBank: art("58xRlJ","Ben Nadler","Power unit · game model","First VR game model render, bottom left. Look for the inset fins, three service ports and the relief between the upper and lower castings."),
   powerHose: art("ybkJA5","Sergey Kolesnik","Generator · lead","3D views 1–3. A socket collar supports the lead as it drops to ground level and curls around to the far fitting. Different case end."),
-  palletTop: art("qJqQwe","Christian Johnson","Industrial pallet for UE5","Pallet views and wireframe sheet 20. Measure the square deck, central 4 × 4 grate, inset plates and eight rectangular pads in plan and elevation."),
+  palletTop: art("qJqQwe","Christian Johnson","UE5 industrial pallet and wire spool","Pallet views and wireframe sheet 20 show the grate, plates and eight pads. Spool renders 15–17 and sheet 22 set the flange diameter, winding pitch, outlet, carriage and frame."),
   palletFrame: model("a550bdaabcb3440b95c52cb9b6bfa406","firzands","Steel pallet, ISO 6780","Front corner render. Two unobstructed entries between three load posts on each side. Use the open structure, not the raised corner blocks."),
   palletWear: model("c8ad60109cef46afb2de772f4da01a92","Skipperino","Weathered steel pallet","Low front render. Chamfered steel, worn edges, flush outer band and the difference between the large and small fork openings."),
   palletLoad: model("e863df93942e4160a2770c883bb9a8d0","Sickhead Games","Sci-fi crates and pallet","Warehouse pack render. Compare clearance below the box rims and the exposed working margin around a paired load."),
@@ -287,4 +287,7 @@ export const studies={
   holoTerrain: art("8eG0Xn","Jeff Steelman","UE4 holographic terrain map","Views 2–4. Compare the terrain relief, shape of the illuminated border and vertical point markers. Use the projected content only."),
   holoTopo: art("kwNvWx","Jessi Ruselowski","Pillar of Autumn · terrain mesh","First game environment render. Check how the raised ridges of the projected landscape read from table height."),
   holoGrid: study("https://steamcommunity.com/sharedfiles/filedetails/?id=3863074527","s3rg10f41","Tactical holotable · SWRP","First three in-game views. Use the thin cyan spatial grid and map boundary. Separate console design."),
+  reelFrame: model("cd79a00a81fb44dbb956c8e63958575e","maxpsr","Industrial wire reel","Front corner render. The two finishes show one model. Check how the cheeks sit above a separate base and how the axle spans the support brackets."),
+  reelWeb: art("eRQ2WY","Element","Cable reel · side casting","Marmoset renders 1 and 2. Compare the radial stiffeners and the structure around the spindle. Open web, different stand."),
+  reelCord: art("XnWzd3","Nik Izumov","Open cable reel","Second render. Check the continuous cable, free plug by the end flange and tubular foot. Different carry handle."),
 };

@@ -4,6 +4,16 @@ export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
   const lid=option('Lid',['closed','Closed'],['open','Open']);
+  define('reel',category,'Power',['Cable','reel'],['Overview','Drum','Brake'],{
+    cable:option('Cable',['full','Wound'],['bare','Empty']),
+    lock:option('Brake',['set','Locked'],['free','Released'],['turn','Turned'])
+  },(s,i)=>[
+    [.651,.321,0,.604,0,2.327,1.591,.226],
+    [.25,.022,0,.638,.205,1.763,1.254,.133],
+    [1.158,.193,.626,.56,0,.937,.742,.099]
+  ][i],{...prop,keywords:'Republic stores generator cable wire spool power lead charging socket'});
+  unit('reel','Cable reel');
+
   define('holo',category,'Command',['Command','table'],['Overview','Map','Console'],{
     height:option('Height',['high','Standing'],['low','Seated']),
     display:option('Projector',['relief','Terrain'],['off','Standby'])

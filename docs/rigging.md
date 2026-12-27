@@ -305,6 +305,12 @@ to omit the terrain mesh. In UE, assign emissive materials to the scan
 lines, spatial grid and markers and disable their cast shadows. The
 terrain is an original static relief. The viewer contains no game data.
 
+The cable reel has four joints. The skid spans 776 mm and the fixed
+spindle is 319 mm above the ground. Release the brake by moving the
+shoe 28 mm outward before rotating the drum. The winding and outlet
+follow the drum together. Use the empty setting to omit the winding.
+The check pose shows a quarter turn. Cable payout is not simulated.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

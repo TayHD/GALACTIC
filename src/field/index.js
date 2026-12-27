@@ -12,6 +12,7 @@ import {blastScreen} from './blastScreen.js';
 import {powerUnit} from './powerUnit.js';
 import {cargoPallet} from './cargoPallet.js';
 import {commandTable} from './commandTable.js';
+import {cableReel} from './cableReel.js';
 import {supplyCube} from './supplyCube.js';
 
 // Build loose assets and field layouts from the same full-size parts.
@@ -41,6 +42,7 @@ function prop(display) {
   };
 }
 const props={
+  reel:[cableReel,1.338],
   holo:[commandTable,0.704],
   pallet:[cargoPallet,0.785],
   power:[powerUnit,1.155],

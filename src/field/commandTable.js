@@ -1,7 +1,7 @@
-import {box,cylinder,group,ring,sides,surface,tau} from '../model/geometry.js';
+import {box,cylinder,group,ring,sides,tau} from '../model/geometry.js';
 import {terrainMap} from './terrainMap.js';
 import {metal} from '../machines/hardware.js';
-import {hinge,inventoryTag,screw,slide,turned} from './hardware.js';
+import {hinge,inventoryTag,screw,sector,slide,turned} from './hardware.js';
 
 const step=tau/16;
 function finish(m,lit) {
@@ -16,35 +16,6 @@ function finish(m,lit) {
   m.white=metal('Display segments',0xcbddec,.366,.12,.12,0x9ee4ff);
   m.accent=metal('Cursor',0xf4b272,.46,.13,.06,0xff8b1b);
   m.accent.emissiveIntensity=1.61;
-}
-
-// Revolve a section through just one control bay. Profiles are ordered
-// from the inner edge across the working surface and down the apron.
-// Separate end caps preserve the seam between adjacent castings.
-function sector(g,mat,width,points,n=8) {
-  const count=points.length;
-  const part=surface(g,mat,count,n,(u,v,i)=>{
-    const [r,y]=points[i],a=width*(v-.5);
-    return [r*Math.sin(a),y,r*Math.cos(a)];
-  },{wrap:true,caps:true});
-  const {normal,cut}=part.geometry.attributes;
-  const dir=([r,y],[x,z])=>{
-    const d=Math.hypot(x-r,z-y);
-    return [(y-z)/d,(x-r)/d];
-  };
-  for(let i=0;i<count;i++){
-    const p=points[i];
-    const [a,b]=dir(points[(i+count-1)%count],p);
-    const [c,d]=dir(p,points[(i+1)%count]);
-    const length=Math.hypot(a+c,b+d),dr=(a+c)/length,dy=(b+d)/length;
-    for(let j=0;j<=n;j++){
-      const angle=width*(j/n-.5);
-      normal.setXYZ(j*count+i,dr*Math.sin(angle),dy,dr*Math.cos(angle));
-      cut.setXY(j*count+i,Math.min(j,n-j)*p[0]*width/n,
-        Math.min(Math.abs(p[0]-points[0][0]),Math.abs(p[0]-points.at(-2)[0])));
-    }
-  }
-  return part;
 }
 
 function stand(g,m) {
