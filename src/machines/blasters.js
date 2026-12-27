@@ -55,6 +55,25 @@ function grip(g,m,heavy=false) {
   const part=group(g,'Raked grip');
   const k=heavy?.86:1;
   part.scale.y=k;
+  if(!heavy) {
+    // Swept toe continues into the front bow. Keep the claw centred
+    // on the same narrow waist, with a clear opening above the shoe.
+    panel(part,m.stock,[[-16,-30],[29,-30],[24,-42],[19,-50],[15,-54],[12,-64],[15,-79],
+      [21,-88],[28,-93],[38,-96],[42,-97],[30,-103],[14,-110],
+      [-2,-113],[-18,-114],[-27,-112],[-39,-98],[-39,-91],[-32,-82],
+      [-19,-67],[-13,-58],[-10,-49],[-11,-42]],21,1.65);
+    tube(part,m.gun,[[15,-98,0],[41,-98,0],[51,-94,0],[57,-86,0],[58,-77,0],[58,-34,0]],2.65);
+    panel(part,m.metal,[[25,-34],[39,-35],[34,-39],[30,-47],[26,-65],[24,-65],[26,-48],[21,-39]],6,.8);
+    for(const s of sides) {
+      const z=s*12.6;
+      panel(part,m.black,[[-7,-45],[7,-42],[11,-61],[-19,-103],[-32,-93],[-10,-62]],.86,.58,[0,0,z]);
+      for(let i=0;i<9;i++) box(part,m.gun,[-23+3.04*i,-93+i*4.1,z+s*.78],[13,.96,.8],.29,[0,0,-.64]);
+      for(const [x,y] of [[-3,-52],[-21,-108],[8,-105]])fastener(part,m,x,y,s*12.5);
+      cylinder(part,m.gun,[58,-34,z],7.3,5,'z',7.3,20);
+      cylinder(part,m.bearing,[58,-34,z+s*3],4.9,2,'z',4.9,18);
+    }
+    return;
+  }
   panel(part,m.stock,[[-15,-29],[28,-29],[19,-51],[13,-71],[-8,-107],[-25,-109],[-39,-94],[-13,-55]],21,1.8);
   panel(part,m.gun,[[-36,-92],[-21,-105],[14,-99],[11,-106],[-7,-113],[-24,-113],[-40,-96]],22,1.2);
   tube(part,m.gun,[[8,-102,0],[42,-93,0],[57,-89,0],[61,-76,0],[61,-35,0]],3.1);
@@ -74,13 +93,23 @@ function action(g,m,heavy=false) {
   const body=group(g,'Receiver');
   grip(body,m,heavy);
   sleeve(body,m.gun,-65,99,17);
-  panel(body,m.gun,[[-59,-18],[-46,15],[57,16],[75,-7],[62,-33],[22,-37],[-39,-32]],33,1.65);
-  box(body,m.black,[4,18,0],[104,7,28],1.08);
+  if(!heavy) {
+    // The round breech remains visible above the trigger mechanism.
+    panel(body,m.gun,[[-65,-15],[60,-15],[60,-24],[15,-33],[-38,-30],[-65,-25]],23,1.2);
+    box(body,m.black,[-7,17,0],[52,7,23],1.2);
+  } else {
+    panel(body,m.gun,[[-59,-18],[-46,15],[57,16],[75,-7],[62,-33],[22,-37],[-39,-32]],33,1.65);
+    box(body,m.black,[4,18,0],[104,7,28],1.08);
+  }
   for(const side of sides) {
     const z=side*20;
     box(body,m.metal,[41,-9,z],[43,24,6],1.55);
     box(body,m.gun,[-5,-14,z],[51,32,10],1.91);
-    box(body,m.bearing,[-5,-16,z+5.7*side],[43,19,3],1.4);
+    if(!heavy&&side<0) {
+      // Cell latch on the reverse face under the cylindrical breech.
+      panel(body,m.bearing,[[-40,-16],[-29,-8],[15,-8],[15,-25],[-29,-25]],3,1,[0,0,z-6]);
+      box(body,m.gun,[3,-16,z-7],[24,15,2],1.2);
+    } else box(body,m.bearing,[-5,-16,z+5.7*side],[43,19,3],1.4);
     for(const x of [-17,-4,9])box(body,m.black,[x,-2,z+5.2*side],[5,6,2],.71);
     for(const x of [23,57])for(const y of [-17,-1])fastener(body,m,x,y,z+side*3);
     bar(body,m.bearing,[-27,-29,z],[66,-34,z],4.3,4,.74);
@@ -93,7 +122,8 @@ function action(g,m,heavy=false) {
     for(const x of [-13,-9,-5])box(body,m.gun,[x,-13,55],[2.3,10,1],.41);
   }
   const sight=group(body,'Sight mount');
-  box(sight,m.gun,[5,30,0],[29,29,34],1.75);
+  if(!heavy) box(sight,m.bearing,[2,19,0],[20,12,28],1.42);
+  box(sight,m.gun,[5,heavy?30:29,0],[29,heavy?29:25,34],1.75);
   box(sight,m.bearing,[-20,29,0],[11,21,31],1.18);
   for(const s of sides) {
     box(sight,m.metal,[4,31,17*s],[25,22,2],.8);
@@ -105,9 +135,12 @@ function carbine(g,m) {
   const h=group(g,'E-5 blaster rifle');
   action(h,m);
   for(const [start,end,r,mat] of [[-130,-119,17,m.bearing],[-119,-115,14.8,m.black],[-115,-78,15,m.gun],
-    [-99,-72,19,m.bearing],[-74,-35,15,m.gun],[71,92,17.6,m.gun],[91,104,14.6,m.black],[104,221,11.5,m.black]]) {
+    [-99,-72,19,m.bearing],[-74,-35,16.7,m.gun],[68,92,17.6,m.gun],[91,104,14.6,m.black],[104,221,11.5,m.black]]) {
     sleeve(h,mat,start,end,r);
   }
+  sleeve(h,m.black,-114,-111,15.4);
+  sleeve(h,m.bearing,-67,-40,17.65);
+  box(h,m.gun,[-88,18,0],[18,9,13],1.3);
   port(h,m,[-130,0,0],13,m.black,'-x',m.gun);
   jacket(h,m,108,202,20.2,4,10);
   const muzzle=group(h,'Muzzle');
@@ -121,17 +154,21 @@ function carbine(g,m) {
   sleeve(muzzle,m.black,231,234,13.15);
   sleeve(muzzle,m.metal,233,255,7.8);
   port(muzzle,m,[255,0,0],7.8,m.recess,'x',m.gun);
-  const tube=group(h,'Raised tube',[0,28,0]);
+  const tube=group(h,'Raised tube',[0,30,0]);
   sleeve(tube,m.black,-121,222,4.56);
   for(const [a,b,r,mat] of [[-126,-105,5.5,m.bearing],[-66,-29,5.8,m.gun],[39,91,5.9,m.metal],
     [104,209,7.6,m.gun],[221,229,7.8,m.gun]])sleeve(tube,mat,a,b,r);
-  for(const x of [-91,-81,44,64,225]) {
-    box(tube,m.gun,[x,-5,0],[7,24,18],1.34);
-    for(const s of sides)fastener(tube,m,x,-3,s*9);
+  // Two short bridge saddles, clear of the receiver in between.
+  box(tube,m.gun,[74,-10,0],[28,10,18],1.2);
+  for(const x of [-91,-81,65,83,225]) {
+    const stub=x===65||x===83;
+    box(tube,m.gun,[x,stub?-9:-5,0],[7,stub?8:28,18],1.34);
+    for(const s of sides)fastener(tube,m,x,stub?-9:-3,s*9);
   }
   const rail=group(h,'Lower rail');
-  panel(rail,m.gun,[[101,-17],[161,-17],[161,-41],[121,-46],[101,-34]],22,1.29);
-  box(rail,m.black,[181,-24,0],[53,13,20],1.23);
+  panel(rail,m.gun,[[101,-21],[161,-21],[161,-42],[121,-42],[121,-49],[101,-37]],22,1.29);
+  box(rail,m.black,[181,-30,0],[53,15,20],1.23);
+  for(const s of sides) for(const y of [-25,-32]) box(rail,m.metal,[181,y,s*10],[49,2,2],.6);
   box(rail,m.gun,[206,-25,0],[6,34,26],1);
   for(const x of [150,177])box(rail,m.bearing,[x,-28,0],[5,22,26],1);
   for(const s of sides) {

@@ -9,19 +9,19 @@ import {group,box,panel,cylinder,ring,tube,sides,insetScrew} from './geometry.js
 function stock(g,m) {
   const butt=group(g,'Shoulder stock');
   butt.scale.y=.756;
-  const profile=[[-191,-43],[-183,-20],[-181,0],[-183,23],[-188,48],[-176,45],
+  const profile=[[-181,-43],[-181,-20],[-182,0],[-185,23],[-190.7,48],[-176,45],
     [-164,39],[-141,27],[-121,20],[-104,16],[-81,15],[-73,11],[-73,-13],
-    [-101,-13],[-123,-14],[-146,-19],[-164,-27],[-178,-37]];
+    [-101,-13],[-123,-14],[-146,-19],[-164,-30],[-176,-40]];
   panel(butt,m.stock,profile,23,2);
-  panel(butt,m.gun,[[-192,-42],[-183,-12],[-183,11],[-189,48],[-185,47],[-179,14],[-179,-12],[-187,-39]],25,1);
+  panel(butt,m.gun,[[-183,-42],[-183,-15],[-186,14],[-191.82,48],[-188,48],[-181,14],[-178,-12],[-179,-41]],25,1);
   for (const s of sides) {
     const side=group(butt,'Stock cheekpiece');
     side.scale.z=s;
-    panel(side,m.gun,[[-181,-28],[-177,-8],[-177,11],[-181,41],[-150,25],
+    panel(side,m.gun,[[-178,-31],[-178,-8],[-180,11],[-186,43],[-150,25],
       [-129,17],[-95,11],[-95,-9],[-122,-10],[-146,-15],[-166,-22]],1,.85,[0,0,13]);
-    panel(side,m.stock,[[-177,-23],[-173,0],[-176,35],[-151,23],[-136,17],[-110,11],
+    panel(side,m.stock,[[-175,-26],[-175,0],[-181,37],[-151,23],[-136,17],[-110,11],
       [-110,-7],[-142,-11]],1,.6,[0,0,14]);
-    tube(side,m.metal,[[-185,48,11],[-172,44,12],[-139,26,12],[-112,18,12],[-84,16,12]],1.1);
+    tube(side,m.metal,[[-189,48,11],[-172,44,12],[-139,26,12],[-112,18,12],[-84,16,12]],1.1);
     insetScrew(side,m,[-106,0,14], 'z',2.2);
   }
   box(butt,m.metal,[-90,.5,0],[7,30,30],1.6);
@@ -46,13 +46,23 @@ function triggerGroup(g,m) {
     for(let j=0;j<5;j++) box(side,m.recess,[10+j*4.4,3,18.5],[2,10,1],.38,[0,0,-.2]);
     box(side,m.alloy,[28,12,16],[10,2.6,2.2],.45);
   }
-  panel(action,m.stock,[[-47,-12],[-11,-12],[-16,-22],[-22,-64],[-17,-71],
-    [-50,-71],[-54,-65],[-38,-28]],24,2);
-  box(action,m.gun,[-36,-70,0],[33,6,28],1.7);
-  for(const s of sides) for(let j=0;j<6;j++)
-    box(action,m.graphite,[-28-j*1.8,-28-j*6.4,s*14],[21,2.3,1.5],.6,[0,0,.14]);
-  tube(action,m.gun,[[-25,-53,0],[-12,-51,0],[13,-44,0],[17,-33,0],[16,-9,0]],3.8);
-  tube(action,m.metal,[[-2,-15,0],[-2,-24,0],[-6,-30,0],[-3,-32,0]],2.25);
+  // Keep the trigger-hand socket fixed. Rake the heel behind the
+  // fingers, then slope the shoe back down to the front swivel.
+  const grip=group(action,'Rifle grip');
+  panel(grip,m.stock,[[-46,-12],[-11,-12],[-14,-24],[-30,-61],
+    [-26,-68],[-31,-74],[-36,-74],[-55,-61],[-55,-56],[-39,-23]],24,1.65);
+  panel(grip,m.gun,[[-56,-60],[-53,-55],[-29,-66],[-27,-70],
+    [-31,-75],[-36,-75],[-54,-64]],25,1.1);
+  for(const s of sides) {
+    panel(grip,m.gun,[[-36,-21],[-19,-21],[-34,-60],[-49,-53]],1,.65,[0,0,s*13.7]);
+    for(let j=0;j<8;j++)
+      box(grip,m.graphite,[-29-j*1.64,-24-j*3.98,s*15],[12,1.5,1.1],.42,[0,0,-.42]);
+    for(const [x,y] of [[-50,-58],[-33,-70],[-57,-18],[-23,-18]])
+      insetScrew(grip,m,[x,y,s*13.7],'z',2.35);
+  }
+  cylinder(action,m.gun,[-57,-17,0],6,27,'z');
+  tube(action,m.gun,[[-20,-33,0],[-10,-36,0],[14,-36,0],[21,-33,0],[23,-26,0],[23,-12,0]],2.5);
+  tube(action,m.metal,[[0,-15,0],[-2,-22,0],[-6,-28,0],[-3,-30,0]],2.05);
   cylinder(action,m.gasket,[40,0,0],17,14,'x');
   cylinder(action,m.metal,[42,0,0],18,4,'x');
 }
@@ -70,13 +80,14 @@ function receiver(g,m) {
     panel(side,m.gun,[[65,-6],[102,-7],[132,-14],[174,-15],[170,-22],[67,-16]],3,.85,[0,0,15]);
     box(side,m.metal,[111,-14,17],[82,2,2],.55);
     const rail=group(side,'Side rail',[202,-2,17]);
+    rail.scale.x=.58;
     box(rail,m.stock,[0,0,0],[81,25,10],1.7);
     box(rail,m.metal,[0,0,5],[72,17,3],1);
-    box(rail,m.gun,[0,0,7],[68,12,2],.8);
+    box(rail,m.tinted,[0,0,7],[68,12,2],.8);
     for(let j=0;j<14;j++)
-      box(rail,m.graphite,[-30+j*4.5,0,8.8],[2,10,2],.4,[0,0,-.28]);
-    for(const x of [72,104,156,211,234])
-      insetScrew(side,m,[x,-11,x>160?23:17],'z',2.6);
+      box(rail,m.alloy,[-30+j*4.5,0,8.8],[2.7,3.5,2],.4,[0,0,-.28]);
+    for(const x of [72,104,156,190,214])
+      insetScrew(side,m,[x,-11,x>160?22:16.9],'z',2.6);
   }
   const mag=group(frame,'Power pack',[225,-5,-21],[0,0,-.16]);
   mag.scale.set(.85,.88,.85);
@@ -84,7 +95,12 @@ function receiver(g,m) {
   box(mag,m.metal,[0,0,-17],[48,34,6],1.7);
   box(mag,m.stock,[0,-6,-27],[45,43,20],2);
   for(let i=0;i<4;i++) box(mag,m.metal,[i*9-14,-6,-37],[4,32,2],.5);
-// Optical tube in its parked position. The forward and rear sections
+  // The lower rail continues beyond the parked optic to the cell catch.
+  const track=group(frame,'Lower track');
+  box(track,m.gun,[167,-19,0],[202,7,18],1.16);
+  panel(track,m.gun,[[211,-19],[256,-19],[241,-34],[235,-34],[227,-28],[215,-28]],20,1);
+  for(const s of sides) insetScrew(track,m,[220,-25,s*11],'z',2.1);
+  // Optical tube in its parked position. The forward and rear sections
   // meet in a narrow collar beneath the slotted rail.
   const optic=group(frame,'DC-15A optical tube',[160,-44,0]);
   cylinder(optic,m.metal,[0,0,0],8.5,89,'x');
@@ -98,7 +114,7 @@ function receiver(g,m) {
   ring(optic,m.metal,[51,0,0],7.4,1.2,'x');
   ring(optic,m.graphite,[-50,0,0],13,1.49,'x');
   cylinder(optic,m.tinted,[-50,0,0],12.5,1.4,'x');
-  box(frame,m.metal,[164,-19,0],[170,3.5,13],.86);
+
   box(frame,m.stock,[165,-35,0],[13,32,21],1.5);
   for(const s of sides) {
     box(frame,m.gun,[165,-39,s*11],[14,32,5],.8);
@@ -106,15 +122,16 @@ function receiver(g,m) {
   }
   // Raked rear irons and a shallow ventilation bank behind the hood.
   panel(frame,m.gun,[[38,15],[45,26],[62,26],[62,15]],18,1);
-  for(let i=0;i<4;i++)box(frame,m.metal,[71+6*i,20,0],[2.2,7.6,16],.6);
+  box(frame,m.gun,[81,19,0],[40,7,15],1.1);
+  for(let i=0;i<4;i++)box(frame,m.metal,[71+6*i,21,0],[2.2,7.6,16],.6);
   for(let j=0;j<6;j++) {
     const x=185+j*9;
     box(frame,m.recess,[x,34,0],[5,2.8,15],.76);
   }
   const sight=group(frame,'Range setting',[71,0,0]);
   sight.scale.set(.815,1.03,1);
-  panel(sight,m.gun,[[84,13],[93,24],[122,32],[225,31],[241,26],[252,14]],18,1);
-  box(sight,m.metal,[177,32,0],[119,4,19],1);
+  panel(sight,m.gun,[[84,13],[93,24],[122,32],[247,32],[250,29],[250,14]],18,1);
+  box(sight,m.metal,[184,32,0],[129,4,19],1);
   box(sight,m.stock,[176,34,0],[109,3,14],.86);
   panel(sight,m.stock,[[78,16],[105,42],[115,47],[130,47],[172,18],[172,14]],20,1);
   for(const s of sides) {

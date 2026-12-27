@@ -29,6 +29,18 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false,sonic=false) 
   // A separate trim and a deeply tinted optical insert beneath the brow.
   loft(shell,m.edging,[[124,62.3,74.3],[125.5,62.6,74.5],[127.2,61.7,73.6]],null,88);
   loft(shell,m.gasket,[[116.6,63.2,76.8,0,.6,.88],[117.4,64.3,77.5,0,.7,.87],[124,64,76,0,.6,.91],[125.2,62.6,74.8]],null,96);
+  if(!arc&&!smooth&&!scuba) {
+    // The rear gasket steps up behind the temples, then disappears
+    // into the dome. Its edges roll back into the existing shell.
+    const profile=[[119,63,75],[124,64.25,76.3],[126,63.7,75.8],
+      [134,63.1,74.9],[135,62.5,74.3],[135.5,61,72]];
+    const band=surface(shell,m.gasket,72,profile.length-1,(u,v,i,j)=>{
+      const [y,w,d]=profile[j],a=Math.PI+(u-.5)*3.23;
+      const end=Math.max(0,1-Math.min(i,72-i)/5);
+      return [(w-end**4*3)*Math.sin(a),y-10*end**2*v,(d-end**4*3)*Math.cos(a)];
+    });
+    band.name='Rear crown seal';
+  }
   loft(shell,m.armor,[[114.4,63.4,79.5,0,.6,.82],[115,63.7,79.7,0,.5,.82],[117,63.5,78.6,0,.5,.86]],null,96);
   loft(head,m.inlay,[[14,53,55,0,-5],[29,64,66,0,-5],[40,66,65,0,-6],[56,64,64,0,-6],[98,62,66,0,-5],[115,62,67,0,-4]],null,72);
   loft(head,m.gasket,[[3,43,49,0,3],[7,50,58,0,4],[12,54,62,0,3]],null,68);
@@ -117,14 +129,25 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false,sonic=false) 
     tube(h,m.inlay,backRim.slice(2),.62);
     if(sonic)continue;
     const ear=group(h,'Comlink',[65,0,0],[0,Math.PI/2,0]);
-    panel(ear,m.armor,[[-23,42],[-21,128],[-7,137],[10,132],[17,112],[17,43]],10,1.8);
-    panel(ear,m.edging,[[-15,49],[-15,121],[-11,126],[8,121],[10,50]],2,.85,[0,0,6]);
-    cylinder(ear,m.gasket,[-2,112,8],11.5,2,'z');
-    cylinder(ear,m.armor,[-2,112,9],10.3,3,'z');
-    cylinder(ear,m.inlay,[-2,112,10.7],7.9,.9,'z');
-    ring(ear,m.edging,[-2,112,11],7.7,.58,'z');
-    box(ear,m.armor,[-3,80,8],[13,39,3],1);
-    insetScrew(ear,m,[-3,56,8],'z',2.4);
+    if(!arc&&!smooth) {
+      // The line helmet's rounded ear continues into the rolled edge.
+      // Its outside face inclines slightly inwards towards the crown.
+      panel(ear,m.armor,[[-21,48],[-16,111],[-15,116],[-12,121],[-8,124],
+        [-3,125],[2,124],[7,121],[10,117],[12,111],[18,49],[13,47],[-14,46]],
+        13,1.6,[0,0,-1.7],null,(x,y,z)=>[x,y,z+(84-y)*.035]);
+      cylinder(ear,m.edging,[-2,111,5.6],7.2,1.4,'z',6.3);
+      ring(ear,m.inlay,[-2,111,6.3],5.8,.45,'z');
+      cylinder(ear,m.armor,[-2,111,6.5],5.5,.9,'z',5.1);
+    } else {
+      panel(ear,m.armor,[[-23,42],[-21,128],[-7,137],[10,132],[17,112],[17,43]],10,1.8);
+      panel(ear,m.edging,[[-15,49],[-15,121],[-11,126],[8,121],[10,50]],2,.85,[0,0,6]);
+      cylinder(ear,m.gasket,[-2,112,8],11.5,2,'z');
+      cylinder(ear,m.armor,[-2,112,9],10.3,3,'z');
+      cylinder(ear,m.inlay,[-2,112,10.7],7.9,.9,'z');
+      ring(ear,m.edging,[-2,112,11],7.7,.58,'z');
+      box(ear,m.armor,[-3,80,8],[13,39,3],1);
+      insetScrew(ear,m,[-3,56,8],'z',2.4);
+    }
     if(!arc) for(let i=0;i<6;i++) {
       // Recessed slots run under the ear, across the rolled lower rim.
       const z=18-i*6.45;
@@ -140,13 +163,34 @@ export function helmet(parent,m,arc=false,scuba=false,smooth=false,sonic=false) 
   box(mouth,m.alloy,[0,-2.5,2.45],[6.3,1.2,1.2],.32);
   const back=group(head,'Rear helmet filter',[0,65,-74],[0,Math.PI,0]);
   if(!smooth) {
-    panel(back,m.edging,[[-16,52],[16,52],[10,-41],[-10,-41]],6,1.1);
-    panel(back,m.armor,[[-12,40],[12,40],[7,-38],[-7,-38]],5,1,[0,0,3.8]);
+    if(!arc) {
+      // Deep flutes between two tapered rails, below the circular coupling.
+      const vent=group(back,'Nape grille',[0,4,0]);
+      box(vent,m.inlay,[0,0,2],[20,48,3],.5);
+      for(let i=-4;i<=4;i++) box(vent,m.gun,[i*2.13,0,3.6],[1.17,47,2.5],.51);
+      for(const side of sides) {
+        const rail=group(back,'Nape rail');
+        rail.scale.x=side;
+        // The raised gusset widens down to the flare above the neck.
+        patch(rail,m.armor,[
+          [[11,-27,1],[21,-27,-.6],[33,-27,-3],[36,-27,-9]],
+          [[11,-19,3.6],[20,-19,2.6],[32,-19,-1.2],[35,-19,-9]],
+          [[13,18,3.5],[18,18,2],[23,18,.1],[26,18,-7]],
+          [[14,47,2],[16,47,1.8],[18,47,1],[21,47,-6]]
+        ],.36,3);
+        panel(rail,m.armor,[[10,-40],[10,26],[8,39],[15,50],[16,49],[11,-40]],6,.58);
+      }
+      panel(back,m.edging,[[-11,-40],[11,-40],[10,-20],[-10,-20]],6.8,.78);
+      box(back,m.edging,[0,32,2],[19,8.5,4],.56);
+    } else {
+      panel(back,m.edging,[[-16,52],[16,52],[10,-41],[-10,-41]],6,1.1);
+      panel(back,m.armor,[[-12,40],[12,40],[7,-38],[-7,-38]],5,1,[0,0,3.8]);
+      box(back,m.gasket,[0,6,7],[14,35,2],.4);
+      for(let i=-3;i<=3;i++) box(back,m.gun,[2*i,6,8],[1,33,1.4],.14);
+    }
     cylinder(back,m.edging,[0,51,4],16,6,'z',15);
     cylinder(back,m.shell,[0,51,7],14,2,'z');
     for(const dir of [0,Math.PI/2]) box(back,m.inlay,[0,51,8.3],[24,1.55,1],.4,[0,0,dir]);
-    box(back,m.gasket,[0,6,7],[14,35,2],.4);
-    for(let i=-3;i<=3;i++) box(back,m.gun,[2*i,6,8],[1,33,1.4],.14);
     return head;
   }
   box(back,m.inlay,[0,0,0],[52,21,5],2);
