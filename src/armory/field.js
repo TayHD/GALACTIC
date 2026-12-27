@@ -4,6 +4,17 @@ export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
   const lid=option('Lid',['closed','Closed'],['open','Open']);
+  define('screen',category,'Fieldworks',['Blast','screen'],['Overview','Supports','Viewport'],{
+    window:option('Shutter',['open','Open'],['low','Low'],['closed','Closed']),
+    foot:option('Heel',['down','Down'],['up','Stowed']),
+    handle:option('Carry bar',['down','Rest'],['up','Raised'])
+  },(s,i)=>[
+    [-.333,.189,0,.951,-.089,1.64,2.42,.247],
+    [2.59,.278,0,.948,-.172,1.89,2.441,.192],
+    [-.49,.159,.022,1.547,0,1.36,.948,.199]
+  ][i],{...prop,keywords:'Republic shield narrow slotted wall protective barricade cover blast shield bulwark'});
+  unit('screen','Blast screen');
+
   define('medcase',category,'Medical',['Medical','chest'],['Overview','Packing','Display'],{
     lid:option('Top',['seat','Seated'],['raise','Raised'],['open','Removed']),
     load:option('Cylinders',['top','On top'],['inside','Packed'],['empty','Empty'])

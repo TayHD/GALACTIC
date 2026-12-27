@@ -271,6 +271,11 @@ weighted. When packed they stay inside the liner as the lid moves.
 When displayed on top, both follow the lid. The lift check raises
 the first cylinder 240 mm from its support with the lid removed.
 
+The blast screen is 1.77 m high. Its five joints include a rear
+platform and carry bar that each fold 90° and a shutter that slides
+on two guides. The shutter has three stops at 0, 137 and 323 mm above
+its open position. In the open position the aperture is clear.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

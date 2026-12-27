@@ -79,4 +79,7 @@ export const machines={
   medcase:["medGame medShell medRoom",
     "Matched the glass, belt, front feet, end port and cylinder caps to the upper chest in Battlefront II. Extended the carriers and reduced the depth of the feet after comparing the projected outlines.",
     "One metre across the tub is a working scale. The exposed cylinders are visible in the game view. Medical use, the removable top, rear details and packing tray are inferred."],
+  screen:["wallFront screenSide screenArc screenFoot",
+    "The ground-mounted game prop sets the proportions. Matched the viewport corners, ridge, taper, two key slots and width of the foot. Moved the running surface outside the visor blocks to clear them.",
+    "Height of 1.77 m is estimated. The rear grip and platform follow the Kashyyyk support design. The sliding shutter, hinge travel and foot hardware are original additions."],
 };

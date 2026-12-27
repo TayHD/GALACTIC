@@ -21,6 +21,8 @@ const humanoid={
 };
 
 const mechanical={
+  screen:fieldRig('Blast screen',[['open','Open'],['low','Low'],['closed','Shut'],['pack','Stow'],['stand','Deploy']],
+    'Slide the shutter behind the slot. The rear platform folds against the back and the carry bar pivots clear of the armor.'),
   medcase:fieldRig('Medical chest',[['raise','Raise'],['clear','Clear'],['open','Open'],['issue','Lift pack'],['seat','Close']],
     'Lift the lid before setting it behind the chest. Cylinders on top follow the lid. Packed ones remain in the liner.'),
   water:fieldRig('Water cask',[['seat','Seat'],['carry','Carry'],['raise','Lift plug'],['open','Open']],

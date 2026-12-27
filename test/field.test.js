@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Box3,Vector3} from 'three';
+import {Box3,Raycaster,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {references} from '../src/armory/sources.js';
 import {UNIT} from '../src/model/materials.js';
@@ -249,5 +249,38 @@ test('Medical chest seats all twelve feet and carries only the packs resting on 
       assert.ok(Math.abs(rest.min.z-initial.min.z+(load==='top'?606:0))<.001);
       assert.ok(Math.abs(bounds(shut,lifted,key).min.y-rest.min.y-(j===1?240:0))<.001);
     }
+  }
+});
+
+test('Blast screen keeps the sight opening clear with the visor parked below it',()=>{
+  const full=subject('screen',{},27);
+  const low=subject('screen',{window:'low'},26),shut=subject('screen',{window:'closed'},26);
+  const packed=subject('screen',{window:'closed',foot:'up',handle:'up'},26);
+  const a=poseBatch(full),b=poseBatch(low),c=poseBatch(shut),d=poseBatch(packed);
+  assert.equal(full.rig.bones.length,5);
+  equivalent(poseBatch(full,'low'),b);
+  equivalent(poseBatch(full,'closed'),c);
+  equivalent(poseBatch(full,'pack'),d);
+  equivalent(poseBatch(packed,'stand'),a);
+  const foot=['screen_platform'],visor=['screen_visor'];
+  const platform=bounds(full,a,foot);
+  assert.ok(Math.abs(platform.min.y)<.001&&platform.min.z< -565);
+  assert.ok(bounds(packed,d,foot).max.y>470);
+  assert.ok(Math.abs(bounds(shut,c,visor).min.y-bounds(full,a,visor).min.y-323)<.001);
+  const u=full.model.userData.dimensions.display*UNIT;
+  const line=new Raycaster();
+  for(const batch of [a,b,c]){
+    batch.updateMatrixWorld(true);
+    const clear=(x,y)=>{
+      line.set(new Vector3(x,y,300).multiplyScalar(u),new Vector3(0,0,-1));
+      return line.intersectObjects(batch.children,false).length===0;
+    };
+    for(const x of [-312,-174,0,174,312]){
+      assert.equal(clear(x,1605),false);
+      assert.equal(clear(x,1500),batch!==c);
+      assert.equal(clear(x,1350),batch===a);
+      assert.equal(clear(x,1212),false);
+    }
+    for(const x of [-411,411])assert.equal(clear(x,1416),false);
   }
 });

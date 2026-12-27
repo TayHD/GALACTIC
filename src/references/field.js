@@ -264,7 +264,51 @@ function medcaseChecks({parts,at,pos,one,box,camera,scale,rows},c) {
   return {unit,rows};
 }
 
-const checks={medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
+function screenChecks({parts,at,one,box,scale,camera,rows},c) {
+  const unit='% of shield height';
+  // Third game view at 1000 x 1000, crop (218,79). The camera is
+  // looking down. Use the ridge and both plate tangents to recover
+  // that pitch instead of treating the narrower shoe as orthographic.
+  const view=camera('wallFront','standing screen',new Vector3(0,885,0),
+    [-.0667,.4754,.3164,201.4443,296.2124,282,421,1768.269,.0593]);
+  const body=box('Shield core'),base=one('Shoe plate');
+  const check=scale(body.max.y,1770,'wallFront',unit);
+  check('Overall span',body.max.x-body.min.x,1013,21);
+  check('Base span',base.max.x-base.min.x,873,25);
+  const corner=(name,j,k)=>{
+    const o=parts(name)[j];
+    return at(o,...o.userData.outline[k]);
+  };
+  for(const j of [0,1]) {
+    const label=j?'Right ':'Left ';
+    const rim=k=>corner('Upper flange',j,k);
+    const lip=k=>corner('Window gasket',j,k);
+    const wing=k=>corner('Sloping wing',j,k);
+    view(label+'crown',rim(5),[127,296][j],[18,23][j],5);
+    view(label+'chamfer',rim(4),[54,366][j],[37,46][j],5);
+    view(label+'shoulder',rim(3),[40,374][j],[130,139][j],5);
+    view(label+'return',rim(2),[154,250][j],[267,270][j],5);
+    view(label+'heel',rim(1),[149,237][j],[518,520][j],5);
+    view(label+'flare',wing(1),[80,307][j],[494,501][j],5);
+    view(label+'top of slot',lip(1),[96,321][j],[90,97][j],5);
+    view(label+'end of slot',lip(3),[83,332][j],[133,139][j],5);
+    view(label+'sill',lip(5),[99,313][j],[179,185][j],5);
+    view(label+'key seat',at(parts('Shoe bolt')[j]),[126,258][j],[543,546][j],7);
+    view(label+'base',new Vector3(j?base.max.x:base.min.x,0,base.max.z),[59,324][j],[562,570][j],5);
+  }
+  const q=k=>corner('Window gasket',1,k);
+  check('Slot height',q(1).y-q(5).y,277,10);
+  check('Slot span',2*q(3).x,751,16);
+  if(c.window==='open') {
+    // The game prop has no shutter visible. Check that the additional
+    // plate is entirely below the sill in the reference configuration.
+    const lip=q(5).y;
+    check('Clear height',q(1).y-Math.max(box('Sliding visor').max.y,lip),277,9);
+  }
+  return {unit,rows};
+}
+
+const checks={screen:screenChecks,medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   return inspect?.(vehicleViews(model,c.machine,extent),c);

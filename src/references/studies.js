@@ -246,7 +246,7 @@ export const studies={
   cubeRim: art("zPV8EL","Spectre Studio 3D","Crate · three-quarter view","Spectre Studio’s digital model. Follow the stepped lid, perimeter lip, turned edge and arc cut from each quarter panel."),
   cubeTop: model("34b1c6affe9c472096b0470f79b3e02a","Mistory09","Clone Wars crate","Elevated view of Mistory09’s cubical store. Compare the concentric face rims and the squared seams. Its panelled top differs from the separate cap."),
   cubeGrip: model("8043d2146c234a42a93f9aed8251ad19","Sox","Storage crate","The low angle on the dark blue 3D study shows the depth of the channels. Only the case proportions and corners inform the shape."),
-  wallFront: study("https://steamcommunity.com/sharedfiles/filedetails/?id=2369901892","WUjownik","Modular barricade","Game prop, first straight section and the corner pair. Read the seven openings, long center band, wedge ends and foot offsets against the front span."),
+  wallFront: study("https://steamcommunity.com/sharedfiles/filedetails/?id=2369901892","WUjownik","Modular barricade","Straight section and corner pair. Read seven slots, wedge ends and foot centers. For the single screen, study the third and fourth screenshots, especially the opening and the toe plate."),
   wallEnd: art("98rn2o","Morbus Ra","Barrier · section","Morbus Ra’s 3D study. Compare the end cut, upper rail and recessed back of the waist-high barrier. Use the perimeter section only."),
   wallFeet: model("e6070543262d4b1384145ce2ed7091b5","Positivity","Barrier · back","Look behind the cover for two low supports with separate side rails, casing above the pivots and an open center for the operator."),
   wallRake: model("c35e5695065b4c51b26724993f31f237","mAlkAvIAn","Sloped screen","The top is shallower than the lower beam. Check the setback of the upright ends relative to the sloping field."),
@@ -269,4 +269,7 @@ export const studies={
   medGame: art("JK35d","Anton Kavousi","Kamino · game chest","Fifth view. Inspect the upper case on the left, two blue cylinders, three feet per corner, inset glass and metal band."),
   medShell: art("K34Jmr","Vitaly","Barrel and box","Seventh to ninth views. Study the rounded shell, belt, end connector and feet in wireframe. The red readout is a different version."),
   medRoom: art("qQobkD","Aitor GV","Kamino · barracks","Third view in Unreal. White container against the wall, left of the armor. The dark belt meets the inset panels at mid-height."),
+  screenSide: model("3b9a3d67f5ee41f3ab45dfcfbe860d25","Patryk","Republic shield · armor","Middle of three props. The opening has angled ends and a thin lip. Trace the center strip from below the viewport to the base."),
+  screenArc: model("a7a4ef70d758481bbf446e8b592e4d63","Mistory09","Clone Wars · shield","The 3D view shows a center crease, borders inside the wings and angled lower corners. Different upper cut and smaller opening."),
+  screenFoot: art("141VGq","Luke Massassi","Kashyyyk · back support","Digital views 1, 2 and 7–8. Match the rear grip and trapezoidal ground plate. The upper edge of this barrier is solid."),
 };
