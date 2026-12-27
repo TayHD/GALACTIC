@@ -106,3 +106,14 @@ test('destroyer shell stays end inside the arch and the hips seat in the sphere'
       assert.ok(extent(axle).intersectsBox(extent(hub)),id+' hip floats');
   }
 });
+
+test('clone soles touch the ground and no lug leaves the outline of the boot',()=>{
+  const {model}=riggedSubject(configuration('p1'));
+  for(const side of ['Left','Right']) {
+    const boot=model.getObjectByName(side+' leg').getObjectByName('Boot');
+    const all=extent(boot),lugs=band(boot,all.min.y,all.min.y+.006,o=>o.material.name==='Rubber tread');
+    const welt=band(boot,0,1,o=>o.material.name==='Boot welt');
+    assert.ok(Math.abs(all.min.y)<.0015);
+    for(const axis of ['x','z'])assert.ok(lugs.min[axis]>=welt.min[axis]&&lugs.max[axis]<=welt.max[axis],side+' '+axis);
+  }
+});

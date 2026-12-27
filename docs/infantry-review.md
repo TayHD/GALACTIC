@@ -28,7 +28,7 @@ Studies: `p1Aotc`, `p1Shiny`, `p1Kit`.
 | 5 | Seat plate ended in a point over loose coil rings | Broad rounded plate over one ribbed sleeve |
 | 6 | Back unit was a small box | Long lower slope that seats into the cuirass |
 | 7 | No visible elbow seal | Shorter forearm shell, three-ring dark band, smaller elbow cap |
-| 8 | Hand plate was a small tile | Full shield over the back of the hand with a flared wrist edge |
+| 8 | Hand plate was a small tile | Curved shield over the back of the hand |
 | 9 | Plates had paper-thin hems | Rolled hems with an inside return on thigh and greave |
 | 10 | Upper sleeve folds cut through the shoulder bell | Sleeve reduced beneath the bell |
 | 11 | Squad leader collar cut through the back unit | Rear hem rides over the unit and ends at its upper edge |
@@ -50,8 +50,20 @@ stand edge-on behind white plate. They vanish with multisampling off or on a
 closer view. Folds hidden under the upper arm plate were removed anyway.
 
 Still open: the trunk stays narrower than the stocky study so the arms keep
-clearance. The boots keep their earlier shape. Fingers are plain tubes.
-The hand shield can meet the cuff in an extreme wrist bend.
+clearance. The hand shield is shorter than the studies, where it laps the
+wrist, because it would pass through the forearm cuff.
+
+### Boots and hands
+
+These show when a casualty lies down or a medic kneels, so the soles count.
+
+| # | Fault | Change |
+| ---: | --- | --- |
+| 1 | Boot was a bulky trainer with a tall toe | Low sloping toe, slimmer heel and ankle, seams read from the casting |
+| 2 | Tread bars stuck out past a flat sole | Forefoot pad and separate heel block, lugs kept inside the outline |
+| 3 | Pale patches broke through the heel | One raised heel counter |
+| 4 | Fingers were plain tubes | Flat backs, soft pads, joint covers and a thumb heel on the palm |
+| 5 | Hand shield folded into sharp corners | Evenly curved shell that ends at the cuff |
 
 ## B1 battle droid and E-5
 

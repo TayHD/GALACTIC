@@ -3,50 +3,63 @@ import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,span,sid
 import {form,plate,trace} from './plates.js';
 
 export function boot(g,m) {
-  const soleSection=(y,x,d,z)=>[y,x,d,0,z,.65];
-  const shape=([x,y,z],{s,c})=>{
-    const toe=clamp((z-62)/62);
-    const waist=bell(z-9,27);
-    return [x*(1-.125*waist+.056*c)-.014*z,y+toe*toe*5+waist*clamp(1-y/12)*4,z];
+  // The plan narrows at the arch and heel. The toe lifts off the ground.
+  const shape=([x,y,z],{c})=>{
+    const toe=clamp((z-66)/52),arch=bell(z-10,25),heel=clamp((2-z)/44);
+    return [x*(1-.115*arch-.13*heel+.04*c)-.014*z,y+toe*toe*5+arch*clamp(1-y/12)*3,z];
   };
-  loft(g,m.tread,[
-    soleSection(1,34,78,35),soleSection(4,36,80,35),soleSection(8,36,80,35)
-  ],shape,48);
-  for (let j=0;j<16;j++) {
-    const z=j*9.5-36, w=31-5*bell(z-9,18)-6*bell(z+38,5);
-    box(g,m.tread,[0,2+Math.pow(clamp((z-64)/51),2)*5+4*bell(z-9,27),z],[w*2,4,6],1);
-  }
-  loft(g,m.sole,[soleSection(5,35,79,35),soleSection(7,36.5,80,35),
-    soleSection(13,36,80,35),soleSection(14.2,35,79,35)],shape,56);
-  loft(g,m.gasket,[soleSection(14.1,34,78,35),soleSection(16.5,34,77,35)],shape);
-  loft(g,m.armor,[
-    soleSection(15,34,78,35),soleSection(19,34.6,78,35),soleSection(26,34,76,34),
-    soleSection(34,33,70,31),soleSection(39,32,61,25),soleSection(48,30.5,49,15),
-    soleSection(63,30,37,4),soleSection(78,29,33,1),soleSection(86,27,30,-1)
-  ],shape,56);
-  // Toe cap seam climbs the curved upper.
-  tube(g,m.inlay,[[0,19,113.5],[0,28,111],[0,34,104.5],[0,39,96],[0,43,85],[0,47,73]],.88);
-  surface(g,m.edging,36,5,(u,v)=>{
-    const a=(u-.5)*Math.PI*1.04;
-    return [34*Math.sin(a)*(1-.07*v),26+Math.cos(a)*19+v*(27-6*Math.cos(a)),
-      29+Math.cos(a)*47-(14+8*Math.cos(a))*v];
+  const upper=[[14.6,31.6,76.4,35],[16,32.8,77.4,35],[20,33,77,34.6],[25,32.6,73.6,32.6],[30,31.8,67.4,28.8],
+    [36,30.8,58.6,22.8],[44,29.6,48.4,14.6],[54,28.6,40,7.8],[65,27.6,34.6,3.4],[75,26,30.8,.8],[82,24.2,28.4,-.4],[82.6,22.6,26.6,-.4]];
+  const nu=56,shell=loft(g,m.armor,upper.map(([y,x,d,z])=>[y,x,d,0,z,.78]),shape,nu);
+  // Read seams and overlays back from the finished casting, so they sit on it.
+  const {position,normal}=shell.geometry.attributes;
+  const on=(i,j,offset)=>{
+    const u=Math.floor(i),v=Math.min(upper.length-2,Math.floor(j)),fu=i-u,fv=j-v;
+    const at=(attr,x,y)=>{
+      const k=y*nu+((x%nu)+nu)%nu;
+      return [attr.getX(k),attr.getY(k),attr.getZ(k)];
+    };
+    const mix4=attr=>[0,1,2].map(n=>(at(attr,u,v)[n]*(1-fu)+at(attr,u+1,v)[n]*fu)*(1-fv)+
+      (at(attr,u,v+1)[n]*(1-fu)+at(attr,u+1,v+1)[n]*fu)*fv);
+    const d=mix4(normal);
+    return mix4(position).map((x,n)=>x+d[n]*offset);
+  };
+  const seam=(points,r=.8)=>tube(g,m.inlay,points,r,false,6,2);
+  seam([1.4,2.4,3.4,4.4,5.3].map(j=>on(0,j,.1)));
+  seam(Array.from({length:15},(_,i)=>on(i*1.8-12.6,5.3-2.9*(Math.abs(i-7)/7)**2,.1)));
+  // Heel counter, wrapped from side to side.
+  surface(g,m.edging,24,8,(u,v)=>{
+    const lip=Math.min(u,1-u)*16,edge=Math.min(1,lip,v*9,(1-v)*9);
+    return on(18.5+19*u,1.5+(6.1-2.2*(2*u-1)**2)*v,.2+1.7*edge);
   });
+  // Welt, a rubber forefoot and a separate heel block.
+  const base=(y,x,d,z,p=.74)=>[y,x,d,0,z,p];
+  loft(g,m.gasket,[base(12.6,32,76.4,35),base(15.4,32,76.4,35)],shape,48);
+  loft(g,m.sole,[base(7.6,33,77,35),base(8.8,34.4,78.6,35),base(12.4,34.4,78.6,35),base(13.4,33.2,77.4,35)],shape,52);
+  for(const [z,d,x] of [[66,47,31.5],[-21.5,20.5,31]])
+    loft(g,m.tread,[base(2.2,x-1.6,d-1.6,z),base(3.6,x,d,z),base(8.2,x+.6,d+.4,z)],shape,40);
+  // Lugs stay inside the outline of the sole.
+  for(const [from,count,middle,reach,half] of [[29,8,66,44,26],[-35,3,-21.5,19,22]])for(let i=0;i<count;i++) {
+    const z=from+i*10.4,w=half*Math.sqrt(Math.max(.12,1-((z-middle)/reach)**4));
+    const lift=5*clamp((z-66)/52)**2+3*bell(z-10,25)*.8;
+    for(const s of sides)box(g,m.tread,[s*(w*.5+1.2),2+lift,z],[w-1.4,4,5.4],.8,[0,s*.2,0]);
+  }
+  // One broad instep strap with its buckle, over a slim ankle band.
   for (const k of [0,1]) {
-    const a=group(g,'Instep buckle',[0,49+k*9,72-k*13],[.51,0,0]);
-    box(a,m.inlay,[0,-1,0],[26,5,11],1);
-    box(a,m.armor,[0,1,0],[23,5,10],1.3);
-    box(a,m.edging,[0,3.5,-.5],[15,1,5],.4);
+    const a=group(g,'Instep buckle',k?[0,52.6,51.2]:[0,44.4,64.4],[.52,0,0]);
+    box(a,m.inlay,[0,-1.4,0],k?[23,4,9]:[29,4,13],1);
+    box(a,m.armor,[0,.6,0],k?[20,4,8]:[25,4,11.4],1.3);
+    if(!k)box(a,m.gasket,[0,2.7,0],[13,1,4.4],.4);
   }
-  loft(g,m.edging,[[58,31,40,0,9],[59,33,42,0,8],[70,32,39,0,6],[72,31,37,0,6]],
-    ([x,y,z],{c})=>[x,y+4*c,z]);
+  loft(g,m.edging,[[56.4,29,38.2,0,5.6],[57.4,30.4,39.8,0,5.4],[67.6,29.6,36,0,2.8],[68.8,28.2,34.4,0,2.4]],
+    ([x,y,z],{c})=>[x,y+3.4*c,z],48);
   for(const s of sides) {
-    cylinder(g,m.edging,[s*30.5,51,7],13.2,6,'x');
-    ring(g,m.inlay,[s*34,51,7],10,1.25,'x');
-    cylinder(g,m.armor,[s*34.4,51,7],8.5,2,'x');
-    box(g,m.graphite,[s*35.7,51,7],[1.1,2.7,12],.5,[.51,0,0]);
-    tube(g,m.inlay,[[s*31,29,71],[s*29,38,73],[s*22,43,75],[s*12,45,76],[0,45.5,76]],.85);
+    cylinder(g,m.edging,[s*29,52,4],11.6,6,'x');
+    ring(g,m.inlay,[s*32.2,52,4],8.8,1.1,'x');
+    cylinder(g,m.armor,[s*32.6,52,4],7.6,2,'x');
+    box(g,m.graphite,[s*33.8,52,4],[1.1,2.4,10],.5,[.51,0,0]);
   }
-  loft(g,m.gasket,[[77,27,30,0,-1],[84,27,30,0,-2],[96,24,25,0,-2]]);
+  loft(g,m.gasket,[[70,22.4,26,0,.6],[84,22,25.8,0,-.6],[98,20.4,23.6,0,-1.4]]);
 }
 
 // Measured from profile and front views of the RC-KOA, Marr Velz and Z.Dot
