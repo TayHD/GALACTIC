@@ -14,9 +14,12 @@ function glove(root,m,s,rc) {
   palm.scale.x=-s;
   loft(palm,m.glove,[[-7,16,21],[0,17,22],[11,16,23],[h*.57,14,26],[h-4,12,27],
     [h+2,10,24],[h+6,6,19],[h+7,2,13]],null,30);
-  const plate=group(palm,'Dorsal glove plate',[13,h*.48,0],[0,Math.PI/2,.067]);
-  panel(plate,m.armor,[[-17,-14],[-12,-20],[14,-20],[19,-14],[21,11],[14,19],[-15,18],[-20,10]],
-    5,1.35,[0,0,0],null,(x,y,z)=>[x,y,z-x*x*.008-y*y*.004]);
+  // The shield covers the back of the hand and flares clear of the cuff.
+  const plate=group(palm,'Dorsal glove plate',[14.5,h*.48,0],[0,Math.PI/2,.067]);
+  panel(plate,m.armor,[[-20,-20],[-15,-25],[16,-25],[21,-20],[27,2],[25,15],[17,24],[-17,23],[-25,14],[-26,2]],
+    5,1.35,[0,0,0],null,(x,y,z)=>[x,y,z-x*x*.0125-y*y*.004+Math.max(0,-y-8)*.42]);
+  panel(plate,m.edging,[[-15,-17],[15,-17],[19,1],[13,16],[-13,16],[-18,1]],
+    1.4,.7,[0,0,3.6],null,(x,y,z)=>[x,y,z-x*x*.0125-y*y*.004+Math.max(0,-y-8)*.42]);
   if(rc) {
     box(plate,m.edging,[0,0,2.5],[31,15,4.6],1.25);
     box(plate,m.gun,[0,0,5.1],[22,3,1.2],.4);

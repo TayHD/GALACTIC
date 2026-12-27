@@ -10,7 +10,7 @@ import {group,loft,box,panel,cylinder,ring,tube,surface,sides,tau,insetScrew,bel
 // and a cut line which rises to a point above the sternum.
 function breastplate(g,m) {
   const sections=[
-    [103,88,0,-7],[110,104,0,1],[114,108,0,8],[114,108,.035,9],
+    [101,85,0,-5],[108,100,0,-3],[115.5,110,0,6],[115.4,110,.04,9.5],
     [110,106,.23,9],[104,100,.46,6],[96,91,.65,3],[85,79,.82,2],
     [76,66,.934,1],[67,56,1,0],[61,51,1.01,-1],[54,48,1.01,-2],[52,47,1,-6]
   ];
@@ -28,6 +28,8 @@ function breastplate(g,m) {
     return [x-socket*s,y,z];
   };
   surface(g,m.armor,120,sections.length-1,(u,v,i,j)=>vertex(u*tau,j),{wrap:true});
+  // The front and back halves close along the flank.
+  for(const s of sides)tube(g,m.gasket,[1,2,3,4,5,6].map(j=>vertex(s*1.66,j,.3)),1.15,false,6,2);
   // Fine dark join along the folded central ridge.
   tube(g,m.inlay,sections.slice(2,11).map((_,j)=>vertex(0,j+2,.62)),.56);
   for (const s of sides) {
@@ -72,7 +74,7 @@ function backPlate(g,m,config) {
     return;
   }
   const rim=(w,h,z)=>[[-w,-h,z],[w,-h,z],[w,h,z],[-w,h,z]];
-  const bottom=rim(81,56,-10), top=rim(63,41,21), inside=rim(58,36,21);
+  const bottom=[[-73,-90,-13],[73,-90,-13],[79,61,-10],[-79,61,-10]], top=rim(63,41,21), inside=rim(58,36,21);
   const draw=(a,b,mat)=>{
     for(let i=0;i<4;i++) {
       const j=(i+1)%4;
@@ -124,32 +126,33 @@ function backPlate(g,m,config) {
 
 function abdomen(g,m) {
   const ab=group(g,'Abdominal plates');
-  loft(ab,m.gasket,[[614,94,65],[653,88,59],[681,88,60],[728,98,68],[761,103,75]]);
+  loft(ab,m.gasket,[[614,92,63],[653,88,57],[681,88,58],[728,96,66],[761,102,73]]);
   loft(ab,m.armor,[
-    [638,89,67],[660,92,69],[681,94,71],[702,96,72],[722,100,77],[742,103,81],[758,103,81]
+    [638,92,65],[660,93,65.5],[681,94,66.5],[702,96,68],[722,100,73],[742,104,78],[758,105,79]
   ],([x,y,z],{c})=>[x,y,z+clamp(c)*(-2*bell(x,15)+4*bell(Math.abs(x)-25,15))],80);
   for (const s of sides) {
     const half=group(ab,'Oblique');
     half.scale.x=s;
-    panel(half,m.edging,[[14,654],[16,696],[22,722],[38,725],[31,686],[30,654]],6,1,[0,0,72],null,
-      (x,y,z)=>[x,y,z+(y-661)*.131-(x-12)*.13]);
+    // Dark channels separate a center plate from the two tapered straps.
+    panel(half,m.gasket,[[11,652],[11,741],[42,741],[37,686],[36,652]],2,.6,[0,0,68],null,
+      (x,y,z)=>[x,y,z+Math.max(0,y-684)*.17-(x-12)*.12]);
+    panel(half,m.armor,[[17,654],[18,696],[23,737],[37,737],[32,686],[31,654]],6,1,[0,0,69.5],null,
+      (x,y,z)=>[x,y,z+Math.max(0,y-684)*.17-(x-12)*.12]);
     for (let k=0;k<3;k++) {
-      const x=19+k*1.05,y=669+k*12;
-      cylinder(half,m.inlay,[x,y,76+k*1.25],3.6,2,'z');
-      cylinder(half,m.graphite,[x,y,77+k*1.25],2.6,1.6,'z');
+      const x=24+k*.6,y=668+k*11;
+      cylinder(half,m.graphite,[x,y,72.6+Math.max(0,y-684)*.17],2.7,2,'z',2.7,14);
     }
     for (let k=0;k<3;k++) {
       const y=663+k*12;
-      box(half,m.inlay,[91+k*.55,y,-1],[4,8,39],1.6,[0,0,.07]);
-      box(half,m.graphite,[93+k*.55,y,-1],[1.5,4,33],.6);
+      box(half,m.gasket,[91.5+k*.5,y,-1],[5,6,40],1.2);
     }
   }
-  loft(ab,m.edging,[[653,88,67],[659,90,68],[665,91,69]],null,68);
-  for (const y of [663,678]) box(ab,m.inlay,[0,y,69],[24,3,4],.6);
+  loft(ab,m.edging,[[653,90,63],[659,92.5,64.5],[665,93,65]],null,68);
+  for (const y of [663,678]) box(ab,m.inlay,[0,y,66],[20,2.4,3],.6);
   // Main wraparound cuirass, with a concave hem at the sides.
-  loft(g,m.armor,[
-    [705,94,77],[710,101,84],[713,103,87],[730,106,91],
-    [758,109,95],[786,110,97],[811,106,97],[846,100,92],[886,83,68],[908,58,50]
+  const cuirass=loft(g,m.armor,[
+    [705,94,73],[710,102.5,80.5],[713,104.5,83.5],[730,108,87.5],
+    [758,112.5,92.5],[786,114,96],[811,109,97],[846,101,92],[886,83,68],[908,58,50]
   ],([x,y,z],{j,s,c})=>{
     const front=clamp(c),rear=clamp(-c);
     const lip=clamp(1-j/5);
@@ -159,11 +162,16 @@ function abdomen(g,m) {
     const relief=clamp((rear-.54)*3)*clamp((805-y)/32);
     return [x,y+lip*(arch-9*s*s),z+3*c+8*relief];
   },108);
+  const shell=cuirass.geometry.attributes.position;
+  for(const i of [28,80])tube(g,m.gasket,[2,3,4,5,6,7].map(j=>{
+    const k=j*108+i;
+    return [shell.getX(k)*1.003,shell.getY(k),shell.getZ(k)];
+  }),1.15,false,6,2);
   // Curved rear return beneath the life-support unit.
   surface(g,m.armor,64,9,(u,v)=>{
     const a=(2*u-1)*1.26,c=Math.cos(a),s=Math.sin(a);
     const bottom=697+92*clamp((c-.3)*1.54)**.82;
-    return [111*s,mix(bottom,810,v),-(90+12*v)*c-4*(1-v)*c];
+    return [(107+5*v)*s,mix(bottom,810,v),-(86+16*v)*c-4*(1-v)*c];
   });
   const tabs=group(g,'Torso controls',[82,743,66],[0,.82,0]);
   for (let j=0;j<2;j++) {
@@ -182,11 +190,11 @@ function belt(g,m) {
     const half=group(waist,'Belt hardware');
     half.scale.x=s;
     box(half,m.armor,[23,0,87],[22,48,11],1.3);
-    box(half,m.inlay,[12,0,90],[2,23,4],.4);
+    box(half,m.gasket,[12,0,90],[2.6,30,5],.4);
     const pouch=group(half,'Utility case',[70,-2,70],[0,.5,0]);
     box(pouch,m.edging,[0,-7,-3],[50,75,23],2);
     box(pouch,m.armor,[0,1,7],[48,59,16],1.6);
-    box(pouch,m.inlay,[0,0,15],[35,49,4],.85);
+    box(pouch,m.gasket,[0,0,15],[35,49,4],.85);
     box(pouch,m.edging,[0,4,17],[26,31,4],.65);
     for(const x of [-18.8,18.8]) box(pouch,m.armor,[x,1,15],[6,54,8],.75);
     box(pouch,m.armor,[0,27,15],[43,7,8],.75);
@@ -196,8 +204,8 @@ function belt(g,m) {
       const a=1.38+i*.39;
       const mag=group(half,'Belt capsule',[Math.sin(a)*104,0,Math.cos(a)*81],[0,a,0]);
       box(mag,m.armor,[0,0,4],[27,52,17],1.7);
-      box(mag,m.edging,[0,0,13],[21,41,4],.74);
-      box(mag,m.inlay,[0,-17,15],[16,3,2],.4);
+      box(mag,m.gasket,[0,0,12.6],[21,41,3],.74);
+      box(mag,m.armor,[0,4,14],[15,29,4],.9);
     }
   }
   const canister=group(waist,'Thermal detonator',[0,3,-91],[0,Math.PI,0]);
@@ -220,18 +228,18 @@ function pelvis(parent,m) {
     [575,69,68,0,11],[594,87,72,0,4],[612,96,73],[631,94,72]
   ],([x,y,z],{c,j})=>[x,y,z+(j<5?3*clamp(c):0)]);
   loft(hips,m.edging,[
-    [501,24,26,0,-23],[508,37,37,0,-25],[533,70,45,0,-30],
-    [559,90,53,0,-23],[593,101,65,0,-12],[622,96,68,0,-6]
-  ],([x,y,z],{s,j,c})=>[x,y+clamp(1-j/4)*s*s*24,z-2*bell(x,9)*Math.min(0,c)]);
+    [505,40,24,0,-34],[509,52,33,0,-34],[533,77,46,0,-31],
+    [559,92,54,0,-23],[593,101,65,0,-12],[622,96,68,0,-6]
+  ],([x,y,z],{s,j,c})=>[x,y+clamp(1-j/4)*s**4*30,z-2*bell(x,9)*Math.min(0,c)]);
   const outline=[[0,546,82.8],[16,545,80.1],[28,536,70.2],[21,519,67.2],[15,512,69.8],[0,509,73]];
   for(const side of sides) tube(hips,m.inlay,outline.map(([x,y,z])=>[x*side,y,z]),.7);
   for (const s of sides) {
     const boot=group(hips,'Flexible hip coupling',[s*54,544,0],[0,0,-s*.66]);
-    for (let j=0;j<9;j++) {
-      const h=-42+j*11;
-      const r=40-5*Math.pow(h/56,2);
-      loft(boot,m.gasket,[[h-4,r*.9,r*1.07],[h-2,r,r*1.32],[h+3,r,r*1.32],[h+5,r*.9,r*1.08]],null,32);
-    }
+    // One sleeve with shallow ribs. Separate rings read as a coil spring.
+    loft(boot,m.gasket,Array.from({length:35},(_,j)=>{
+      const h=-46+j*2.8,r=39.4-5*Math.pow(h/56,2)-(j%2)*1.25;
+      return [h,r*.97,r*1.24];
+    }),null,32);
   }
 }
 

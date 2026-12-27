@@ -4,7 +4,7 @@ import {extent} from './measure.js';
 // sources of the fitted part. A folded stock and a long attachment are
 // different shapes, even when their grips share a socket.
 export const handheld={
-  rifle:['dc15aBody dc15aScope dc15a dc15aRibs dc15aSide',
+  rifle:['dc15aBody dc15aScope dc15a dc15aRibs dc15aSide dc15aCell',
     'The stock now narrows into the receiver. The sight and parked lens sit farther forward, following Mazur and Olmedo.',
     'The mirrored study has a longer stock. The optical tube is in the lower position, with the support hand beneath it.'],
   carbine:['dc15s dc15sStock dc15sDetail dc15sField',
