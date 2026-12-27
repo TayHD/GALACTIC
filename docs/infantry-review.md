@@ -52,3 +52,32 @@ closer view. Folds hidden under the upper arm plate were removed anyway.
 Still open: the trunk stays narrower than the stocky study so the arms keep
 clearance. The boots keep their earlier shape. Fingers are plain tubes.
 The hand shield can meet the cuff in an extreme wrist bend.
+
+## B1 battle droid and E-5
+
+Studies: `b1Rigged`, `b1Aged`, `b1Aim`. Blaster: `e5Slots`, `e5Works`,
+`e5Cast`.
+
+| # | Fault | Change |
+| ---: | --- | --- |
+| 1 | Shin was an even column in front view | Creased leaf-shaped casting, widest below the knee, slim at the ankle |
+| 2 | Thigh was a thin tube with small steps | Deep faceted housing that steps down to a fork, with an inset vent |
+| 3 | Foot was an extruded side profile, square from the front | Narrow heel, high instep, wide low toe, split sole and fanned seams |
+| 4 | Receiver was a pointed slab in profile | Capsule profile with rounded ends, two raised tanks, side slots, latch and carry handle |
+| 5 | Pelvis was only a drum | Angular plate that drops between the legs |
+| 6 | Waist yoke was made of square bars | Curved pipes with end sleeves |
+| 7 | Arm plates were flat rectangular stock | Tapered upper plates and waisted forearm links |
+| 8 | E-5 had no cell on the left of its receiver | Projecting cell housing |
+
+As % of sole-to-crown height. Study values are read from turned views and
+carry about ±0.7.
+
+| Section | Studies | Before | Now |
+| --- | ---: | ---: | ---: |
+| Thigh, widest | 5–6.7 | 4.3 | 5.4 |
+| Thigh, deepest | 7–8 | 6.1 | 7.6 |
+| Calf, widest | 4.8 | 3.6 | 4.8 |
+| Ankle, width | 2.4 | 2.5 | 2.0 |
+
+Still open: the fingers are square bars. The chest keeps its measured
+section and looks narrower than `b1Rigged`. The head is unchanged.

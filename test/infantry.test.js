@@ -4,6 +4,8 @@ import {Box3,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {extent} from '../src/references/measure.js';
 import {riggedSubject} from '../src/rig/index.js';
+import {facets} from '../src/machines/sheet.js';
+import {group} from '../src/model/geometry.js';
 
 const band=(root,low,high,accept=()=>true)=>{
   const box=new Box3(),v=new Vector3();
@@ -36,4 +38,33 @@ test('squad leader collar ends above the ports of the back unit',()=>{
   const ports=extent(model.getObjectByName('Four-port insert'));
   const rear=band(model,ports.min.y,ports.max.y,o=>o.material.name==='Pauldron piping'||o.material.name==='Graphite'&&o.parent===model.getObjectByName('Equipment'));
   assert.ok(rear.isEmpty()||rear.min.z>ports.min.z||rear.min.y>ports.max.y-.03,'collar crosses the port plate');
+});
+
+test('B1 legs taper from a deep calf to a slim ankle and the receiver is a capsule',()=>{
+  const {model}=riggedSubject(configuration('b1'));
+  const height=extent(model.getObjectByName('Cranial casting')).max.y;
+  const leg=model.getObjectByName('Left leg'),shin=leg.getObjectByName('Lower leg');
+  const cast=o=>o.material.name==='Cast shell'&&o.parent===shin;
+  const width=t=>band(shin,(t-.03)*height,(t+.03)*height,cast).getSize(new Vector3()).x;
+  assert.ok(width(.235)>width(.09)*1.7);
+  const casing=model.getObjectByName('Receiver casing'),all=extent(casing);
+  const slice=t=>{
+    const y=all.min.y+(all.max.y-all.min.y)*t;
+    return band(casing,y-.012,y+.012,o=>o.material.name==='Cast shell').getSize(new Vector3()).z;
+  };
+  // Parallel faces between the domes, unlike the earlier wedge.
+  assert.ok(Math.abs(slice(.35)-slice(.7))<.012);
+});
+
+test('faceted castings face outward whichever way a ring is listed',()=>{
+  const ring=z=>[[-1,-1,z],[1,-1,z],[1,1,z],[-1,1,z]];
+  for(const flip of [false,true]) {
+    const rings=[0,1,2].map(z=>flip?ring(z).reverse():ring(z));
+    const {position,normal}=facets(group(null,'Test'),{name:'Test'},rings).geometry.attributes;
+    const p=new Vector3(),n=new Vector3(),center=new Vector3(0,0,1);
+    for(let i=0;i<position.count;i++) {
+      p.fromBufferAttribute(position,i).sub(center);
+      assert.ok(n.fromBufferAttribute(normal,i).dot(p)>.5);
+    }
+  }
 });
