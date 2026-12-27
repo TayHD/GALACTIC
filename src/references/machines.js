@@ -85,4 +85,7 @@ export const machines={
   power:["powerGame powerForm powerDeck powerBank powerHose",
     "Matched the terminal, gauge, shoe and end grips to the game prop. Opened alternating panels under the socket, recessed the fin stack behind twelve uprights per side and gave the cable a flexible chain.",
     "The first two views share a model and count once. Case length of 72 cm is estimated. The slatted case follows the Clone Wars version. Hinges, removable coupler and far end are working interpretations."],
+  pallet:["palletTop palletFrame palletWear palletLoad",
+    "Matched the UE5 deck and pad positions, cut all sixteen apertures through the grating and carried the small crate feet on level runners. Four tie-down eyes turn up out of the edges. Two forks can enter from any side.",
+    "An original metal pallet for the Republic stores. The deck is 1.72 m across to fit these boxes. Enlarged the space under the deck from the wireframe study to accept forks. The eyes and their pockets are inferred."],
 };

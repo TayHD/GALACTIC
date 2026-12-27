@@ -54,7 +54,7 @@ function wallChecks({box,one,parts,size,gap,scale,rows}) {
   return {unit,rows};
 }
 
-function ammoChecks({parts,at,size,gap,camera,scale,rows},c) {
+function ammoChecks({frame,parts,at,size,gap,camera,scale,rows},c) {
   const unit='% of case span';
   const span=size('End band').x;
   // The camera in each 960 x 540 render has a little roll. Fit the
@@ -77,7 +77,7 @@ function ammoChecks({parts,at,size,gap,camera,scale,rows},c) {
   check('Latch centers',gap('Case latch'),395,6);
   check('Cage depth',size('Lower strap').z,375,12);
   if(shut) {
-    check('Cage height',size('ammo').y,351,7);
+    check('Cage height',size(frame.name).y,351,7);
     check('End band spread',gap('End band','y'),183,7);
   }
   for(const [k,j] of [0,2,4].entries()) {
@@ -354,8 +354,54 @@ function powerChecks({parts,at,one,pos,gap,scale,camera,rows},c) {
   return {unit,rows};
 }
 
-const checks={power:powerChecks,screen:screenChecks,medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
+function palletChecks({parts,size,gap,one,rows,scale,camera,at}) {
+  const unit='% of deck width';
+  // Sheet 20, top cropped at (0,122), 891 x 866 scaled to 833 px wide.
+  // Ignore the small side fasteners. Side elevation scaled separately
+  // to 700 px high, with the deck running from row 33 to row 668.
+  const w=size('Deck chassis').x,h=one('Drain frame').max.y;
+  const deck=scale(w,773,'palletTop',unit),end=scale(w,635,'palletTop',unit);
+  deck('Depth',size('Deck chassis').z,773,4);
+  deck('Grate across',size('Drain frame').x,257,7);
+  deck('Grating pitch',gap('Open cell')/3,61,2);
+  deck('Plate span',one('Bearing plate').getSize(new Vector3()).x,258,6);
+  deck('Plate depth',one('Bearing plate').getSize(new Vector3()).z,94,4);
+  deck('Plate spread',size('Bearing plate').z,520,6);
+  deck('Rail centers',gap('Rail stripe','z'),673,10);
+  end('Overall height',h,77,4);
+  const middle=one('Center shoe'),corner=one('Corner shoe');
+  end('Mid-span shoe',middle.max.x-middle.min.x,205,7);
+  end('Corner shoe',corner.max.x-corner.min.x,135,6);
+  end('Fork entry',corner.min.x-middle.max.x,79,5);
+  end('Pad spacing',gap('Corner shoe'),492,11);
+  for(const [name,label,count,study] of [
+    ['Bearing plate','Bearing plates',4,'palletTop'],['Open cell','Drain openings',16,'palletTop'],
+    ['Corner shoe','Corner pads',4,'palletFrame'],['Center shoe','Middle pads',4,'palletFrame']]){
+    rows.push({label,value:parts(name).length,target:count,spread:0,study,unit:'parts'});
+  }
+  const view=camera('palletTop','deck',new Vector3(0,0,0),
+    [0,Math.PI/2,773/w,422,405,422,405]);
+  for(const [i,pad] of parts('Open cell').entries()){
+    const [x,z]=[Math.floor(i/4),i%4];
+    if(x===0||x===3)view('Channel '+(i+1),at(pad),330+61*x,314+61*z,4);
+  }
+  return {unit,rows};
+}
+
+const checks={pallet:palletChecks,power:powerChecks,screen:screenChecks,medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
-  return inspect?.(vehicleViews(model,c.machine,extent),c);
+  if(!inspect)return;
+  const review=inspect(vehicleViews(model,c.machine,extent),c);
+  // Compare one instance of each repeated payload in its local frame.
+  // Its global rotation, deck height and studio scale must cancel out.
+  const measured=new Set();
+  model.traverse(o=>{
+    const cfg=o.userData.fieldConfig;
+    if(!cfg||cfg.machine===c.machine||measured.has(cfg.machine))return;
+    measured.add(cfg.machine);
+    const {rows}=checks[cfg.machine](vehicleViews(model,o.name,extent),cfg);
+    for(const row of rows)review.rows.push({...row,label:cfg.machine+' · '+row.label});
+  });
+  return review;
 }

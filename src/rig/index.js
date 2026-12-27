@@ -21,6 +21,8 @@ const humanoid={
 };
 
 const mechanical={
+  pallet:fieldRig('Cargo pallet',[['up','Raise'],['flat','Stow']],
+    'Four tie-down eyes pivot out of the rim. Keep them flat when stacking pallets.'),
   power:fieldRig('Field generator',[['route','Turn lead'],['release','Release'],['connect','Plug in'],['rest','Stow'],['carry','Carry']],
     'The plug disconnects along the socket. The flexible lead follows a chain of thirteen joints. Both end grips fold down independently.'),
   screen:fieldRig('Blast screen',[['open','Open'],['low','Low'],['closed','Shut'],['pack','Stow'],['stand','Deploy']],

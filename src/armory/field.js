@@ -4,6 +4,19 @@ export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
   const lid=option('Lid',['closed','Closed'],['open','Open']);
+  define('pallet',category,'Logistics',['Cargo','pallet'],['Overview','Deck','Tie-down'],{
+    load:option('Load',['empty','Empty'],['crates','Crates'],['cases','Chests'],['fluids','Fluids']),
+    eyes:option('Tie-downs',['flat','Stowed'],['up','Raised'])
+  },(s,i)=>{
+    const loaded=s.load!=='empty',high=s.load==='fluids';
+    return [
+      [-.619,loaded?.348:.446,0,loaded?.594:.135,0,3.143,loaded?2.417:1.747,.298],
+      [0,1.449,0,loaded?1.005:.176,0,2.558,2.472,.257],
+      [-.389,loaded?.192:.566,0,.246,1.016,.688,high?.552:.411,.068]
+    ][i];
+  },{...prop,keywords:'Republic stores logistics pallet cargo stacking fork platform deck supplies'});
+  unit('pallet','Cargo pallet');
+
   define('power',category,'Power',['Field','generator'],['Overview','Terminal','Radiator'],{
     lead:option('Power lead',['on','Connected'],['free','Released'],['bare','Removed']),
     handles:option('Handles',['out','Carry'],['down','Stowed'])

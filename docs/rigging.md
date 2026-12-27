@@ -284,6 +284,19 @@ joints share each intermediate vertex according to distance along the
 hose. The rigid connector follows the final joint. Use the Turn lead
 check to inspect the last bends against the ground.
 
+The cargo pallet has a square 1.72 m deck, 202 mm above the floor.
+Allow 1.727 m overall for the side fasteners. Four recessed eyes rise
+90° on separate pins. The clear fork channels run at ±378 mm along
+both axes. Keep the eyes flat when stacking. The empty pallet has six
+joints. Each loaded preset uses the original case or drum joints with
+an instance prefix. The deck stays at full scale.
+
+| Load | Joints | Centers in local X and Z, mm |
+| --- | ---: | --- |
+| Four stowed supply crates | 30 | X ±410, Z ±410 |
+| Two cargo chests | 14 | X 0, Z ±388 |
+| Six drums and three casks | 36 | Drums X 0 and ±538, Z −505 and 57. Casks X 0 and ±513, Z 563 |
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

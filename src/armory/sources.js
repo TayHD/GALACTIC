@@ -1,4 +1,5 @@
 import {byVariant,equipment} from './catalog.js';
+import {placements} from '../field/layouts.js';
 import {studies} from '../references/studies.js';
 import {infantry} from '../references/infantry.js';
 import {machines} from '../references/machines.js';
@@ -17,7 +18,8 @@ export function references(id,spec) {
   let equipmentId=id;
   if(base==='barc'&&spec?.car)equipmentId=spec.car==='solo'?'barcBike':spec.car==='closed'?'barcPod':'barcCar';
   const local=base&&equipmentId!==base?machines[equipmentId]:undefined;
-  const keys=[...new Set([common,local].filter(Boolean).flatMap(row=>row[0].split(' ')))];
+  const contents=new Set(placements(spec||preset.spec).map(({kind})=>machines[kind]));
+  const keys=[...new Set([common,local,...contents].filter(Boolean).flatMap(row=>row[0].split(' ')))];
   const [,note,caveat]=local||common||[];
   return {id,keys,note,caveat};
 }

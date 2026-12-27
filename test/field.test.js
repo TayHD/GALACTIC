@@ -335,3 +335,79 @@ test('Rig inspector omits controls for removed loads',()=>{
     assert.ok(has({}));
   }
 });
+
+test('Cargo pallet has four fork channels, sixteen through holes and four independent eyes',()=>{
+  const flat=subject('pallet',{},24),raised=subject('pallet',{eyes:'up'},24);
+  const a=poseBatch(flat),b=poseBatch(raised);
+  assert.equal(flat.rig.bones.length,6);
+  equivalent(poseBatch(flat,'up'),b);
+  equivalent(poseBatch(raised,'flat'),a);
+  for(let i=1;i<=4;i++){
+    const names=['pallet_eye_'+i];
+    assert.ok(bounds(flat,a,names).max.y<202);
+    assert.ok(bounds(raised,b,names).max.y>255);
+  }
+  assert.ok(Math.abs(bounds(flat,a).min.y)<.001);
+  assert.ok(Math.abs(bounds(flat,a).max.y-202)<.001);
+  const u=flat.model.userData.dimensions.display*UNIT,ray=new Raycaster();
+  const clear=(p,d)=>{
+    ray.set(new Vector3(...p).multiplyScalar(u),new Vector3(...d));
+    return !ray.intersectObject(flat.model,true).length;
+  };
+  // 180 mm blades enter from either side of the two crossing channels.
+  for(const sign of [-1,1])for(const dx of [-90,0,90])for(const y of [10,60,100]){
+    const x=sign*378+dx;
+    assert.ok(clear([x,y,900],[0,0,-1]));
+    assert.ok(clear([900,y,x],[-1,0,0]));
+  }
+  for(const x of [-204,-68,68,204])for(const z of [-204,-68,68,204]){
+    assert.ok(clear([x,260,z],[0,-1,0]));
+    assert.ok(!clear([x+47,260,z],[0,-1,0]));
+  }
+});
+
+test('Pallet loads have separate joints, no overhang and firm contact under every container',()=>{
+  const deck=subject('pallet');
+  const u=deck.model.userData.dimensions.display*UNIT;
+  const ray=new Raycaster();
+  const supported=(x,z)=>{
+    ray.set(new Vector3(x,270,z).multiplyScalar(u),new Vector3(0,-1,0));
+    const hit=ray.intersectObject(deck.model,true)[0];
+    return !!hit&&Math.abs(hit.point.y/u-202)<.01;
+  };
+  for(const [load,checks,joints,n] of [['crates',35,30,4],['cases',51,14,2],['fluids',56,36,9]]){
+    const flat=subject('pallet',{load},checks);
+    const raised=subject('pallet',{load,eyes:'up'},checks);
+    assert.equal(raised.rig.bones.length,joints);
+    equivalent(poseBatch(flat,'up'),poseBatch(raised));
+    const boxes=[];
+    for(const o of raised.model.getObjectByName('pallet').children){
+      if(!o.userData.fieldId)continue;
+      const {x,z}=o.position;
+      const {machine}=o.userData.fieldConfig;
+      const body=new Box3().setFromObject(o,true);
+      assert.ok(Math.abs(body.min.y/u-202)<.001);
+      for(const axis of ['x','z'])assert.ok(body.min[axis]/u>=-860&&body.max[axis]/u<=860);
+      for(const previous of boxes)assert.ok(!body.intersectsBox(previous));
+      boxes.push(body);
+      if(machine==='cube'||machine==='cargo'){
+        const cube=machine==='cube';
+        for(const dx of cube?[-274,274]:[-491,-268,268,491])
+          for(const dz of cube?[-274,274]:[-149,149])
+            for(const i of [-12,12])for(const j of [-12,12]){
+              assert.ok(supported(x+dx+i,z+dz+j),o.name+' '+[dx,dz,i,j]);
+            }
+      }else{
+        const r=machine==='water'?144:169;
+        const covered=Array.from({length:16},(_,j)=>{
+          const t=j*Math.PI/8;
+          return supported(x+r*Math.sin(t),z+r*Math.cos(t));
+        });
+        // No continuous unsupported sector may reach half the ring.
+        assert.ok(covered.filter(Boolean).length>=8);
+        assert.ok(!covered.concat(covered).map(Number).join('').includes('00000000'));
+      }
+    }
+    assert.equal(boxes.length,n);
+  }
+});

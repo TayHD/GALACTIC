@@ -277,4 +277,8 @@ export const studies={
   powerDeck: art("oAxQAJ","Ivanov Alvarado","Generator · deck","Third render. The inset top panel has twin runners and a heavy ribbed lead seated in a stepped coupling. Use only the generator."),
   powerBank: art("58xRlJ","Ben Nadler","Power unit · game model","First VR game model render, bottom left. Look for the inset fins, three service ports and the relief between the upper and lower castings."),
   powerHose: art("ybkJA5","Sergey Kolesnik","Generator · lead","3D views 1–3. A socket collar supports the lead as it drops to ground level and curls around to the far fitting. Different case end."),
+  palletTop: art("qJqQwe","Christian Johnson","Industrial pallet for UE5","Pallet views and wireframe sheet 20. Measure the square deck, central 4 × 4 grate, inset plates and eight rectangular pads in plan and elevation."),
+  palletFrame: model("a550bdaabcb3440b95c52cb9b6bfa406","firzands","Steel pallet, ISO 6780","Front corner render. Two unobstructed entries between three load posts on each side. Use the open structure, not the raised corner blocks."),
+  palletWear: model("c8ad60109cef46afb2de772f4da01a92","Skipperino","Weathered steel pallet","Low front render. Chamfered steel, worn edges, flush outer band and the difference between the large and small fork openings."),
+  palletLoad: model("e863df93942e4160a2770c883bb9a8d0","Sickhead Games","Sci-fi crates and pallet","Warehouse pack render. Compare clearance below the box rims and the exposed working margin around a paired load."),
 };
