@@ -53,7 +53,11 @@ The DDT shares this hull and gains the same armor in its own colors.
 6. **Glossy cream finish.** Matte field paint with a darker second tone.
 
 Second pass: the same tan livery, taken deeper, over near-black undersides,
-keel rail and lower courses, so shape and shadow separate it from sand.
+keel rail and seams, so shape and shadow separate it from sand.
+
+Third pass, after a look in the game: alternating dark plates made the skirt
+read as a wheel. All plates now share one tan within a tenth in value. Dark is
+kept for seams, ports, undersides, vents and short scorch marks.
 
 Open: the plate divisions follow perspective views and are not measured. At the
 far level the scorch marks break into triangles.

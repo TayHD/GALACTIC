@@ -50,7 +50,7 @@ function gunDeck(h,m) {
   const side=plating(h,loftMap(rows,8,127,([x,y,z],{j,c})=>[x,y+(j>1?0:clamp(c)*18),z]));
   for(const s of sides)for(const [i,[a,b]] of [[.2,.29],[.3,.395],[.405,.495]].entries()) {
     const [u,w]=s>0?[a,b]:[1-b,1-a];
-    side.tile(m.edge,u,w,.03,.2,7,7,3,9);
+    side.tile(m.plate,u,w,.03,.2,7,7,3,9);
     side.tile(i===1?m.plate:m.skin,u,w,.29,.8,9,7,6,11);
   }
   side.tile(m.under,.2,.8,.215,.275,2,44,1);
@@ -144,7 +144,9 @@ export function aat(g,m,c) {
   // Matte field paint. The plates need tone and edges, not gloss.
   Object.assign(m.skin,{metalness:.16,roughness:.6});
   Object.assign(m.edge,{metalness:.26,roughness:.54});
-  m.plate=metal('Darker hull course',specialist?0x6f727a:0x544433,.64,.17,1.3);
+  // One livery. Neighbouring plates differ by less than a tenth in value,
+  // so joints and shadow describe the armor and not a color pattern.
+  m.plate=metal('Second hull course',specialist?0x7b7c82:0x725e40,.64,.17,1.3);
   m.soot=metal('Launch scorch',specialist?0x4c4d52:0x2e261f,.88,.08,.7);
   m.stain=metal('Heat stain',specialist?0x5c5d62:0x46392c,.8,.1,.9);
   m.trim=metal('Pale cap',0x8f7a57,.55,.18,1.07);
