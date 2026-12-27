@@ -4,7 +4,7 @@ import {axial,metal,tooling} from './hardware.js';
 import {hinge,slide} from '../field/hardware.js';
 import {plating} from '../vehicles/panels.js';
 import {rivet} from '../vehicles/chassis.js';
-import {chips,doubler,grille,hatch,hose,ram,stencil,studs} from './vultureDetail.js';
+import {fittings} from '../vehicles/fittings.js';
 
 // Vulture droid in millimetres, +Z forward. Each side carries a stacked pair
 // of long bowed blades on one shoulder. The same joints reach every stance:
@@ -20,6 +20,7 @@ import {chips,doubler,grille,hatch,hose,ram,stencil,studs} from './vultureDetail
 //   neck       swings the strut up and forward from the wing
 //   reach      telescopes that strut
 //   head       levels the sensor dome
+const {chips,doubler,grille,hatch,hose,ram,stencil,studs}=fittings();
 export const bladeLength=6960,bodyWidth=3040;
 const aft=-2750,front=aft+bladeLength,shellEnd=3444,rootX=1600;
 const rad=Math.PI/180,scissor=21,splay=9.5,toe=7,footY=520;

@@ -3,6 +3,7 @@ import {port,pivot,bar,axial,vent} from '../machines/hardware.js';
 import {formed} from '../machines/sheet.js';
 import {opening,rivet,fasteners,flange} from './chassis.js';
 import {loftMap,plating} from './panels.js';
+import {deckDetail,domeDetail,flankDetail,liftDetail,roofDetail,sternDetail} from './aatDetail.js';
 
 // AAT. The flared half-disc has a compound roll at the leading edge.
 // Its six shell ports go through the skin into deep lined chambers.
@@ -48,7 +49,7 @@ function aperture(g,m,az) {
 }
 // Thick radial armor over the pressed skirt. Wide joints run down to the
 // skin. The flank plates are darker, and the center plate stands proud.
-function skirtArmor(h,m) {
+function skirtArmor(h,m,fine) {
   for(const d of sides) {
     const shell=plating(h,(u,v)=>noseAngle(d*(d>0?u:1-u),v));
     const tile=(mat,a,b,...rest)=>d>0?shell.tile(mat,a,b,...rest):shell.tile(mat,1-b,1-a,...rest);
@@ -67,16 +68,17 @@ function skirtArmor(h,m) {
   const spine=plating(h,(u,v)=>noseAngle((u-.5)*.27,v));
   spine.tile(m.skin,.02,.98,.53,.74,13,8,6,16);
   for(const u of [.04,.9])spine.tile(m.plate,u,u+.06,.54,.73,16,2,6,8);
+  if(fine)deckDetail(h,m,noseAngle);
 }
 
-export function bow(g,m) {
+export function bow(g,m,fine=true) {
   const h=group(g,'Armored bow');
   const end=Math.PI/2;
   // Avoid a collapsed final ring at radius zero under the central hull.
   const top=.96;
   const skin=(a,b,v0,v1,n,j)=>surface(h,m.skin,n,j,(u,v)=>noseAngle(mix(a,b,u),mix(v0,v1,v)));
   const holes=[.502,.698,.9];
-  skirtArmor(h,m);
+  skirtArmor(h,m,fine);
   for(const d of sides) {
     const center=holes.map(a=>a*d).sort((a,b)=>a-b);
     let prev=d===1?0:-end;
@@ -155,7 +157,7 @@ export function bow(g,m) {
 
 // The engine deck hangs over open space. Its lower edge steps up on
 // either side of the central heat exchanger, exposing two return drums.
-function stern(deck,m) {
+function stern(deck,m,fine) {
   const rear=group(deck,'Aft plate',[0,0,-557],[0,Math.PI,0]);
   loft(rear,m.skin,[[553,131,135,0,-45,.46],[558,152,179,0,-13,.42],
     [597,199,239,0,0,.39],[639,211,249,0,2,.41],[695,206,248,0,1,.46],
@@ -171,6 +173,7 @@ function stern(deck,m) {
     belt.tile(m.skin,u,w,.53,.95,9.5,8,5,12);
   }
   for(const s of sides)belt.tile(m.under,...(s>0?[.03,.37]:[-.37,-.03]),.44,.52,2,24,1);
+  if(fine)sternDetail(rear,m,belt);
   box(rear,m.under,[0,555,6],[185,25,301],5.72);
   vent(rear,m,[0,541,7],161,255,15,[Math.PI/2,0,0],m.bearing);
   for(const s of sides) {
@@ -191,7 +194,7 @@ function stern(deck,m) {
   box(rear,m.bearing,[0,677,260],[58,9,8],1.65);
 }
 
-export function repulsors(g,m) {
+export function repulsors(g,m,fine=true) {
   const deck=group(g,'Repulsorlift chassis');
   const slope=group(deck,'Inclined keel',[0,204,22],[-.887,0,0]);
   loft(slope,m.edge,[[-26,131,42,0,15,.42],[17,172,61,0,2,.29],
@@ -234,18 +237,19 @@ export function repulsors(g,m) {
       for(const [y,r] of [[69,59],[79,69],[130,71],[211,80]])ring(end,m.edge,[0,y,0],r,2.67);
       cylinder(end,m.bearing,[0,70,0],60,16);
     }
+    if(fine)liftDetail(engine,m);
     const joint=group(deck,'Lift socket',[s*178,558,-359]);
     pivot(joint,m,[0,0,0],74,117,m.skin,1);
     panel(joint,m.edge,[[-103,-3],[-48,110],[36,124],[95,76],[51,-53]],107,4.5,[-s*23,0,0],[0,Math.PI/2,0]);
   }
-  stern(deck,m);
+  stern(deck,m,fine);
   cylinder(deck,m.under,[0,725,-552],187,22);
   cylinder(deck,m.edge,[0,736,-552],182,13);
   ring(deck,m.bearing,[0,741,-552],170,5);
   flange(deck,m,[0,741,-552],163,8,'y',m.under,16);
 }
 
-export function driver(g,m) {
+export function driver(g,m,fine=true) {
   const h=group(g,'Sloped casemate');
   const sections=[[184,145,146,0,124,.33],[216,175,208,0,117,.32],
     [278,203,297,0,111,.39],[319,205,310,0,86,.44],
@@ -256,7 +260,8 @@ export function driver(g,m) {
   loft(h,m.skin,sections,null,68);
   // Roof armor behind the cab, split along the center line.
   const roof=plating(h,loftMap(sections,560,700));
-  for(const [a,b] of [[-.135,-.008],[.008,.135]])roof.tile(m.plate,a,b,.3,.97,10,7,7,12);
+  for(const [a,b] of [[-.135,-.008],[.008,.135]])roof.tile(m.plate,a,b,.3,.97,10,fine?14:7,fine?18:7,12);
+  if(fine)roofDetail(h,m,roof);
   const face=group(h,'Pilot cover',[0,0,0]);
   // Separate prow spine, stepped lip, and curved windshield cover.
   const stem=[[-119,274],[119,274],[119,304],[35,357],[33,505],[-33,505],[-35,357],[-119,304]];
@@ -266,6 +271,7 @@ export function driver(g,m) {
   const cab=group(face,'Pilot dome',[0,538,252],[-.944,0,0]);
   ellipsoid(cab,m.under,[0,0,4],[100,122,39],undefined,40);
   ellipsoid(cab,m.trim,[0,0,11],[97,118,47],undefined,48);
+  if(fine)domeDetail(cab,m);
   // Fair the flanks of the raised spine into the sloping casemate.
   loft(face,m.skin,[[316,34,17,0,399],[338,110,50,0,364,.62],
     [366,144,67,0,336,.64],[436,137,70,0,285,.75],
@@ -290,7 +296,8 @@ export function driver(g,m) {
     armor(m.skin,[[-205,448],[-20,448],[-20,292],[-50,284]],14,11,10);
     armor(m.skin,[[24,612],[112,568],[252,372],[238,318],[150,310],[150,372],[24,372]],16,13,12);
     armor(m.plate,[[-46,254],[262,276],[282,308],[-60,290]],16,13,10);
-    for(let i=0;i<6;i++)armor(m.black,[[-186+i*22,560],[-172+i*22,560],[-172+i*22,640-i*3],[-186+i*22,640-i*3]],5,17,2);
+    if(fine)flankDetail(side,m,width);
+    else for(let i=0;i<6;i++)armor(m.black,[[-186+i*22,560],[-172+i*22,560],[-172+i*22,640-i*3],[-186+i*22,640-i*3]],5,17,2);
     tube(side,m.under,[285,319,380,455,540,610,645].map(y=>[width(1,y),y,1]),1.72);
     for(const z of [23,65,107]){
       const detail=group(side,'Holdfast',[width(z,541)+15,541,z],[-.162,.195,.157]);

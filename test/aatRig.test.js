@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {Box3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {createMachine} from '../src/machines/index.js';
 import {batchModel} from '../src/model/batch.js';
@@ -74,5 +75,16 @@ test('turning and elevating an already posed tank reproduce the selected static 
       assert.equal(a.length,b.length);
       for(let j=0;j<a.length;j++)if(Math.abs(a[j]-b[j])>1e-6)assert.fail(id+' '+item.name+' '+key);
     }
+  }
+});
+
+test('the build for distant levels keeps every joint and the outline',()=>{
+  for(const id of ['aat','ddt']) {
+    const [near,far]=['studio','light'].map(detail=>riggedSubject({...configuration(id),detail}));
+    assert.deepEqual(far.rig.bones.map(b=>b.name),near.rig.bones.map(b=>b.name),id);
+    const [a,b]=[near,far].map(s=>new Box3().setFromObject(s.model));
+    for(const end of ['min','max'])assert.ok(a[end].distanceTo(b[end])*near.exportScale<.05,id+' '+end);
+    const count=s=>batchModel(s.model).children.reduce((n,o)=>n+o.geometry.index.count/3,0);
+    assert.ok(count(near)-count(far)>70000,id+' keeps its small fittings');
   }
 });

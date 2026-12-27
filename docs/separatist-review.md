@@ -59,6 +59,15 @@ read as a wheel. All plates now share one tan within a tenth in value. Dark is
 kept for seams, ports, undersides and vents. Scorch marks were
 removed: on the deck they read as dark triangular holes.
 
+Detail pass, beside the LAAT at the same distance. The deck, casemate and turret
+had one layer of plain plates. `src/vehicles/aatDetail.js` adds hatches, framed
+vents, a second armor layer, fasteners, grab rails, lifting eyes, conduits,
+smoke launchers, gun clamps, stencils and chipped edges. Frames and fasteners
+use hull paint. Dark frames made the skirt read as a wheel again.
+
+`detail:'light'` is the build without these fittings, for middle and far levels.
+Simplified from the full build, each vent and hatch becomes a dark hole.
+
 Open: the plate divisions follow perspective views and are not measured.
 
 ## HMP
@@ -114,7 +123,8 @@ round body. The model was rebuilt from measured views.
 
 Detail pass, beside the LAAT at the same distance. The LAAT had layered plates,
 framed vents, hatches, fastener lines, visible machinery, stencils and wear. The
-Vulture had one layer of flat tiles. Added in `src/machines/vultureDetail.js`:
+Vulture had one layer of flat tiles. Added with the shared
+kit in `src/vehicles/fittings.js`:
 
 - **Blades, outside:** second armor layer, hatches with hinges, framed vents,
   sealed joints with fasteners, cooling blocks, a rub strip and stencils.
