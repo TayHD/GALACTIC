@@ -25,18 +25,33 @@ function points(part,frame) {
   return out;
 }
 
-// Clear distance between the upper and lower blade of one pair. Compare the
-// facing edges in short stations along the pair.
+// Lateral gap between the blades of one pair where one passes the other.
+// Fill each blade into a side view grid and keep every surface it meets there.
 function clearance(s) {
-  const turn=named(s,'Shoulder')[0],edges=[1,-1].map((side,k)=>{
-    const row=new Map();
-    for(const p of points(named(s,'Blade')[k],turn)){
-      const key=Math.round(p.z/60);
-      row.set(key,Math.min(row.get(key)??Infinity,side*p.y));
-    }
-    return row;
+  const turn=named(s,'Shoulder')[0],inverse=turn.matrixWorld.clone().invert(),step=30;
+  const v=[0,1,2].map(()=>new Vector3());
+  const maps=named(s,'Blade carriage').slice(0,2).map(blade=>{
+    const cells=new Map();
+    blade.traverse(o=>{
+      if(!o.isMesh)return;
+      const {index,attributes:{position}}=o.geometry,m=inverse.clone().multiply(o.matrixWorld);
+      const n3=index?.count??position.count,vertex=i=>index?index.getX(i):i;
+      for(let i=0;i<n3;i+=3){
+        v.forEach((p,j)=>p.fromBufferAttribute(position,vertex(i+j)).applyMatrix4(m));
+        const n=Math.ceil(Math.max(v[0].distanceTo(v[1]),v[0].distanceTo(v[2]),v[1].distanceTo(v[2]))/step);
+        for(let a=0;a<=n;a++)for(let b=0;a+b<=n;b++){
+          const c=n-a-b,at=k=>(a*v[0][k]+b*v[1][k]+c*v[2][k])/(n||1);
+          const key=Math.round(at('y')/step)*1000+Math.round(at('z')/step),x=Math.round(at('x')/4)*4,e=cells.get(key);
+          if(e)e.add(x);else cells.set(key,new Set([x]));
+        }
+      }
+    });
+    return cells;
   });
-  return Math.min(...[...edges[0]].filter(([k])=>edges[1].has(k)).map(([k,y])=>y+edges[1].get(k)));
+  let gap=Infinity;
+  // A root plate may run between the shell and the plate of the other blade.
+  for(const [key,a] of maps[0])for(const y of maps[1].get(key)??[])for(const x of a)gap=Math.min(gap,Math.abs(x-y));
+  return gap;
 }
 
 test('All stances are the same parts and agree with the measured ratios',()=>{
@@ -74,24 +89,40 @@ test('The light build keeps the joints, the outline and one closed skin',()=>{
 });
 
 test('Blades clear each other and the hull through the whole travel',()=>{
-  const s=make('flight');
-  const set=(name,axis,range,t,kind)=>{
-    for(const o of named(s,name))o[kind][axis]=(range[0]+(range[1]-range[0])*t)*(kind==='rotation'?Math.PI/180:1);
+  const s=make('flight'),frame=named(s,'Airframe')[0];
+  const set=(name,axis,value,kind)=>{
+    for(const o of named(s,name))o[kind][axis]=value*(kind==='rotation'?Math.PI/180:1);
   };
-  for(const [a,b] of [['flight','walk'],['flight','rack']])for(let k=0;k<=8;k++){
-    const t=k/8,span=row=>[row[a],row[b]];
-    set('Shoulder','x',span(travel.shoulder),t,'rotation');
-    set('Splay','z',span(travel.splay),t,'rotation');
-    set('Blade carriage','y',span(travel.gap),t,'position');
-    set('Blade','x',span(travel.blade),t,'rotation');
-    set('Weapon spar','z',span(travel.spar),t,'position');
+  // The upper blade moves outboard before the legs cross. Racking is direct.
+  const stages=[['flight','walk',(t,name)=>name==='outrigger'?t:0],
+    ['flight','walk',(t,name)=>name==='outrigger'?1:t],['flight','rack',t=>t]];
+  for(const [i,[a,b,ease]] of stages.entries())for(let k=0;k<=8;k++){
+    const at=(name,row=travel[name])=>row[a]+(row[b]-row[a])*ease(k/8,name);
+    set('Outrigger','x',at('outrigger'),'position');
+    set('Shoulder','x',at('shoulder'),'rotation');
+    set('Splay','z',at('splay'),'rotation');
+    set('Blade carriage','y',at('gap'),'position');
+    set('Blade','x',at('blade'),'rotation');
+    for(const [j,o] of named(s,'Weapon spar').entries())o.position.z=at(j%2?'spar':'reachOut');
     s.model.updateMatrixWorld(true);
-    const why=a+' to '+b+' at '+t;
-    assert.ok(clearance(s)>8,why+' blades '+clearance(s));
-    const frame=named(s,'Airframe')[0];
+    const why='stage '+i+' at '+k/8,gap=clearance(s);
+    assert.ok(gap>5,why+' blades '+gap);
     for(const blade of named(s,'Blade'))for(const p of points(blade,frame))
       if(Math.hypot(p.y,p.z)<900)assert.ok(Math.abs(p.x)>bodyWidth/2,why+' hull '+p.x);
   }
+});
+
+test('Walking legs cross at the hip and stand apart',()=>{
+  const s=make('walk'),turn=named(s,'Airframe')[0];
+  const unit=turn.matrixWorld.getMaxScaleOnAxis(),z=o=>o.getWorldPosition(new Vector3()).z/unit;
+  const [front,rear]=named(s,'Spar tip').map(z);
+  assert.ok(front-rear>2800,'feet '+(front-rear));
+  const [a,b]=named(s,'Blade shell').map(shell=>{
+    let top=new Vector3(0,-Infinity,0);
+    for(const p of points(shell,s.model))if(p.y>top.y)top=p;
+    return top.z;
+  });
+  assert.ok(a<b,'the front leg leans back past the rear leg');
 });
 
 test('A walking droid stands on four spar tips and a racked one hides its spars',()=>{

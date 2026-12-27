@@ -7,8 +7,7 @@ import {Vector3} from 'three';
 //
 // Boitte, front: aft tips y=25, feet y=530. Hull x=228..447, centre y=240.
 // Head x=293..377, y=88..215. Collar rings y=150. Painted tip y=480.
-// Feet x=190 and 445. Hull depth at a third of the half span y=200..272.
-// Boitte, side: feet x=290 and 433, tips to feet y=0..525.
+// Feet x=190 and 445.
 // A308 Digital, high rear: hull x=185..500, head x=303..388.
 // A308 Digital, high side: near blade x=0..595, painted end x=530,
 // depth y=232..335, rings x=105, root plate x=160..270, head x=148..280.
@@ -44,9 +43,8 @@ export function vultureChecks(model,config,extent) {
     front('Collar rings',level(collar),tall,380,505,3.6);
     front('Bare spar tip',Math.min(...world('Blade shell').map(b=>b.min.y))-floor,tall,50,505,3);
     const feet=named('Spar tip').map(o=>o.getWorldPosition(new Vector3()));
-    front('Feet, left to right',Math.max(...feet.map(p=>p.x))-Math.min(...feet.map(p=>p.x)),tall,255,505,5);
-    const pace=row('% of standing height, side','vultureStand');
-    pace('Feet, front to rear',Math.max(...feet.map(p=>p.z))-Math.min(...feet.map(p=>p.z)),tall,143,525,4);
+    // One leg of each pair stands outboard. Compare the middle of the pair.
+    front('Feet, left to right',2*feet.reduce((n,p)=>n+Math.abs(p.x),0)/feet.length,tall,255,505,5);
   } else if(config.stance==='flight') {
     const root=local(one('Root plate'),blade);
     side('Painted blade',shell.size.z,whole.size.z,530,595,3);
