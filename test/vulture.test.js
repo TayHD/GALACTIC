@@ -28,7 +28,7 @@ function points(part,frame) {
 // Lateral gap between the blades of one pair where one passes the other.
 // Fill each blade into a side view grid and keep every surface it meets there.
 function clearance(s) {
-  const turn=named(s,'Shoulder')[0],inverse=turn.matrixWorld.clone().invert(),step=30;
+  const pair=named(s,'Toe')[0],inverse=pair.matrixWorld.clone().invert(),step=30;
   const v=[0,1,2].map(()=>new Vector3());
   const maps=named(s,'Blade carriage').slice(0,2).map(blade=>{
     const cells=new Map();
@@ -93,14 +93,16 @@ test('Blades clear each other and the hull through the whole travel',()=>{
   const set=(name,axis,value,kind)=>{
     for(const o of named(s,name))o[kind][axis]=value*(kind==='rotation'?Math.PI/180:1);
   };
-  // The upper blade moves outboard before the legs cross. Racking is direct.
-  const stages=[['flight','walk',(t,name)=>name==='outrigger'?t:0],
-    ['flight','walk',(t,name)=>name==='outrigger'?1:t],['flight','rack',t=>t]];
+  // The hips and the upper blade move outboard before the legs cross. Racking is direct.
+  const stages=[['flight','walk',(t,name)=>['outrigger','hip'].includes(name)?t:0],
+    ['flight','walk',(t,name)=>['outrigger','hip'].includes(name)?1:t],['flight','rack',t=>t]];
   for(const [i,[a,b,ease]] of stages.entries())for(let k=0;k<=8;k++){
     const at=(name,row=travel[name])=>row[a]+(row[b]-row[a])*ease(k/8,name);
     set('Outrigger','x',at('outrigger'),'position');
     set('Shoulder','x',at('shoulder'),'rotation');
-    set('Splay','z',at('splay'),'rotation');
+    set('Splay','y',at('splay'),'rotation');
+    set('Toe','z',at('toe'),'rotation');
+    set('Hip pin','x',at('hip'),'position');
     set('Blade carriage','y',at('gap'),'position');
     set('Blade','x',at('blade'),'rotation');
     for(const [j,o] of named(s,'Weapon spar').entries())o.position.z=at(j%2?'spar':'reachOut');

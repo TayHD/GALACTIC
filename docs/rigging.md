@@ -979,21 +979,23 @@ in another position, so poses blend.
 
 | Joint | Travel | Flight | Walk | Rack |
 | --- | --- | ---: | ---: | ---: |
-| `vulture_shoulder_l`, `_r` | turn about the lateral pin | 0° | 60° | 0° |
-| `vulture_splay_l`, `_r` | lean outward | 0° | 3° | 0° |
+| `vulture_shoulder_l`, `_r` | turn about the lateral pin | 0° | 76° | 0° |
+| `vulture_hip_l`, `_r` | pin slides out | 0 | 210 mm | 0 |
+| `vulture_splay_l`, `_r` | lean outward | 0° | 9.5° | 0° |
+| `vulture_toe_l`, `_r` | turn the front leg outward | 0° | 7° | 0° |
 | `vulture_outrigger_l`, `_r` | upper blade outboard | 0 | 480 mm | 0 |
 | `vulture_carriage_*` | blade across the root block | 130 mm | -500 mm | 30 mm |
 | `vulture_blade_*` | open to the front at the block | 6° | 21° | 0° |
 | `vulture_spar_*` | weapon slide | out | out | 900 mm in |
-| `vulture_body` | nose down | 0° | 30° | 0° |
+| `vulture_body` | nose down | 0° | 14° | 0° |
 | `vulture_neck`, `_reach`, `_head` | raise and extend the strut, level the head | folded | raised | folded |
 
 `*` is `l_upper`, `l_lower`, `r_upper` or `r_lower`. In the walk the body adds
-30° to the shoulder, so the pair hangs straight down and its blades cross at the
+14° to the shoulder, so the pair hangs straight down and its blades cross at the
 hip. The four spar tips stand on the ground plane.
 
-Going to `walk`, finish the outrigger before the carriage and blade joints move.
-Coming back, bring it in last. Moved together, the blades cut through each
+Going to `walk`, finish the hips and outriggers before the carriage and blade joints move.
+Coming back, bring them in last. Moved together, the blades cut through each
 other. Flight to rack can blend all joints at once. `test/vulture.test.js` checks
 the clearance through each stage.
 

@@ -9,7 +9,9 @@ import {rivet} from '../vehicles/chassis.js';
 // of long bowed blades on one shoulder. The same joints reach every stance:
 //
 //   shoulder   turns the pair about the lateral pin, level or straight down
+//   hip        runs the pin out, which makes room for the lean
 //   splay      leans the pair, so that the feet stand wider than the roots
+//   toe        turns the front leg outward, so the cross also shows from the front
 //   outrigger  carries the upper blade out past the lower one
 //   carriage   runs each blade across the root block, from an open gap to a cross
 //   blade      hinges each blade on its carriage and scissors the pair open
@@ -19,36 +21,35 @@ import {rivet} from '../vehicles/chassis.js';
 //   head       levels the sensor dome
 export const bladeLength=6960,bodyWidth=3040;
 const aft=-2750,front=aft+bladeLength,shellEnd=3444,rootX=1600;
-const rad=Math.PI/180,scissor=21,splay=3,footY=520;
+const rad=Math.PI/180,scissor=21,splay=9.5,toe=7,footY=520;
 // The legs cross at the hip, so the upper blade runs outboard of the lower.
 export const outboard=480;
-const walkGap=-500,tilt=30;
-// Height of a foot below the shoulder, in the level frame of the droid. The
-// lean turns about the axis of the tilted body.
+const walkGap=-500,tilt=14;
+// Depth of a foot below the shoulder pin after the lean and the toe-out.
 const foot=(x,side)=>{
   const c=Math.cos(scissor*rad),q=Math.sin(scissor*rad);
   const down=front*c-footY*q,out=side*(walkGap+footY*c+front*q);
-  const y=-down*Math.cos(tilt*rad)+out*Math.sin(tilt*rad);
-  return down-Math.cos(tilt*rad)*(x*Math.sin(splay*rad)+y*(Math.cos(splay*rad)-1));
+  return down*Math.cos(splay*rad)-(x*Math.cos(toe*rad)+out*Math.sin(toe*rad))*Math.sin(splay*rad);
 };
 const inner=foot(-215,-1),outer=foot(outboard-215,1);
 const at=(flight,walk,rack)=>({flight,walk,rack});
 export const travel={
   // The feet are the spar tips, footY out from the pin line of a spread blade.
   height:at(1760,inner,1500),
-  body:at(0,tilt,0),shoulder:at(0,60,0),splay:at(0,splay,0),
+  body:at(0,tilt,0),shoulder:at(0,90-tilt,0),
+  hip:at(0,210,0),splay:at(0,splay,0),toe:at(0,-toe,0),
   // The jaws open to the front in the air and nearly touch at the rear.
   gap:at(130,walkGap,30),outrigger:at(0,outboard,0),
   blade:at(-6,-scissor,0),spar:at(0,0,-900),
   // Trims the outboard foot to the ground, because the pair leans.
-  reachOut:at(0,(inner-outer)/Math.cos(scissor*rad),-900),
-  neck:at(0,90,0),reach:at(0,-360,0),head:at(6,-60,0)
+  reachOut:at(0,(inner-outer)/Math.cos(scissor*rad)/Math.cos(splay*rad),-900),
+  neck:at(0,90,0),reach:at(0,-450,0),head:at(6,-84,0)
 };
 
 // Blade outline by share of its length from the aft tip: inner edge beside
 // the gap, then outer edge. The step near the front clears the weapon spar.
 const outline=[[0,430,440],[.07,285,625],[.18,110,860],[.32,10,985],[.47,0,1000],
-[.6,30,950],[.645,90,915],[.675,300,893],[.78,435,790],[.86,525,665],[.89,575,612]];
+[.6,30,950],[.645,90,915],[.675,400,893],[.75,520,815],[.83,585,705],[.89,610,642]];
 // Monotone cubic through the rows, so that the long edges carry no corners.
 const slope=(i,k)=>{
   const d=j=>(outline[j+1][k]-outline[j][k])/(outline[j+1][0]-outline[j][0]);
@@ -69,10 +70,10 @@ const bow=(y,z)=>455-350*Math.max(0,y/1000)**1.9-430*((z-300)/3600)**2;
 
 // A worn triangle of paint. The brush line wavers and the point is blunt.
 function pennant(skin,mat,v0,v1,u0,u1,lift,n=12) {
-  const at=(q,k)=>.0008*Math.sin(q*13+k*4+v0*90);
+  const at=(q,k)=>.0004*Math.sin(q*13+k*4+v0*90);
   plating(skin.group,(u,v)=>{
-    const half=.04+.46*(1-u)**.78,mid=mix(v0,v1,.5+(v-.5)*2*half);
-    return skin.sample(mix(u0,u1,u)+at(v,1)*14,mid+at(u,v>.5?2:3)*(1-u*.6),0);
+    const half=mix(.5,.025,u),mid=mix(v0,v1,.5+(v-.5)*2*half);
+    return skin.sample(mix(u0,u1,u)+at(v,1)*10,mid+at(u,v>.5?2:3)*(1-u*.6),0);
   }).tile(mat,0,1,0,1,lift,n,3,8);
 }
 
@@ -100,7 +101,7 @@ function shell(blade,m,light,upper) {
     surface(g,m.edge,light?4:10,1,(u,v)=>outer(u,i).map((a,j)=>mix(a,inner(u,i)[j],v)),{reverse:i===0});
   }
   if(light) {
-    if(upper)for(let k=0;k<4;k++)pennant({...plating(g,outer),group:g},m.pale,.335+k*.055,.39+k*.055,.12,.86,30,2);
+    if(upper)for(let k=0;k<4;k++)pennant({...plating(g,outer),group:g},m.pale,.284+k*.066,.35+k*.066,.05,.76,26,2);
     const frame=plating(g,(u,v)=>inner(1-u,v));
     for(const v of [.27,.42,.57,.72])frame.tile(m.edge,.07,.93,v-.008,v+.008,40,3,1,30);
     return;
@@ -121,8 +122,8 @@ function shell(blade,m,light,upper) {
   row(.665,.75,[m.plate,m.skin],[.03,.62,.97]);
   row(.755,.86,[m.blue,m.plate],[.03,.35,.97]);
   skin.tile(m.plate,.06,.94,.866,.985,15,5,5,20);
-  if(upper)for(let k=0;k<4;k++)pennant(skin,m.pale,.335+k*.055,.39+k*.055,.12,.86,34);
-  for(let k=0;k<4;k++)skin.tile(m.black,.13+k*.04,.15+k*.04,.29,.33,34,1,3,8);
+  if(upper)for(let k=0;k<4;k++)pennant(skin,m.pale,.284+k*.066,.35+k*.066,.05,.76,30);
+  for(let k=0;k<4;k++)skin.tile(m.black,.1+k*.04,.12+k*.04,.575,.62,34,1,3,8);
   for(const v of [.17,.34,.51,.63,.8])for(const u of [.09,.63])
     rivet(g,m,skin.sample(u,v,24),11,'x',m.edge);
   // Working parts in the hollow of the blade: frames, a stringer and two
@@ -169,10 +170,16 @@ function spar(g,m,c,light,reach) {
     cover.tile(m.black,.44,.56,.12,.26,12,1,4,4);cover.tile(m.black,.44,.56,.38,.55,12,1,4,4);
     for(let k=0;k<9;k++)for(const u of [.07,.93])rivet(h,m,cover.sample(u,.04+k*.085,4),13,'x',m.bearing);
   }
+  // Bolted blocks carry the load where the shell is cut away.
+  for(const [z,w,l] of [[2330,250,250],[2960,205,220],[3480,160,170]]){
+    const [x,y]=line(z);
+    box(h,m.edge,[x+44,y,z],[56,w,l],16);box(h,m.bearing,[x+74,y,z],[18,w*.52,l*.5],8);
+    for(const a of sides)for(const b of sides)rivet(h,m,[x+76,y+a*w*.36,z+b*l*.34],15,'x',m.steel);
+  }
   // Two gun tubes and their clamps lie against the inside.
   for(const d of sides){
     const tube=(z,w)=>{const [x,y]=line(z);return [z,w,w,x-88,y+d*36];};
-    axial(h,m.bearing,[tube(1700,30),tube(2700,30),tube(2710,19),tube(3560,19)],12);
+    axial(h,m.bearing,[tube(1700,30),tube(2700,30),tube(2710,21),tube(3780,21),tube(3790,28),tube(3920,28)],12);
   }
   for(const z of [1850,2560,3180]){const [x,y]=line(z);box(h,m.edge,[x-80,y,z],[96,190,80],14);}
   const [x,y]=line(1405);
@@ -197,18 +204,21 @@ function rootPlate(g,m,upper,light) {
 function wing(g,m,s,c,light) {
   const station=group(g,'Wing station',[s*rootX,0,0]);station.scale.x=s;
   const key=s>0?'l':'r';
-  const lean=hinge(station,'Splay',[0,0,0],'splay_'+key,'z',travel.splay[c.stance],travel.splay);
-  const turn=hinge(lean,'Shoulder',[0,0,0],'shoulder_'+key,'x',travel.shoulder[c.stance],travel.shoulder);
+  const turn=hinge(station,'Shoulder',[0,0,0],'shoulder_'+key,'x',travel.shoulder[c.stance],travel.shoulder);
+  const hip=slide(turn,'Hip pin',[0,0,0],'hip_'+key,'x',travel.hip[c.stance],travel.hip);
+  const lean=hinge(hip,'Splay',[0,0,0],'splay_'+key,'y',travel.splay[c.stance],travel.splay);
+  const pair=hinge(lean,'Toe',[0,0,0],'toe_'+key,'z',travel.toe[c.stance],travel.toe);
+  cylinder(hip,m.bearing,[-140,0,0],96,250,'x',96,light?10:24);
   cylinder(turn,m.bearing,[-25,0,0],140,110,'x',140,light?12:30);
-  box(turn,m.edge,[-10,0,150],[44,230,760],light?0:16);
+  box(pair,m.edge,[-10,0,150],[44,230,760],light?0:16);
   // One block holds the pair. Its two short cannons look out through the jaws.
-  for(const y of [-62,62])axial(turn,m.steel,[[250,34,34,-6,y],[640,34,34,-6,y],[655,25,25,-6,y],[1080,25,25,-6,y],
+  for(const y of [-62,62])axial(pair,m.steel,[[250,34,34,-6,y],[640,34,34,-6,y],[655,25,25,-6,y],[1080,25,25,-6,y],
     [1090,31,31,-6,y],[1190,31,31,-6,y],[1192,15,15,-6,y]],light?6:16);
   if(!light) {
     for(const x of [-52,2])cylinder(turn,m.edge,[x,0,0],164,34,'x',164,30);
   }
   for(const up of [1,-1]) {
-    const half=group(turn,up>0?'Upper wing':'Lower wing');half.scale.y=up;
+    const half=group(pair,up>0?'Upper wing':'Lower wing');half.scale.y=up;
     const tag=key+(up>0?'_upper':'_lower');
     const track=up>0?slide(half,'Outrigger',[0,0,0],'outrigger_'+key,'x',travel.outrigger[c.stance],travel.outrigger):half;
     const carriage=slide(track,'Blade carriage',[0,0,0],'carriage_'+tag,'y',travel.gap[c.stance],travel.gap);
@@ -250,10 +260,11 @@ function hull(g,m,c,light) {
   }
   const deck=plating(h,(u,v)=>top(1-u,v));
   const flat=plating(h,(u,v)=>top(u,1-v));
-  // Diagonal camouflage runs back from the leading edge to each hip.
-  const slant=(mat,a,b,v0,v1,shift,lift=16)=>{
-    for(const q of [0,1])plating(h,(u,v)=>{const w=mix(a,b,q?1-u:u)+shift*v;return top(q?1-w:w,mix(v1,v0,v));})
-      .tile(mat,0,1,0,1,lift,light?2:6,light?2:8,lift+4);
+  const wedge=(mat,a,b,v0,v1,lift)=>{
+    for(const q of [0,1])plating(h,(u,v)=>{
+      const V=mix(v1,v0,v),w=.5-mix(b,a,q?1-u:u)*mix(.3,1,(V-v0)/(v1-v0));
+      return top(q?1-w:w,V);
+    }).tile(mat,0,1,0,1,lift,light?2:6,light?2:9,lift+4);
   };
   const mark=(a,b,v0,v1,lift)=>{
     for(const q of [0,1])plating(h,(u,v)=>{
@@ -261,8 +272,9 @@ function hull(g,m,c,light) {
     }).tile(m.pale,0,1,0,1,lift,light?1:6,light?1:3,8);
   };
   const lay=x=>{const [z0,z1,t]=plan(x);return [120*(1-(x/half)**2)+7+t*(1-Math.abs(2*(430-z1)/(z0-z1)-1)**2.1)**.85,z0];};
-  slant(m.blue,.36,.47,.5,.95,.02,12);slant(m.skin,.24,.33,.45,.95,.05,18);slant(m.blue,.13,.2,.34,.94,.06,14);
-  slant(m.skin,.03,.09,.2,.92,.05,18);
+  // Broad light and dark wedges fan out from the head.
+  for(const [mat,a,b,lift] of [[m.plate,.004,.092,14],[m.skin,.1,.19,19],[m.blue,.198,.285,14],[m.skin,.293,.375,19],[m.plate,.383,.47,14]])
+    wedge(mat,a,b,.26,.95,lift);
   mark(.225,.285,.3,.52,30);mark(.155,.21,.3,.5,30);mark(.29,.335,.24,.42,30);
   for(const s of sides) {
     // Two slim teardrop guns lie flat on the wing.
@@ -310,13 +322,13 @@ function head(g,m,c,light) {
   axial(neck,m.edge,[[-430,58,58],[-40,70,70],[0,60,60]],light?8:20);
   cylinder(neck,m.bearing,[0,0,0],84,230,'x',84,light?10:24);
   const reach=slide(neck,'Neck stage',[0,0,0],'reach','z',travel.reach[c.stance],travel.reach);
-  axial(reach,m.steel,[[-560,40,40],[-90,40,40]],light?8:18);
+  axial(reach,m.steel,[[-560,40,40],[230,40,40]],light?8:18);
   const h=hinge(reach,'Head',[0,0,-560],'head','x',travel.head[c.stance],travel.head);
   cylinder(h,m.bearing,[0,0,0],70,240,'x',70,light?10:24);
   const shape=group(h,'Sensor capsule',[0,150,0]);
   const dome=(u,v)=>{
     const a=(.5-u)*Math.PI,[z,w,b,t]=through(capsule,1-v,.9);
-    return [-1.11*w*Math.sin(a),b+1.04*(t-b)*Math.max(0,Math.cos(a))**.8,.95*z];
+    return [-1.11*w*Math.sin(a),b+1.04*(t-b)*Math.max(0,Math.cos(a))**1.02,.95*z];
   };
   surface(shape,m.skin,light?16:40,light?14:44,(u,v)=>dome(u,1-v));
   surface(shape,m.under,light?4:20,light?14:30,(u,v)=>{const [x,,z]=dome(u,1-v);const [, ,b]=through(capsule,v,.9);return [x,b-26*Math.sin(Math.PI*u),z];},{reverse:true});
@@ -326,7 +338,7 @@ function head(g,m,c,light) {
   for(const d of sides) {
     const eye=grow=>plating(shape,(u,v)=>{
       const w=wide(v)+grow,x=.045-grow*.5+w*(d>0?u:1-u);
-      return dome(.5+d*x,1-mix(.17,.47,v));
+      return dome(.5+d*x,1-mix(.1,.37,v));
     });
     if(!light)eye(.016).tile(m.black,0,1,-.03,1.03,9,4,30,8);
     eye(0).tile(m.eye,0,1,0,1,light?26:14,light?1:3,light?10:30,8);
@@ -344,17 +356,17 @@ function head(g,m,c,light) {
 }
 
 export function vulture(g,m,c) {
-  tooling(m,0x68717a,0x4a5058,0x272b31,.44);
+  tooling(m,0x646b72,0x4a5058,0x272b31,.44);
   Object.assign(m.skin,{metalness:.26,roughness:.5});
   Object.assign(m.edge,{metalness:.36,roughness:.5});
-  m.plate=metal('Second hull course',0x434a52,.5,.28,1.45);
-  m.steel=metal('Weapon casting',0x5a5c5c,.44,.62,1.25);
+  m.plate=metal('Second hull course',0x41474e,.54,.28,1.45);
+  m.steel=metal('Weapon casting',0x6b6e6f,.44,.62,1.25);
   m.lining=metal('Blade lining',0x3f454b,.62,.36,1.2);
   m.eye=metal('Photoreceptor',0xd9281c,.3,.1,.05,0xf0190c);
   m.eye.emissiveIntensity=1.1;
   m.steel.userData.matter='steel';
-  m.blue=metal('Hull blue',0x2b3c60,.5,.28,1.45);
-  m.pale=metal('Worn white',0xb4b5af,.58,.16,1.45);
+  m.blue=metal('Hull blue',0x2f3a4d,.56,.28,1.45);
+  m.pale=metal('Worn white',0x92948e,.66,.16,1.45);
   // The drives are only lit in the air.
   m.exhaust=metal('Drive glow',c.stance==='flight'?0xff7d86:0x2a1719,.3,.1,.05,c.stance==='flight'?0xff3b52:0);
   if(c.stance==='flight')m.exhaust.emissiveIntensity=1.7;

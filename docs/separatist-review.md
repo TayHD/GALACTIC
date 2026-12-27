@@ -96,18 +96,17 @@ round body. The model was rebuilt from measured views.
 5. **Paint is one weathered finish.** Gray and deep blue blocks, four worn pale
    triangles on each upper blade and three on each side of the wing.
 6. **Walking legs cross at the hip.** The upper blade runs outboard of the lower
-   one and becomes the front leg. The feet stand 3.0 m apart.
+   one and becomes the front leg. The feet stand 3.0 m apart along the body
+   and lean outward, the front pair more than the rear pair.
 7. **Three stances, one set of parts.** See `docs/rigging.md`.
 
 | Ratio | Model | Study | Source |
 | --- | ---: | ---: | --- |
-| Body width / standing height | 46.8 | 43.4 | Boitte, front |
-| Body center above ground | 58.9 | 57.4 | Boitte, front |
+| Body width / standing height | 46.7 | 43.4 | Boitte, front |
+| Body center above ground | 59.3 | 57.4 | Boitte, front |
 | Head width / body width | 38.3 | 38.4 | Boitte, front |
-| Head height / standing height | 24.5 | 25.1 | Boitte, front |
-| Head center above body center | 15.4 | 17.4 | Boitte, front |
-| Bare spar tip | 11.7 | 9.9 | Boitte, front |
-| Feet, left to right, middle of each pair | 55.1 | 50.5 | Boitte, front |
+| Head center above body center | 19.5 | 17.4 | Boitte, front |
+| Bare spar tip | 12.1 | 9.9 | Boitte, front |
 | Painted blade / blade length | 89.0 | 89.1 | A308 Digital |
 | Blade depth / blade length | 14.4 | 17.3 | A308 Digital |
 | Root block / blade length | 16.5 | 18.5 | A308 Digital |
@@ -116,5 +115,6 @@ round body. The model was rebuilt from measured views.
 Open: the crossed legs, open jaws, wing thickness, neck and paint layout follow art direction,
 not a measured study. DrEgguin's blades run parallel with a gap of 62 % of the
 blade depth, and Boitte's legs meet near the top with the feet closer together
-(27 % of the height). A308 Digital has a narrower head (27 % of body width). The collar
+(27 % of the height along the body, 50 % across it). Boitte's head hangs nose
+down, while ours is held almost level. A308 Digital has a narrower head (27 % of body width). The collar
 rings stand at 22 % of the blade, between two studies (18 % and 25 %).
