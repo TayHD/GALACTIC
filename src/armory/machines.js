@@ -546,7 +546,7 @@ define('vulture',walkers,'Droid starfighter',['Vulture','droid'],['Overview','Se
 },(s,i)=>{
   const walk=s.stance==='walk',y=walk?1.18:s.stance==='rack'?.52:.61;
   return [
-    [.62,walk?.14:.34,0,y,walk?0:.33,walk?2.2:3.0,walk?2.5:1.9,.9],
+    [.62,walk?.14:.34,0,y,walk?0:.33,walk?2.75:3.0,walk?2.5:1.9,.9],
     [.35,.3,0,y+(walk?.42:.12),walk?.05:-.02,1.0,.8,.5],
     [1.25,.15,.45,y,0,1.5,1.1,.8]
   ][i];
