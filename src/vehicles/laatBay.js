@@ -6,7 +6,7 @@ import {lap as plate,lapGrid as plates} from './lapped.js';
 
 // These sections are sampled so that du x dv points into the ship. Wind the
 // faces the other way. An inside-out hull hides under two sided studio
-// shading, then turns nearly black when its exposure is baked.
+// shading, but its exposure is baked as if it were indoors.
 const surface=(g,mat,nu,nv,fn,o={})=>patchwork(g,mat,nu,nv,fn,{...o,reverse:!o.reverse});
 const lap=(g,mat,fn,cell,o={})=>plate(g,mat,fn,cell,{...o,reverse:true});
 const lapGrid=(g,fn,us,vs,pick,o={})=>plates(g,fn,us,vs,pick,{...o,reverse:true});

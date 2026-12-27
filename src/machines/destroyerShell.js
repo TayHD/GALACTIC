@@ -21,8 +21,8 @@ export function cowl(g,m,fold,sniper) {
     };
     for(const d of [0,-18]) surface(shell,d===0?finish:m.under,20,count,(u,v)=>uv(u,v,d),{reverse:d<0});
     for(const t of [0,1]) {
-      surface(shell,m.edge,20,2,(u,v)=>uv(u,t,-v*18),{reverse:t===1});
-      surface(shell,m.edge,count,2,(u,v)=>uv(t,u,-v*18),{reverse:t===0});
+      surface(shell,m.edge,20,2,(u,v)=>uv(u,t,-v*18),{reverse:t===0});
+      surface(shell,m.edge,count,2,(u,v)=>uv(t,u,-v*18),{reverse:t===1});
     }
   };
   section(-1,1,leading,.151,28,m.copper);
@@ -151,7 +151,7 @@ export function destroyerTop(g,m,fold,sniper) {
         const [,y,z]=through(rail,v);
         const r=(u*2-1);
         return [r*(31+v*2),y-6*r*r,z-7*r*r];
-      });
+      },{reverse:true});
       for(const s of sides) tube(bridge,m.edge,rail.map(([x,y,z])=>[s*31,y-7,z-8]),6);
       tube(bridge,m.under,rail.map(([x,y,z])=>[x,y-16,z-14]),21.1);
       bar(frame,m.edge,[0,174,85],[0,179,235],55,42,2.4,[1,0,0]);

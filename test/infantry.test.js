@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {Box3,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {extent} from '../src/references/measure.js';
-import {riggedSubject} from '../src/rig/index.js';
+import {detachedWeapon,riggedSubject} from '../src/rig/index.js';
+import {facingAway} from './facing.mjs';
 import {facets} from '../src/machines/sheet.js';
 import {group} from '../src/model/geometry.js';
 
@@ -105,4 +106,54 @@ test('destroyer shell stays end inside the arch and the hips seat in the sphere'
     for(const axle of model.children.filter(o=>o.name==='Shaft'))
       assert.ok(extent(axle).intersectsBox(extent(hub)),id+' hip floats');
   }
+});
+
+test('clone soles touch the ground and no lug leaves the outline of the boot',()=>{
+  const {model}=riggedSubject(configuration('p1'));
+  for(const side of ['Left','Right']) {
+    const boot=model.getObjectByName(side+' leg').getObjectByName('Boot');
+    const all=extent(boot),lugs=band(boot,all.min.y,all.min.y+.006,o=>o.material.name==='Rubber tread');
+    const welt=band(boot,0,1,o=>o.material.name==='Boot welt');
+    assert.ok(Math.abs(all.min.y)<.0015);
+    for(const axis of ['x','z'])assert.ok(lugs.min[axis]>=welt.min[axis]&&lugs.max[axis]<=welt.max[axis],side+' '+axis);
+  }
+});
+
+test('feet keep the outline the game plants them on',()=>{
+  for(const [id,name,joint,toe,heel,ankle] of [['p1','Boot','foot_l',.1891,.0740,.0823],
+    ['b1','Pedal','ankle_l',.2233,.0791,.1079],['b2','Foot','ankle_l',.2347,.0808,.1048]]) {
+    const {model,rig,exportScale=1}=riggedSubject(configuration(id));
+    const foot=model.getObjectByName('Left leg').getObjectByName(name);
+    const pin=rig.bone(joint).getWorldPosition(new Vector3());
+    const ahead=new Vector3(0,0,1).transformDirection(foot.matrixWorld).setY(0).normalize();
+    let front=-1,back=1;
+    const v=new Vector3();
+    foot.traverseVisible(o=>{
+      if(!o.isMesh)return;
+      const p=o.geometry.attributes.position;
+      for(let i=0;i<p.count;i++) {
+        const z=v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).sub(pin).dot(ahead);
+        front=Math.max(front,z);
+        back=Math.min(back,z);
+      }
+    });
+    const level=pin.y-extent(foot).min.y;
+    for(const [value,target] of [[front,toe],[-back,heel],[level,ankle]])
+      assert.ok(Math.abs(value*exportScale-target)<.002,id+' '+value*exportScale+' vs '+target);
+  }
+});
+
+// The game bakes the rigged body with its bind gloves and a loose rifle.
+// It also ships a squad leader that is not a preset of its own.
+const leader={optic:'finder',shoulder:'arc'};
+for(const [label,build] of [
+  ['clone',()=>riggedSubject(configuration('p1'))],
+  ['squad leader',()=>riggedSubject({...configuration('p1'),...leader})],
+  ['DC-15A',()=>detachedWeapon(configuration('p1'))],
+  ['E-5',()=>detachedWeapon(configuration('b1'))],
+  ['rolling droideka',()=>riggedSubject(configuration('ddkWheel'))],
+  ['sniper droideka',()=>riggedSubject(configuration('ddkSniper'))]
+])test('exported '+label+' has no inside-out part',()=>{
+  const faults=[...facingAway(build().model)].map(([name,share])=>name+' '+(100*share).toFixed(2)+'%');
+  assert.deepEqual(faults,[]);
 });

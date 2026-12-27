@@ -2,7 +2,7 @@ import {Box3,Matrix3,Sphere,Vector3} from 'three';
 
 // Find parts whose shading normals point into the model. The studio lights
 // both sides of a face, so an inside-out part looks right there. A baked
-// export takes its light from the normal and turns the same part black.
+// export takes its exposure from the normal and shades that part too dark.
 //
 // Look at the model from all around. At each pixel the nearest opaque face
 // is the one a player sees. Its normal must point toward the viewer. Thin

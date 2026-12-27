@@ -131,8 +131,8 @@ export function sniperMount(g,m,open=false) {
     };
     for(const depth of [0,-26]) surface(wing,depth===0?m.copper:m.under,24,36,(u,v)=>front(u,v,depth),{reverse:depth<0});
     for(const i of [0,1]) {
-      surface(wing,m.edge,22,2,(u,v)=>front(i,u,-26*v));
-      surface(wing,m.edge,22,2,(u,v)=>front(u,i,-26*v));
+      surface(wing,m.edge,22,2,(u,v)=>front(i,u,-26*v),{reverse:i===1});
+      surface(wing,m.edge,22,2,(u,v)=>front(u,i,-26*v),{reverse:i===0});
       tube(wing,m.under,Array.from({length:19},(_,j)=>front(i,j/18,0)),5);
     }
     for(const t of [.267,.708]) tube(wing,m.under,Array.from({length:26},(_,j)=>front(j/25,t,1)),2.48);

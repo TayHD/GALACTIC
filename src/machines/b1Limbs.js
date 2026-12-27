@@ -14,20 +14,21 @@ function foot(g,m,p,yaw,pitch=0) {
   const h=group(g,'Pedal',p,[pitch,yaw,0]);
   // Plan and profile change together: a narrow heel, a high instep behind
   // the ankle pin and a wide, low toe. [Z, half width, top width, top Y]
-  const rows=[[-42,15,10,-30],[-37,20,14,-12],[-20,23,16,10],[2,25,17,18],[17,26,17,14],
-    [38,29,18,-3],[62,32,20,-20],[92,33,21,-31],[114,31,20,-38],[125,26,17,-45]];
+  const rows=[[-45.4,14,10,-31],[-39,20,14,-12],[-20,23,16,10],[2,25,17,18],[17,26,17,14],
+    [38,29,18,-3],[62,30,20,-20],[92,30.6,21,-31],[116,30,20,-39],[127.6,25,17,-40]];
   const shell=([z,w,t,y])=>[[-w,-56,z],[-w,-45,z],[-t-(w-t)*.35,y-Math.min(9,(y+45)*.3+3),z],[-t,y,z],
     [t,y,z],[t+(w-t)*.35,y-Math.min(9,(y+45)*.3+3),z],[w,-45,z],[w,-56,z]];
   facets(h,m.skin,rows.map(shell));
   // The sole is a separate slab with a heel break.
   const sole=(from,to)=>facets(h,m.under,[from,to].map(([z,w])=>[[-w,-62,z],[-w,-55,z],[w,-55,z],[w,-62,z]]));
-  sole([-41,18],[-14,22]);
-  sole([8,24],[62,30.5]);
-  sole([64,30.5],[122,27.5]);
+  // Heel and toe match the outline the gait is planted on.
+  sole([-45.5,18],[-14,22]);
+  sole([8,24],[62,29.4]);
+  sole([64,29.4],[127.1,26.5]);
   // Seams fan out over the instep and close behind the toe cap.
   for(const s of sides) {
     tube(h,m.under,[[s*13,15.6,17],[s*14,-1,37],[s*16,-18.4,61],[s*18,-29.6,90]],1,false,6,2);
-    tube(h,m.under,[[s*33.2,-46,92],[s*24,-32.8,91],[s*18,-29.8,90],[0,-29.8,90]],1,false,6,2);
+    tube(h,m.under,[[s*31.2,-45,92],[s*24.9,-37.8,92],[s*21.4,-30.2,92],[s*10,-30.2,92],[0,-30.2,92]],1,false,6,2);
     box(h,m.edge,[s*25.5,-28,-2],[3,26,30],1.2);
   }
   box(h,m.under,[0,-13.8,54],[15,2,17],.7,[.62,0,0]);

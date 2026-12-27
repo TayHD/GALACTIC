@@ -77,7 +77,7 @@ function shell(head,m) {
   for(const s of sides) surface(head,m.skin,36,2,(u,v)=>{
     const [x,y,z]=brow(s*Math.PI/2,u,u>.78?-.79:0);
     return [x*(1-v*.05),y-2.3*v,z];
-  },{reverse:s===1});
+  },{reverse:s===-1});
   for(const [end,mat] of [[1,m.under],[0,m.edge]]) {
     surface(head,mat,42,3,(u,v)=>{
       const [x,y,z]=brow((.5-u)*Math.PI,end,end===1?-1.9:-.72);
@@ -96,8 +96,8 @@ function shell(head,m) {
       const a=.848*x+.53*y,b=.848*y-.53*x;
       return brow(s*(.721+a*.116+b*.092),.549+b*.0195-a*.03,d);
     };
-    surface(optic,m.under,36,2,(u,v)=>point(Math.sin(u*tau)*(.87+.13*v),Math.cos(u*tau)*(.87+.13*v),1.15-.98*v),{wrap:true,reverse:s===-1});
-    surface(optic,m.lens,32,5,(u,v)=>point(Math.sin(u*tau)*(.01+.91*v),Math.cos(u*tau)*(.01+.91*v),.88+.5*(1-v*v)),{wrap:true,reverse:s===-1,caps:[true,false]});
+    surface(optic,m.under,36,2,(u,v)=>point(Math.sin(u*tau)*(.87+.13*v),Math.cos(u*tau)*(.87+.13*v),1.15-.98*v),{wrap:true,reverse:s===1});
+    surface(optic,m.lens,32,5,(u,v)=>point(Math.sin(u*tau)*(.01+.91*v),Math.cos(u*tau)*(.01+.91*v),.88+.5*(1-v*v)),{wrap:true,reverse:s===1,caps:[true,false]});
     surface(optic,m.skin,12,5,(u,v)=>point((u-.5)*2.2,(v-.5)*.584,(1-(2*u-1)**4)*(1.94+.4*Math.sin(v*Math.PI))),{reverse:s===1});
     for(const d of [-1,1]) tube(optic,m.edge,[0,.25,.5,.75,1].map(u=>point((2*u-1)*.94,d*.256,1.64)),.42);
   }

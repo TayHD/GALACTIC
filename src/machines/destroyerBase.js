@@ -58,7 +58,7 @@ function claw(g,m,a,b,c,guide) {
   // A dark inset follows the concave edge behind each ground spike.
   for(const s of sides)panel(shin,m.under,[[63,-21],[74,-21],[h*.56,-3],[h-31,-2],
     [h-16,6],[h-39,12],[h*.54,13],[80,-3]],3,1.1,[0,0,0],null,
-    (u,v,w)=>[s*(w+21.7-11*(u-60)/(h-60)),u,v]);
+    (u,v,w)=>[w+s*(21.7-11*(u-60)/(h-60)),u,v]);
 }
 
 // The leg seats in a turned cup on the drive sphere. A flange, gaiter and
