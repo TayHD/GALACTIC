@@ -19,7 +19,7 @@ test('the same AAT hull scale holds at every bearing and hatch setting',()=>{
       const {rows}=compareProportions(unit);
       const tank=id==='aat',open=hatch==='open';
       assert.equal(rows.length,tank?12:11);
-      assert.equal(body.length,tank?5:1);
+      assert.equal(body.length,tank?8:1);
       assert.equal(parts.find(p=>p.slot==='hatch').keys.length,tank?(open?1:3):0);
       for(const r of rows)assert.ok(keys.includes(r.study)&&r.within,r.label+' '+r.value);
       const bow=extent(find('Armored bow'));

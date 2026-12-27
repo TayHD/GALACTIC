@@ -937,3 +937,37 @@ and the empty build seven.
 The contacts and insulator parking positions are working designs.
 The lights indicate the selected load and stay fixed through poses.
 The exports have no animation clips, electrical logic or collision.
+
+## Forward base set
+
+`rayShield`, `shieldField`, `spawnBeacon`, `gnkStation` and `ewebNest` share
+one kit in `src/field/fob`. Two settings apply to all of them.
+
+- **Condition** (`state`): `work`, `build`, `hurt` or `wreck`. Each is its own
+  mesh around the same ground pivot. `build` adds pegs and tape at the corners.
+  A `wreck` has no lit material and no working poses.
+- **Detail** (`detail`): `studio` is the dense bake source. `near`, `mid` and
+  `far` are built at game density with the same joints, so none of them needs
+  simplifying. Skip mesh simplification when taking these levels.
+
+| Preset | Near | Mid | Far | Moving parts |
+| --- | ---: | ---: | ---: | --- |
+| `rayShield` | 6.0k | 2.9k | 1.6k | five petals, collar, five stays, rotor, bail |
+| `shieldField` dome | 3.6k | 3.1k | 2.0k | none |
+| `shieldField` wall | 0.9k | 0.8k | 0.5k | none |
+| `spawnBeacon` | 5.3k | 2.4k | 1.4k | four legs and level pads, two mast stages, halo, three wings |
+| `gnkStation` | 6.6k | 3.0k | 1.9k | two lids, two drawers, droid hips, ankles and lamp |
+| `ewebNest` | 5.7k | 2.7k | 1.8k | yaw, pitch, recoil, grips, triggers, four legs, two wings |
+
+- The petals drive the collar and stays as one linkage. For angles between the
+  poses call `umbrella(degrees)` in `rayShield.js`. Interpolating the poses
+  directly leaves the stays slightly off their pins.
+- The ray field is a separate translucent mesh centered on the generator, with
+  a 5 m radius. The wall is 6.4 by 2.5 m and stands across +Z.
+- Attach the gunner's palms at `eweb_grip_l` and `eweb_grip_r`. +Y runs up the
+  bar and +Z points to the muzzle, with an 8° cant. The bore is 0.96 m above
+  ground. A level barrel clears every cover plate through the full traverse.
+  Depressing it over the plates has not been checked.
+- The wrecks stand 0.7 to 1.0 m high. Keep some collision or use them as cover.
+
+The closed and open supply crates are the existing `cube` and `cargo` presets.

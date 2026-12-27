@@ -3,6 +3,7 @@ import {group,panel,loft,box,cylinder,ring,tube,sides,clamp} from '../model/geom
 import {port,pivot,axial,barrel,tooling,metal,mast} from '../machines/hardware.js';
 import {chassisScale} from '../model/exportScale.js';
 import {rivet,domeLid} from './chassis.js';
+import {loftMap,plating} from './panels.js';
 import {b1Commander} from './droidCrew.js';
 import {bow,repulsors,driver} from './aatHull.js';
 import {defoliator} from './ddt.js';
@@ -37,13 +38,23 @@ function flankWeapons(g,m,s) {
 // A shallow rotating shell. Its front forks straddle the trunnion.
 // The upper and lower side plates follow the tilt of the gun mantlet.
 function gunDeck(h,m) {
-  const rows=[[0,157,182,0,-23,.79],[8,171,194,0,-26,.79],
-    [32,187,204,0,-31,.91],[81,189,205,0,-35,.89],
+  const rows=[[0,157,182,0,-23,.79],[8,165,190,0,-26,.79],
+    [32,180,199,0,-31,.91],[81,182,200,0,-35,.89],
     [108,172,184,0,-31,.84],[127,142,152,0,-24,.76],
     [137,119,125,0,-23,.86],[138,108,110,0,-22,.91]];
   const bevel=([x,y,z],{j,c})=>[x,y+(j>1?0:clamp(c)*18),z];
   loft(h,m.skin,rows,bevel,68,[true,false]);
   loft(h,m.edge,rows.slice(0,3).map(([y,w,d,...q])=>[y-3,w*.98,d*.98,...q]),bevel,60);
+  // Turret armor hangs in two courses with a groove at the widest point.
+  // Leave the front open for the forks and the gun to swing between them.
+  const side=plating(h,loftMap(rows,8,127,([x,y,z],{j,c})=>[x,y+(j>1?0:clamp(c)*18),z]));
+  for(const s of sides)for(const [i,[a,b]] of [[.2,.29],[.3,.395],[.405,.495]].entries()) {
+    const [u,w]=s>0?[a,b]:[1-b,1-a];
+    side.tile(m.edge,u,w,.03,.2,7,7,3,9);
+    side.tile(i===1?m.plate:m.skin,u,w,.29,.8,9,7,6,11);
+  }
+  side.tile(m.under,.2,.8,.215,.275,2,44,1);
+  loft(h,m.under,[[-14,150,170,0,-23,.8],[-2,158,180,0,-24,.8]],null,48);
   for(const s of sides) {
     const p=group(h,'Rear pod',[s*113,68,-169],[0,-s*.54,0]);
     axial(p,m.edge,[[-58,22],[-51,26],[-31,30],[-12,31],[46,24]],32);
@@ -78,6 +89,11 @@ function mainGun(g,m) {
       [70,0,0],[0,-Math.PI/2,0],(u,v,z)=>[u,v,z+.173*u]);
     tube(side,m.under,[[76,39,0],[69,13,54],[58,13,117],[48,23,179]],2.1);
   }
+  // Slab-sided shroud over the breech, with a cooling slot down the top.
+  const hood=group(g,'Gun shroud',[0,62,4],[Math.PI/2+.125,0,0]);
+  panel(hood,m.plate,[[-64,-30],[64,-30],[60,70],[34,206],[-34,206],[-60,70]],10,2);
+  for(const s of sides)panel(hood,m.edge,[[s*10,20],[s*44,20],[s*40,78],[s*10,78]],6,1.2,[0,0,-8]);
+  for(let i=0;i<4;i++)box(hood,m.black,[0,102+i*22,-6],[34-i*3,9,4],0);
   const barrel=group(g,'Long cannon',[0,0,0]);
   axial(barrel,m.under,[[198,25],[247,23],[272,19],[322,16]],32);
   axial(barrel,m.skin,[[298,16],[304,19],[588,18],[609,17],[626,14]],40);
@@ -124,8 +140,14 @@ function turret(g,m,c) {
 export function aat(g,m,c) {
   const specialist=c.machine==='ddt';
   if(specialist)tooling(m,0x85868b,0x626771,0x43414a,.394);
-  else tooling(m,0xc6aa80,0x9f835e,0x594934,.36);
-  m.trim=metal('Pale cap',0xe2ca9d,.422,.36,1.07);
+  else tooling(m,0x9d8764,0x5f4d3a,0x3a3027,.36);
+  // Matte field paint. The plates need tone and edges, not gloss.
+  Object.assign(m.skin,{metalness:.16,roughness:.6});
+  Object.assign(m.edge,{metalness:.26,roughness:.54});
+  m.plate=metal('Darker hull course',specialist?0x6f727a:0x7a6750,.64,.17,1.3);
+  m.soot=metal('Launch scorch',specialist?0x4c4d52:0x3f352b,.88,.08,.7);
+  m.stain=metal('Heat stain',specialist?0x5c5d62:0x5d4d3b,.8,.1,.9);
+  m.trim=metal('Pale cap',0xb8a27c,.55,.18,1.07);
   if(specialist)m.trim=metal('Hatch trim',0xaaa796,.442,.36,1.11);
   bow(g,m);
   repulsors(g,m);

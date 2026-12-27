@@ -78,7 +78,16 @@ const holo=shape(steel,'M13 30h30v11q-15 8-30 0Z')+
   shape('#68cce6','M14 27l9-11 4 6 7-12 8 17q-14 6-28 0Z');
 const reel=shape(steel,'M12 17h32v24H12Z')+line(ink,2,'M18 18v22m5-22v22m5-22v22m5-22v22m5-22v22')+
   mirror(shape(gold,'M8 14h6v29H8z')+line(gray,2.5,'M9 27H5v18h23'));
-const badges={garPallet:pallet,garDrum:drum,reel,holo,pallet,power,screen,medcase,water,drum,cargo,ammo,wall,cube,laat,b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
+const rayShield=shape(gray,'M28 34 4 42 8 47 28 41 48 47 52 42Z')+shape(pale,'M18 9H38L41 15 38 20H18L15 15Z')+
+  line(dark,2.6,'M19 20V36M37 20V36')+line('#58b4f2',4,'M28 21V35')+shape(steel,'M17 35H39L42 43H14Z');
+const shieldField=line('#58b4f2',2.4,'M5 44A23 27 0 0 1 51 44Z')+line('#8fd0f5',1.5,'M28 18 37 23V33L28 38 19 33V23ZM37 23 46 21M19 23 10 21M37 33 45 39M19 33 11 39M28 38V44');
+const spawnBeacon=line('#58b4f2',3,'M12 13A16 5 0 1 0 44 13A16 5 0 1 0 12 13')+line(gray,3,'M28 13V26')+
+  shape(pale,'M22 25H34L35 41H21Z')+line(steel,4,'M23 40 8 48M33 40 48 48');
+const gnkStation=shape(gray,'M4 45H52V50H4Z')+shape(steel,'M5 24H17V44H5ZM39 24H51V44H39Z')+
+  shape(pale,'M20 9H36L39 23H17ZM18 26H38L35 39H21Z')+line(ink,2.4,'M16 24.5H40M24 40V45M32 40V45')+shape(ink,'M23 12H33V19H23Z');
+const ewebNest=line(steel,4.6,'M4 17 16 20')+shape(pale,'M16 13H35L42 11V25L35 23H16Z')+line(gray,3,'M27 23V31M27 30 16 38M27 30 38 38')+
+  shape(steel,'M4 36 18 33 20 48 7 50ZM21 33H35L36 48H20ZM38 33 52 36 49 50 36 48Z');
+const badges={rayShield,shieldField,spawnBeacon,gnkStation,ewebNest,garPallet:pallet,garDrum:drum,reel,holo,pallet,power,screen,medcase,water,drum,cargo,ammo,wall,cube,laat,b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
 export function machineBadge(spec,vehicle) {
   return '<svg class="badge" aria-hidden="true" viewBox="0 0 56 56">'+(badges[spec.machine]||(vehicle?tank:droid))+'</svg>';
 }

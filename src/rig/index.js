@@ -2,6 +2,7 @@ import {armament,sidearm} from '../model/rifle.js';
 import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
 import {fieldRig} from './field.js';
+import {fobProps} from '../field/fob/index.js';
 import {podRig} from './pod.js';
 import {reconRig} from './atrt.js';
 import {barcRig} from './barc.js';
@@ -81,6 +82,16 @@ const mechanical={
     'Independent rear shoes fold up 90° on the two horizontal pins. Place the front and end pads at ground level.'),
   cube:fieldRig('Supply crate',[['secure','Stowed'],['carry','Carry'],['open','Open']],
     'Lower both front catches before raising the lid. Each carry handle folds against its own face.'),
+  rayShield:fieldRig('Ray-shield generator',[['fold','Folded'],['half','Half open'],['deploy','Open'],['run','Rotor']],
+    'Five petals hinge on the base drum. One collar on the cage drives all five stays. Use umbrella() in rayShield.js for in-between angles.'),
+  shieldField:fieldRig('Ray field',[],
+    'One joint at ground level under the center. Place it at the generator. The dome has a 5 m radius and the wall is 6.4 m wide.'),
+  spawnBeacon:fieldRig('Spawn beacon',[['stow','Stowed'],['half','Half raised'],['raise','Raised'],['ping','Turn halo']],
+    'Four legs fold up against the column while their pads stay level. Two mast stages rise together and three wings open into the halo.'),
+  gnkStation:fieldRig('GNK station',[['shut','Close bays'],['serve','Serve'],['walk','Step']],
+    'Bay lids and issue drawers open for resupply. The droid has separate hips and ankles, and a turning lamp.'),
+  ewebNest:fieldRig('E-Web nest',[['ready','Ready'],['sweep','Traverse'],['fire','Recoil'],['fold','Fold wings']],
+    'Yaw carries pitch, and pitch carries the barrel slide and both grips. Attach palms at grip_l and grip_r: +Y runs up the bar and +Z to the muzzle.'),
   laat:gunship,laatc:lifter,atte:enforcer,atap:podRig,atrt:reconRig,saber:saberRig,barc:barcRig,turbo:juggernaut,
   arc170:arcFighter,torrent:torrentRig,btlb:bomberRig
 };
@@ -94,6 +105,9 @@ export function profileFor(config) {
     return {...profile,poses:profile.poses.filter(([key])=>['bind','rest','carry'].includes(key)),
       hint:'Both end grips fold down independently. Fit a power lead to inspect the plug and flexible cable.'};
   }
+  // Wreckage has no working joints. An unfinished nest has no gun to move.
+  if(fobProps[config.machine]&&(config.state==='wreck'||(config.machine==='ewebNest'&&config.state==='build')))
+    return {...profile,poses:profile.poses.filter(([key])=>key==='bind'||(config.state==='build'&&key==='fold'))};
   if((config.machine==='ammo'&&config.contents==='empty')||
      (config.machine==='medcase'&&config.load==='empty')||
      (config.machine==='cargo'&&config.bins==='none')){

@@ -70,7 +70,7 @@ const fragmentShader=`
   varying vec3 nWorld,pWorld,keyPos;
   uniform sampler2D shadowMap;
   uniform vec3 key;
-  uniform float opacity;
+  uniform float opacity,body;
   ${finishFragment}
   ${wearFragment}
   float shadow(float facing) {
@@ -119,7 +119,8 @@ const fragmentShader=`
       diffuse+=vec3(.002,.083,.147)*(hot+.59*stem);
     }
     vec3 emission=surfaceType==6?base*glow:glow;
-    gl_FragColor=vec4(diffuse+emission,opacity+(1.-opacity)*grazing*.48);
+    // Projected light has no surface to reflect from or thicken at the rim.
+    gl_FragColor=vec4(diffuse*body+emission,opacity+(1.-opacity)*grazing*.48*body);
   }
 `;
 
@@ -133,7 +134,7 @@ export function studioMaterials(renderer,scene,config,map=surfaceMaps()) {
     if(!cache.has(mat)) cache.set(mat,new T.ShaderMaterial({
       uniforms:{
         ...finishUniforms(mat,config,map),shadowMap:{value:shadow.depthTexture},
-        key:{value:key},lightVP:{value:vp},opacity:{value:mat.opacity},quick
+        key:{value:key},lightVP:{value:vp},opacity:{value:mat.opacity},body:{value:mat.userData.light?0:1},quick
       },
       transparent:mat.transparent,depthWrite:!mat.transparent,
       side:T.DoubleSide,vertexShader,fragmentShader

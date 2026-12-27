@@ -6,6 +6,23 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  rayCanister: model("b231ad94fa704d63b24dc9cf6fc98db5","Michael.G","Battlefront II · portable squad shield generator","Default view with folded and open units together. Orbit to the open one. Compare the crown and cage widths, petal reach, twin core cones and the stays from the drum to each petal."),
+  rayProjector: model("1276b2d5de3d424483517973c284936f","photon","Deployable shield projector","Front and side orbits. Check the exposed core behind the plate and the folding strut legs. Single flat emitter, different use."),
+  rayCoil: model("e69f4eeaf4034cd2aee03b89396d1882","rivetech","Sci-Fi Shield Generator","Default view. Compare the stacked core, low radial feet and arms that open around the emitter."),
+  rayPylon: model("3e1134030680403bbf306ff49a81f07b","Vince Dulay","Arena-X · energy shield generator","High front quarter. Faceted hub with a lit top and radial arms. Read the star outline from above, not the tall aerials."),
+  fieldSphere: model("bb80cd68b5a74bd989cb18c186192c9b","dabori","Spherical hex force field","Any orbit. Compare the mix of hexagons and pentagons, and how the brighter lines sit over a thin film."),
+  fieldPlates: model("a49ffaf74cd4452eb61b52bde97f2e3e","St. John","Reflect Power · curved hex shield","Side orbit with the kneeling figure. Separate cells with a dark gap, a raised rim and a shallow curve."),
+  beaconPost: model("0146e589fd9d4429bcfa6a0d9d7ac45d","LarsH.","Battlefront · command post","Default view. Eight-sided base with sloped lit panels. Measure the projection width against its height. Ignore the faction symbols."),
+  beaconCage: model("9e2eab97f99f4b32a126f304f3aa3936","Theo_Nelson","Beacon","Front view. Compare the caged light column with the width of the body, the side screen and the bracket feet."),
+  beaconWalker: model("6c6b4c635bcf4913a55aa91a3159aca4","himanshu.fx","Apex Legends · mobile respawn beacon","Front orbit. Four jointed legs around a faceted body with one aerial. Different foot."),
+  beaconMast: model("f7e29ab3a4b143dea605f3ba11556778","bmikes","Sci-Fi Antenna Communications","Default view. Telescoping mast with marked collars and a head that folds away. Different angled base."),
+  gonkBlue: model("95325871b808477d8fd8861f4678994f","gazthing","GNK droid","Front orbit. Measure the band, roof, hull and feet. Check the recessed window, round socket and stepped hatch."),
+  gonkField: model("99e5fe9631d74b0aaa3ff0b8223c72d3","Alana G","GNK droid · aerial and lamp","Front orbit. Second set of band and hull ratios. Compare the whip aerial, roof lamp and corrugated ankles."),
+  gonkGrey: model("14f77062bf884c01bfad060a6378d27c","aclarke064","Gonk droid","Front orbit. Check the depth of the window frame and the double lip of the band."),
+  gonkWars: model("b2d843529a094460ae3bf98ab412af4e","Gwyn","Clone Wars gonk droid","Untextured orbits. Compare the split side hull, stacked side sockets and separate toes."),
+  ewebGar: model("cea104918ccb404b9ddcacdd3c2ea9e2","Foxtrott","E-Web · Grand Army of the Republic","Side orbit. Measure the muzzle, flare, yoke, receiver, hand bails and leg spread against the full gun length."),
+  ewebLegion: model("6e6a7cea389548a9b9565428bc9fb68e","Alatyr","E-Web · Republic Commando II","Orbits around the tripod version. Check the fins and dome of the power case and the slack in the lead. Later gun with three legs."),
+
   // Separatist supply equipment
   uprightDock: art("BXYyEl","Lauryn Brown","Battery Charger","The first two renders show one upright cell, the small gap below the foot, the depth of the overhead contacts and a folding handle across the top. The sliding side fittings are visible on the near wall."),
   pairedDock: model("177070a1877d413caa2a1259f88baa4f","Fox3D","Power Cell Charging Station","In the open view on the right compare both socket centers, mouth diameters and the short bridge between them. This unit uses a shallow base with a hinged cover."),
@@ -101,6 +118,9 @@ export const studies={
   aatKeel: art("vbkRPa","Vincenzo Crosswhite","AAT · Arma 3 mod","Compare the recess above the pivot in 1 and the sweep of the rear deck in 2. The view from below in 4 reveals the large center access plate, aft heat exchanger and fairings under the bow. Use one mesh across the finishes."),
   aatBores: art("rvNk2","Oleksandr But","AAT · launcher and flank detail","View 1 isolates the lip and the interior of the bores. Views 2 and 4 show the pilot cover, paired forward guns and two groups of three side barrels. Check the tilted rear mount in 5. Ignore the paint."),
   aatCaps: art("9mQeXv","Johnathan Mueller","Trade Federation AAT · digital sculpt","The low rear quarter in 4 shows the lift cylinder behind a cutaway plate, the long overhang and the three rear caps. Check the stepped sleeve and muzzle on the upper gun in 5."),
+  aatCourses: model("61eb47996e2646dfbd2c0e2862a1ad5f","ARKON MAREK","AAT · premium version","Orbit front and rear quarters. Compare the radial skirt plates, burnt streaks above the shell mouths, turret waist groove and slab-sided gun shroud. Ignore the paint scheme."),
+  aatShells: model("57444699afa446c789099ab69895ac67","SQUIR3D","AAT battle tank · high detail","Front quarter. Shell noses stand inside the open mouths. Compare the stepped casemate plates and the two-course engine deck. Ignore the paint scheme."),
+  aatClay: model("94d1e22d9b2a402fbbfa4aff3c8f626c","Konrad Thomson","AAT · untextured","Rear and front orbits without paint. Read the framed prow spine, turret groove and rear deck gap from shading alone."),
   aatOpen: art("8bZEen","Jeff Cheney","AAT-1 · commander and cupola","Use the middle row of plate 1 only for the B1 in the circular hatch. The lid stands behind the head and the arms lie over the rim. Exclude the toy-derived design and the other paint options."),
   ddtDeck: model("f67d47ee593e4b259d2bc88234508ac0","bilharts","Defoliator Tank · oblique study","The long rear skirt extends past the upper deck. The cylindrical launcher has an enlarged receiver, a narrow neck and two curved lips at the open end. Compare their heights and use the projected shoulder-to-lip span. The view does not show the open command station."),
 
@@ -466,7 +486,7 @@ export const studies={
   screenArc: model("a7a4ef70d758481bbf446e8b592e4d63","Mistory09","Clone Wars · shield","The 3D view shows a center crease, borders inside the wings and angled lower corners. Different upper cut and smaller opening."),
   screenFoot: art("141VGq","Luke Massassi","Kashyyyk · back support","Digital views 1, 2 and 7–8. Match the rear grip and trapezoidal ground plate. The upper edge of this barrier is solid."),
   powerGame: study("https://steamcommunity.com/sharedfiles/filedetails/?id=3311632009","OrdinalLabs / R4V3NGaming after zakeriiino","Class 4T3 · game prop","Fifth screenshot. Use the detached case for the ventilated banks, handles, offset tower and raised charge indicator. This is a derivative of the Clone Wars model."),
-  powerForm: model("05e7a18aeeb94478b45454eaa609346f","zakeriiino","Clone Wars · power unit","At the right of the model, count seven slots between the uprights on the short end. The cable leaves the side of the terminal. Same design family as the Workshop version."),
+  powerForm: model("05e7a18aeeb94478b45454eaa609346f","zakeriiino","Clone Wars · E-Web and power unit","Gun: compare the ring base, sloped yoke cheeks, rear control face and four round feet. Power unit: at the right of the model, count seven slots between the uprights on the short end. The cable leaves the side of the terminal. Same design family as the Workshop version."),
   powerDeck: art("oAxQAJ","Ivanov Alvarado","Generator · deck","Third render. The inset top panel has twin runners and a heavy ribbed lead seated in a stepped coupling. Use only the generator."),
   powerBank: art("58xRlJ","Ben Nadler","Power unit · game model","First VR game model render, bottom left. Look for the inset fins, three service ports and the relief between the upper and lower castings."),
   powerHose: art("ybkJA5","Sergey Kolesnik","Generator · lead","3D views 1–3. A socket collar supports the lead as it drops to ground level and curls around to the far fitting. Different case end."),

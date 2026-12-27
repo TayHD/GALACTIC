@@ -13,7 +13,7 @@ const shipped=['p1','b1','b2','droideka','laat','atte','saber','mtt','aat','vult
 // Faults recorded on 2026-12-27, waiting for the owner of each model. The
 // list may only shrink. Wind the part outward, then delete its line.
 const known={
-  mtt:['Bridge fairing / Shell underlayer','Prow / Shell underlayer'],
+  mtt:['Bridge fairing / Shell underlayer'],
   aat:['Armored bow / Shell underlayer','Armored bow / Machined shell','Armored bow / Carbon steel'],
   vulture:['Wing box / Oiled bearing'],
   hmp:['Intake hood / Shell underlayer','Outboard armor / Shell underlayer','Aft fan deck / Shell underlayer',

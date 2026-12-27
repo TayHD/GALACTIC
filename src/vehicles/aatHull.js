@@ -2,6 +2,7 @@ import {group,panel,ellipsoid,loft,box,cylinder,ring,tube,sides,surface,V,throug
 import {port,pivot,bar,axial,vent} from '../machines/hardware.js';
 import {formed} from '../machines/sheet.js';
 import {opening,rivet,fasteners,flange} from './chassis.js';
+import {loftMap,plating} from './panels.js';
 
 // AAT. The flared half-disc has a compound roll at the leading edge.
 // Its six shell ports go through the skin into deep lined chambers.
@@ -35,11 +36,42 @@ function aperture(g,m,az) {
   surface(g,m.black,56,4,(t,x)=>toInner(t,.868-.133*x,28+73*x,6*x),{wrap:true,caps:[false,true]});
   surface(g,m.bearing,56,1,(t,x)=>toInner(t,.848,31+x*5),{wrap:true});
   seam(g,m.edge,t=>rim(t),56,2.03);
+  // A plain black backing stays dark when a distant level merges the
+  // lining. The nose of a loaded shell stands in front of it.
+  surface(g,m.black,16,1,(t,x)=>toInner(t,.93*(1-x)+.01,46));
   const base=group(g,'Launch chamber',mid.toArray(),[-.067,Math.atan2(n.x,n.z),0]);
+  axial(base,m.gun,[[-44,27],[-26,26],[-10,18],[-2,8]],16);
+  ring(base,m.edge,[0,0,-30],26,2.6,'z',18);
   cylinder(base,m.bearing,[0,4,-86],29,25,'z');
   cylinder(base,m.black,[0,4,-72],22,4,'z');
   for(const r of [18,27])ring(base,m.under,[0,4,-71],r,1.71,'z',28);
 }
+// Thick radial armor over the pressed skirt. Wide joints run down to the
+// skin. The flank plates are darker, and the center plate stands proud.
+function skirtArmor(h,m,holes) {
+  for(const d of sides) {
+    const shell=plating(h,(u,v)=>noseAngle(d*(d>0?u:1-u),v));
+    const tile=(mat,a,b,...rest)=>d>0?shell.tile(mat,a,b,...rest):shell.tile(mat,1-b,1-a,...rest);
+    for(const [mat,a,b,lo,lift] of [[m.skin,.17,.43,.535,8],[m.plate,.45,.985,.535,11],
+      [m.skin,1.01,1.265,.535,8],[m.plate,1.29,1.55,.545,11]]) {
+      tile(mat,a,b,lo,.775,lift,10,6,lift+3);
+      tile(m.skin,a,b,.79,.95,8,8,5,11);
+    }
+    // Lip course between the launch mouths and the deck.
+    for(const [a,b] of [[.05,.39],[1.02,1.27],[1.29,1.55]])tile(m.edge,a,b,.445,.515,6,8,3,8);
+    for(const a of [1.155,1.36])tile(m.skin,a,a+.18,.07,.41,6,6,5,8);
+    // Blast from the shells has burnt the plates above each mouth. The
+    // stain lies on the armor and narrows along the flow of the gas.
+    for(const a of holes)for(const [w0,w1,end,lift] of [[.12,.05,.655,11.5],[.07,.012,.745,12]]) {
+      const burn=plating(h,(u,v)=>noseAngle(d*a+(u-.5)*d*mix(w0,w1,v),mix(.539,end,v)));
+      burn.tile(lift>11.8?m.soot:m.stain,0,1,0,1,d*lift,3,6,d*.3);
+    }
+  }
+  const spine=plating(h,(u,v)=>noseAngle((u-.5)*.27,v));
+  spine.tile(m.skin,.02,.98,.53,.74,13,8,6,16);
+  for(const u of [.04,.9])spine.tile(m.edge,u,u+.06,.54,.73,16,2,6,8);
+}
+
 export function bow(g,m) {
   const h=group(g,'Armored bow');
   const end=Math.PI/2;
@@ -47,6 +79,7 @@ export function bow(g,m) {
   const top=.96;
   const skin=(a,b,v0,v1,n,j)=>surface(h,m.skin,n,j,(u,v)=>noseAngle(mix(a,b,u),mix(v0,v1,v)));
   const holes=[.502,.698,.9];
+  skirtArmor(h,m,holes);
   for(const d of sides) {
     const center=holes.map(a=>a*d).sort((a,b)=>a-b);
     let prev=d===1?0:-end;
@@ -131,6 +164,16 @@ function stern(deck,m) {
     [597,199,239,0,0,.39],[639,211,249,0,2,.41],[695,206,248,0,1,.46],
     [718,197,237,0,2,.48],[732,176,212,0,-6,.53]],([x,y,z],{j})=>
     [x,y+(j<3?clamp((Math.abs(x)-88)/55)*clamp((128-Math.abs(z))/41)*(3-j)*22:0),z],64);
+  const deckRows=[[597,199,239,0,0,.39],[639,211,249,0,2,.41],[695,206,248,0,1,.46],[718,197,237,0,2,.48]];
+  const belt=plating(rear,loftMap(deckRows));
+  // Two courses around the engine deck over a dark working gap.
+  const parts=[[.03,.135],[.145,.25],[.26,.37]];
+  for(const s of sides)for(const [i,[a,b]] of parts.entries()) {
+    const [u,w]=s>0?[a,b]:[-b,-a];
+    belt.tile(i%2?m.skin:m.plate,u,w,.03,.43,7,8,4,9);
+    belt.tile(m.skin,u,w,.53,.95,9.5,8,5,12);
+  }
+  for(const s of sides)belt.tile(m.under,...(s>0?[.03,.37]:[-.37,-.03]),.44,.52,2,24,1);
   box(rear,m.under,[0,555,6],[185,25,301],5.72);
   vent(rear,m,[0,541,7],161,255,15,[Math.PI/2,0,0],m.bearing);
   for(const s of sides) {
@@ -214,6 +257,9 @@ export function driver(g,m) {
     [651,155,317,0,-208,.46],[679,151,289,0,-233,.5],
     [708,135,204,0,-333,.45],[723,107,122,0,-375,.56]];
   loft(h,m.skin,sections,null,68);
+  // Roof armor behind the cab, split along the center line.
+  const roof=plating(h,loftMap(sections,560,700));
+  for(const [a,b] of [[-.135,-.008],[.008,.135]])roof.tile(m.plate,a,b,.3,.97,10,7,7,12);
   const face=group(h,'Pilot cover',[0,0,0]);
   // Separate prow spine, stepped lip, and curved windshield cover.
   const stem=[[-119,274],[119,274],[119,304],[35,357],[33,505],[-33,505],[-35,357],[-119,304]];
@@ -242,9 +288,15 @@ export function driver(g,m) {
     const hatch=[[42,318],[42,358],[130,358],[130,304],[64,304]];
     armor(m.under,hatch,6,3,4);
     armor(m.edge,hatch.map(([z,y])=>[86+(z-86)*.904,331+(y-331)*.837]),6,5,4);
+    // Applied armor in two courses, with an open joint at the cab frame.
+    armor(m.plate,[[-372,648],[-200,672],[-20,632],[-20,470],[-222,470],[-292,524]],16,13,12);
+    armor(m.skin,[[-205,448],[-20,448],[-20,292],[-50,284]],14,11,10);
+    armor(m.skin,[[24,612],[112,568],[252,372],[238,318],[150,310],[150,372],[24,372]],16,13,12);
+    armor(m.edge,[[-46,254],[262,276],[282,308],[-60,290]],16,13,10);
+    for(let i=0;i<6;i++)armor(m.black,[[-186+i*22,560],[-172+i*22,560],[-172+i*22,640-i*3],[-186+i*22,640-i*3]],5,17,2);
     tube(side,m.under,[285,319,380,455,540,610,645].map(y=>[width(1,y),y,1]),1.72);
     for(const z of [23,65,107]){
-      const detail=group(side,'Holdfast',[width(z,541),541,z],[-.162,.195,.157]);
+      const detail=group(side,'Holdfast',[width(z,541)+15,541,z],[-.162,.195,.157]);
       bar(detail,m.under,[0,-29,0],[0,29,0],12,11,1.45);
       box(detail,m.edge,[5,0,1],[7,52,8],1.25);
       for(const y of [-27,27])cylinder(detail,m.edge,[0,y,0],8,17,'x');
