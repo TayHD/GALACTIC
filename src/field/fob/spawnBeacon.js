@@ -92,7 +92,7 @@ function haloRing(g,k,pose,few=3) {
       for(let j=0;j<4;j++)surface(wing,mat,1,n,(u,v)=>{
         const [r,y]=rows[j+u],a=(v-.5)*span;
         return [r*Math.sin(a),y,r*Math.cos(a)-86];
-      },{reverse:true}).name=name;
+      }).name=name;
       if(k.lod<2)for(const s of sides)k.box(wing,mat,[Math.sin(s*span/2)*(r0+r1)/2,(y0+y1)/2,Math.cos(span/2)*(r0+r1)/2-86],
         [14,y1-y0,r1-r0],0,[0,s*span/2,0]);
     };

@@ -32,7 +32,7 @@ function aperture(g,m,az) {
   const toInner=(t,scale,depth,dy=0)=>V(...rim(t)).sub(mid).multiplyScalar(scale).add(mid).addScaledVector(n,-depth).add(V(0,dy,0)).toArray();
   const bare=(t,x)=>toInner(t,1-.072*x,5*x);
   surface(g,m.trim,56,2,bare,{wrap:true});
-  surface(g,m.under,56,2,(t,x)=>toInner(t,.928-.06*x,5+23*x),{wrap:true});
+  surface(g,m.under,56,2,(t,x)=>toInner(t,.928-.06*x,5+23*x),{wrap:true,reverse:true});
   surface(g,m.black,56,4,(t,x)=>toInner(t,.868-.133*x,28+73*x,6*x),{wrap:true,caps:[false,true]});
   surface(g,m.bearing,56,1,(t,x)=>toInner(t,.848,31+x*5),{wrap:true});
   seam(g,m.edge,t=>rim(t),56,2.03);
@@ -57,14 +57,17 @@ function skirtArmor(h,m,holes) {
       tile(mat,a,b,lo,.775,lift,10,6,lift+3);
       tile(m.skin,a,b,.79,.95,8,8,5,11);
     }
+    // A dark keel rail under the mouths. It cuts the tan skirt cleanly
+    // from pale ground when the tank is seen from above.
+    tile(m.edge,.01,1.56,.002,.034,7,40,1,9);
     // Lip course between the launch mouths and the deck.
     for(const [a,b] of [[.05,.39],[1.02,1.27],[1.29,1.55]])tile(m.edge,a,b,.445,.515,6,8,3,8);
     for(const a of [1.155,1.36])tile(m.skin,a,a+.18,.07,.41,6,6,5,8);
     // Blast from the shells has burnt the plates above each mouth. The
     // stain lies on the armor and narrows along the flow of the gas.
     for(const a of holes)for(const [w0,w1,end,lift] of [[.12,.05,.655,11.5],[.07,.012,.745,12]]) {
-      const burn=plating(h,(u,v)=>noseAngle(d*a+(u-.5)*d*mix(w0,w1,v),mix(.539,end,v)));
-      burn.tile(lift>11.8?m.soot:m.stain,0,1,0,1,d*lift,3,6,d*.3);
+      const burn=plating(h,(u,v)=>noseAngle(d*a+(u-.5)*mix(w0,w1,v),mix(.539,end,v)));
+      burn.tile(lift>11.8?m.soot:m.stain,0,1,0,1,lift,3,6,.3);
     }
   }
   const spine=plating(h,(u,v)=>noseAngle((u-.5)*.27,v));
@@ -133,12 +136,12 @@ export function bow(g,m) {
     const a=(u-.5)*Math.PI;
     const [x,y,z]=noseAngle(a,0);
     return [x*(1-v*.96),mix(y,137,clamp(v*2)),-21+(z+21)*(1-v*.96)];
-  });
+  },{reverse:true});
   surface(h,m.edge,180,3,(u,v)=>{
     const a=(u-.5)*Math.PI;
     const [x,y,z]=noseAngle(a,0);
     return [x*(1-v*.049),y-v*9,-21+(z+21)*(1-v*.049)];
-  });
+  },{reverse:true});
   // Underside service hatch and tapered side ribs beneath the skirt.
   const tray=group(h,'Keel panel',[0,135,287],[-Math.PI/2,0,0]);
   const rect=[[-186,176],[186,176],[178,-145],[81,-226],[-81,-226],[-178,-145]];
@@ -170,7 +173,7 @@ function stern(deck,m) {
   const parts=[[.03,.135],[.145,.25],[.26,.37]];
   for(const s of sides)for(const [i,[a,b]] of parts.entries()) {
     const [u,w]=s>0?[a,b]:[-b,-a];
-    belt.tile(i%2?m.skin:m.plate,u,w,.03,.43,7,8,4,9);
+    belt.tile(m.edge,u,w,.03,.43,7,8,4,9);
     belt.tile(m.skin,u,w,.53,.95,9.5,8,5,12);
   }
   for(const s of sides)belt.tile(m.under,...(s>0?[.03,.37]:[-.37,-.03]),.44,.52,2,24,1);
@@ -218,7 +221,7 @@ export function repulsors(g,m) {
     const shield=group(engine,'Lift sleeve',[0,0,0],[0,s*Math.PI/2,0]);
     const curve=(a,y,r)=>[r*Math.sin(a),y,r*Math.cos(a)];
     const lip=.77;
-    for(const [r,reverse,mat] of [[70,false,m.skin],[65,true,m.under]]) {
+    for(const [r,reverse,mat] of [[70,false,m.plate],[65,true,m.under]]) {
       surface(shield,mat,34,1,(u,v)=>curve(mix(lip,tau-lip,u),mix(-94,94,v),r),{reverse});
     }
     for(const sign of sides) {
@@ -233,7 +236,7 @@ export function repulsors(g,m) {
     }
     for(const d of sides) {
       const end=group(engine,'Sleeve',[0,0,0],[0,0,d<0?Math.PI:0]);
-      loft(end,m.skin,[[75,64],[81,70],[126,71],[214,80],[263,83],[275,80],[298,67]],null,44);
+      loft(end,m.plate,[[75,64],[81,70],[126,71],[214,80],[263,83],[275,80],[298,67]],null,44);
       for(const [y,r] of [[69,59],[79,69],[130,71],[211,80]])ring(end,m.edge,[0,y,0],r,2.67);
       cylinder(end,m.bearing,[0,70,0],60,16);
     }

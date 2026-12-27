@@ -20,13 +20,13 @@ function magazine(g,m) {
   const side=plating(g,cheek);
   const cuts=[.002,.162,.321,.498,.725,.998];
   for(let i=1;i<cuts.length;i++)for(const [a,b] of [[0,.21],[.216,.467],[.473,.772],[.779,.996]]) {
-    side.tile(i===1||a>.216?m.skin:m.edge,cuts[i-1],cuts[i]-.003,a,b,2.23,10,16);
+    side.tile(i===1||a>.216?m.skin:m.edge,cuts[i-1],cuts[i]-.003,a,b,i===1?6.5:2.23,i===1?4:10,8,i===1?9:2.23);
   }
   // Turn the underside in to meet the floor of the bore.
   surface(g,m.under,36,6,(u,v)=>{
     const [x,y,z]=cheek(u,0);
     return [mix(x,68,v),mix(y,40,v),z];
-  });
+  },{reverse:true});
   for(const z of [-121,106,314,508]) {
     const foot=flange(g,m,[51,43,z],41,14,'-y',m.bearing,8);
     cylinder(foot,m.under,[0,0,10],29,6,'z',29,24);

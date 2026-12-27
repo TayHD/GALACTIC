@@ -23,6 +23,15 @@ Studies: `mttFlanks`, `mttSeal`, `mttCrown`, with `mttBays` for the ratios.
 6. **Smooth crown and door.** Added a brow over the viewport, stepped flank
    plates and a thick keystone panel and rim on the upper door.
 
+Second pass, after review against sand at the play camera:
+
+7. **Paint sank into the ground.** The hull is a deep brown-red again, with
+   near-black lower courses.
+8. **Front third was smooth.** The door has a heavy rim, dogs and thick plates,
+   and sits in a raised collar behind a dark channel. Vented guards cover the
+   shoulders. Each sponson has staggered staves, dorsal guards and a forged
+   gun collar.
+
 Open: the crown and door plates are read from oblique views and are not
 measured. The far level still loses the small gills and side intakes.
 
@@ -43,5 +52,43 @@ The DDT shares this hull and gains the same armor in its own colors.
 5. **Engine deck had no structure.** Two armor courses meet at a dark gap.
 6. **Glossy cream finish.** Matte field paint with a darker second tone.
 
+Second pass: the same tan livery, taken deeper, over near-black undersides,
+keel rail and lower courses, so shape and shadow separate it from sand.
+
 Open: the plate divisions follow perspective views and are not measured. At the
 far level the scorch marks break into triangles.
+
+## HMP
+
+Study opened for this pass: `hmpFront`. The other listed studies are on
+ArtStation and Steam, which refused automated reads. Their recorded notes were
+used, not a fresh look, so this vehicle is **provisional** on evidence.
+
+1. **Deck was a flat graphic.** Three overlapping armor courses step down to an
+   open pipe channel, with a separate lip and bolted segments around the rim.
+2. **Gun balls were plain spheres.** Each has three thick shell plates with a
+   dark joint between them.
+3. **Neck and shields were blank.** Armor flitches cover the longerons. The
+   shields have stiffeners, a slatted vent and a wear shoe.
+4. **Exhaust was a yellow strip.** Burners now sit in a hooded bank with jambs.
+5. **Showroom finish.** Two duller whites and a darker blue.
+
+At the far level the first build grew a large spike below the hull. It no
+longer does. The deck still breaks up at 3,400 triangles.
+
+## Vulture droid
+
+Studies: `vultureWing`, `vultureSpar`, `vultureStand`. The preset had no
+reference entry before this pass.
+
+1. **Weapon spars were painted like the wing.** The lower third of each blade
+   is now a bare two-rail casting with a dark slot, clamped in a collar.
+2. **Colors were thin decals.** Strakes, bands and side panels are thick plates,
+   which stay whole when a distant level merges nearby surfaces.
+3. **Wing box was plain.** It has cheek plates, vents and a leading edge.
+4. **Head was a smooth egg.** Crown plates, a ridge, a nose cap and heavier
+   frames set the eye slits into the shell.
+5. **Glossy finish.** Matte paint, with metal only on the weapons and joints.
+
+Open: no ratios are measured. The feet keep their rubber treads, which the
+walking study does not show.

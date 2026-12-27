@@ -140,14 +140,14 @@ function turret(g,m,c) {
 export function aat(g,m,c) {
   const specialist=c.machine==='ddt';
   if(specialist)tooling(m,0x85868b,0x626771,0x43414a,.394);
-  else tooling(m,0x9d8764,0x5f4d3a,0x3a3027,.36);
+  else tooling(m,0x7a6545,0x3f3125,0x271f19,.36);
   // Matte field paint. The plates need tone and edges, not gloss.
   Object.assign(m.skin,{metalness:.16,roughness:.6});
   Object.assign(m.edge,{metalness:.26,roughness:.54});
-  m.plate=metal('Darker hull course',specialist?0x6f727a:0x7a6750,.64,.17,1.3);
-  m.soot=metal('Launch scorch',specialist?0x4c4d52:0x3f352b,.88,.08,.7);
-  m.stain=metal('Heat stain',specialist?0x5c5d62:0x5d4d3b,.8,.1,.9);
-  m.trim=metal('Pale cap',0xb8a27c,.55,.18,1.07);
+  m.plate=metal('Darker hull course',specialist?0x6f727a:0x544433,.64,.17,1.3);
+  m.soot=metal('Launch scorch',specialist?0x4c4d52:0x2e261f,.88,.08,.7);
+  m.stain=metal('Heat stain',specialist?0x5c5d62:0x46392c,.8,.1,.9);
+  m.trim=metal('Pale cap',0x8f7a57,.55,.18,1.07);
   if(specialist)m.trim=metal('Hatch trim',0xaaa796,.442,.36,1.11);
   bow(g,m);
   repulsors(g,m);

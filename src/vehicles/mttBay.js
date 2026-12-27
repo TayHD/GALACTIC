@@ -48,15 +48,24 @@ function cover(g,m,open) {
     }
   }
   const edge=plating(door,dome);
-  edge.tile(m.edge,.001,.999,0,.085,5,80,2,6);
+  // A heavy rim, a dark joint, then three thick shell plates. The keystone
+  // overlaps them below, so the door reads as forged armor and not a cap.
+  edge.tile(m.edge,.001,.999,0,.085,6,60,2,11);
+  edge.tile(m.black,.001,.999,.088,.13,1.2,60,1);
+  for(const [a,b] of [[-.115,.115],[.135,.335],[.665,.865]])edge.tile(m.skin,a,b,.145,.62,7,12,6,8);
+  edge.tile(m.plate,-.06,.06,.66,.86,6,8,4,7);
+  for(const a of [-.2,-.125,.125,.2,.31,-.31]){
+    const lug=edge.at('Door dog',a,.055,5);
+    box(lug,m.steel,[0,0,2],[13,17,7],2);
+  }
   // The keystone panel is a separate thick plate inside the V joint.
   const half=y=>y>-.26?mix(.485,.655,(y+.26)/.3):mix(.263,.485,(y+.72)/.46);
   const keystone=plating(door,(u,v)=>{
     const y=mix(-.7,.02,v);return face((2*u-1)*half(y)*.95,y);
   });
-  keystone.tile(m.skin,0,1,0,1,5,18,12);
-  keystone.tile(m.edge,.36,.64,.1,.24,7.5,6,3);
-  for(const s of [.12,.88])keystone.tile(m.edge,s-.035,s+.035,.55,.9,7,2,5);
+  keystone.tile(m.plate,0,1,0,1,13,14,8,15);
+  keystone.tile(m.edge,.36,.64,.1,.24,17,4,2,5);
+  for(const s of [.12,.88])keystone.tile(m.edge,s-.035,s+.035,.55,.9,17,2,4,5);
   for(const y of [-98,-58,0,58,98]) {
     const width=2*(rx-14)*Math.sqrt(1-y*y/((ry-15)**2));
     box(door,m.bearing,[0,y,-14],[width,8,6],1.36);
@@ -133,9 +142,21 @@ function jamb(g,m) {
   };
   surface(g,m.plate,23,60,face);
   const side=plating(g,face);
-  const cuts=[.002,.288,.51,.73,.996];
-  for(let i=1;i<cuts.length;i++)side.tile(i<2?m.plate:m.skin,.012,.999,cuts[i-1]+.006,cuts[i]-.003,i%2?3.4:5.6,16,16);
-  side.tile(m.edge,0,.085,.004,.992,8,3,60);
+  const cuts=[.002,.17,.325,.51,.73,.996];
+  for(let i=1;i<cuts.length;i++)side.tile(i<3?m.plate:m.skin,.17,.985,cuts[i-1]+.01,cuts[i]-.008,i%2?5:9,12,12,11);
+  // Shoulder guards: a second thick layer with its own ledge, a vent bank
+  // and lifting lugs. These faces are the ones seen from above.
+  for(const [a,b] of [[.35,.5],[.535,.71],[.755,.875]]) {
+    side.tile(m.skin,.3,.88,a,b,19,8,7,13);
+    side.tile(m.plate,.36,.5,a+.02,b-.02,23,3,5,5);
+    side.tile(m.steel,.82,.86,(a+b)/2-.02,(a+b)/2+.02,26,1,1,9);
+  }
+  side.tile(m.black,.57,.79,.57,.675,20,4,3,2);
+  for(let i=0;i<5;i++)side.tile(m.edge,.575,.785,.574+i*.021,.584+i*.021,25,4,1,6);
+  // The door sits down inside this raised collar, across a dark channel.
+  side.tile(m.edge,.01,.1,.004,.992,17,2,56,19);
+  side.tile(m.black,.103,.162,.004,.992,1.5,1,56);
+  for(const v of [.24,.4,.56,.72,.88])side.tile(m.steel,.02,.09,v-.012,v+.012,21,1,2,6);
   side.line(m.edge,.063,.32,.995,.485,2.1,1,13);
   // The bore is continuous past the aft end of the retracted rack.
   const bore=(u,v)=>{
@@ -153,19 +174,39 @@ function jamb(g,m) {
 
 function guns(g,m,raised) {
   const h=group(g,'Cheek housing');
-  axial(h,m.edge,[[341,25,43,107,216],[411,41,53,118,198],[519,48,61,134,145],
-    [618,51,54,142,102],[689,49,49,146.5,84],[705,47,47,146.5,84],
+  axial(h,m.edge,[[341,20,38,107,216],[411,35,47,118,198],[519,42,55,134,145],
+    [618,45,48,142,102],[689,49,49,146.5,84],[705,47,47,146.5,84],
     [705,44.6,44.6,146.5,84],[667,44.6,44.6,146.5,84]],44);
   const rows=[[359,24,39,103,222],[417,45,52,119,205],[518,51,61,133,145],
     [634,51.6,55,143,99],[687,49.3,51,146.5,84],[702,49.4,50,146.5,84]];
   const cowling=(u,v)=>{
     const [z,w,h,x,y]=through(rows,v,.78);
-    return [x+w*Math.cos(tau*u),y+h*Math.sin(tau*u),z];
+    // The liner is drawn in, which leaves room for thick plates outside.
+    return [x+(w-4)*Math.cos(tau*u),y+(h-4)*Math.sin(tau*u),z];
   };
   surface(h,m.plate,52,35,cowling,{wrap:true});
   const armor=plating(h,cowling);
-  for(const a of [0,.5])for(const [b,t] of [[0,.49],[.495,.837],[.842,.998]]) {
-    armor.tile(t<.8?m.skin:t<.99?m.plate:m.edge,a+.003,a+.497,b+.004,t-.004,t<.99?2.4:1.85,26,14);
+  // Four staves around each housing, broken into three lengths. The breaks
+  // step between neighbours so no seam runs straight around the barrel.
+  for(let k=0;k<4;k++) {
+    const a=k/4+.028,b=(k+1)/4-.028,shift=k%2?.05:0;
+    armor.tile(m.skin,a,b,.01,.29+shift,3.5,8,6,6);
+    armor.tile(k%2?m.plate:m.skin,a,b,.335+shift,.59+shift,6.3,8,6,9);
+    armor.tile(m.plate,a,b,.645+shift,.835,4.5,8,4,7);
+  }
+  armor.tile(m.edge,.001,.999,.865,.93,6.3,40,1,9);
+  // Dorsal guards protect the feed run on top of each housing.
+  for(const [b,t] of [[.06,.3],[.33,.57],[.6,.83]]) {
+    armor.tile(m.plate,.17,.33,b,t,13,5,5,9);
+    armor.tile(m.edge,.215,.285,b+.05,t-.05,17,2,3,5);
+  }
+  // Gun collar: a forged ring with eight dogs in front of a dark joint.
+  axial(h,m.black,[[684,47.5,47.5,146.5,84],[692,47.5,47.5,146.5,84]],36);
+  axial(h,m.steel,[[691,46],[693,51.5],[703,51.5],[707,47],[707,44],[700,43]].map(([z,r])=>[z,r,r,146.5,84]),40,null,false);
+  for(let i=0;i<8;i++){
+    const t=(i+.5)*tau/8;
+    const dog=group(h,'Collar dog',[146.5+48*Math.cos(t),84+48*Math.sin(t),704],[0,0,t]);
+    box(dog,m.edge,[0,0,0],[6,13,8],1);
   }
   ring(h,m.bearing,[146.5,84,704],47.5,2.75,'z',48);
   const cradle=group(g,'Blaster cradle',[146.5,84,696],[blasterPitch(raised),0,0]);
@@ -175,6 +216,7 @@ function guns(g,m,raised) {
     const gun=group(cradle,'Repeating blaster',[0,side*10.4,0]);
     cylinder(gun,m.under,[0,0,36],9,10,'z',8,22);
     cylinder(gun,m.pin,[0,0,41],6.65,4,'z',6.3,22);
+    axial(gun,m.steel,[[42,9.4],[44,10.2],[52,10.2],[55,6.4]],18);
     // One turned tube connects the ferrule to the open muzzle.
     // Keep the full length even when the smaller bands are pruned.
     const tube=group(gun,'Barrel',[0,0,41]);

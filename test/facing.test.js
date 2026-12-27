@@ -8,16 +8,12 @@ import {facingAway} from './facing.mjs';
 // Presets that ship in a game build. Add a new one here when it is pinned.
 const shipped=['p1','b1','b2','droideka','laat','atte','saber','mtt','aat','vulture','hmp',
   'barricade','supplyCrate','cargoBox','powerCell','charger','drum','cube','wall',
-  'laatc','turbo','turboDamaged','turboWreck'];
+  'laatc','turbo','turboDamaged','turboWreck',
+  'rayShield','shieldField','spawnBeacon','gnkStation','ewebNest'];
 
 // Faults recorded on 2026-12-27, waiting for the owner of each model. The
 // list may only shrink. Wind the part outward, then delete its line.
 const known={
-  mtt:['Bridge fairing / Shell underlayer'],
-  aat:['Armored bow / Shell underlayer','Armored bow / Machined shell','Armored bow / Carbon steel'],
-  vulture:['Wing box / Oiled bearing'],
-  hmp:['Intake hood / Shell underlayer','Outboard armor / Shell underlayer','Aft fan deck / Shell underlayer',
-    'Outboard shield / Machined shell','Lower cheek / Keel plating','Optic housing / Armored deck'],
   p1:['Body armor / Ivory plastoid'],
   b1:['Cranial casting / Cast shell'],
   droideka:['Dorsal carapace / Machined shell','Talon / Shell underlayer','Forward shell / Bronzium shell']
