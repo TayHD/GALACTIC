@@ -129,3 +129,25 @@ export function facets(g,mat,rings,caps=true) {
   geo.computeVertexNormals();
   return mesh(g,geo,mat);
 }
+
+// A form for details on a faceted cast. Takes [corner, ring] as fractions of
+// the list, so 2.5 is the middle of the third plane.
+export function onFacets(rings) {
+  const n=rings[0].length,last=rings.length-1;
+  const at=(u,r)=>{
+    const j=Math.max(0,Math.min(last-1,Math.floor(r))),v=r-j;
+    const i=Math.floor(u),f=u-i,wrap=k=>((k%n)+n)%n;
+    const side=ring=>V(...ring[wrap(i)]).lerp(V(...ring[wrap(i+1)]),f);
+    return side(rings[j]).lerp(side(rings[j+1]),v);
+  };
+  return (u,r,offset=0)=>{
+    const p=at(u,r);
+    if(!offset)return p.toArray();
+    const i=Math.floor(u),j=Math.max(0,Math.min(last-1,Math.floor(r)));
+    const normal=at(i+.8,r).sub(at(i+.2,r)).cross(at(u,j+.8).sub(at(u,j+.2))).normalize();
+    const center=V();
+    for(const q of rings[j])center.add(V(...q).divideScalar(n));
+    if(normal.dot(p.clone().sub(center))<0)normal.negate();
+    return p.addScaledVector(normal,offset).toArray();
+  };
+}

@@ -4,14 +4,16 @@ import {buildBlaster} from './blasters.js';
 import {b1Legs,b1Arm} from './b1Limbs.js';
 import {b1Head} from './b1Head.js';
 import {group,box,cylinder,ring,loft,tube,sides,ellipsoid,surface,through,panel} from '../model/geometry.js';
-import {axial,linkage,pivot,bar,strut,port,vent,mast,shaft} from './hardware.js';
-import {facets} from './sheet.js';
+import {lead,axial,linkage,pivot,bar,strut,port,vent,mast,shaft} from './hardware.js';
+import {facets,onFacets} from './sheet.js';
+import {dressing,groove,latch,over,raised,studs} from '../model/plates.js';
 
 // Infantry and seated crew share the outer castings. Keep the existing
 // seat and control anchors on vehicle crews.
 export function trunk(g,m,standing=false) {
   const torso=group(g,'B1 torso');
   const h=group(torso,'Hip carriage');
+  const {groove}=dressing(m);
   pivot(h,m,[0,559,-10],31,113,m.edge,0);
   for(const s of sides) {
     cylinder(h,m.under,[s*44,559,-10],34.6,7,'x');
@@ -20,7 +22,13 @@ export function trunk(g,m,standing=false) {
   // Angular pelvis. The plate drops to a blunt point between the legs and
   // stops short of the turning drums.
   const saddle=(z,k,drop)=>[[-38*k,584,z],[-39*k,562,z],[-27*k,538,z],[0,527-drop,z],[27*k,538,z],[39*k,562,z],[38*k,584,z],[0,592,z]];
-  facets(h,m.skin,[saddle(-52,.62,-8),saddle(-46,.9,0),saddle(-14,1,2),saddle(22,.92,3),saddle(33,.62,-7)]);
+  const cradle=[saddle(-52,.62,-8),saddle(-46,.9,0),saddle(-14,1,2),saddle(22,.92,3),saddle(33,.62,-7)];
+  facets(h,m.skin,cradle);
+  for(const u of [2.5,3.5])groove(h,m,onFacets(cradle),t=>[u,1.1+1.8*t],8,.9);
+  for(const [x,y] of [[-20,572],[20,572],[-11,544],[11,544]]) {
+    cylinder(h,m.graphite,[x,y,33.4],2.1,1.8,'z',1.8,8);
+    cylinder(h,m.graphite,[x,y,-52.4],2.1,1.8,'z',1.8,8);
+  }
   for(const s of sides)tube(h,m.under,[[s*4,530,26.5],[s*23,542,26.5],[s*32,563,26.5],[s*31,582,26.5]],.9,false,6,2);
   if(!standing) {
     crewWaist(h,m);
@@ -83,8 +91,23 @@ function chest(h,m,standing=false) {
   const taper=([x,y,z],{j})=>[x,y-(j<4?(4-j)*.251:0)*(
     Math.max(0,Math.min(32,(Math.abs(x)-54)*.88))+Math.max(0,5-z)*.16),z];
   loft(body,m.under,[[704,96,66,0,-5,.48],[712,98,68,0,-5,.46],[730,97,66,0,-6,.5],[744,94,60],[756,88,59]],taper,52);
-  loft(body,m.skin,[[711,98,68,0,-5,.46],[713,99,69,0,-5,.46],[722,99,69,0,-5,.46],[750,94,66,0,-5,.47],
+  const front=loft(body,m.skin,[[711,98,68,0,-5,.46],[713,99,69,0,-5,.46],[722,99,69,0,-5,.46],[750,94,66,0,-5,.47],
     [779,88,61,0,-4,.5],[808,83,54,0,-4,.54],[829,80,44,0,-5,.62],[844,78,32,0,-6,.6],[852,76,21,0,-6,.6],[856,73,8,0,-6,.55]],taper,60);
+  if(standing&&m.fine) {
+    // Breast, flank and shoulder plates over one casting.
+    const cast=over(front,60),step=[.03,.12];
+    groove(body,m,cast,t=>[Math.PI*.5+(2*t-1)*.98,4.35],22,.95);
+    groove(body,m,cast,t=>[-Math.PI*.5+(2*t-1)*.98,4.35],22,.95);
+    for(const s of sides) {
+      const a=[s*1.12,s*1.86].sort((x,y)=>x-y);
+      raised(body,m.skin,cast,a,[2.35,4],{height:2.2,nu:8,nv:5,bevel:.09,cut:.16});
+      studs(body,m,(u,r,d)=>cast(u,r,d+2.2),[[s*1.22,2.62],[s*1.76,2.62],[s*1.22,3.75],[s*1.76,3.75]],2.2,step);
+      for(let i=0;i<4;i++)raised(body,m.under,(u,r,d)=>cast(u,r,d+2),[s*1.5-.17,s*1.5+.17],[2.78+i*.2,2.87+i*.2],{height:1.2,nu:2,nv:1,bevel:.2,cut:0});
+      groove(body,m,cast,t=>[s*(.93-.05*t),1.6+2.75*t],8,.95);
+      studs(body,m,cast,[[s*.86,1.75],[s*.5,1.75],[s*.8,4.1],[s*.62,6]],2.2,step);
+      latch(body,m,cast,s*2.2,3.2,{w:15,h:9,options:step});
+    }
+  }
   // The shoulder axle is visible at the neck and at both arm sockets.
   cylinder(h,m.under,[0,815,-7],43,73,'x');
   cylinder(h,m.edge,[0,815,-7],44,62,'x');
@@ -107,6 +130,11 @@ function chest(h,m,standing=false) {
   port(socket,m,[0,0,10],8,m.recess,'z',m.under);
   port(body,m,[-51,719,63],4,m.black);
   vent(body,m,[0,701,54],50,12,3,[0,0,0]);
+  // Screws and a pull on the access plate, a key row beside the socket.
+  for(const x of [-19,19])for(const y of [-20,20])cylinder(access,m.graphite,[x,y,2.6],1.8,1.4,'z',1.6,8);
+  box(access,m.under,[0,-12,2.6],[17,5,1.4],.7);
+  box(access,m.edge,[0,-13,3.6],[13,2,1.4],.6);
+  for(let i=0;i<3;i++)box(access,m.under,[0,9+i*4,2.5],[22,1.5,1],.3);
   box(h,m.under,[0,754,-70],[100,116,10],2.1);
   box(h,m.edge,[0,755,-75],[91,104,10],2.4);
   vent(h,m,[0,773,-80.3],62,41,8,[0,Math.PI,0]);
@@ -120,7 +148,7 @@ function receiver(b,m) {
   // them, so the profile reads as a capsule and not a wedge.
   const body=[[-110,58,8,0,-38,.55],[-107,68,20,0,-38,.5],[-99,76,29,0,-38,.46],[-86,81,35,0,-38,.43],
     [-68,82.5,37,0,-38,.42],[10,83.5,37.5,0,-38,.42],[84,84,37.5,0,-38,.42]];
-  loft(shell,m.skin,body,null,52);
+  const can=over(loft(shell,m.skin,body,null,52),52),step=[.03,.1];
   loft(shell,m.under,[[83,82,36,0,-38,.42],[88,82,36,0,-38,.42]],null,52);
   loft(shell,m.skin,[[87,84,37.5,0,-38,.42],[98,83,36,0,-38,.45],[110,78,29,0,-38,.5],
     [119,70,18,0,-38,.56],[126,58,6,0,-38,.6]],null,52);
@@ -130,6 +158,16 @@ function receiver(b,m) {
       [79,14,9,s*59,-72],[83,9,4,s*59,-72]],null,24);
     for(const y of [-60,54])loft(shell,m.edge,[[y-4,17,12,s*59,-72],[y+4,17,12,s*59,-72]],null,24);
     for(const y of [12,31])box(shell,m.black,[s*80.4,y,-44],[7,9,34],1.6);
+    // Flank hatch below the slots, a joint around the can and clamp screws.
+    const a=[s*1.2,s*1.95].sort((x,y)=>x-y);
+    raised(shell,m.skin,can,a,[3.95,4.82],{height:2,nu:7,nv:5,bevel:.09,cut:.15});
+    studs(shell,m,(u,r,d)=>can(u,r,d+2),[[s*1.29,4.05],[s*1.86,4.05],[s*1.29,4.72],[s*1.86,4.72]],2.1,step);
+    groove(shell,m,can,t=>[s*(.7+1.62*t),5.62],16,.95);
+    latch(shell,m,can,s*2.36,5.94,{w:9,h:15,options:step});
+    for(const y of [-60,54])for(const x of [-9,9])cylinder(shell,m.graphite,[s*59+x,y,-83.6],2,1.8,'z',1.8,8);
+    for(let i=0;i<5;i++)box(shell,m.under,[s*59,-28+i*8,-83.2],[13,2.4,1.4],.5);
+    // Leads from the receiver into the back of the chest.
+    lead(b,m,[[s*62,-82,-14],[s*66,-104,2],[s*56,-106,24],[s*46,-88,38]],4.2);
   }
   // The saddle bridges the gap to the back of the shoulder drum.
   box(shell,m.edge,[0,69,8],[94,45,49],5,[.38,0,0]);
@@ -141,6 +179,10 @@ function receiver(b,m) {
   panel(cover,m.edge,[[-29,0],[29,0],[19,-30],[-19,-30]],6,1.2,[0,-65,-2],[.64,0,0]);
   box(cover,m.edge,[0,-34,4.4],[36,22,3],1);
   box(cover,m.under,[0,-34,6],[28,14,1.4],.5);
+  for(let i=0;i<4;i++)box(cover,m.edge,[0,-38.4+i*3,6.8],[22,1.3,1],.3);
+  for(const [x,y] of [[-24,-58],[24,-58],[-24,14],[24,14],[-34,40],[34,40],[-34,81],[34,81]])
+    cylinder(cover,m.graphite,[x,y,4.6],2.2,1.8,'z',2,8);
+  for(const y of [-8,8])tube(cover,m.gasket,[[-28,y,4.2],[0,y,4.2],[28,y,4.2]],.85,false,5,1);
   // Carry handle on two standoffs over the spine cover.
   tube(cover,m.edge,[[-17,40,6],[-17,43,13],[-15,56,15],[-9,62,15],[9,62,15],[15,56,15],[17,43,13],[17,40,6]],3.6,true,10,3);
   for(const s of sides) {
@@ -202,6 +244,7 @@ function survey(g,m,c,shoulders) {
 }
 export function b1(g,m,config) {
   const standing=config.machine==='b1';
+  m.fine=true;
   const shoulders=standing?[112,868,-7]:undefined;
   const head=standing?b1Head(g,m,config,[0,1035,61],config.weapon==='binocs'?0:.09,.433):b1Head(g,m,config);
   trunk(g,m,standing);

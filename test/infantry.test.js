@@ -50,9 +50,17 @@ test('B1 legs taper from a deep calf to a slim ankle and the receiver is a capsu
   const width=t=>band(shin,(t-.03)*height,(t+.03)*height,cast).getSize(new Vector3()).x;
   assert.ok(width(.235)>width(.09)*1.7);
   const casing=model.getObjectByName('Receiver casing'),all=extent(casing);
+  // Cut the casing's own faces. Vertices alone miss a long flat side.
   const slice=t=>{
-    const y=all.min.y+(all.max.y-all.min.y)*t;
-    return band(casing,y-.012,y+.012,o=>o.material.name==='Cast shell').getSize(new Vector3()).z;
+    const y=all.min.y+(all.max.y-all.min.y)*t,a=new Vector3(),b=new Vector3(),box=new Box3();
+    const {geometry,matrixWorld}=casing.children.find(o=>o.isMesh&&o.material.name==='Cast shell');
+    const p=geometry.attributes.position,k=geometry.index;
+    for(let i=0;i<k.count;i+=3)for(let j=0;j<3;j++) {
+      a.fromBufferAttribute(p,k.getX(i+j)).applyMatrix4(matrixWorld);
+      b.fromBufferAttribute(p,k.getX(i+(j+1)%3)).applyMatrix4(matrixWorld);
+      if((a.y<=y)!==(b.y<=y))box.expandByPoint(a.lerp(b,(y-a.y)/(b.y-a.y)));
+    }
+    return box.getSize(new Vector3()).z;
   };
   // Parallel faces between the domes, unlike the earlier wedge.
   assert.ok(Math.abs(slice(.35)-slice(.7))<.012);

@@ -123,3 +123,29 @@ export function rimmed(h,m,x,r) {
   cylinder(h,m.bearing,[x+s*2.6,0,0],r*.5,3.6,'x',r*.42,28);
   cylinder(h,m.edge,[x+s*4.6,0,0],r*.2,2,'x',r*.17,18);
 }
+
+// Fasteners around a turned face on local X, and a joint around a drum.
+export function bolts(g,m,x,r,n,size=2.4,center=[0,0]) {
+  for(let i=0;i<n;i++) {
+    const a=(i+.5)*Math.PI*2/n;
+    cylinder(g,m.graphite,[x,center[0]+Math.sin(a)*r,center[1]+Math.cos(a)*r],size,1.8,'x',size,8);
+  }
+}
+export const hoop=(g,m,x,r,n=28)=>tube(g,m.gasket,Array.from({length:n+1},(_,i)=>{
+  const a=i*Math.PI*2/n;
+  return [x,Math.sin(a)*(r+.2),Math.cos(a)*(r+.2)];
+}),.9,false,5,1);
+
+// A flexible lead with a sleeve at both ends. Never a joint in a plate.
+export function lead(g,m,points,r=3.2,mat=m.black) {
+  const line=tube(g,mat,points,r,false,8,3);
+  line.userData.relief=null;
+  for(const [a,b] of [[points[0],points[1]],[points.at(-1),points.at(-2)]]) {
+    const d=V(...b).sub(V(...a)).setLength(r*3);
+    shaft(g,m.edge,a,V(...a).add(d).toArray(),r*1.5,r*1.3,12);
+  }
+  return line;
+}
+
+const plain={bolts(){},hoop(){},lead(){}};
+export const fittings=m=>m.fine?{bolts,hoop,lead}:plain;

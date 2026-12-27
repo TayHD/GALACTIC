@@ -175,3 +175,24 @@ Phase I armor is smoother than this in all three clone studies. The guards,
 latches and fasteners are our design for the game, not evidence of the kit.
 No unit markings were added: the armor stays plain white, as this repository
 asks.
+
+### DC-15A
+
+Already the closest to the gunship. Added: joints and pins in the receiver
+side plates, a data plate, selector, charging handle, clamp lugs, a feed line
+from the power pack, focus grips on the optic, vent slots between the barrel
+vanes, a sling ring and a ribbed recoil pad. Source 36k to 48k triangles,
+bake 14.2k, 2.7k and 0.8k as before. Grip, support and muzzle are unchanged.
+
+### B1
+
+| What the gunship has | What the B1 lacked | Change |
+| --- | --- | --- |
+| Plates over a structure | Bare castings | Guards on thigh and shin quarters, flank plates with louvers, pack hatches |
+| Recessed joints | A few hairlines | Bands around every link and drum, closing joints behind thigh and calf, split crown |
+| Fasteners | None | Bolt circles on shoulder, hip, knee and ankle, screws on every plate |
+| Lines and hoses | None on the limbs | Leads behind the knee, along the forearm and from the pack to the chest |
+| Latches | None | Thigh, calf, chest flank and pack lid |
+
+Four dark bars that stood off each thigh are gone. Source 117k to 147k
+triangles, bake 46.5k, 11.9k and 3.8k as before.

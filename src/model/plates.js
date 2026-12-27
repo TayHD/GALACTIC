@@ -124,3 +124,8 @@ export function latch(g,m,point,a,y,{w=17,h=9,turn=0,offset=0,options=[]}={}) {
   box(c,m.gasket,[w*.3,0,4.3],[w*.14,h*.5,.8],.2);
   return f;
 }
+
+// Close-up dressing belongs to a figure the camera can approach. Crews and
+// riders share the same castings without it.
+const bare={groove(){},studs(){},raised(){},latch(){}};
+export const dressing=m=>m.fine?{groove,studs,raised,latch}:bare;
