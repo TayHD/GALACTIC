@@ -50,9 +50,11 @@ function fan(g,m,alpha) {
     const reach=alpha?104+w*97:134+w*62;
     const x=s*mix(53,reach,t)+s*tip*t*c*c*33;
     const z=c*mix(52,117+w*22,Math.pow(t,.78))+h*.59*c;
-    const y=920+17*side+25*side*Math.sin(t*Math.PI)+
-      (tip*.24-.64)*Math.pow(t,1.36)*(c*c*103+24*side)-12*t*c*c+4*tip*t+h;
-    return [x,y,z];
+    // The back rides over the raised back unit and stops at its upper edge.
+    const rear=alpha?0:clamp(-c*1.6);
+    const y=920+17*side+25*side*Math.sin(t*Math.PI)+rear*c*c*13*Math.sin(Math.PI*Math.pow(t,.8))+
+      (tip*.24-.64)*Math.pow(t,1.36)*(c*c*(103-82*rear)+24*side)-12*t*c*c+4*tip*t+h;
+    return [x,y,z*(1+rear*.13*t)];
   };
   for(let i=0;i<boundary.length-1;i++) {
     const a=boundary[i],b=boundary[i+1];

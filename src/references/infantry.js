@@ -3,8 +3,8 @@
 export const infantry={
 
   // Line equipment
-  p1:["assault plates redemption",
-    "The narrow brow, raised fin and four-port backplate follow the game model. Check the ankle spread, knee crest and belt in front view.",
+  p1:["assault plates redemption p1Aotc p1Shiny p1Kit",
+    "The narrow brow, raised fin and four-port backplate follow the game model. The slim ankle, deep calf, tall kneecap, rounded seat plate and long back slope follow three turned models.",
     "The long rifle hides the lower chest. Use the unarmed option for an unobstructed view."],
   p2:["assault plates phase2",
     "The thigh plates taper into the kneecaps and clear the hip seal. The lower filters sit beneath the cheek planes. The rear vent insert has four round ports above recessed banks of slots.",

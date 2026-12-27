@@ -109,6 +109,10 @@ function action(g,m,heavy=false) {
       // Cell latch on the reverse face under the cylindrical breech.
       panel(body,m.bearing,[[-40,-16],[-29,-8],[15,-8],[15,-25],[-29,-25]],3,1,[0,0,z-6]);
       box(body,m.gun,[3,-16,z-7],[24,15,2],1.2);
+      // The cell stands off the left side of the receiver.
+      box(body,m.gun,[31,-7,z-9],[34,19,21],1.6);
+      box(body,m.bearing,[31,-7,z-20],[30,15,2.4],.9);
+      for(const x of [23,31,39])box(body,m.black,[x,-7,z-21.4],[3.2,10,1],.4);
     } else box(body,m.bearing,[-5,-16,z+5.7*side],[43,19,3],1.4);
     for(const x of [-17,-4,9])box(body,m.black,[x,-2,z+5.2*side],[5,6,2],.71);
     for(const x of [23,57])for(const y of [-17,-1])fastener(body,m,x,y,z+side*3);

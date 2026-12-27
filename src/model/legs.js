@@ -1,5 +1,6 @@
 import {scoutBoot,scoutGreave,scoutKnee,scoutThigh} from './scoutArmor.js';
-import { group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,span,sides,bell,clamp,signedPow,mix,insetScrew } from './geometry.js';
+import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,span,sides,bell,clamp,tau} from './geometry.js';
+import {form,plate,trace} from './plates.js';
 
 export function boot(g,m) {
   const soleSection=(y,x,d,z)=>[y,x,d,0,z,.65];
@@ -48,111 +49,103 @@ export function boot(g,m) {
   loft(g,m.gasket,[[77,27,30,0,-1],[84,27,30,0,-2],[96,24,25,0,-2]]);
 }
 
+// Measured from profile and front views of the RC-KOA, Marr Velz and Z.Dot
+// studies. The shin stays nearly straight. The calf carries the depth and
+// peaks at about 70% of the plate before it falls to a slim ankle.
 export function greave(g,m,l) {
-  const cut=([x,y,z],{s,c,j})=>{
-    const tail=clamp(1-j/4);
-    const ridge=bell(x,6.4)*clamp(c)*clamp((j-1)*.5)*clamp((13-j)*.6);
-    const back=clamp(-c);
-    const relief=back**4*clamp((j-6)/3);
-    return [x,y+tail*(c*6-4*s*s)+clamp((j-9)/3)*(9*c-17*back**2),z+ridge*7.8+relief*4.6];
-  };
-  const sections=[
-    [-1,29,34],[.2,31,36],[3,31.25,36.3],[17,29.8,35.5],[36,28.8,35.45],
-    [74,30.4,37.5,0,-1],[107,34,42,0,-3],[142,39.6,46.5,0,-5],
-    [l*.724,42,49,0,-7],[l*.798,42.7,49,0,-6],[l-27,41,46,0,-4],[l,40,44,0,-2],
-    [l+1.3,39,43,0,-2],[l+.7,37,41,0,-2]
-  ];
-  loft(g,m.armor,sections,cut,68);
-  loft(g,m.fabric,[[l-59,32,39],[l-22,36,40],[l+17,34,38]],null,40);
-  // The calf has an arched return above the ankle, without a vertical clasp.
-  surface(g,m.edging,40,3,(u,v)=>{
-    const a=(u-.5)*1.58,c=Math.cos(a),s=Math.sin(a);
-    const y=73+30*Math.sqrt(Math.max(0,1-(2*u-1)**2))+v*3;
-    return [(30.5+(y-74)*.104)*s,y,-(37.7+(y-74)*.14)*c-1-(y-74)*.063-v*1.42];
+  const k=l/219;
+  const rows=[[-14,26,30,0,1],[6,25.4,29.4,0,.5],[34,26.2,31.2,0,-1.5],[66,29.8,37,0,-6.8],
+    [98,35.2,43.8,0,-11.4],[126,38.8,47.6,0,-13],[152,40.4,48,0,-11.4],[176,40.6,46.2,0,-7.6],
+    [198,39.8,44,0,-4],[226,38.6,42,0,-2]].map(([y,...r])=>[y*k,...r]);
+  const point=form(rows,(a,y,s,c)=>{
+    // Two flat planes meet on the shin. A shallow step frames the calf.
+    const crest=clamp(1-Math.abs(a>Math.PI?a-2*Math.PI:a)/.62)*clamp((y+6)/26)*7.2;
+    const calf=clamp((-c-.3)*2.6)*clamp((y-arch(a)*k)/4)*clamp((186*k-y)/70)*3.4;
+    return crest+calf;
   });
+  const arch=a=>{
+    const t=clamp(Math.abs(a-Math.PI)/1.22);
+    return 84+44*(1-Math.sqrt(1-t*t));
+  };
+  const low=a=>1-5*Math.sin(a)**2+5*Math.cos(a);
+  const high=a=>l-4+8*Math.cos(a)-15*clamp(-Math.cos(a))**1.5;
+  plate(g,m.armor,point,low,high,{nu:64,nv:24});
+  loft(g,m.fabric,[[l-40,31,35,0,-4],[l-22,34,39,0,-3],[l+17,34,38]],null,36);
+  trace(g,m.inlay,point,t=>{
+    const a=Math.PI+(2*t-1)*1.15;
+    return [a,(arch(a)-1)*k];
+  },.8,-.2,30);
+  for(const s of sides)trace(g,m.inlay,point,t=>{
+    const a=s*1.52;
+    return [a,low(a)+6+(high(a)-low(a)-13)*t];
+  },.62,.1,16);
 }
 
 export function knee(g,m) {
-  ellipsoid(g,m.fabric,[0,0,0],[40,50,44]);
+  ellipsoid(g,m.fabric,[0,0,0],[38,48,42]);
   for(let j=0;j<5;j++) {
     const y=-22+j*11;
-    loft(g,m.gasket,[[y-3,39,42],[y,42,44],[y+5,42,44],[y+8,39,42]],null,40);
+    loft(g,m.gasket,[[y-3,38,41],[y,41,43],[y+5,41,43],[y+8,38,41]],null,40);
   }
-  loft(g,m.edging,[[-12,40,44],[-10,43,47],[10,43,47],[12,40,44]],null,48);
-  for(const y of [-10,10]) loft(g,m.armor,[[y-2,43,47],[y-1,44,48],[y+1,44,48],[y+2,43,47]],null,48);
-  for(const x of [-43,43]) {
-    box(g,m.armor,[x,0,-1],[6,25,15],1.25);
+  // One strap crosses behind the joint and meets the cap on each side.
+  loft(g,m.edging,[[-10,39,42],[-9,42.4,46],[9,42.4,46],[10,39,42]],null,48);
+  for(const y of [-8,8]) loft(g,m.armor,[[y-2,42,45.5],[y-1,43.4,47],[y+1,43.4,47],[y+2,42,45.5]],null,48);
+  for(const x of [-42,42]) {
+    box(g,m.armor,[x,0,-1],[6,22,15],1.25);
     for(const y of [-3.2,3.2])box(g,m.inlay,[x*1.07,y,-2],[1.4,2.1,10],.41);
   }
   for(const s of sides) {
     const side=group(g,'Knee shell');
     side.scale.x=s;
-    patch(side,m.armor,[
-      [[0,-48,53],[9,-47,52],[16,-41,49],[27,-30,39],[39,-19,22],[43,-14,3]],
-      [[0,-36,61],[10,-34,60],[20,-31,55],[30,-24,44],[41,-16,25],[45,-11,4]],
-      [[0,-13,69],[13,-13,67],[24,-11,59],[36,-8,46],[44,-6,26],[46,-4,5]],
-      [[0,18,65],[11,17,63],[20,11,58],[33,8,44],[41,7,26],[45,7,4]],
-      [[0,53,53],[8,51,52],[17,41,46],[28,27,37],[40,18,22],[43,14,4]]
-    ],.47,4);
-    // Side walls and inner backing for a closed kneecap.
-    patch(side,m.edging,[
-      [[0,53,53],[8,51,52],[17,41,46],[28,27,37],[40,18,22],[43,14,4]],
-      [[0,50,32],[8,49,32],[14,40,30],[23,28,24],[36,18,15],[40,14,0]]
-    ],.38);
-    patch(side,m.edging,[
-      [[0,-48,28],[9,-47,28],[16,-40,24],[24,-28,20],[36,-19,11],[40,-14,1]],
-      [[0,-48,53],[9,-47,52],[16,-41,49],[27,-30,39],[39,-19,22],[43,-14,3]]
-    ],.38);
+    // A tall, narrow cap. It laps the thigh hem and tapers onto the shin,
+    // leaving dark seal visible in the wedge on both sides.
+    const rows=[
+      [[0,-60,45.5],[5,-59,45],[8,-55,43],[11,-50,40],[13,-46,37]],
+      [[0,-42,56],[10,-41,55],[17,-37,49],[23,-31,40],[27,-26,31]],
+      [[0,-14,63.5],[12,-14,62.5],[24,-11,54],[33,-8,41],[36.5,-6,28]],
+      [[0,14,63],[11,14,62],[22,14,54.5],[30,13,42],[33.5,12,29]],
+      [[0,50,56],[9,49.4,55.4],[17,46,50.5],[23,42,42],[26,38,32]]
+    ];
+    patch(side,m.armor,rows,.16,4);
+    const rim=[rows[0],rows.map(r=>r.at(-1)),[...rows.at(-1)].reverse()];
+    for(const edge of rim)patch(side,m.edging,[edge.map(([x,y,z])=>[x*.9,y*.95,z-10]),edge],.16,4);
   }
-  panel(g,m.edging,[[-6.3,-12],[6.3,-12],[6.8,43],[5.2,49],[-5.2,49],[-6.8,43]],
-    7,1,[0,0,0],null,(x,y,z)=>[x,y,z+69-.135*y-.0039*y*y]);
+  panel(g,m.edging,[[-7,-15],[7,-15],[7.6,36],[5.4,43],[-5.4,43],[-7.6,36]],
+    7,1.2,[0,0,0],null,(x,y,z)=>[x,y,z+66.5-.0042*(y-4)**2]);
 }
 
 export function thigh(g,m,l) {
   // At 34% of standing height the Battlefront II plate is about 8% of
-  // height across. Preserve the fullness high on the quadriceps, then
-  // bring both sides in toward the knee. The inner lip clears the pelvis.
-  const sections=[
-    [0,39.8,44.4],[1,41.4,46.1],[5,42,46.5],[34,43.3,48.5],
-    [77,48.1,53.3],[118,53.1,58.8],[143,55.3,61.3],[163,55.4,62],
-    [l-11,53.1,60.2],[l-1,51,59],[l+1,50.2,58.4],[l+.75,47,55]
+  // height across. The quadriceps carries forward and outboard above that,
+  // then both sides draw in to the knee.
+  const rows=[
+    [-10,39.4,43,0,-1],[12,40.4,44.2,0,-.5],[34,43,48,0,1.6],[62,47,54,.4,4.4],
+    [92,51.4,59,1,6],[122,54.4,62,1.4,5.6],[148,55.4,62.4,1,3],[176,53.6,59.4,0,0],
+    [l+8,49.6,54.4,0,-2],[l+44,45,50,0,-3]
   ];
-  const cut=([x,y,z],{j,c,s})=>{
-    const outer=clamp((s+.87)/1.13);
-    const cutTop=clamp((j-5)/4);
-    const bottom=clamp(1-j/3);
-    const crease=bell(s-.15,.114)*clamp(c)*4.25;
-    const relief=bottom*clamp(-c)**2;
-    const rise=clamp(-c)**2*clamp((y-36)/100);
-    const arc=51+67*Math.sqrt(clamp(1-(Math.acos(clamp(-c,-1,1))/.96)**2));
-    const bevel=clamp((arc-y)/7)*clamp((-c-.57)*9);
-    return [x+cutTop*1.6,y+cutTop*(-56+88*outer-21*Math.max(0,s-.22)+9*c)+17*rise
-      -bottom*(7*s+9*bell(c-.55,.39)-7*clamp(c)**3)+19*relief,z+crease+5*relief+4*bevel];
+  const hollow=a=>54+66*Math.sqrt(clamp(1-((a-Math.PI)/.98)**2));
+  const point=form(rows,(a,y,s,c)=>{
+    // A folded seam runs down the outer front. The hamstring is let in.
+    const d=a>Math.PI?a-2*Math.PI:a;
+    const fold=clamp(d<.52?1-(.52-d)/.44:1-(d-.52)/.15)*5.4*clamp((y+14)/40);
+    const inset=Math.abs(a-Math.PI)<.98?clamp((hollow(a)-y)/3.4)*clamp((.98-Math.abs(a-Math.PI))*14)*3.6:0;
+    return fold-inset;
+  });
+  const low=a=>8-13*Math.cos(a)+5*Math.sin(a)**2;
+  const high=a=>{
+    const s=Math.sin(a),c=Math.cos(a);
+    return l-56+88*clamp((s+.87)/1.13)-21*Math.max(0,s-.22)+9*c;
   };
-  // Subdivide the shell behind the knee so the relief is geometric from
-  // the side too. Retain the original row indices at the sculpted ends.
-  const rows=sections.map((row,i)=>[...row,i]);
-  for(let j=4;j>=3;j--) {
-    const strip=Array.from({length:9},(_,k)=>rows[j].map((x,i)=>mix(x,rows[j+1][i],(k+1)/10)));
-    rows.splice(j+1,0,...strip);
-  }
-  loft(g,m.armor,rows.map(row=>row.slice(0,3)),(p,d)=>cut(p,{...d,j:rows[d.j][3]}),84);
-  // High arched relief on the hamstring, with a narrow bevel at the lip.
-  const returnEdge=(u,v)=>{
-    const a=(u-.5)*1.92, c=-Math.cos(a),s=Math.sin(a);
-    const y=51+67*Math.sqrt(Math.max(0,1-(2*u-1)**2));
-    const j=y<77?0:1;
-    const a0=sections[j+3],a1=sections[j+4];
-    const t=(y-a0[0])/(a1[0]-a0[0]);
-    const r=k=>mix(a0[k],a1[k],t);
-    const [x,h,z]=cut([r(1)*s,y,r(2)*c],{j:4,c,s});
-    return [x+s*(v*2+.36),h+4.7*v,z+c*(v*2+.36)];
-  };
-  surface(g,m.edging,60,3,returnEdge);
-  tube(g,m.inlay,Array.from({length:61},(_,i)=>returnEdge(i/60,0)),.7);
-  loft(g,m.fabric,[[-14,33,36],[27,36,40],[50,39,42]],null,36);
+  plate(g,m.armor,point,low,high,{nu:84,nv:26});
+  trace(g,m.inlay,point,t=>{
+    const a=Math.PI+(2*t-1)*.97;
+    return [a,Math.max(low(a)+3,hollow(a)+1)];
+  },.8,-.1,44);
+  // A raised hem bead closes the lower edge above the seal.
+  trace(g,m.edging,point,t=>[t*tau,low(t*tau)+8.5],1.5,0,56);
+  loft(g,m.fabric,[[-14,33,36],[16,35,38],[40,35,38]],null,36);
   // Flexible connection to the hip, visible above the angled cut.
-  loft(g,m.fabric,[[116,46,51],[156,50,56],[182,48,53],[218,43,48],[245,35,40]],null,48);
+  loft(g,m.fabric,[[104,42,46],[156,46,51],[182,46,51],[218,42,47],[245,35,40]],null,48);
 }
 
 export function legs(root,m,body,bindPose=null) {

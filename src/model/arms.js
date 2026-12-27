@@ -25,10 +25,12 @@ export function shoulder(g,m) {
 }
 
 export function upperArm(g,m,l) {
-  loft(g,m.fabric,[[-12,30,34],[15,37,39],[62,38,40],[l-34,43,44],[l,42,45],[l+33,26,27]]);
+  loft(g,m.fabric,[[-12,30,34],[15,36,38],[62,36,38],[l-34,36.5,38],[l,36,38],[l+33,26,27]]);
   for (let j=0;j<19;j++) {
     const y=j*8+4;
-    const r=37+5*clamp(j/14);
+    // The plate hides these folds. Leave the sleeve smooth beneath it.
+    if(y>36&&y<88)continue;
+    const r=36.4;
     loft(g,m.gasket,[[y-3,r-1,r+1],[y-1.5,r+1,r+3],[y+1.5,r+1,r+3],[y+4,r-1,r+1]],null,32);
   }
   loft(g,m.armor,[[20,41,42],[21,44,45],[25,44.8,46],[45,46.5,48],[70,47.4,48.5],
@@ -46,7 +48,7 @@ export function forearm(elbow,wrist,root,m,detailed) {
   for(let i=0;i<4;i++) ring(arm,m.fabric,[0,i*5,0],26,1.7);
   const sections=[
     [10,28,29],[11,30,30],[14,30.4,30.5],[l*.33,32,33],[l*.56,36,37],
-    [l*.79,39.7,40],[l-15,40.4,40],[l-4,39,38],[l-2,37.5,37],[l-2,35,34]
+    [l*.79,39.7,40],[l-27,40.6,40.4],[l-17,40,39.4],[l-14,38.6,38],[l-14,35,34]
   ];
   const cut=([x,y,z],{j,c,s})=>[x,y-(j<3?c*7:0)+(j>5?-6*c:0),
     z+clamp(c)*3*bell(x,9)];
@@ -65,9 +67,9 @@ export function forearm(elbow,wrist,root,m,detailed) {
     box(pad,m.edging,[-14.5,4,.6],[3.4,52,3.2],.75);
     box(pad,m.alloy,[-14.6,19,2.3],[1.4,25,1.5],.34);
   }
-  loft(arm,m.gasket,[[l-5,38.6,38.5],[l+3,39,39],[l+5,38,38]]);
+  for(let i=0;i<3;i++)loft(arm,m.gasket,[[l-18+i*8,35,35],[l-16+i*8,37.4,37.4],[l-12+i*8,37.4,37.4],[l-10+i*8,35,35]],null,36);
   // Flared endcap covering the elbow without pinching the inner joint.
-  loft(arm,m.edging,[[l+1,43,43],[l+4,44,44],[l+15,43,43],[l+28,35,35],[l+38,19,19],[l+41,3,3]],
+  loft(arm,m.edging,[[l+5,39,39],[l+6,42.6,42.6],[l+9,43.4,43.4],[l+17,42,42],[l+28,35,35],[l+38,19,19],[l+41,3,3]],
     ([x,y,z],{c,j})=>[x,y+c*(j<2?-6:2),z+2],48);
 }
 
@@ -94,7 +96,7 @@ function triggerHand(g,m,rc=false) {
     finger(hand,m,[[x-19,y-1,21],[x+1,y,22],[x+12,y,17],[x+17,y,8],[x+16,y,-5]],7.35-i*.24);
   }
   const plate=group(hand,'Dorsal glove plate',[-57,-44,34],[.08,-.08,.2]);
-  panel(plate,m.armor,[[-20,-11],[-14,-21],[16,-24],[22,-16],[24,19],[14,24],[-15,21],[-23,8]],6,1.75,[0,0,0],null,
+  panel(plate,m.armor,[[-30,-15],[-24,-22],[18,-28],[25,-20],[27,20],[17,27],[-23,21],[-31,12]],6,1.75,[0,0,0],null,
     (x,y,z)=>[x,y,z-x*x*.006-y*y*.005]);
   if(rc) {
     box(plate,m.edging,[0,14,3.6],[44,11,5.4],1.46);

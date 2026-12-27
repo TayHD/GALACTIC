@@ -97,7 +97,7 @@ export const fittings={
   b1:{
     weapon:{
       ...sharedWeapons,
-      e5:'b1Hold '+sharedWeapons.e5,
+      e5:'b1Hold '+sharedWeapons.e5+' e5Slots e5Works',
       e5c:'e5cGame e5cStock e5cBody',
       e60r:'e60Tube e60Game',
       binocs:'b1Survey'
