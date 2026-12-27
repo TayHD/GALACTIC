@@ -5,6 +5,7 @@ import {tankChecks} from './tankMeasures.js';
 import {persuaderChecks} from './persuaderMeasures.js';
 import {hailfireChecks} from './hailfireMeasures.js';
 import {mttChecks} from './mttMeasures.js';
+import {carrierChecks} from './carrierMeasures.js';
 import {stapChecks} from './stapMeasures.js';
 
 // Only measure geometry that contributes to the surface. The hierarchy
@@ -150,8 +151,9 @@ function machineChecks({model,config,exportScale=1}) {
   const size=part=>extent(part).getSize(new Vector3());
   const gap=(a,b)=>Math.abs(pos(a).x-pos(b).x);
   const add=(label,part,whole,target,spread,study)=>rows.push({label,value:100*part/whole,target,spread,study});
-  if(machine==='mtt'){
-    const checks=mttChecks({model,find,pos,extent,add,rows});
+  if(machine==='mtt'||machine==='carrier'){
+    const transport=machine==='mtt'?mttChecks:carrierChecks;
+    const checks=transport({model,find,pos,extent,add,rows});
     if(find('Stowed B1'))stowedChecks({find,pos,extent,exportScale,rows});
     return checks;
   }

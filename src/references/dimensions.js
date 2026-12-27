@@ -13,6 +13,11 @@ const tank={
   note:'The fixed bow and rear access cover set the length. Turning the turret leaves the hull and crew at the same scale.'
 };
 export const dimensions={
+  carrier:{
+    url:'https://www.deviantart.com/unusualsuspex/art/Platoon-Attack-Craft-ortho-%5BNew%5D-529270614',
+    credit:'Hao Dinh · orthographic plate by unusualsuspex',length:26,height:6.76,axis:'length',span:1664,
+    note:'Working scale from the dimensions on the model sheet. The bow grille and fork tips set length. Height includes the runners and upright guards.'
+  },
   mtt:{
     url:'https://www.starwars.com/databank/mtt',
     credit:'Star Wars Databank · MTT',length:35.94,height:10.54,axis:'length',span:1700,

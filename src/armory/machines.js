@@ -369,9 +369,10 @@ unit('mttDeploy','MTT deployment rack','mtt',{load:'full'});
 define('carrier',transports,'Trade Federation',['Droid','carrier'],['Overview','Pilots','Rack'],{
   crew:option('Drivers',['both','Two B1 pilots'],['solo','Single pilot'],['empty','Empty platform']),
   load:option('Droid rack',['full','Loaded'],['half','Half load'],['empty','Empty rack'],['clear','Bare platform'])
-},(s,i)=>[[.988,.172,0,.428,0,3.282,1.728,.226],
-  [-.937,.133,0,.443,.888,1.047,.796,.146],
-  [1.23,.132,0,.49,-.442,1.879,.981,.125]][i],{vehicle:true,keywords:'Trade Federation platoon attack craft B1 battle droid carrier transport PAC'});
+},(s,i)=>[[.947,.267,0,.424,0,3.282,1.728,.226],
+  [-2.345,.76,0,.337,.755,.399,.328,.049],
+  s.load==='clear'?[-2.127,.604,0,.207,-.42,2.012,1.42,.133]:
+    [-1.035,.393,0,.49,-.383,1.94,1.17,.185]][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'Trade Federation platoon attack craft B1 battle droid carrier transport PAC'});
 unit('carrier','Battle droid carrier');
 
 define('turbo',armor,'HAVw A6',['Clone','turbo tank'],['Overview','Front cab','Turrets'],{

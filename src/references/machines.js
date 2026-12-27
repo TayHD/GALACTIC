@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  carrier:["pacPlate pacFlanks",
+    "Five drive pods sit outside each pontoon. An arch separates the steering platform from the narrow prow. Both ends of the removable cage have a slotted boss between the tall side frames.",
+    "Two independent carrier studies. Dinh sets the working dimensions and bay spacing. Morthon shows the instruments. Neither shows pilots or a loaded rack. The two-tier, 32-place layout, lift and hinge travel are provisional."],
   mtt:["mttBays mttSeal mttFlanks mttDeck mttDome mttCrown",
     "A broad upper door rests between two low blaster housings. The ramp closes around its lower edge. The drive cylinders are exposed beneath the bridge. Behind them a wedge of armor rises to two rows of vents and an open service well.",
     "The Databank sets the overall length and height. Wilfred shows a taller body for its length, so the study supplies front proportions and longitudinal stations separately. Barrel length varies. The underside and hidden magazine are interpretations."],

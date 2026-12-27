@@ -11,11 +11,18 @@ const hood='magnaDrape magnaGame magnaMask magnaMantle';
 const igBlaster=[['Chin blaster','igPlate igVents igAngle']];
 const rack=[['Open hatch and rack','mttBays']];
 const cargo=[...rack,['Folded B1','b1Fold mttBays oomWhips']];
+const deckPilot=[['Deck pilot',''],['B1 chassis','b1Plates b1Detail b1Array']];
+const cage=[['Carrier cage','pacPlate pacFlanks']];
+const carrierCargo=[...cage,['Loaded shelves',''],['Folded B1','b1Fold mttBays oomWhips']];
 const defoliator=[
   ['AAT front assembly','aatPair aatLift aatKeel aatBores'],
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  carrier:{
+    crew:{both:deckPilot,solo:deckPilot},
+    load:{full:carrierCargo,half:carrierCargo,empty:cage}
+  },
   mtt:{
     load:{closed:'mttSeal mttDeck mttFlanks mttDome',full:cargo,half:cargo,empty:rack}
   },

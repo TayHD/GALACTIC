@@ -6,6 +6,11 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  // Platoon Attack Craft. The artist's separate game renders and this
+  // orthographic sheet use the same Hao Dinh model. Count it once.
+  pacPlate: study("https://www.deviantart.com/unusualsuspex/art/Platoon-Attack-Craft-ortho-%5BNew%5D-529270614","Hao Dinh (multihawk) · plate by unusualsuspex","Platoon Attack Craft · orthographic views","Top and side at left show five pods, a forked stern, twelve rack bays and a narrow steering waist. Front below locates the single light. Perspective at right shows the open arch and circular end boss."),
+  pacFlanks: study("https://www.deviantart.com/morthon/art/Trade-Federation-Platoon-Attack-Craft-390415001","Morthon","Trade Federation Platoon Attack Craft","Left front view shows the grille, twin points and offset lamp. Rear quarter at right shows paired instrument panels, tall cage blades, diagonal braces and the open space between the forks."),
+
   // Multi-Troop Transport
   mttFlanks: model("e2dbeaefcf934f6891f06a5b8037dca2","Mind Mulch for The Masses","MTT · multi-troop transport","The high front quarter shows the narrow command hood, swept cooling vanes, exposed drive cylinder and long paired blasters in the low cheeks."),
   mttSeal: model("7fc2ac4e32984c20a3e080d844f72c30","diabeticspoon92","Multi-Troop Transport · secured","The closed bow shows the shallow V in the upper door, central locks and two lower pivots. The shoulder turns into the bent gun housing. This version uses shorter barrels."),
