@@ -266,4 +266,7 @@ export const studies={
   waterBody: art("L3o21v","Luke Massassi","Small barrel","First two digital views. Read the curve from rim to waist, the equal courses of pads and the oval drop rings. Third and fourth views show adjacent full casks."),
   waterRim: model("6f21006a86cc477bbee7f3b9f31307de","LarsH.","Barrel · rim and ring","Check the inset top within the cylindrical chime, the position of the eye bracket and the tiles around the belly."),
   waterTiles: model("6ed514eec0054b1aaf12c82392520551","SLASH / RENDAR","Barrel · block spacing","The largest of the three game props has raised rectangular blocks in two separate courses and a darker shell at the bottom. Its ring shape is more angular."),
+  medGame: art("JK35d","Anton Kavousi","Kamino · game chest","Fifth view. Inspect the upper case on the left, two blue cylinders, three feet per corner, inset glass and metal band."),
+  medShell: art("K34Jmr","Vitaly","Barrel and box","Seventh to ninth views. Study the rounded shell, belt, end connector and feet in wireframe. The red readout is a different version."),
+  medRoom: art("qQobkD","Aitor GV","Kamino · barracks","Third view in Unreal. White container against the wall, left of the armor. The dark belt meets the inset panels at mid-height."),
 };

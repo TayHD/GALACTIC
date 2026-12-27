@@ -214,3 +214,40 @@ test('Water cask has two working rings and a removable stopper',()=>{
   const plug=bounds(open,poseBatch(open),key);
   assert.ok(Math.abs(plug.min.y-559)<.001&&plug.max.x< -48);
 });
+
+test('Medical chest seats all twelve feet and carries only the packs resting on the lid',()=>{
+  for(const load of ['top','inside','empty']){
+    const shut=subject('medcase',{load},load==='top'?27:23);
+    const open=subject('medcase',{load,lid:'open'},22);
+    const high=subject('medcase',{load,lid:'raise'},22);
+    const full=poseBatch(shut),off=poseBatch(open),raised=poseBatch(high);
+    const tub=['medcase'],lid=['medcase_lid'];
+    assert.equal(shut.rig.bones.length,load==='empty'?3:5);
+    equivalent(poseBatch(shut,'raise'),raised);
+    equivalent(poseBatch(shut,'open'),off);
+    equivalent(poseBatch(open,'seat'),full);
+    const ground=bounds(shut,full,tub),cover=bounds(open,off,lid);
+    assert.ok(Math.abs(ground.min.y)<.001&&Math.abs(cover.min.y)<.001);
+    const feet=shut.model.getObjectsByProperty('name','Insulator foot');
+    assert.equal(feet.length,12);
+    for(const foot of feet){
+      assert.ok(Math.abs(new Box3().setFromObject(foot,true).min.y)<1e-6);
+    }
+    assert.ok(cover.max.z<ground.min.z-40);
+    assert.ok(bounds(high,raised,lid).min.y>ground.max.y+250);
+    const clear=bounds(shut,poseBatch(shut,'clear'),lid);
+    assert.ok(Math.abs(clear.max.z-cover.max.z)<.001);
+    assert.ok(Math.abs(clear.min.y-bounds(high,raised,lid).min.y)<.001);
+    if(load==='empty')continue;
+    const lifted=poseBatch(shut,'issue');
+    for(const j of [1,2]){
+      const key=['medcase_pack_'+j];
+      const initial=bounds(shut,full,key),rest=bounds(open,off,key);
+      const offset=load==='top'?308:0;
+      assert.ok(Math.abs(initial.min.y-(load==='top'?539:114.5))<.001);
+      assert.ok(Math.abs(rest.min.y-initial.min.y+offset)<.001);
+      assert.ok(Math.abs(rest.min.z-initial.min.z+(load==='top'?606:0))<.001);
+      assert.ok(Math.abs(bounds(shut,lifted,key).min.y-rest.min.y-(j===1?240:0))<.001);
+    }
+  }
+});

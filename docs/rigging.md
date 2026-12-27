@@ -264,6 +264,13 @@ The water cask has five joints. Each ring turns 90° from the hanging
 position. Lift the stopper by 92 mm, move it across the top and lower
 it onto the flat inset. The cask is 579 mm high at the rim.
 
+The medical chest has five joints when loaded and three when empty.
+Its tub spans 1 m before connectors. Raise the lid 286 mm, move it
+606 mm back, then lower it 594 mm. Both 390 mm cylinders are individually
+weighted. When packed they stay inside the liner as the lid moves.
+When displayed on top, both follow the lid. The lift check raises
+the first cylinder 240 mm from its support with the lid removed.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

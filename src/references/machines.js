@@ -76,4 +76,7 @@ export const machines={
   water:["waterBody waterRim waterTiles",
     "Matched the rounded profile in two angles, the off-center filler and the placement of the lifting eyes. Each drop ring pivots clear of the shell on its own saddle.",
     "A 42 cm maximum diameter, potable water use, cap and colored rim identification are estimates. The first model governs the oval rings and rounded lower edge."],
+  medcase:["medGame medShell medRoom",
+    "Matched the glass, belt, front feet, end port and cylinder caps to the upper chest in Battlefront II. Extended the carriers and reduced the depth of the feet after comparing the projected outlines.",
+    "One metre across the tub is a working scale. The exposed cylinders are visible in the game view. Medical use, the removable top, rear details and packing tray are inferred."],
 };

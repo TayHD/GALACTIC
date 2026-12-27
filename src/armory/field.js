@@ -4,6 +4,19 @@ export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
   const lid=option('Lid',['closed','Closed'],['open','Open']);
+  define('medcase',category,'Medical',['Medical','chest'],['Overview','Packing','Display'],{
+    lid:option('Top',['seat','Seated'],['raise','Raised'],['open','Removed']),
+    load:option('Cylinders',['top','On top'],['inside','Packed'],['empty','Empty'])
+  },(s,i)=>{
+    const top=s.load==='top',raised=s.lid==='raise',open=s.lid==='open';
+    return [
+      [-.679,open?.584:.273,0,raised?.793:top?.606:.487,open?-.58:0,2.689,open?2.09:raised?2.3:top?1.668:1.478,.282],
+      [.344,open?1.17:.943,0,raised?1.37:open?.582:.818,0,2.354,1.515,.178],
+      [-.439,.132,-.07,.543,.508,1.745,.869,.158]
+    ][i];
+  },{...prop,keywords:'Republic Kamino supply medical chest medkit cooler field aid bacta case'});
+  unit('medcase','Medical chest');
+
   define('water',category,'Fluids',['Water','cask'],['Overview','Stopper','Ring'],{
     plug:option('Stopper',['seat','Seated'],['raise','Lifted'],['open','Set aside']),
     rings:option('Carry rings',['down','Down'],['up','Raised'])

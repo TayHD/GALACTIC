@@ -21,6 +21,8 @@ const humanoid={
 };
 
 const mechanical={
+  medcase:fieldRig('Medical chest',[['raise','Raise'],['clear','Clear'],['open','Open'],['issue','Lift pack'],['seat','Close']],
+    'Lift the lid before setting it behind the chest. Cylinders on top follow the lid. Packed ones remain in the liner.'),
   water:fieldRig('Water cask',[['seat','Seat'],['carry','Carry'],['raise','Lift plug'],['open','Open']],
     'Fold both carry rings up on the cross pins. Lift the plug clear before setting it down on the top panel.'),
   drum:fieldRig('Coolant drum',[['raise','Raise'],['clear','Clear'],['off','Uncap'],['service','Service'],['seat','Seal']],

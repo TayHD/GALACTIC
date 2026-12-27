@@ -219,7 +219,52 @@ function waterChecks({parts,at,pos,size,one,box,gap,camera,scale,rows},c) {
   return {unit,rows};
 }
 
-const checks={water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
+function medcaseChecks({parts,at,pos,one,box,camera,scale,rows},c) {
+  const unit='% of tub width';
+  // Upper chest, crop (850,190) to (1417,550) in the 1920 x 1080
+  // Kamino render. The lens center is below and left of the case.
+  const view=camera('medGame','upper chest',new Vector3(0,269.37,0),
+    [-.5593,.3065,.4094,285.316,172.015,110,350,1061.25]);
+  const tub=one('Insulated tub').getSize(new Vector3());
+  const check=scale(tub.x,1000,'medGame',unit);
+  const band=one('Reinforcing belt'),glass=box('Display glass');
+  check('Case depth',tub.z,542,16);
+  check('Metal belt height',band.max.y-band.min.y,88,7);
+  const front=parts('Insulator foot').filter(h=>at(h).z>0).sort((a,b)=>at(a).x-at(b).x);
+  rows.push({label:'Front insulators',value:front.length,target:6,spread:0,unit:'feet',study:'medShell'});
+  for(const [j,o] of front.entries()){
+    view('Insulator '+(j+1),at(o,0,0,10),[228,257,285,410,433,456][j],[324,318,312,290,285,281][j],5);
+  }
+  view('Coupler',pos('End connector',0,0,4),110,225,5);
+  for(const [j,x] of [glass.min.x,glass.max.x].entries()){
+    const label=j?'Far':'Near';
+    view(label+' glass top',new Vector3(x,glass.max.y,glass.max.z),[262,464][j],[177,157][j],4);
+    view(label+' glass base',new Vector3(x,glass.min.y,glass.max.z),[262,462][j],[211,186][j],4);
+  }
+  // Measure the flat-to-radius tangencies at the edge of the enamel.
+  const z=tub.z/2,x=tub.x/2,r=82;
+  const ends=[[-x,z-r,161,173,161,217],[r-x,z,218,174,217,217],
+    [x-r,z,490,151,484,185],[-x,r-z,69,155,69,192]];
+  for(const [j,[u,v,a,b,d,e]] of ends.entries()){
+    view('Upper belt '+(j+1),new Vector3(u,band.max.y,v),a,b,6);
+    view('Lower belt '+(j+1),new Vector3(u,band.min.y,v),d,e,6);
+  }
+  if(c.lid==='seat') {
+    check('Crown above feet',one('Cooler crown').max.y,539,11);
+    if(c.load==='top'){
+      const diameter=one('Insulated end').getSize(new Vector3()).y;
+      for(const [j,o] of parts('Pack axis').entries()){
+        const cap=o.getObjectsByProperty('name','End button').find(p=>at(p).z>0);
+        view('Cylinder '+(j+1),at(cap,0,89,0),[262,322][j],25,5);
+      }
+      view('Rear collar',pos('Insulated end',-diameter/2,76,0),118,23,6);
+      check('Cylinder height',diameter,148,10);
+    }
+  }
+  return {unit,rows};
+}
+
+const checks={medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   return inspect?.(vehicleViews(model,c.machine,extent),c);
