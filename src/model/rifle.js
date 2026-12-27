@@ -103,12 +103,14 @@ function receiver(g,m) {
   // Optical tube in its parked position. The forward and rear sections
   // meet in a narrow collar beneath the slotted rail.
   const optic=group(frame,'DC-15A optical tube',[160,-44,0]);
-  cylinder(optic,m.metal,[0,0,0],8.5,89,'x');
-  cylinder(optic,m.metal,[-25,0,0],15.6,41,'x',14.4);
-  cylinder(optic,m.alloy,[-12,0,0],15.8,23,'x',9.1);
-  cylinder(optic,m.alloy,[30,0,0],13.7,25,'x',14.9);
-  for(const x of [-47,-31,16,41])cylinder(optic,m.gun,[x,0,0],15.6,4.7,'x');
-  for(const x of [-1,10])cylinder(optic,m.graphite,[x,0,0],12.4,4,'x');
+  // A broad rear cell narrows through a shoulder to the smaller front lens.
+  cylinder(optic,m.metal,[0,0,0],8.2,89,'x');
+  cylinder(optic,m.metal,[-26,0,0],15.6,42,'x');
+  cylinder(optic,m.alloy,[-27,0,0],15.9,25,'x');
+  cylinder(optic,m.alloy,[1,0,0],15.4,12,'x',8.8);
+  cylinder(optic,m.alloy,[21,0,0],8.8,6,'x',11.6);
+  cylinder(optic,m.metal,[32,0,0],11.6,17,'x');
+  for(const [x,r] of [[-47,15.6],[-13,16.1],[-7,15.9],[25,12.2],[40,12.2]])cylinder(optic,m.gun,[x,0,0],r,3.6,'x');
   cylinder(optic,m.gun,[44,0,0],9,12,'x');
   cylinder(optic,m.lens,[50,0,0],6.7,2,'x');
   ring(optic,m.metal,[51,0,0],7.4,1.2,'x');

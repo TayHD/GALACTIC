@@ -51,7 +51,7 @@ function hood(g,m) {
     for(const d of [0,1])surface(cheek,m.blue,10,2,(u,v)=>{
       const [x,y,z]=patch(d,u);
       return [x,y-v*32,z];
-    },{reverse:d===1});
+    },{reverse:d===0});
     lining.tile(m.skin,.025,.979,.024,.523,5.8,10,8,6.5);
     lining.tile(m.edge,.024,.979,.539,.99,5.6,10,8,6);
     lining.tile(m.skin,.105,.839,.604,.916,12,7,7,7);
@@ -142,7 +142,7 @@ function jaw(g,m,s) {
     const [x,y,z]=at(u,v);
     return [x-6,y-5,z];
   };
-  surface(h,m.indigo,13,16,low,{reverse:true});
+  surface(h,m.indigo,13,16,low);
   for(const s of [0,1]){
     surface(h,m.edge,16,1,(u,v)=>at(s,u).map((x,i)=>mix(x,low(s,u)[i],v)),{reverse:s===0});
     surface(h,m.edge,12,1,(u,v)=>at(u,s).map((x,i)=>mix(x,low(u,s)[i],v)),{reverse:s===1});

@@ -7,10 +7,10 @@ export function fixture(g,name,point,normal) {
   item.quaternion.setFromUnitVectors(V(0,0,1),V(...normal).normalize());
   return item;
 }
-export function rivet(g,m,p,r=3,axis='z',finish=m.under) {
+export function rivet(g,m,p,r=3,axis='z',finish=m.bolt??m.under) {
   return cylinder(g,finish,p,r,1.6*r,axis,.9*r,8);
 }
-export function fasteners(g,m,a,b,n,r=3,axis='z',mat=m.under) {
+export function fasteners(g,m,a,b,n,r=3,axis='z',mat=m.bolt??m.under) {
   for(let i=0;i<n;i++)rivet(g,m,a.map((x,j)=>mix(x,b[j],i/(n-1))),r,axis,mat);
 }
 export function flange(g,m,p,r,t,axis='z',mat=m.edge,n=10) {
@@ -29,13 +29,13 @@ export function flange(g,m,p,r,t,axis='z',mat=m.edge,n=10) {
 // Rectangular region of a parametric surface with a genuine opening.
 // Corner samples hit the four corners exactly, leaving no slivers outside
 // the rim. The caller uses the same functions for the bore and its lining.
-export function opening(g,mat,point,u0,u1,v0,v1,ru,rv,n=48) {
+export function opening(g,mat,point,u0,u1,v0,v1,ru,rv,n=48,reverse=false) {
   const uc=(u0+u1)*.5,vc=(v0+v1)*.5;
   function evalPoint(t,f) {
     const a=t*tau,du=Math.sin(a),dv=Math.cos(a),r=1/Math.max(Math.abs(du),Math.abs(dv));
     return point(uc+du*mix(ru,(u1-u0)*.5*r,f),vc+dv*mix(rv,(v1-v0)*.5*r,f));
   }
-  surface(g,mat,n,8,evalPoint,{wrap:true});
+  surface(g,mat,n,8,evalPoint,{wrap:true,reverse});
   return t=>evalPoint(t,0);
 }
 

@@ -26,8 +26,8 @@ export function hmpOutrigger(g,m,s,c) {
   surface(blade,m.blue,26,18,(u,v)=>point(u,v),{reverse:true});
   surface(blade,m.under,26,18,(u,v)=>point(u,v,-13));
   for(const d of [0,1]){
-    surface(blade,m.edge,24,2,(u,v)=>point(u,d,-13*v),{reverse:d===0});
-    surface(blade,m.edge,16,2,(u,v)=>point(d,u,-13*v),{reverse:d===1});
+    surface(blade,m.edge,24,2,(u,v)=>point(u,d,-13*v),{reverse:d===1});
+    surface(blade,m.edge,16,2,(u,v)=>point(d,u,-13*v),{reverse:d===0});
   }
   const panel=(u,v,d)=>point(.26+.616*u,.12+.76*v,d);
   surface(blade,m.skin,14,11,(u,v)=>panel(u,v,3),{reverse:true});

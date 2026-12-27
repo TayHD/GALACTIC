@@ -153,8 +153,8 @@ function core(g,m,c) {
     }
   }
   for(const i of [0,1]) {
-    surface(h,m.bearing,62,2,(u,v)=>shape(i,u,v*2-1),{reverse:!i});
-    surface(h,m.bearing,26,2,(u,v)=>shape(u,i,v*2-1),{reverse:!!i});
+    surface(h,m.bearing,62,2,(u,v)=>shape(i,u,v*2-1),{reverse:!!i});
+    surface(h,m.bearing,26,2,(u,v)=>shape(u,i,v*2-1),{reverse:!i});
   }
   for(const s of sides){
     cylinder(h,m.under,[349*s,0,0],62,104,'x');

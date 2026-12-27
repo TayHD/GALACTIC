@@ -26,7 +26,7 @@ function magazine(g,m) {
   surface(g,m.under,36,6,(u,v)=>{
     const [x,y,z]=cheek(u,0);
     return [mix(x,68,v),mix(y,40,v),z];
-  });
+  },{reverse:true});
   for(const z of [-121,106,314,508]) {
     const foot=flange(g,m,[51,43,z],41,14,'-y',m.bearing,8);
     cylinder(foot,m.under,[0,0,10],29,6,'z',29,24);

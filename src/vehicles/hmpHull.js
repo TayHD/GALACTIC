@@ -67,7 +67,7 @@ function sector(g,m,name,start,end,outer,panels) {
   });
   surface(shell,m.edge,11,n,belly,{reverse:true});
   for(const s of [0,1]) {
-    surface(shell,m.under,16,3,(u,v)=>top(u,s).map((p,i)=>mix(p,belly(u,s)[i],v)),{reverse:!!s});
+    surface(shell,m.under,16,3,(u,v)=>top(u,s).map((p,i)=>mix(p,belly(u,s)[i],v)),{reverse:!s});
   }
   surface(shell,m.edge,n,6,(u,v)=>{
     const r=radius(1,u),a=mix(start,end,u);

@@ -7,6 +7,7 @@ import {podRig} from './pod.js';
 import {reconRig} from './atrt.js';
 import {barcRig} from './barc.js';
 import {saberRig} from './saber.js';
+import {juggernaut} from './turbo.js';
 import {bomberRig} from './btlb.js';
 import {torrentRig} from './torrent.js';
 import {arcFighter} from './arc170.js';
@@ -91,7 +92,7 @@ const mechanical={
     'Bay lids and issue drawers open for resupply. The droid has separate hips and ankles, and a turning lamp.'),
   ewebNest:fieldRig('E-Web nest',[['ready','Ready'],['sweep','Traverse'],['fire','Recoil'],['fold','Fold wings']],
     'Yaw carries pitch, and pitch carries the barrel slide and both grips. Attach palms at grip_l and grip_r: +Y runs up the bar and +Z to the muzzle.'),
-  laat:gunship,laatc:lifter,atte:enforcer,atap:podRig,atrt:reconRig,saber:saberRig,barc:barcRig,
+  laat:gunship,laatc:lifter,atte:enforcer,atap:podRig,atrt:reconRig,saber:saberRig,barc:barcRig,turbo:juggernaut,
   arc170:arcFighter,torrent:torrentRig,btlb:bomberRig
 };
 

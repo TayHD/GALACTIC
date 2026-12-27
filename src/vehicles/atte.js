@@ -5,6 +5,7 @@ import {flange,chine,fasteners,rivet,republicFinish} from './chassis.js';
 import {ballGun} from './walker.js';
 import {suspension,walkerMeters} from './atteSuspension.js';
 import {controls} from './cloneCrew.js';
+import {facet,inset} from './turboPlate.js';
 
 // Horizontal hull stations follow the folds, including the end cuts.
 // Each row starts at the roof and ends at the belly. Measuring Z for each
@@ -94,6 +95,13 @@ function plates(g,m,rows,rear) {
       }
     }
   }
+  // The widest fold wears a guard rail. Joints fall on the plate seams.
+  for(const s of sides)for(let j=0;j<rows.length-1;j++) {
+    const at=(k,t)=>{const [x,y,z]=rows[k][2];return [s*(x+3+t),y-1,z];};
+    const [a,b]=[at(j,0),at(j+1,0)],pull=(p,q,t)=>p.map((v,i)=>mix(v,q[i],t));
+    bar(g,m.edge,pull(a,b,.02),pull(a,b,.98),13,17,2.2,[0,1,0]);
+    for(const t of [.14,.86])box(g,m.under,pull(a,b,t),[9,21,13],1.5);
+  }
   // Ridge panel and the spine that takes the turret bearing.
   for(let i=0;i<rows.length-1;i++){
     const [a,b]=[rows[i][0],rows[i+1][0]];
@@ -111,6 +119,37 @@ function plates(g,m,rows,rear) {
     }
   }
 }
+// Side armor and roof fittings of the driver's cab. The dark core stays
+// visible as a gap between the glazed cheeks and the gun sockets.
+function cabArmor(h,m) {
+  for(const s of sides) {
+    const side=group(h,'Cab armor');side.scale.x=s;
+    // Flush cheek beside the glazing. It follows the taper of the core.
+    const {h:wall,points}=facet(side,'Cab side',[[105,522,532],[90,522,634],[90,786,634],[105,820,532]],[1,0,0]);
+    const field=(k,d,mat)=>inset(wall,mat,points.map(([x,y])=>[x*k,y*(1-(1-k)*.36)]),4,1.4,[0,0,d]);
+    field(.96,3,m.skin);
+    field(.7,6,m.edge);
+    for(let i=0;i<5;i++)box(wall,m.under,[0,-88+i*15,9],[55,7,4],1);
+    for(const y of [-10,8])box(wall,m.bearing,[0,y,9],[49,3,3],.8);
+    // Paired work lamps on a guarded arm below the upper gun.
+    const lamp=group(side,'Work lamp',[101,617,645]);
+    box(lamp,m.under,[-9,0,-15],[27,34,27],2.4);
+    for(const y of [-9,9]) {
+      cylinder(lamp,m.bearing,[0,y,3],10,14,'z',10,22);
+      cylinder(lamp,m.light,[0,y,10.6],7.6,2,'z',7.2,20);
+    }
+    box(lamp,m.edge,[0,21,1],[28,5,25],1.4);
+    tube(side,m.bearing,[[74,861,452],[74,881,466],[74,874,566],[74,853,584]],3.4,false,8);
+  }
+  // Crew hatch, periscope and vents break the blank roof.
+  box(h,m.edge,[0,866,505],[89,6,88],2);
+  box(h,m.redEdge,[0,871,505],[73,7,72],2.4);
+  for(const z of [482,528])box(h,m.under,[0,876,z],[42,4,8],1);
+  cylinder(h,m.bearing,[0,862,586],15,19,'y',14,24);
+  box(h,m.edge,[0,877,588],[27,14,22],2.2);
+  box(h,m.window,[0,878,600],[19,7,3],.8);
+}
+
 // Layer the hatch onto the same fold as the hull. All three locking
 // dogs are carried by the hatch and stand clear of its upper bevel.
 function hatch(g,m,f,rear) {
@@ -205,6 +244,7 @@ function face(g,m,c) {
   }
   chine(h,m.under,[[227,0,490,831,84,17,18],[418,0,497,862,113,15,24],[528,0,507,855,105,21,29],[603,0,507,847,90,17,25],[640,0,512,792,86,16,36]]);
   chine(h,m.oxide,[[422,0,709,865,107,10,11],[526,0,718,862,99,8,16],[622,0,733,849,87,9,17],[654,0,748,846,78,11,12]]);
+  cabArmor(h,m);
   // Long sloped black viewport, with a separate nose guard and entry step.
   const nose=group(h,'Pilot viewport',[0,720,639],[.04,0,0]);
   const guard=group(nose,'Sight guard');guard.scale.x=.89;
@@ -213,6 +253,12 @@ function face(g,m,c) {
   panel(nose,m.oxide,[[-58,119],[58,119],[55,-103],[-55,-103]],11,1.91,[0,0,22]);
   panel(nose,m.under,[[-49,101],[49,101],[45,-101],[-45,-101]],14,2.01,[0,0,25]);
   panel(nose,m.window,[[-41,91],[41,91],[38,-98],[-38,-98]],9,1.17,[0,0,31]);
+  // Armored frame bars split the tall pane. The brow throws a shadow on it.
+  for(const y of [33,-29])box(nose,m.under,[0,y,38],[84,6,7],1.2);
+  for(const s of sides)bar(nose,m.oxide,[s*49,104,37],[s*46,-101,37],11,13,2);
+  box(nose,m.oxide,[0,107,42],[117,14,29],2.4);
+  for(const s of sides)box(nose,m.redEdge,[s*72,24,25],[13,171,9],2);
+  for(const s of sides)for(let i=0;i<4;i++)box(nose,m.under,[s*72,72-i*13,31],[8,6,3],.7);
   box(nose,m.redEdge,[0,133,0],[62,29,47],5.63);
   for(const s of sides){
     box(nose,m.skin,[s*62,-74,11],[35,85,48],3.71);
@@ -361,7 +407,10 @@ function battery(g,m,c,heavy=false){
 }
 export function atte(g,m,c) {
   republicFinish(tooling(m,0xd5d4ca,0xadaea8,0x464646,.324));
+  m.bolt=m.edge;
   m.copper=metal('Sleeve ribs',0x75645a,.498,.481,1.181);
+  m.light=metal('Lamp glass',0xf0e6c4,.22,.1,.05,0xf6dfae);
+  m.light.emissiveIntensity=.7;
   m.redEdge=metal('Cockpit flange',0x812e2c,.419,.35,1.18);
   displayScale(g,walkerMeters);
   const hull=group(g,'AT-TE hull',[0,-226,0]);

@@ -35,7 +35,7 @@ function deck(g,m) {
   }
   for(const end of [0,1]){
     surface(wing,end?m.panel:m.edge,4,46,(u,v)=>plane(end,v,(2*u-1)*thickness(end,v)),{reverse:!!end});
-    surface(wing,m.edge,32,5,(u,v)=>plane(u,end,(1-2*v)*thickness(u,end)),{reverse:!!end});
+    surface(wing,m.edge,32,5,(u,v)=>plane(u,end,(1-2*v)*thickness(u,end)),{reverse:!end});
   }
   seam(wing,m.trim,t=>plane(t,0),4.72,23);
   const lamp=group(wing,'Carrier wingtip',plane(1,.057));

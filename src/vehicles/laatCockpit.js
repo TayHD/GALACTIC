@@ -3,6 +3,7 @@ import {bar} from '../machines/hardware.js';
 import {rivet,opening} from './chassis.js';
 import {flightSeat} from './laatSystems.js';
 import {passenger} from './passenger.js';
+import {lap} from './lapped.js';
 
 // Both wells lie on one inclined deck. Its apron rolls down to meet the
 // forepeak immediately in front of the windscreen.
@@ -56,7 +57,7 @@ function canopy(frame,m,c,front) {
   // two stations meet on a common plane at the sill between the seats.
   const w=43,d=97;
   const point=(x,z)=>[x,0,z];
-  const edge=opening(frame,m.panel,point,-49,49,-half,half,w,d,64);
+  const edge=opening(frame,m.panel,point,-49,49,-half,half,w,d,64,true);
   surface(frame,m.stock,64,5,(u,v)=>{
     const [x,,z]=edge(u);
     return [x*(1+.095*v),-117*v,z*(1+.067*v)];
@@ -94,14 +95,22 @@ function canopy(frame,m,c,front) {
   for(const z of [-.651,.336]) {
     const f=Math.sqrt(1-z*z);
     const point=(t,h)=>[(48+h)*Math.sin(t)*f,2+(47+h)*Math.cos(t)*f+8*z,102*z];
-    tube(glass,m.oxide,path(32,t=>point((t-.5)*Math.PI,1)),2.41,false,7,1);
-    tube(glass,m.panel,path(32,t=>point((t-.5)*Math.PI,2.5)),1.48,false,7,1);
+    tube(glass,m.oxide,path(32,t=>point((t-.5)*Math.PI,1)),3.6,false,7,1);
+    tube(glass,m.panel,path(32,t=>point((t-.5)*Math.PI,3.2)),2.5,false,7,1);
   }
   // Solid end caps above the water seal and a narrow roof rib.
   for(const q of [0,.5]) {
     surface(glass,m.panel,20,17,(u,v)=>arc((q+(u-.5)*.158)*tau,v*(.671-.41*(u-.5)**2),1.07));
   }
-  tube(glass,m.oxide,path(38,t=>[0,2+47.8*Math.sin(t*Math.PI)+8*Math.cos(t*Math.PI),102*Math.cos(t*Math.PI)]),1.62,false,7,1);
+  tube(glass,m.oxide,path(38,t=>[0,2+47.8*Math.sin(t*Math.PI)+8*Math.cos(t*Math.PI),102*Math.cos(t*Math.PI)]),2.9,false,7,1);
+  // Bolted armor segments stand around the coaming, clear of the hood.
+  for(let i=0;i<8;i++) {
+    const a=(i+.5)/8;
+    lap(frame,i%4===0||i%4===3?m.oxide:m.panel,(u,v,d)=>{
+      const [x,y,z]=neckline(u*tau,v),c=Math.cos(u*tau),s=Math.sin(u*tau);
+      return [x+s*d*.8,y+d*.6,z+c*d*.8];
+    },[a-.06,a+.06,.42,.8],{lift:2.6,gap:1,n:7,m:4});
+  }
   for(const s of sides) {
     const lock=group(frame,'Canopy latch',[s*56,4,-12],[0,0,-s*.58]);
     box(lock,m.bearing,[0,0,0],[7,4,19],.91);
@@ -124,6 +133,6 @@ export function cockpit(g,m,c) {
     surface(g,m.panel,14,24,(u,v)=>{
       const z=mix(a,b,v);
       return [(2*u-1)*apronWidth(z),ridge(z)+.42*Math.sin(Math.PI*u),z];
-    });
+    },{reverse:true});
   }
 }
