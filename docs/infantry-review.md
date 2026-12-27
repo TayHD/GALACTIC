@@ -196,3 +196,17 @@ bake 14.2k, 2.7k and 0.8k as before. Grip, support and muzzle are unchanged.
 
 Four dark bars that stood off each thigh are gone. Source 117k to 147k
 triangles, bake 46.5k, 11.9k and 3.8k as before.
+
+### Droideka
+
+| What the gunship has | What the droideka lacked | Change |
+| --- | --- | --- |
+| Riveted plate courses | One smooth shell | Six raised plates outboard of the crown, a crown joint, rivets down every tine, ribs inside the arch |
+| Panel joints | One seam on the sphere | Lines of latitude and closing segments, four hatches, a round lip where the neck seats |
+| Fitted equipment | A plain center block | Split covers, louvers, side plates and cable ports |
+| Fasteners | None | Screws on beams, link arms, forearms, shields, arrays, brow and ankle collars, bolt circles on hip and knee |
+| Lines and hoses | Two main hoses | Leads on beams, arms, thighs, ankles, cradle and neck |
+
+Raised plates stay off the center line, which touches the ground in wheel
+form. The pins that carry the shell sit deeper, so they no longer show through
+it. Joints, fold data and overall size are unchanged.

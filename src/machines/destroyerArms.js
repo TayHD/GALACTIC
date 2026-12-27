@@ -1,6 +1,7 @@
 import {group,panel,ellipsoid,loft,box,cylinder,ring,tube,hose,sides,clamp,mix,tau,surface,V,through} from '../model/geometry.js';
-import {port,linkage,pivot,bar,strut,shaft,axial,vent,barrel} from './hardware.js';
-import {facets,formed} from './sheet.js';
+import {bolts,lead,port,linkage,pivot,bar,strut,shaft,axial,vent,barrel} from './hardware.js';
+import {facets,formed,onFacets} from './sheet.js';
+import {groove,studs} from '../model/plates.js';
 
 function pair(h,m,side) {
   const h0=group(h,'Twin blaster',[0,0,0],[0,0,side*.318]);
@@ -27,6 +28,9 @@ function pair(h,m,side) {
   }
   for(const z of [-54,20])box(core,m.bearing,[0,-4,z],[108,41,19],2.27);
   box(core,m.skin,[0,33,7],[22,12,94],1.18);
+  for(const z of [-32,-6,20,46])cylinder(core,m.graphite,[0,39.4,z],2.4,1.6,'y',2.1,8);
+  for(const s of sides)for(const z of [-48,60])cylinder(core,m.graphite,[s*18,30.4,z],2.4,2,'y',2.1,8);
+  for(let i=0;i<5;i++)box(core,m.recess,[0,-24.6,-2+i*7],[34,1.4,3.2],.4);
   pivot(h,m,[0,0,-88],31,73,m.edge,1);
 }
 
@@ -44,6 +48,12 @@ function pad(g,m,s,p) {
     box(guard,m.edge,[30-.0018*y*y,y,0],[4.52,15,18],1.44,[0,0,.0036*y]);
   }
   box(guard,m.under,[0,-7,0],[29,58,72],2.18);
+  for(const [x,y] of [[-50,-52],[-28,-78],[30,-62],[43,-30],[43,48],[29,79],[8,89],[-17,87],[-37,56],[-47,4]]) {
+    const [a,b,c]=shape(x,y,4.6);
+    cylinder(guard,m.graphite,[a,b,c],2.3,2,'x',2.3,8);
+  }
+  tube(guard,m.gasket,Array.from({length:7},(_,i)=>shape(-33,-46+i*16,4.7)),.9,false,5,1);
+  tube(guard,m.gasket,Array.from({length:7},(_,i)=>shape(28,-46+i*16,4.7)),.9,false,5,1);
 }
 
 // The sleeve and sliding rod have separate attachment points. Leave the
@@ -76,7 +86,12 @@ export function blasterArm(g,m,s,fold) {
   const [trans,len]=linkage(h,'Shoulder beam',base,shoulder,[0,1,0]);
   // The beam is deepest where it enters the center block.
   const face=(y,w,d)=>[[-w,y,-d*.62],[-w*.7,y,-d],[w*.7,y,-d],[w,y,-d*.62],[w,y,d*.62],[w*.7,y,d],[-w*.7,y,d],[-w,y,d*.62]];
-  facets(trans,m.edge,[face(0,37,45),face(len*.3,33,40),face(len*.86,26,29),face(len,25,28)]);
+  const beam=[face(0,37,45),face(len*.3,33,40),face(len*.86,26,29),face(len,25,28)];
+  facets(trans,m.edge,beam);
+  const web=onFacets(beam);
+  for(const r of [.55,1.86])groove(trans,m,web,t=>[t*8,r],16,.95);
+  for(const u of [.5,1.5,2.5,4.5,5.5,6.5])studs(trans,m,web,[[u,.8],[u,1.72]],2.4,[.08,.05]);
+  for(const z of [-1,1])lead(trans,m,[[0,len*.14,z*46],[z*6,len*.36,z*43],[z*6,len*.66,z*37],[0,len*.9,z*32]],4.2);
   for(const a of sides) {
     // Recessed trough with a sliding rod, following the taper.
     const lie=y=>a*(37-12*y/len);
@@ -94,6 +109,11 @@ export function blasterArm(g,m,s,fold) {
   }
   strut(arm,m,[0,d-25,0],[0,27,0],17,.33,m.bearing);
   cylinder(arm,m.copper,[0,d*.455,0],21.9,36,'y');
+  for(const a of sides) {
+    for(const [y,z] of [[.2,-8],[.36,-10],[.55,-9],[.74,-8],[.88,-4]])cylinder(arm,m.graphite,[a*27,d*y,z],2.4,2,'x',2.4,8);
+    bolts(arm,m,a*41.4,24,8,2.3);
+    lead(arm,m,[[a*12,d*.86,-34],[a*14,d*.66,-38],[a*14,d*.36,-30],[a*10,d*.14,-22]],4);
+  }
   const plate=fold?[s*191,608,-85]:[s*347,785,69];
   pad(h,m,s,plate);
   const [fore,l]=linkage(h,'Forearm spar',elbow,wrist,[0,1,0]);
@@ -102,6 +122,10 @@ export function blasterArm(g,m,s,fold) {
     bar(fore,m.under,[a*31,23,0],[a*31,l-21,0],4,13,1.41);
   }
   cylinder(fore,m.black,[0,l*.5,0],14,l);
+  for(const a of sides) {
+    for(const y of [.14,.38,.62,.86])cylinder(fore,m.graphite,[a*33.4,l*y,0],2.3,1.8,'x',2.3,8);
+    for(const y of [.26,.74])box(fore,m.bearing,[a*23,l*y,0],[23,10,42],1.8);
+  }
   pivot(fore,m,[0,0,0],31.3,54,m.skin,1);
   pair(gun,m,s);
   const top=V(...shoulder).lerp(V(...elbow),.24).toArray();
