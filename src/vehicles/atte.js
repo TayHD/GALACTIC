@@ -6,6 +6,7 @@ import {ballGun} from './walker.js';
 import {suspension,walkerMeters} from './atteSuspension.js';
 import {controls} from './cloneCrew.js';
 import {facet,inset} from './turboPlate.js';
+import {cabDeck,dressCell,dressRidge,gunArmor,hoodFittings,rearDeck,recoilGear,waistLines} from './atteDress.js';
 
 // Horizontal hull stations follow the folds, including the end cuts.
 // Each row starts at the roof and ends at the belly. Measuring Z for each
@@ -80,6 +81,7 @@ function plates(g,m,rows,rear) {
             rivet(h,m,p,2.39,'x');
           }
         }
+        dressCell(h,m,f,{rear,j,face:i});
         if(i===1&&(rear?j===4:j===0))hatch(h,m,f,rear);
         if(i===1&&inner&&rear){
           const u=rear?.72:.28;
@@ -107,6 +109,7 @@ function plates(g,m,rows,rear) {
     const [a,b]=[rows[i][0],rows[i+1][0]];
     const mirror=([x,y,z])=>[-x,y,z];
     const f=armor(g,m.skin,[mirror(a),a,b,mirror(b)],4.77,.009);
+    dressRidge(g,m,f,{rear,j:i});
     if(rear&&i===4||!rear&&i===0) {
       armor(g,m.panel,[f(.017,.01,5),f(.983,.01,5),f(.983,.99,5),f(.017,.99,5)],1.3);
     }
@@ -245,6 +248,7 @@ function face(g,m,c) {
   chine(h,m.under,[[227,0,490,831,84,17,18],[418,0,497,862,113,15,24],[528,0,507,855,105,21,29],[603,0,507,847,90,17,25],[640,0,512,792,86,16,36]]);
   chine(h,m.oxide,[[422,0,709,865,107,10,11],[526,0,718,862,99,8,16],[622,0,733,849,87,9,17],[654,0,748,846,78,11,12]]);
   cabArmor(h,m);
+  cabDeck(h,m);
   // Long sloped black viewport, with a separate nose guard and entry step.
   const nose=group(h,'Pilot viewport',[0,720,639],[.04,0,0]);
   const guard=group(nose,'Sight guard');guard.scale.x=.89;
@@ -379,7 +383,8 @@ function battery(g,m,c,heavy=false){
   cylinder(sight,m.metal,[0,66,32],24,179,'z');
   for(const z of [67,97,119])ring(sight,m.bearing,[0,66,z],24,2.52,'z',23);
   port(sight,m,[0,66,130],18,m.tinted,'z',m.under);
-  if(heavy)shield(h,m);
+  recoilGear(pivotGroup,m);
+  if(heavy){shield(h,m);hoodFittings(h,m);}
   else for(const s of sides) {
     const guard=group(h,'Splinter shield',[s*61,46,14],[0,Math.PI/2,s*.13]);
     const outline=[[-133,-8],[-159,28],[-82,69],[-24,69],[71,45],[104,6],[81,2],[14,17],[-46,18]];
@@ -408,6 +413,8 @@ function battery(g,m,c,heavy=false){
 export function atte(g,m,c) {
   republicFinish(tooling(m,0xd5d4ca,0xadaea8,0x464646,.324));
   m.bolt=m.edge;
+  m.patch=metal('Grey service panel',0x8f918d,.47,.21,1.2);
+  m.webbing=metal('Load webbing',0x776b51,.94,0,.9);
   m.copper=metal('Sleeve ribs',0x75645a,.498,.481,1.181);
   m.light=metal('Lamp glass',0xf0e6c4,.22,.1,.05,0xf6dfae);
   m.light.emissiveIntensity=.7;
@@ -420,10 +427,13 @@ export function atte(g,m,c) {
     plates(section,m,rows,section===rear);
   }
   joint(hull,m);
+  waistLines(hull.getObjectByName('Flexible sleeve'),m);
+  rearDeck(rear,m);
   suspension(g,m,c);
   face(front,m,c);
   tail(rear,m,c);
   const parts=battery(front,m,c,true);
+  for(const ball of hull.getObjectsByProperty('name','Gimbal'))gunArmor(ball,m);
   working(hull,'Barrel','Projectile cannon');
   return parts;
 }

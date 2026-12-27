@@ -51,3 +51,19 @@ Studies: `atteField`, `atteWeathered`, `atteProfile` and `atteRig`.
 | The main drive had a plain rim | A deep toothed ring | 24 teeth and two cable stubs |
 
 Open: seat height, panel hinges and the length of the main rams are estimates.
+
+### AT-TE against the LAAT/i
+
+Compared at the same distance from above, in the converted game mesh.
+
+| It lacked | Added |
+| --- | --- |
+| A second layer of armor. Each face was one bare plate | Raised plates, grey service panels and access covers in 24 cells a side. No two neighbors repeat |
+| Anything on the decks seen from above | Twin engine grilles, two hatches, rails, trays of stores and four exhaust stacks |
+| Machinery behind the plates | Two open bays a side, lines and braces across the waist, recoil buffers beside the cannon |
+| A finished deck behind the cab | Radiator, side walls and hoses |
+| Detail on the ball guns | Four riveted bands, two collars, a jacket and a sight |
+| Small working parts | Louver banks, hazard strips, running lamps and hood lamps |
+
+The studies show nested flank panels and vents. The bays, stores, stacks and
+lines are our own design. The outline, joints, muzzles and feet are unchanged.
