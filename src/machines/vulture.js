@@ -38,15 +38,26 @@ function vane(g,m,s,d,c) {
     surface(h,m.edge,66,2,(u,v)=>face(i,u).map((a,j)=>mix(a,back(i,u)[j],v)),{reverse:i===1});
     surface(h,m.edge,15,2,(u,v)=>face(u,i).map((a,j)=>mix(a,back(u,i)[j],v)),{reverse:i===0});
   }
-  for(const [v0,v1,mat] of [[.007,.147,m.blue],[.151,.286,m.skin],[.289,.397,m.trim],[.4,.691,m.blue],[.694,.822,m.skin],[.825,.911,m.blue],[.913,.994,m.skin]]){
-    f.tile(mat,.013,.983,v0,v1,3.76,12,11,5.1);
+  for(const [v0,v1,mat] of [[.291,.397,m.trim],[.4,.691,m.blue],[.694,.822,m.skin],[.825,.911,m.blue],[.913,.994,m.skin]]){
+    f.tile(mat,.013,.983,v0,v1,5,8,7,6.4);
   }
-  f.tile(m.trim,.687,.969,.311,.791,5.16,5,26,2.86);
-  f.tile(m.navy,.013,.122,.301,.834,5.23,3,30,2.61);
-  for(const u of [.227,.719])f.line(m.under,u,.308,u,.784,4.38,1.27,24);
-  for(const v of [.196,.269,.388,.452,.607,.698,.764]) {
-    f.line(m.under,.019,v,.981,v,4.78,1.28,12);
-    for(const u of [.09,.858])rivet(h,m,f.sample(u,v+.016,5.31),3.08);
+  // The lower third is the weapon spar: a bare casting in two rails with a
+  // dark slot between them, clamped into a collar at the end of the wing.
+  for(const [a,b] of [[.02,.41],[.59,.98]]) {
+    f.tile(m.steel,a,b,.007,.136,8,4,6,10);
+    f.tile(m.steel,a,b,.144,.262,11,4,5,13);
+  }
+  f.tile(m.black,.41,.59,.012,.262,2.5,2,8,4);
+  f.tile(m.under,.004,.996,.266,.288,13,12,1,15);
+  for(const v of [.05,.095,.17,.225])for(const u of [.2,.8])rivet(h,m,f.sample(u,v,v<.14?9:12),4);
+  // Raised armor strakes run the length of the wing on both edges.
+  f.tile(m.trim,.687,.969,.311,.791,12,3,16,8);
+  f.tile(m.navy,.013,.122,.301,.834,12,2,16,8);
+  f.tile(m.edge,.74,.92,.44,.6,15,2,5,4);
+  for(const u of [.227])f.line(m.under,u,.308,u,.784,5.5,1.27,24);
+  for(const v of [.452,.607,.764]) {
+    f.line(m.under,.13,v,.68,v,5.7,1.28,8);
+    for(const u of [.09,.858])rivet(h,m,f.sample(u,v+.016,12.5),3.08);
   }
   for(let j=0;j<5;j++)f.line(m.edge,.011,.753+j*.011,.985,.753+j*.011,8.22,4.61,19);
   // Three tapered silver recognition chevrons sit under the waxed edge.
@@ -55,10 +66,10 @@ function vane(g,m,s,d,c) {
       const at=.445+.068*j+.066*u;
       const lo=.14;
       const hi=.65-.485*Math.abs(2*u-1);
-      return f.sample(mix(lo,hi,v),at,6.39);
+      return f.sample(mix(lo,hi,v),at,8.5);
     },{reverse:true});
   }
-  for(let k=0;k<3;k++)f.tile(m.edge,.11+k*.136,.17+k*.136,.818,.846,7,4,4,4.7);
+  for(let k=0;k<3;k++)f.tile(m.edge,.11+k*.136,.17+k*.136,.818,.846,11,2,2,7);
   b.tile(m.under,.071,.934,.274,.82,4,9,33,8.3);
   for(let j=0;j<7;j++) {
     const v=.335+j*.061;
@@ -119,17 +130,26 @@ function core(g,m,c) {
   const belly=plating(h,(u,v)=>shape(u,v,-1));
   for(const [panel,s] of [[top,1],[belly,-1]]){
     surface(h,s>0?m.skin:m.under,38,68,(u,v)=>panel.sample(u,v));
-    panel.tile(m.blue,.008,.992,.407,.477,1.55,26,9,4.24);
-    panel.tile(m.trim,.412,.588,.068,.24,1.32);
-    for(const a of [.364,.551,.831]) panel.line(m.under,.02,a,.98,a,1.15,1.16,28);
+    panel.tile(m.blue,.008,.992,.407,.477,6,26,4,8);
+    panel.tile(m.trim,.412,.588,.068,.24,8,6,6,10);
+    if(s>0)for(const [a,b] of [[.05,.4],[.6,.95]]) {
+      // Thick cheek plates over the reactor and a dark leading edge.
+      panel.tile(m.plate,a<.5?.05:.69,a<.5?.31:.95,.54,.7,9,6,6,11);
+      // Stop short of the fixed lasers so both barrels stay clear.
+      panel.tile(m.skin,a<.5?.07:.69,a<.5?.31:.93,.715,.86,7,6,5,9);
+      panel.tile(m.edge,a<.5?.03:.52,a<.5?.48:.97,.885,.965,6,10,3,8);
+      panel.tile(m.under,a<.5?.16:.72,a<.5?.28:.84,.585,.65,12,3,2,4);
+      for(let i=0;i<4;i++)panel.tile(m.steel,a<.5?.17:.73,a<.5?.27:.83,.592+i*.014,.599+i*.014,15,2,1,4);
+    }
+    for(const a of [.364,.551,.831]) panel.line(m.under,.02,a,.98,a,2,1.4,28);
     for(const d of sides) {
       const p=(x,v,y=0)=>panel.sample(d>0?x:1-x,v,y);
-      surface(h,s>0?m.edge:m.bearing,19,21,(u,v)=>p(mix(.042+.198*v,.218+.22*v,u),.484+.438*v,2),{reverse:d<0});
+      surface(h,s>0?m.edge:m.bearing,19,21,(u,v)=>p(mix(.042+.198*v,.218+.22*v,u),.484+.438*v,s>0?1.2:2),{reverse:d<0});
       for(const at of [.259,.266,.406]){
         const seam=Array.from({length:22},(_,i)=>p(at+i*.0032,.389+.473*i/21,3));
         tube(h,m.under,seam,1.2,false,6);
       }
-      for(let j=0;j<2;j++)surface(h,m.silver,7,8,(u,v)=>p(.072+j*.11+u*.096,.417+v*(.051-.043*Math.abs(2*u-1)),3.21),{reverse:d<0});
+      for(let j=0;j<2;j++)surface(h,m.silver,7,8,(u,v)=>p(.072+j*.11+u*.096,.417+v*(.051-.043*Math.abs(2*u-1)),8.6),{reverse:d<0});
     }
   }
   for(const i of [0,1]) {
@@ -185,19 +205,25 @@ function headUnit(g,m,c) {
     surface(h,m.edge,54,2,(u,v)=>map(u,i).map((x,j)=>j===1?mix(underside(u,i)[1],x,v):x),{reverse:i===1});
     surface(h,m.under,66,1,(u,v)=>map(i,u).map((x,j)=>j===1?x-2+v*2:x),{reverse:i===0});
   }
-  ex.tile(m.blue,.003,.993,.21,.338,2.17,32,9,6);
-  ex.tile(m.edge,.005,.995,.69,.983,1.41,37,21,4);
-  for(const y of [.138,.349,.538,.733,.857])ex.line(m.under,.008,y,.99,y,2.06,1.38,36);
+  ex.tile(m.navy,.003,.993,.21,.338,9,24,4,11);
+  // Nose cap, a ridge between the eyes and crown plates that stand proud
+  // of the recessed sensor slits.
+  ex.tile(m.steel,.005,.995,.862,.983,6,24,6,8);
+  ex.tile(m.plate,.474,.526,.35,.85,10,3,14,11);
+  ex.tile(m.skin,.345,.655,.05,.2,8,12,5,10);
+  for(const d of sides)for(const [a,b,lift] of [[.36,.57,9],[.585,.83,7]])
+    ex.tile(m.plate,d>0?.335:.605,d>0?.395:.665,a,b,lift,3,7,lift+2);
+  for(const y of [.138,.349,.538,.733,.857])ex.line(m.under,.008,y,.99,y,1.4,1.6,36);
   for(const d of sides) {
     const side=(u,v,r=0)=>ex.sample(d===1?u:1-u,v,r);
-    surface(h,m.blue,14,28,(u,v)=>side(mix(.009,.314-.129*v,u),.067+.641*v,3.44),{reverse:d===-1});
+    plating(h,(u,v)=>side(mix(.009,.314-.129*v,d>0?u:1-u),.067+.641*v)).tile(m.blue,0,1,0,1,7,8,14,9);
     const path=[[.461,.43,.457],[.491,.422,.454],[.595,.42,.455],[.612,.383,.454],[.663,.39,.455],[.772,.405,.45],[.831,.423,.439],[.843,.432,.438]];
     const visor=(u,v,r)=>{
       const [t,a,b]=through(path,v,.333);
       return side(mix(a,b,u),t,r);
     };
     surface(h,m.hot,11,39,(u,v)=>visor(u,v,3.25),{reverse:d<0});
-    for(const s of [0,1])tube(h,m.bearing,Array.from({length:33},(_,i)=>visor(s,i/32,3.26)),1.56);
+    for(const s of [0,1])tube(h,m.bearing,Array.from({length:33},(_,i)=>visor(s,i/32,4)),3.4);
     const cheek=group(h,'Sensor hinge',[d*115,17,-84],[0,d*1.41,0]);
     cylinder(cheek,m.under,[0,0,0],37,30,'z');
     port(cheek,m,[0,0,19],26,m.black,'z',m.edge);
@@ -205,11 +231,15 @@ function headUnit(g,m,c) {
   return h;
 }
 export function vulture(g,m,c){
-  tooling(m,0xa4a6a3,0x737b85,0x414655,.452);
-  m.blue=metal('Vulture blue',0x364b7b,.34,.49,1.146);
-  m.navy=metal('Hull stripe',0x29344a,.322,.46,.933);
-  m.silver=metal('Wing markings',0xdde1e5,.431,.21,1.403);
-  m.trim=metal('Wing cap',0x969b9b,.32,.456,1.43);
+  tooling(m,0x93948d,0x606770,0x353a46,.452);
+  // Matte fighter paint over bare weapon castings.
+  Object.assign(m.skin,{metalness:.22,roughness:.58});
+  m.plate=metal('Armor plate',0x7c7f7b,.6,.26,1.3);
+  m.steel=metal('Weapon casting',0x76746e,.44,.62,1.25);
+  m.blue=metal('Vulture blue',0x34466b,.53,.3,1.3);
+  m.navy=metal('Hull stripe',0x263044,.5,.34,1.1);
+  m.silver=metal('Wing markings',0xc4c7c4,.58,.14,1.4);
+  m.trim=metal('Wing cap',0x84888a,.5,.3,1.43);
   const h=group(g,'Ground deployment');
   const weapon=core(h,m,c);
   for(const s of sides)for(const d of sides)vane(h,m,s,d,c);

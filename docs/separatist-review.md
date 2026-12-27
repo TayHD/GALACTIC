@@ -63,3 +63,20 @@ used, not a fresh look, so this vehicle is **provisional** on evidence.
 
 At the far level the first build grew a large spike below the hull. It no
 longer does. The deck still breaks up at 3,400 triangles.
+
+## Vulture droid
+
+Studies: `vultureWing`, `vultureSpar`, `vultureStand`. The preset had no
+reference entry before this pass.
+
+1. **Weapon spars were painted like the wing.** The lower third of each blade
+   is now a bare two-rail casting with a dark slot, clamped in a collar.
+2. **Colors were thin decals.** Strakes, bands and side panels are thick plates,
+   which stay whole when a distant level merges nearby surfaces.
+3. **Wing box was plain.** It has cheek plates, vents and a leading edge.
+4. **Head was a smooth egg.** Crown plates, a ridge, a nose cap and heavier
+   frames set the eye slits into the shell.
+5. **Glossy finish.** Matte paint, with metal only on the weapons and joints.
+
+Open: no ratios are measured. The feet keep their rubber treads, which the
+walking study does not show.
