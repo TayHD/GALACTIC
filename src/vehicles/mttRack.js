@@ -5,7 +5,7 @@ import {pitch,storey,transportRack} from './transportRack.js';
 
 // Each stage advances through the open end of the preceding sleeve.
 // Leave 64 units of overlap even at the outer stop.
-export const stroke=264;
+export const sleeveOffset=extended=>extended?278:14;
 function slide(g,m,z,r) {
   const h=group(g,'Rack sleeve',[0,0,z]);
   const length=342;
@@ -38,7 +38,7 @@ function linkage(g,m) {
     shaft(yoke,m.pin,[0,-13,-5],[0,-76,49],3.2);
     shaft(yoke,m.bearing,[0,-13,-5],[0,-51,26],5.2);
     bar(yoke,m.bearing,[0,-74,64],[0,-76,49],9,9,1);
-    bar(wrist,m.bearing,[s*6,0,0],[s*6,0,54],5,18,.8);
+    bar(wrist,m.bearing,[s*6,0,0],[s*6,0,54],5,18,.8,[0,1,0]);
     bar(wrist,m.bearing,[s*6,-5,3],[s*6,-19,54],4,6,.6);
   }
   box(wrist,m.under,[0,-4,49],[35,37,6],1.5);
@@ -96,7 +96,7 @@ function shields(g,m,r) {
 export function mttRack(g,m,c) {
   const drive=group(g,'Deployment drive',[0,204,-197]);
   let stage=slide(drive,m,0,46);
-  for(const radius of [36,26,16])stage=slide(stage,m,14+(c.load==='closed'?0:stroke),radius);
+  for(const radius of [36,26,16])stage=slide(stage,m,sleeveOffset(c.load!=='closed'),radius);
   const coupler=linkage(stage,m);
   const rack=transportRack(coupler,m,c,[0,0,300],14,4);
   for(const s of sides)endPlate(rack,m,s,pitch*7);

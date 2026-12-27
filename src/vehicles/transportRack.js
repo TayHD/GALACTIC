@@ -19,18 +19,21 @@ export function transportRack(g,m,c,position,columns,levels) {
       const y=j*storey-height/2;
       const shelf=group(rack,'Rack rail',[0,y,0]);
       box(shelf,m.bearing,[s*230,0,0],[375,22,length+24]);
-      box(shelf,m.black,[s*403,0,0],[24,34,length+24]);
+      // The outer lip sits just below the sole plane. Each chassis can
+      // leave the ledge sideways without dragging its toes through it.
+      box(shelf,m.black,[s*403,-7,0],[24,34,length+24]);
       box(shelf,m.pin,[s*416,-5,0],[4,8,length+16]);
       if(j===levels)continue;
       for(let i=0;i<columns;i++) {
         const z=(i-(columns-1)/2)*pitch,hip=y+11+soleDrop;
         const stop=group(rack,'Back stop',[s*74,hip+245,z]);
         box(stop,m.bearing,[0,0,0],[59,146,116]);
-        box(stop,m.black,[s*32,0,0],[6,108,96]);
+        box(stop,m.black,[s*30,0,0],[6,108,96]);
         box(stop,m.bearing,[s*21,-235,0],[99,78,96]);
         // At half capacity the foremost seven columns have disembarked.
         if(i>=load)continue;
         const crew=packed.clone();
+        crew.userData.seat={side:s,level:j,column:i};
         crew.position.set(186.5*s,hip,z);
         crew.rotation.y=s*Math.PI/2;
         rack.add(crew);

@@ -49,8 +49,13 @@ test('each MTT bay holds a full-scale folded B1 between its rails',()=>{
     const idx=levels.findLastIndex(rail=>rail.getWorldPosition(new Vector3()).y<center.y);
     assert.ok(idx>=0&&idx<levels.length-1);
     const bounds=extent(droid);
-    const heel=extent(levels[idx].children[0]);
+    const heel=extent(levels[idx]);
     assert.ok(Math.abs(heel.max.y-bounds.min.y)<1e-7);
+    const side=Math.sign(center.x);
+    const stop=rack.children.find(o=>o.name==='Back stop'&&Math.sign(o.position.x)===side&&
+      o.position.z===droid.position.z&&Math.abs(o.position.y-droid.position.y)<300);
+    const pad=extent(stop.children[1]);
+    assert.ok(Math.abs(side>0?bounds.min.x-pad.max.x:bounds.max.x-pad.min.x)<1e-7);
     assert.ok(bounds.max.y<extent(levels[idx+1]).min.y);
     places.add([idx,Math.sign(center.x),center.z].join('/'));
     const neighbor=crew.find(o=>o.position.x===droid.position.x&&o.position.y===droid.position.y&&o.position.z>droid.position.z);

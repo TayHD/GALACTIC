@@ -384,3 +384,33 @@ The empty platform has 11 joints. Either rider brings the total to 19.
 Two model studies show a mounted B1. The exact finger contacts, pedal
 linkage and travel limits are provisional. The exported skeleton
 contains rigid joints. Recreate the leg solve in a DCC or Control Rig.
+
+## Multi-Troop Transport
+
+The [Databank](https://www.starwars.com/databank/mtt) lists 35.94 m
+length and 10.54 m height. Measure with the doors shut, blasters level
+and the hover clearance excluded. Both loadouts share one origin. The
+empty transport has 13 joints. A folded passenger adds one rigid hip
+joint, giving 69 with a half load and 125 with all 112 places filled.
+
+- **Open doors** raises the top cover and lowers the lip. Both rotate
+  around transverse pins. Leave the rack retracted until the doors clear
+  its path. Each of the three slides advances 5.58 m along local +Z in
+  **Extend rack**. **Stow rack** shows the opposite endpoint. Return the
+  lift to its travel height before retracting and closing the doors.
+- **Lower rack** sends the coupler 0.61 m down and 0.38 m forward.
+  Solve the two [links](../src/rig/mtt.js) in the vertical plane,
+  bending the elbow upward. Cancel the pitch at the coupler so the rails
+  stay horizontal. **Raise guns** turns each pair on its own cradle.
+- The letters in `cargo_l_1_14` and `cargo_r_1_14` identify the side.
+  The numbers give the level from the bottom and column from the stern.
+  Every passenger is parented directly to the rack. The inspection lines
+  follow neighboring seats to keep the overlay legible.
+- **Release pair** puts the foremost two passengers of the lowest level
+  on the floor. Move them outboard clear of the ledge before lowering
+  them. This is a placement check for folded cargo. The transport rig
+  does not unfold or drive the passengers' limbs.
+
+The rack layout and working travel are estimates from one open-bay
+study. The exported skeleton contains the selected bind pose. Recreate
+the lift solve and the order of operations in a DCC or Control Rig.
