@@ -22,4 +22,7 @@ export const machines={
   laatc:["liftAssembly liftPlan liftPair liftDetail atteProfile atteRig",
     "The blade-like wings sit behind a single long canopy. The loaded configuration places the two magnetic faces on the AT-TE drive caps. A recessed keel clears the walker’s barrel as the craft uncouples.",
     "The four models have different cargo and paint. The figure and white airframe use functional accents only. Wing dimensions follow the plan and oblique views. The 30 m span is an estimate. Lift checks cover the braced walker with the gun level."],
+  arc170:["arcFlightPlan arcFlightGame arcFlightDeck arcFlightTail arcFlightWing",
+    "The curved prow drops below the engine axis, three separate hoods rise in steps and the forked S-foils leave the hot sections exposed. The revised ventral gun sits between the tail rails. The folded skids occupy three recessed bays.",
+    "Ondráček sets the span and side stations. The game and wireframe studies vary in engine spacing. Nominal span is 22.5 m before surface trim. The aft skid proportions use the extended gear view. Canopy opening axes, retraction paths and internal linkage are inferred."],
 };

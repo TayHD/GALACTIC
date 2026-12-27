@@ -204,4 +204,9 @@ export const studies={
   liftPlan: art("9EqvWW","Ricardo Peña","LAAT/C · Cargo carrier","Plan and underside, images 3 and 4. Wing span, engine position, forward chin and relative length of the pressure hull."),
   liftPair: art("wrvEog","Sercan Çolak","LAAT-C · Turnaround","The two KeyShot views show the double exhaust rings, vent bank and square-section lifting forks."),
   liftDetail: art("Al5bdm","Outworld Studios","LAAT/C · Cockpit and gantry","Details in images 2–4 and clay views 8–9. Single cockpit, gear attachment, gimbal lips and top cover."),
+  arcFlightPlan: art("XB5rXL","Ondřej Ondráček","ARC-170 · Hard surface model","Orthographic side, plan and front, views 3–5. Wing perimeter, nose bend, foils, cannons, canopy steps and deployed gear."),
+  arcFlightGame: art("xD8qDr","Lord Poncho","ARC-170 · Republic Assault","Game model, views 1–3, based on the Battlefront 2017 build. Fuselage breaks, closed S-foils, gun housings and colored panels."),
+  arcFlightDeck: art("WXmemN","Ritter Thomas Adam","ARC-170 · Flight deck and aft guns","Views 1–7 and wireframe 9. Intake splitter, three glazed stations, turret, open engine bays and detailed nozzles."),
+  arcFlightTail: model("6d919868952247988eef505c81bdbb29","Neut2000","ARC-170 · Battlefront II","Rear game mesh view. Two engine tubes, centerline gun separation and underside of the fixed wings."),
+  arcFlightWing: model("b9407262cdf34d37b0720ca6b70469be","DrEgguin","ARC-170 · Wing roots","Forward quarter render. Diagonal intake, forked upper foil, access notches and long muzzles."),
 };

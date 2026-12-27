@@ -414,6 +414,21 @@ define('laatc','Aircraft','LAAT/c',['Heavy','carrier'],['Overview','Flight deck'
   {...republic,keywords:'LAAT/c LAAT carrier dropship low altitude assault transport AT-TE Geonosis cargo lifter'});
 unit('laatc','LAAT/c heavy carrier');
 
+const gear=option('Landing gear',['flight','Retracted'],['land','Deployed']);
+const ionDrive=option('Engines',['active','Powered'],['idle','Idle']);
+const droidSocket=option('Astromech socket',['open','Vacant'],['seated','Service dome']);
+define('arc170','Aircraft','ARC-170',['Recon','starfighter'],['Overview','Flight deck','Engine'],{
+  foils:option('S-foils',['open','Attack'],['closed','Cruise']),
+  gear,crew:option('Crew',['three','Three stations'],['empty','Empty stations']),
+  dome:droidSocket,turret:option('Tail guns',['center','Aft'],['turn','Split arcs']),drive:ionDrive
+},(s,i)=>{
+  const y=s.gear==='land'?0:.191;
+  return [[-.718,.329,0,.331+y,0,3.369,1.529,.358],
+    [-.589,.418,0,.466+y,.061,1.96,1.18,.127],
+    [-.384,.069,-.415,.371+y,.041,1.104,.737,.14]][i];
+},{...republic,keywords:'ARC-170 aggressive reconnaissance heavy starfighter bomber S-foils fighter',summary:['foils','gear']});
+unit('arc170','ARC-170 starfighter');
+
 define('freeco',speeders,'CK-6',['Freeco','bike'],['Overview','Cabin','Turbines'],{
   crew:option('Rider',['snow','Cold assault'],['marine','Galactic marine'],...openGunner.slice(0,2),['empty','Empty seat']),
   canopy:option('Canopy',['closed','Sealed'],['up','Raised'],['off','Removed']),

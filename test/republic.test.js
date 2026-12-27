@@ -158,3 +158,48 @@ test('LAAT/c also exports without a walker or pilot',()=>{
     assert.ok(bounds(opened,'magnet_l').min.x-bounds(closed,'magnet_l').min.x>.12);
   }
 });
+
+test('ARC-170 foils, canopy hinges and gear reach the same stops from either configuration',()=>{
+  const flight=rigged('arc170');
+  const parked=rigged('arc170',{gear:'land',foils:'closed',dome:'seated',turret:'turn',crew:'empty'});
+  const down=rigged('arc170',{gear:'land'});
+  compare(flight,16);
+  compare(parked,15);
+  compare(down,19);
+  assert.equal(flight.rig.bones.length,23);
+  assert.equal(parked.rig.bones.length,24);
+  assert.ok(!parked.model.getObjectByName('Flight crew'));
+  assert.equal(flight.model.getObjectsByProperty('name','Flight crew').length,3);
+  const unit=flight.model.userData.dimensions.display*UNIT;
+  const service=poseBatch(flight,'service'),attack=poseBatch(parked,'attack');
+  const rest=poseBatch(flight),land=poseBatch(parked);
+  const same=(name,a,b)=>{
+    const x=bounds(a,name),y=bounds(b,name);
+    assert.ok(Math.max(x.min.distanceTo(y.min),x.max.distanceTo(y.max))<.01*unit,name);
+  };
+  for(const side of ['l','r']) {
+    const top='foil_top_'+side,low='foil_bottom_'+side;
+    same(top,service,land);
+    same(low,attack,rest);
+    const delta=(pose,bone)=>bounds(pose,bone).getCenter(new Vector3()).y-joint(pose,'airframe').y;
+    assert.ok(delta(attack,top)>80*unit&&delta(attack,low)< -80*unit);
+    assert.ok(delta(service,top)<30*unit&&delta(service,low)> -30*unit);
+  }
+  for(const id of ['front','l','r']){
+    const shoe='skid_'+id;
+    same(shoe,service,land);
+    same(shoe,attack,rest);
+    assert.ok(Math.abs(bounds(service,shoe).min.y)<.001*unit,shoe+' floor');
+    assert.ok(bounds(attack,shoe).min.y>unit*175,shoe+' folded');
+    const distance=batch=>joint(batch,shoe).distanceTo(joint(batch,'gear_'+id));
+    assert.ok(Math.abs(distance(service)-distance(attack))<1e-6);
+  }
+  for(const name of ['pilot_hood','observer_hood','tail_hood']){
+    const open=bounds(service,name),closed=bounds(rest,name);
+    assert.ok(Math.abs(open.getCenter(new Vector3()).x)>35*unit);
+    assert.ok(Math.abs(closed.getCenter(new Vector3()).x)<12*unit);
+  }
+  assert.ok(bounds(attack,'barrel_upper').min.x< -65*unit);
+  assert.ok(bounds(attack,'barrel_lower').max.x>51*unit);
+  assert.ok(bounds(attack,'service_dome').max.y>630*unit);
+});

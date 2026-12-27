@@ -98,6 +98,29 @@ AT-TE. In glTF coordinates the walker root is 1.4485 m ahead of the
 carrier root with both on the same plane. The sockets are on the centers
 of the outer caps. The single pilot is optional and follows the airframe.
 
+## ARC-170
+
+Use its own airframe skeleton. The standard export has 23 joints.
+A fitted socket adds `service_dome`. One scene unit of the source assembly
+represents a centimeter before the turntable transform. The nominal wing
+span is 22.5 m, with small edge trim beyond the tips. This working scale
+is inferred from the model studies.
+
+- Rotate the four foil bones about the longitudinal Z axis by 15.1°
+  between folded and deployed. Port upper and starboard lower open toward
+  positive rotation. The engine faces turn independently on parallel axes.
+- The three `gear_*` links swing about X. From the vertical position the
+  nose folds 115° aft and each main link folds 95.7° forward. Each
+  `skid_*` counter-rotates 90° on its link. This parks the nose ski on
+  the sloping section and the two longer skis in the belly channels.
+- Hoods open sideways on their sill rails. The third station faces aft.
+  Traverse and pitch are separate joints for each tail cannon. The seated
+  scale figures follow the airframe. Export Empty stations to seat other
+  actors in the cockpit.
+- Attack and Parked exercise the skinned model. The exported rest pose
+  follows the selected equipment, including the foil and gear settings.
+  The canopy motion and bay mechanisms are inferred.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The
