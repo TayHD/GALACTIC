@@ -6,6 +6,27 @@ The **Rigged mesh** download always uses the bind pose. **Static model** keeps
 the displayed equipment selection. A snapshot records the current view.
 Check poses contain no animation clips.
 
+## Static FBX for level placement
+
+Choose **Static model** and pass its GLB to Blender 4.3 or later.
+For an opaque prop such as a crate, use the following command.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 \
+  --python tools/ue_fbx.py -- --static --output Export --check path/to/crate.glb
+```
+
+This produces one static mesh in centimeters. Each input file keeps its
+own placement origin. Surfaces with the same baked shader share a material
+slot. Distinct emissive colors keep separate slots. The Blender check
+reimports the file, checks the bounds and origin, counts triangles per
+material and compares the embedded maps. Check tangents, normal convention,
+collision and material connections in the target engine.
+
+The static path expects the viewer's three-map opaque atlas. Transparent
+deflectors need the GLB. For a movable lid, joint or mechanism, export
+**Rigged mesh** and omit `--static`.
+
 ## Republic humanoids
 
 The 89-joint profile targets UE5 Mannequin Simple. It includes five spine
@@ -21,8 +42,9 @@ origin and the bore along local +X. Use one instance per hand for pistols.
    from the source directory run
    `blender --background --factory-startup --python-exit-code 1 --python tools/ue_fbx.py -- --output Export --check path/to/rigged.glb`.
    Multiple GLBs may follow the flags. The check reimports each FBX, tests
-   every joint parent and bind transform, checks bounds and face count and
-   rejects missing, unknown or unnormalized influences.
+   every joint parent and bind transform, checks bounds and face count,
+   rejects missing, unknown or unnormalized influences and compares each
+   embedded surface map with the bytes connected before FBX export.
 2. In Unreal, import the FBX as a skeletal mesh at scale 1. Use the project's
    matching UE5 Mannequin skeleton. Keep scene unit conversion on, leave
    force front X off and leave **Update Skeleton Reference Pose** off.
@@ -334,6 +356,21 @@ For luminous lenses or indicators, retain the source material's emissive
 factor or recreate it on that slot. Set two-sided shading on thin panels
 and cloth where applicable. Ground shadows and haze belong to the scene.
 
+### Materials in both armies
+
+The converter gives the packed GLB images unique paths and splits the
+green and blue channels into grayscale roughness and metallic PNGs for
+FBX. A current export embeds four maps. Earlier two-image GLBs keep
+their per-material metallic factors and have no normal texture.
+
+Check the material connections in the target engine. FBX readers differ
+in their handling of shininess and reflection slots. Connect the exported
+`_Roughness` and `_Metallic` maps directly to the corresponding linear
+inputs, with sRGB disabled. Use sRGB for `_BaseColor`. The `_Normal`
+map retains glTF's +Y convention. In Unreal, use normal-map compression
+and flip the green channel once if the importer has preserved +Y.
+Inspect mirrored parts under grazing light.
+
 ### Coordinate checks
 
 The authored subject faces glTF +Z with +Y up, anatomical left at +X. glTF
@@ -352,3 +389,521 @@ Technical cross-checks for joint names and rest coordinates
 Reference meshes and third-party animation data are not distributed here.
 A Blender round trip checks the exchange files. Actual playback must be
 verified in the target project with the intended animation pack.
+
+## CIS destroyer droids
+
+Use a separate skeleton for each mechanical profile. The tripod and its
+shielded configuration share the same 35 joints. The 36-joint folded rig
+adds a roll axis at the center of the shell. The 24-joint sniper replaces
+the paired arm assemblies with a single rifle pivot. The profiles have
+different rest transforms and are not Mannequin skeletons.
+
+- **Track target** turns the eleven spine links and raises both cannons.
+  Each arm has a shoulder beam, shoulder hinge, elbow and wrist. The ram
+  sleeve and sliding rod use separate rigid influences. The viewer aims
+  their local Y axes along the line between the two pins after posing.
+  Recreate that constraint in the target DCC or Control Rig. The GLB
+  carries the joints and weights, without a live constraint solver.
+- **Claw lift** tests the left hip and toe hinge while the other two feet
+  stay planted. **Rifle elevation** checks the sniper aperture. The
+  deflector field appears in the viewport and static export only.
+- **Quarter turn** and **Half turn** rotate the folded assembly around
+  local X and settle the rim on the floor. The wheel and deployed presets
+  have different linkage lengths. These checks do not establish a continuous
+  fold, collision-free interpolation or ground contact at every angle.
+
+The rigid casings, talons and guns each follow a single carrier. The
+spine core and feed hoses blend adjacent influences. Inspect the cables
+and the hidden elbow clearances when extending the pose range.
+
+## CIS blasters
+
+The B1 and BX can export a **Weapon only** GLB for their E-5 and E-5s.
+The B1 also supports the E-5C and E-60R. The local origin is the center
+of the right claw at the grip. The bore points along local +X, the sight
+is on top (+Y), and the mesh uses the same meter scale as its carrier.
+This file excludes both claws, the wrist equipment and any shield.
+For the left support point use the difference between the left and right
+anchors in [blasters.js](../src/machines/blasters.js), scaled by
+`UNIT * chassisScale('b1')`. Both carriers use the same blaster
+dimensions. Use `chassisScale('bx')` instead for the vibrosword.
+
+### Published heights and equipment
+
+The Sources panel gives the dimensions of the entire selected model
+and the published size of its reference chassis. A B1 measures 1.93 m
+from the sole to the top of the head casting. A receiver can extend
+above that. The B2 and BX both measure 1.91 m in their standard stances.
+The deployed Droideka shell spans 1.83 m vertically. The folded version
+and the sniper use the same conversion. The sniper height is an estimate.
+See [dimensions.js](../src/references/dimensions.js) for sources and
+the nominal standing spans in sculpting coordinates.
+
+These factors apply to exported vertices, grip centers and all local
+joint offsets. Skeletons from before this scale change keep their old
+offsets. Reimport related equipment with its carrier. The HMP cradles
+use the same infantry scale for the stowed passengers. Changing equipment
+does not change the size of the underlying chassis. The
+[rocket B1 entry](https://www.starwars.com/databank/b1-series-rocket-battle-droid)
+lists 1.90 m. The configurable rocket pack here retains the common B1 body.
+
+## B1 linkage
+
+All eight standing B1 and OOM presets share a 35-joint mechanical hierarchy.
+Use a separate skeleton in Unreal. Grip positions, elbow bends and finger
+rest transforms vary with the equipment. Seated crew use their vehicle
+anchors and are outside this profile.
+
+- The hip drum and keel travel together. The waist bearing carries the
+  chest, receiver, stowed rifle and neck. Each leg pivots at its own hip,
+  knee and pedal. The forearm’s tool follows the elbow.
+- The held model is rigidly bound to `grip_r`. Its local axes are the
+  equipment axes. `grip_l` follows the other wrist. Each palm has three
+  fingers and an opposing digit, each with two links. The separate blaster
+  file is for reuse. The rig already includes the held equipment.
+- **Knee lift** keeps the right foot on the floor. **Raise weapon** solves
+  both elbow positions from the same movement of the two grip frames.
+  **Look left** uses the observer’s head pivot and preserves eye relief.
+  **Open claw** moves the support arm and opens its finger links.
+  These are individual check poses. Implement the off-hand target and
+  two-link solve again in the runtime rig before using new poses.
+
+The meter-scale bind and weight checks in Blender do not validate Unreal
+playback, collision throughout a transition or animation retargeting.
+
+## B2 super battle droids
+
+The shoulders, ventral bellows, forearm roll axes and finger links have a
+dedicated mechanical skeleton. The sensor hood, shoulder shields and
+flight pack stay on the chest. The ribbed waist blends between the chest
+and hip axle. Each leg has a hip, knee and ankle bearing.
+
+| Installed manipulators | Profile | Joints |
+| --- | --- | ---: |
+| Both | B2 · both hands | 33 |
+| Left only | B2 · left hand | 24 |
+| Right only | B2 · right hand | 24 |
+| Neither | B2 · gun arms | 15 |
+
+The two 24-joint profiles have different hierarchies. Choose the correct
+side when importing. The heavy cannon and launcher replace a whole hand.
+Each wrist blaster stays on the rolling forearm while its palm and digits
+can move below the bore. The equipment selectors are independent. Older
+saved builds recover the inferred left module from their original stance,
+right module and pack. Changing the stance now preserves both selections.
+
+- **Knee lift** flexes the left leg with the right sole planted. The test
+  checks clearance between the struts and housings on either side of the
+  raised knee pin.
+- **Track target** turns the chest, elevates the gun arms and rolls a
+  lowered forearm around its local Y axis. The firing axis follows +Y.
+- **Flex hands** operates the wrists and all eight links per installed
+  hand. A pair of gun arms omits this check.
+
+The landmark measurements exclude flight packs from reference
+height. The compact B2-RP pack follows a provisional ImageGen sheet. The
+large pack has separate studies. The three-port wrist module remains an
+interpretation. Plate 28 of the Battlefront II study supports the separate
+four-port version.
+
+## BX commandos
+
+All six combinations of the E-5, E-5s or vibrosword with or without
+the guard share a 41-joint mechanical hierarchy. Import the bind pose
+for the selected grip. The waist has six rigid plates over a blended
+spindle. Each elbow turns about its own local X axis. To pose the arms,
+roll the shoulder to set the elbow pin perpendicular to the bend plane, solve both
+links and set the wrist orientation last.
+
+- **Raise weapon** moves both claws together for a two-handed hold.
+  The rifle or sword follows `grip_r`. The separate sword GLB has its
+  origin on the grip with its drive rod along +X and its edge below.
+- **Raise shield** moves the projector, rim, translucent field and hand
+  together on `grip_l`. The weapon can move independently. Check the
+  amber material's translucency and emissive input after engine import.
+- **Open claw** releases the front grip. The bare left hand instead
+  flexes when a blade is fitted. **Knee lift** raises the leg opposite
+  the guard. These individual checks do not supply runtime IK constraints.
+
+## IG-100 MagnaGuards
+
+The bare and head-wrapped builds have 41 joints. The full mantle adds
+four cape joints for a total of 45. The wrap follows the head. The clasp
+and yoke stay with the chest. The cape blends below the yoke, including
+its border threads. Use the four cape joints to adjust the drape.
+No cloth solver or collision volumes ship with the mesh.
+
+- **Knee lift** checks the ankle and toe on the lifted foot. The right
+  heel and toe stay on the floor.
+- **Raise staff** and **Turn to guard** solve both wrists from one shaft
+  transform. The elbows turn on their local X pins. The chest turns on
+  four waist bearings. The cables blend across those bearings.
+- Both staff settings include the weapon on `grip_r`. **Weapon only**
+  exports the same shaft without either claw. Local +X runs from the
+  right hand toward the left hand. The distance between grips is about
+  0.794 m on the 1.95 m chassis. Set the second target at
+  `2 * spacing * UNIT * chassisScale('magna')` on that axis using
+  [electrostaff.js](../src/machines/electrostaff.js).
+
+The discharge is fixed geometry with emissive materials. Check the
+emissive strengths in the target engine. Implement the two-hand reach
+and check the folds at the shoulder before extending the pose range.
+
+## HMP gunship
+
+The HMP uses a vehicle skeleton. The root stays at the ground origin. The
+airframe pivots at the center of the circular hull and includes the hover
+offset. A separate impeller turns under fixed radial braces. The hardpoints,
+cheek cups and outrigger pins travel with the hull.
+
+| Fitting | Joints | Moving equipment |
+| --- | ---: | --- |
+| Empty pylons | 15 | Three yaw and pitch pairs, two wing hinges and two tip guns |
+| Missile clusters | 29 | The same mechanisms plus seven stores under each pylon |
+
+The center barrel and each cheek battery elevate about local X after
+turning about local Y. Each outboard guard turns about its own Z pin.
+Its tip gun pivots about X in that moving frame. The three equipment
+checks reproduce the corresponding gun and wing settings. **Bank left**
+also tests the airframe and impeller. The stores are rigid children of
+the two pylons. The check poses do not release them.
+
+The selected aim and wing settings supply the bind angles. Import a
+separate skeleton when these or the fitted joint hierarchy differ.
+The [Databank](https://www.starwars.com/databank/droid-gunship) gives
+a 9.75 m hull diameter. The studio scales the mesh and all joint offsets
+together for export, leaving unit object and bone scales. In the standard
+stance the tips span 10.58 m and the level gun sets the overall length
+near 12.46 m. Folding the shields out increases the width. Depressing
+the gun increases the height. Both dimensions exclude the hover offset.
+The Sources panel lists the actual dimensions of the selected build.
+
+### HMP deployment racks
+
+| Deployment | Empty pylons | Missile clusters |
+| --- | ---: | ---: |
+| None | 15 | 29 |
+| Empty racks | 29 | 43 |
+| 12 folded B1s | 41 | 55 |
+
+The two 29-joint layouts have different hierarchies. The transport adds
+two longitudinal rails and six cross pins per rail. The mounting shoes
+stay with the hull. **Tilt cradles** turns all twelve seats around their
+local X axes. Each passenger is rigidly attached at the hip and can be
+replaced with a separate infantry asset after dismounting. The checks
+cover the secured and tilted positions only.
+
+The Databank confirms optional deployment racks. The two low views in
+[Headcrab_master’s model study](https://steamcommunity.com/sharedfiles/filedetails/?id=3794206833)
+show six circular plates on each tubular rail. The plates remain fixed
+when the seats tilt toward the tail. This is the only direct study of
+the fitting so far. The earlier ImageGen concept informed the contact pads.
+Pad shape and tilt travel are provisional. The standing and folded comparison in Luis Morales’s
+[B1 model](https://www.artstation.com/artwork/WXXBlD) sets the passenger
+height. The pack and rifle are omitted in the cradle.
+
+## AAT and Defoliator
+
+Both tanks have seven joints with a sealed hatch and nine with a B1
+commander. The ground origin stays on the root. The hull carries the
+hover offset. Use the selected configuration as the bind pose.
+
+- **Traverse** turns the turret about Y. **Elevate gun** turns the
+  trunnion about its local X. Both tests reproduce the corresponding
+  loadout setting, including its other axis. The two joints can move
+  independently in an engine. The Defoliator has a different axis
+  height and pitch range.
+- **Side guns** turns each three-barrel group around its own X pivot
+  at the end of the tapered axle. The two short hull guns stay fixed.
+- **Open hatch** rotates the lid on the rear pin. With a commander
+  fitted, **Commander scan** turns the head and keeps the hands on the
+  rim. Keep the lid up while the seat is occupied. The commander is an
+  upper-body insert with a separate head.
+- **Bank right** tests both the hover clearance and parent transforms.
+
+The [Databank AAT length](https://www.starwars.com/databank/aat) of
+9.19 m runs from the access cover at the rear to the bow on the fixed
+assembly. The Defoliator uses the same scale. Its provisional extended
+skirt reaches behind that datum. The launcher and command platform
+remain under review.
+
+## NR-N99 Persuader
+
+The bare chassis has 173 joints. Fitting the four riders adds one joint
+at each seated hip. Both builds use the same running gear. The cabling,
+fairings and sight supports stay on the frame.
+
+- Each of the 67 center shoes and 42 shoes on each side is a rigid
+  child of the frame. The preview connects neighboring shoes to draw
+  three closed tracks. The exported hierarchy has no cycles.
+- **Roll forward** advances the three belts by 1.20 m. **Reverse**
+  uses 0.55 m in the opposite direction. The frame stays in place.
+  The lower run travels backwards relative to forward vehicle motion.
+  The central pulley, five return drums and ten side rollers turn
+  around their own X axes. Positive rotation carries the upper runs
+  toward the bow.
+- **Raise guns** and **Lower guns** move both gun pairs with their
+  sights. **Check sights** moves the two optics independently of the
+  cannons. A seated rider and its rifle use one rigid influence.
+
+For continuous rolling, drive the shoes from distance traveled. See
+[trackFrames](../src/vehicles/treads.js) and the per-belt index offset
+in the [rig](../src/rig/persuader.js). Interpolating between check poses
+alone would cut across the return drums. Export includes the joints and
+skin weights. Recreate the path calculation in a Control Rig or DCC.
+
+The [Databank](https://www.starwars.com/databank/nr-n99-persuader-class-tank-droid)
+lists 10.96 m length and 6.20 m height. This model uses the rear tread
+to the level lower muzzle, and the ground to the tall aerial tips. The
+envelope changes a little with track phase. The boarding arrangement
+has one direct model study.
+
+## IG-227 Hailfire
+
+The [Databank](https://www.starwars.com/databank/hailfire-droid) gives an
+8.5 m length. Measure between the foremost and rearmost wheel guards.
+The empty rig has 13 joints. Each installed round adds one, for a total
+of 29 after a partial salvo or 45 when fully loaded.
+
+- **Roll forward** turns each canted hoop by 1.6 m of travel. **Reverse**
+  uses 0.8 m in the opposite direction. The core and guards stay fixed.
+  Spin each hoop about local X by travel divided by tread radius. Both
+  rollers on the same hoop turn the same way. Multiply the angle by the
+  inner rail radius divided by the roller radius. The
+  [drive](../src/vehicles/hailfireDrive.js) supplies all three radii.
+- **Raise racks** and **Lower racks** turn two independent trunnions.
+  Each round is a child of the corresponding rack. **Release pair**
+  moves cell 07 on both sides through the open launch tubes. Use each
+  round's local +Z. Cell numbers stay fixed as the racks empty.
+- The gun hangs from a transverse pivot. **Retract gun** levels the
+  blaster and moves the sleeve and muzzle back along their local Z axes.
+  **Extend gun** restores the level configuration. Each slide contributes
+  half of the travel. The vanes follow the sleeve.
+
+The interior drive, empty cell pattern and nested barrel travel are
+provisional. A real-time controller should extend the barrel before
+lowering it. The exported file contains the selected bind pose and
+independent rigid influences.
+
+## STAP patrol platform
+
+The [Databank height](https://www.starwars.com/databank/stap) of
+2.09 m runs from the lowest tip to the level blaster hood. The hover
+gap, elevated barrels, B1 and receiver are outside that measurement.
+The empty platform has 11 joints. Either rider brings the total to 19.
+
+- **Raise guns** and **Level guns** move the cowl on the upper column
+  pin. The handlebars stay fixed. **Spin rotors** turns each impeller
+  around its local Z axis inside the stationary nacelle.
+- **Press pedals** turns both pedal axles about local X. Align each
+  cylinder and rod along local Y toward its partner. Drive the ankle
+  from the original foot offset in the pedal frame. Solve the hip and
+  knee with the original link lengths and restore the foot orientation
+  relative to the pedal. See the [pose check](../src/rig/stap.js).
+- The pilot's trunk, arms, closed hands and optional receiver share
+  one influence. **Pilot scan** turns the head above the neck.
+  **Bank right** lifts and rolls the entire assembly.
+
+Two model studies show a mounted B1. The exact finger contacts, pedal
+linkage and travel limits are provisional. The exported skeleton
+contains rigid joints. Recreate the leg solve in a DCC or Control Rig.
+
+## Multi-Troop Transport
+
+The [Databank](https://www.starwars.com/databank/mtt) lists 35.94 m
+length and 10.54 m height. Measure with the doors shut, blasters level
+and the hover clearance excluded. Both loadouts share one origin. The
+empty transport has 13 joints. A folded passenger adds one rigid hip
+joint, giving 69 with a half load and 125 with all 112 places filled.
+
+- **Open doors** raises the top cover and lowers the lip. Both rotate
+  around transverse pins. Leave the rack retracted until the doors clear
+  its path. Each of the three slides advances 5.58 m along local +Z in
+  **Extend rack**. **Stow rack** shows the opposite endpoint. Return the
+  lift to its travel height before retracting and closing the doors.
+- **Lower rack** sends the coupler 0.61 m down and 0.38 m forward.
+  Solve the two [links](../src/rig/mtt.js) in the vertical plane,
+  bending the elbow upward. Cancel the pitch at the coupler so the rails
+  stay horizontal. **Raise guns** turns each pair on its own cradle.
+- The letters in `cargo_l_1_14` and `cargo_r_1_14` identify the side.
+  The numbers give the level from the bottom and column from the stern.
+  Every passenger is parented directly to the rack. The inspection lines
+  follow neighboring seats to keep the overlay legible.
+- **Release pair** puts the foremost two passengers of the lowest level
+  on the floor. Move them outboard clear of the ledge before lowering
+  them. This is a placement check for folded cargo. The transport rig
+  does not unfold or drive the passengers' limbs.
+
+The rack layout and working travel are estimates from one open-bay
+study. The exported skeleton contains the selected bind pose. Recreate
+the lift solve and the order of operations in a DCC or Control Rig.
+
+## CIS freight containers
+
+The square crate is 0.90 m on each side. The cargo box is 1.80 m wide
+and occupies two stations. These are working dimensions for arranging
+cover. Both exports use the floor below the center of the container as
+their origin. A pair of square cases fits on the sealed cargo box at
+X = ±0.45 m, Y = 0.90 m and Z = 0. Keep the top of the stack clear
+before lifting a cover.
+
+Each wall lock turns a quarter turn about its local Z axis. The square
+case has four locks. The wide case has six. **Lift lid** raises the lid
+0.23 m above its seat. To reach **Set behind** in a DCC, move the clear
+lid past the back of the case before tipping it upright and lowering it.
+The check poses show the endpoints. The lid has no hinge.
+
+**Sealed** and **Set behind** both retain the lid joint, giving seven
+or nine joints including the root. Select **Removed** to export just
+the open tub and its locks. The unseen liner, lock travel and open lid
+placement are provisional.
+
+## CIS blast barrier
+
+The panel stands 1.08 m high on its two ground rails. The sockets are
+3.60 m apart. These are layout dimensions. The end fittings project
+beyond the socket positions. Each folding rear support uses a separate
+transverse pin. A single panel has four joints including the root.
+
+- For a single panel, measure from the floor at the panel center. The
+  pin and socket centers are at X = ±1.80 m, Z = −0.168 m. Positive X
+  carries the pin. Snap the next panel's empty socket to that pin.
+- For a pair, the floor below the common axis is the origin. The first
+  panel stays fixed. The second and both its supports move with
+  `panel_b`. Rotate it from 0 to +90 degrees about Y for a corner.
+  The paired rig has seven joints.
+- Rotate each brace about local X from 0 to +90 degrees to stow it
+  against the rear face. Set the layout and brace state in the editor
+  before export. The poses in the Rig menu only check the mechanism.
+
+The hinge and folding mechanism are provisional. The overhead plating
+and rear bracing are easier to inspect from the back of a single panel.
+
+## CIS power cell
+
+The origin lies on the bottom of the rubber foot. The capped cartridge
+is 268 mm high and needs 105 mm of width. These are working dimensions.
+The standalone rig has a root, a cell and an insulating cap. To take
+off the cap, turn it 60 degrees about Y, lift it past the terminals and
+move it sideways before lowering it to the floor. The lift check uses
+42 mm of travel. **Set beside** exports the cap resting on the ground.
+Both options keep the same cell origin and physical scale. The contact
+layout, motion and resting position are provisional.
+
+## CIS ammunition box
+
+The closed box measures 621 × 357 × 362 mm in width, depth and height.
+The origin lies beneath the center of the tray. The working grid fits
+four closed boxes inside one square supply crate. Set the two rows at
+Z = ±188 mm and the floors at Y = 82 and 444 mm relative to the crate.
+This leaves 10 mm below the lower face of the lid braces.
+
+- The two catches rotate separately about local X from 0 to +165 degrees.
+  Release them before opening the lid. Its two hinge pins share one axis
+  at Y = 251 mm and Z = −172 mm. The lid travels from 0 to −105 degrees.
+- The sockets run from negative to positive X at 120 mm intervals.
+  The back row starts at (−180, 33, −62) mm and the front row starts
+  at (−180, 33, 62) mm. Use the same origin for a loose power cell.
+  Lift it above the rim before moving it horizontally.
+- Empty, four-cell and eight-cell loads have five, nine and thirteen
+  joints including the root. Occupied sockets retain their names from
+  `cell_01` to `cell_08`. The partial load keeps 01, 02, 04 and 05.
+  Each cell moves as one piece. Use the loose model for a removable cap.
+
+The interior, catch travel and spacing are working designs. These props
+do not include pickup logic, collision or animation clips.
+
+## CIS supply drum
+
+Place the center of the sole on the ground. Sealed drums stack at
+610 mm intervals with the sole resting on the raised rim of the lower
+lid. Allow 650 mm of width for the grip blocks. One sealed drum fits
+inside a square supply crate at Y = 82 mm. These are working dimensions.
+
+The rig has five joints. The `drum` joint carries the `lock_ring` and
+`cover`. The `filler` belongs to the cover. Both release axes use +Y.
+
+- For service, turn the plug 90 degrees, lift it 52 mm clear of the lip,
+  move it 164 mm along local X and lower it 30 mm to rest on the lid.
+- For full access, reseat the plug. Turn the large ring 22.5 degrees
+  and lift the lid 70 mm. Move the lid to one side before lowering it
+  to the floor. **Cover off** sets the center of the lid 615 mm along X
+  and 36 mm along Z. The cover and its fitted plug remain one assembly.
+
+The separate plug, lock travel and loose lid position are provisional.
+The open vessel is empty. There is no simulated fluid.
+
+## CIS freight pallet
+
+Use the center of the footprint as the origin. The three shoes sit on
+the floor. The deck is 150 mm above them. Use that pitch for an aligned
+stack of bare pallets with the tie-downs stowed. The overall footprint
+is 2031 × 1044 mm including the indicators. These are working dimensions.
+
+The deck carries four eyes. Positive 90 degrees about each joint's
+local Z raises its loop. The opposite end has its own reversed axis.
+Both open fork passages run through the full deck length at Z = ±225 mm.
+The transverse pair runs across its width at X = ±450 mm.
+A 180 × 58 mm rectangular envelope centered 54 mm above the floor
+clears the shoes and the overhead braces along all four paths.
+
+All cargo seats are at Y = 150 mm. Positions below use X and Z in mm.
+
+| Cargo | load_01 | load_02 | load_03 |
+| --- | --- | --- | --- |
+| Crate and drum | Drum (−460, 0) | Crate (460, 0) | |
+| Cargo box | Box (0, 0) | | |
+| Two drums | Drum (−460, 0) | Drum (460, 0) | |
+| Ammo and drum | Drum (460, 0) | Case (−460, −195) | Case (−460, 195) |
+
+Each load moves as one piece. Lift it vertically to remove it.
+The ammo boxes each contain eight cells. Use the bare deck and separate
+rigged supplies for interactive lids, latches or individual cartridges.
+The lifted pose checks the deck and its children together. Forks, straps
+and a suspended load simulation are outside this assembly.
+
+## CIS transfer tank
+
+The protective frame sets a working height of 1.22 m. Align two tanks
+at that vertical interval or place one sealed supply crate on the four
+landing pads centered at X and Z = ±303 mm. Use the center below the
+tank as the floor origin. The bare assembly occupies 2.120 × 1.354 m.
+Allow 3.021 × 1.590 m for the connected build.
+
+The capped and open builds have four joints. Pull the dust cap 50 mm
+along −X before moving it 340 mm up to the parking boss. Seat the cap
+by moving it 50 mm along +X. Both sockets face −X. The wheel and cap
+turn around local Z. The wheel has a quarter-turn inspection pose.
+
+The connected build has 23 joints. The drum's center is X = −1650 mm
+and Z = 590 mm. The hose runs from the lower outlet to the drum's open
+filler. It uses 17 joints along a 993 mm centerline. Local Y follows the
+line. Raise the pick-up 92 mm to clear the filler. Keep both end tangents
+aligned with their fittings. The inspector checks link lengths and the
+pose of the probe. The solve is not embedded as a constraint in the file.
+
+The drum moves as one piece. Use the standalone drum for the removable
+cover and plug. The fittings and connection are working designs. There
+are no animation clips, fluid effects or collision shapes.
+
+## CIS field charger
+
+Seat the two cartridges at X = ±98, Y = 48 and Z = 54 mm in the
+upright build. Use +Z for the open side. The uncapped contact faces
+meet the pads at Y = 302.5 mm. The removable insulators sit at
+X = ±98, Y = 196 and Z = −104 mm on the back. Pull along −Z.
+
+The working envelope with the grip stowed and both cradles upright
+is 411 × 261 mm on the ground and 515 mm high. The grip turns 90°
+about X and reaches 608 mm above the floor. Keep the skids level.
+
+Each ram retracts 20 mm up before the corresponding cradle tips
+28.5° about X. Lift along the tilted cartridge's local Y axis.
+The **Cell tipped** build starts with the right cradle open. Use
+the two-cell build for the neutral skeleton in a new animation.
+Both include 11 joints. The single-cell build uses nine joints
+and the empty build seven.
+
+The contacts and insulator parking positions are working designs.
+The lights indicate the selected load and stay fixed through poses.
+The exports have no animation clips, electrical logic or collision.

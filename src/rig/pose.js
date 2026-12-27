@@ -66,7 +66,8 @@ export function poseBatch({model,rig},pose='bind') {
     }
     rig.bones[0].updateMatrixWorld(true);
     batch.userData.joints=rig.bones.map(b=>({
-      name:b.name,parent:b.parent?.name,position:position(b)
+      name:b.name,parent:b.parent?.name,position:position(b),
+      link:rig.overlayLinks?.get(b.name)
     }));
     if(pose==='bind')return batch;
     const offsets=rig.bones.map((b,i)=>new Matrix4().multiplyMatrices(b.matrixWorld,skeleton.boneInverses[i]));

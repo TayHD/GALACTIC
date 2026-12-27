@@ -12,6 +12,29 @@ export function crewMaterials(config) {
   for(const mat of Object.values(m))mat.name='Crew '+mat.name;
   return m;
 }
+
+// Keep each knuckle in a plane normal to the handgrip. The wrist
+// attachment uses the same frame as the palm and the handle sleeve.
+export function graspBar(g,m,s,wrist,rotation) {
+  const h=group(g,'Hand',wrist);
+  h.quaternion.copy(rotation);
+  box(h,m.skin,[0,0,14],[39,18,35],2);
+  box(h,m.edge,[0,9,16],[31,6,27],1.4);
+  function finger(x,angles) {
+    const d=group(h,'Claw',[x,-17,43]);
+    let last;
+    for(const a of angles) {
+      const p=[0,17.06*Math.cos(a),17.06*Math.sin(a)];
+      if(last)bar(d,m.skin,last,p,10.9,11,1.34,[1,0,0]);
+      cylinder(d,m.under,p,5.26,11.7,'x',5.26,12);
+      last=p;
+    }
+  }
+  for(const x of [-13,0,13])finger(x,[-.77,-.064,.632,1.33,2.02,2.75]);
+  bar(h,m.skin,[-s*9,0,10],[-s*21,-9,28],12,12,1.67,[1,0,0]);
+  finger(-s*21,[-1.1,-1.83,-2.55,-3.26]);
+}
+
 export function curledHand(g,m,s,wrist,rot=[0,0,0]) {
   const h=group(g,'Hand',wrist,rot);
   box(h,m.skin,[0,0,17],[39,18,37],2);
@@ -28,14 +51,14 @@ export function curledHand(g,m,s,wrist,rot=[0,0,0]) {
   return h;
 }
 export function b1Commander(g,config,scale=.31) {
-  const captain=group(g,'B1 commander',[0,-649*scale,-1]);
+  const captain=group(g,'B1 commander',[0,-668*scale,-1]);
   captain.scale.setScalar(scale);
   const m=crewMaterials(config);
-  b1Head(captain,m,{optic:'aerial'},[-16,1013,36],.312,.329);
-  trunk(captain,m);
+  b1Head(captain,m,{machine:'b1',optic:'aerial'},[0,1034,12],.21,.329);
+  trunk(captain,m,true);
   for(const s of sides) {
-    const wrist=[s*171,727,181];
-    b1Arm(captain,m,s,wrist,[s*.731,-1,.377]);
+    const wrist=[s*174,766.6,192];
+    b1Arm(captain,m,s,wrist,[s,-.62,-.26],false,[111,868,-7]);
     curledHand(captain,m,s,wrist,[.16,s*.43,0]);
   }
   return captain;

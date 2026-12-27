@@ -23,7 +23,7 @@ function projections(mesh,charts) {
       const side=plane*2+(b.getComponent(plane)<0?1:0);
       if(!slots[side]) {
         const box={
-          u:(plane+1)%3,v:(plane+2)%3,
+          u:(plane+1)%3,v:(plane+2)%3,sign:side%2?-1:1,
           minU:Infinity,maxU:-Infinity,minV:Infinity,maxV:-Infinity,
           indices:[],weight:mesh.material.name==='Katarn visor'?2.9:
             mesh.name.startsWith('Helmet') && mesh.material.userData.armor?2.65:
@@ -47,13 +47,15 @@ function projections(mesh,charts) {
 }
 
 function unwrap(g,charts,size,pad) {
-  const {position}=g.attributes;
+  const {position,normal}=g.attributes;
   const lookup=new Int32Array(position.count), count=charts.reduce((n,c)=>n+c.indices.length,0);
-  const vertices=[],uv=[];
+  const vertices=[],uv=[],tangents=[];
+  const n=new T.Vector3(),tangent=new T.Vector3(),axisV=new T.Vector3();
   const index=new Uint32Array(count);
   let io=0;
   for(const chart of charts) {
-    const {x,y,minU,maxU,minV,maxV,u,v,indices,w,h}=chart;
+    const {x,y,minU,maxU,minV,maxV,u,v,sign,indices,w,h}=chart;
+    axisV.set(0,0,0).setComponent(v,1);
     const stride=w-2*pad-1, height=h-2*pad-1;
     const du=stride/(maxU-minU || 1),dv=height/(maxV-minV || 1);
     const limit=vertices.length;
@@ -62,6 +64,14 @@ function unwrap(g,charts,size,pad) {
         const s=x+pad+.5+(position.array[i*3+u]-minU)*du;
         const t=y+pad+.5+(position.array[i*3+v]-minV)*dv;
         uv.push(s/size,t/size);
+        // U follows the intersection of the smooth tangent plane with
+        // constant V. Back-facing charts have the opposite handedness.
+        // Every seam gets its own basis along with its own UV.
+        n.fromBufferAttribute(normal,i).normalize();
+        tangent.crossVectors(axisV,n).multiplyScalar(sign);
+        if(tangent.lengthSq()<1e-12)tangent.set(0,0,0).setComponent(u,1).projectOnPlane(n);
+        tangent.normalize();
+        tangents.push(tangent.x,tangent.y,tangent.z,sign);
         lookup[i]=vertices.push(i);
       }
       index[io++]=lookup[i]-1;
@@ -80,6 +90,7 @@ function unwrap(g,charts,size,pad) {
     geo.setAttribute(name,new T.BufferAttribute(array,k,old.normalized));
   }
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geo.setAttribute('tangent',new T.Float32BufferAttribute(tangents,4));
   geo.setIndex(new T.BufferAttribute(vertices.length<65535?new Uint16Array(index):index,1));
   tangentFrames(geo);
   return geo;
@@ -106,25 +117,34 @@ function tangentFrames(geo) {
   }
 }
 
-// Pack an atlas at roughly uniform texel density, with a higher allowance
-// for the painted armor than for the black underlayer or hidden fasteners.
-export function makeAtlas(batch,size) {
-  const charts=[],parts=[];
-  for(const mesh of batch.children) parts.push(projections(mesh,charts));
-  const pad=size>=4096?5:3;
-  const area=charts.reduce((a,c)=>a+(c.maxU-c.minU)*(c.maxV-c.minV)*c.weight**2,0);
+function pack(charts,size,pad,area) {
+  // Even the smallest island needs three texel centers plus both gutters.
+  if(charts.length*(2*pad+3)**2>size*size)return;
   let scale=size/Math.sqrt(area);
-  let bounds;
   for(let i=0;i<12;i++) {
     for(const c of charts) {
       c.w=2*pad+1+Math.max(2,Math.ceil(scale*c.weight*(c.maxU-c.minU)));
       c.h=2*pad+1+Math.max(2,Math.ceil(scale*c.weight*(c.maxV-c.minV)));
     }
-    bounds=potpack(charts);
-    if(bounds.w<=size&&bounds.h<=size) break;
+    const bounds=potpack(charts);
+    if(bounds.w<=size&&bounds.h<=size)return bounds;
     scale*=.99*size/Math.max(bounds.w,bounds.h);
   }
-  if(bounds.w>size||bounds.h>size) throw new Error('The texture atlas does not fit.');
+}
+
+// Pack an atlas at roughly uniform texel density, with a higher allowance
+// for the painted armor than for the black underlayer or hidden fasteners.
+export function makeAtlas(batch,size) {
+  const charts=[],parts=[];
+  for(const mesh of batch.children) parts.push(projections(mesh,charts));
+  const area=charts.reduce((a,c)=>a+(c.maxU-c.minU)*(c.maxV-c.minV)*c.weight**2,0);
+  // On a dense vehicle the gutters alone can consume most of a phone
+  // atlas. Retry at the original density with a narrower border before
+  // unwrapping. The texture bake uses the same padding for dilation.
+  let pad=size>=4096?5:3;
+  let bounds=pack(charts,size,pad,area);
+  while(!bounds&&pad>2)bounds=pack(charts,size,--pad,area);
+  if(!bounds)throw new Error('The texture atlas does not fit.');
   batch.children.forEach((mesh,i)=>{
     const g=mesh.geometry;
     mesh.geometry=unwrap(g,parts[i],size,pad);

@@ -1,3 +1,5 @@
+import {registerProps} from './props.js';
+
 // Geometry families and the parts that fit them. Each preset stores a
 // complete, serializable selection. The editor and tests share this table.
 import {fieldEquipment} from './field.js';
@@ -47,19 +49,24 @@ const b1Arms=option('Weapon',['e5','E-5 rifle'],['e5c','E-5C heavy blaster'],['e
 define('b1',infantry,'B1 series',['Battle','droid'],['Full body','Head','Equipment'],{
   weapon:b1Arms,
   pack:option('Back unit',['receiver','Receiver pack'],['command','Command aerial'],['jet','Rocket pack'],['none','None']),
-  optic:option('Head unit',['none','Standard'],['aerial','Aerial'],['lamp','Floodlight']),
+  optic:option('Head unit',['none','Standard'],['aerial','Head aerial'],['lamp','Floodlight']),
   tool:option('Left forearm',['none','Standard'],['cutter','Wrist tool'])
 },(s,i)=>{
   const rocket=s.weapon==='e60r';
   return [
     [rocket?-.67:-.505,.065,0,.939,.025,rocket?1.48:1.17,1.9,.134],
-    [-.606,.046,0,1.676,.09,.53,.48,.091],
-    s.weapon==='binocs'?[-.712,.134,0,1.624,.272,.809,.688,.115]:s.weapon==='e5s'?[.071,.118,.181,1.05,.348,1.378,.96,.105]:rocket?[-.706,.171,-.18,1.38,.341,1.25,.776,.156]:[.199,.064,.092,1.042,.338,1.26,.76,.127]
+    s.weapon==='binocs'?[-.606,.046,0,1.67,.205,.75,.62,.1]:[-.606,.046,0,1.676,.09,.53,.48,.091],
+    s.weapon==='binocs'?[-.712,.134,0,1.624,.272,.809,.688,.115]:
+      s.weapon==='e5s'?[-.145,.105,.164,1.088,.455,1.176,.674,.105]:
+      s.weapon==='e5c'?[-.151,.116,-.035,1.14,.4,1.12,.614,.118]:
+      rocket?[-.987,.139,-.19,1.51,.265,1.115,.718,.145]:[-.16,.108,-.03,1.118,.35,.808,.528,.115]
   ][i];
 },{keywords:'CIS separatist droid infantry clanker OOM'});
 
+const b2Modules=[['twin','Twin blasters'],['acm','Heavy cannon'],['triple','Triple blasters'],['ha','Arm launcher'],['quad','Four-port blaster']];
 define('b2',infantry,'B2 series',['Super','battle droid'],['Full body','Sensors','Weapon'],{
-  weapon:option('Right arm',['twin','Twin blasters'],['acm','Heavy cannon'],['triple','Triple blasters'],['ha','Arm launcher']),
+  weapon:option('Right arm',...b2Modules),
+  leftArm:option('Left arm',['hand','Manipulator'],...b2Modules),
   posture:option('Stance',['aim','Single arm'],['salvo','Both arms'],['rest','Lowered']),
   pack:option('Propulsion',['none','None'],['jet','Repulsor jets'],['boost','Boost pack'])
 },(s,i)=>[
@@ -97,8 +104,8 @@ unit('b1sniper','B1 · marksman','b1',{weapon:'e5s'});
 unit('b1Jet','B1 · rocket droid','b1',{pack:'jet',optic:'lamp',tool:'cutter'});
 unit('b2acm','B2-ACM · heavy cannon','b2',{weapon:'acm'});
 unit('b2ha','B2-HA · launcher','b2',{weapon:'ha',posture:'rest'});
-unit('b2rp','B2-RP · rocket droid','b2',{pack:'jet',posture:'salvo'});
-unit('b2Boost','B2 · rocket trooper','b2',{weapon:'triple',pack:'boost',posture:'salvo'});
+unit('b2rp','B2-RP · rocket droid','b2',{leftArm:'twin',pack:'jet',posture:'salvo'});
+unit('b2Boost','B2 · rocket trooper','b2',{weapon:'triple',leftArm:'triple',pack:'boost',posture:'salvo'});
 unit('ddkField','Droideka · shielded','droideka',{deflector:'on'});
 unit('ddkWheel','Droideka · wheel mode','droideka',{posture:'roll'});
 unit('ddkSniper','Sniper droideka');
@@ -110,7 +117,10 @@ define('bx',special,'BX series',['Commando','droid'],['Full body','Head','Weapon
 },(s,i)=>[
   [s.offhand==='shield'?.145:-.31,.058,0,.929,.05,s.offhand==='shield'&&s.weapon==='blade'?1.89:1.489,1.91,.147],
   [-.285,.135,0,1.602,.05,.48,.49,.083],
-  s.offhand==='shield'&&s.weapon==='blade'?[-.662,.146,-.45,1.28,.5,1.15,1.116,.15]:s.weapon==='blade'?[-.13,.031,.115,1.285,.349,1.29,1.14,.11]:s.offhand==='shield'?[-.68,.173,-.141,1.21,.465,1.3,1.076,.116]:[.181,.084,.12,1.156,.356,1.281,.734,.124]
+  s.offhand==='shield'&&s.weapon==='blade'?[-.242,.075,-.34,1.337,.456,1.255,1.19,.18]:
+    s.weapon==='blade'?[-.13,.031,.115,1.285,.349,1.29,1.14,.11]:
+    s.offhand==='shield'?[-.91,.16,-.197,1.307,.5,1.32,1.09,.18]:
+    [.181,.084,.12,1.293,.356,1.281,.734,.124]
 ][i]);
 unit('bx','BX commando droid');
 unit('bxblade','BX · vibrosword','bx',{weapon:'blade'});
@@ -120,7 +130,8 @@ unit('bxsniper','BX · sniper','bx',{weapon:'e5s'});
 define('magna',special,'Bodyguard',['IG-100','MagnaGuard'],['Full body','Head','Staff'],{
   mantle:option('Mantle',['cloak','Cloak & wrap'],['hood','Head wrap'],['bare','Bare chassis']),
   weapon:option('Electrostaff',['active','Energized'],['staff','Inactive'])
-},(s,i)=>[[.256,.033,0,.95,.054,1.895,1.934,.199],[-.263,.098,0,1.601,.07,.617,.595,.072],[-.275,.033,.633,1.593,.559,.75,.739,.052]][i],{keywords:'IG 100 guard electrostaff bodyguard'});
+},(s,i)=>[[.256,.033,0,.95,.054,1.895,1.934,.199],[-.263,.098,0,1.644,.061,.494,.475,.07],[-.4,.067,.641,1.543,.37,.618,.496,.069]][i],
+{reserveControls:true,keywords:'IG 100 guard electrostaff bodyguard'});
 unit('magna','IG-100 MagnaGuard');
 unit('magnaBare','IG-100 · bare chassis','magna',{mantle:'bare',weapon:'staff'});
 
@@ -128,15 +139,17 @@ const command='Command droids';
 for(const model of ['tactical','superTac']) {
   const sup=model==='superTac';
   const posture=sup?[['point','Directing'],['rest','At rest']]:[['rest','At rest'],['point','Directing']];
-  const gear=[['none','Unarmed'],['pistol','Blaster pistol']];
+  const gear=[['none','Unarmed'],['pistol','RG-4D pistol']];
   if(sup)gear.push(['staff','Electrostaff']);
-  define(model,command,sup?'Super tactical':'T-series',sup?['Command','droid']:['Tactical','droid'],['Full body','Head','Torso'],{
+  define(model,command,sup?'Super tactical':'T-series',sup?['Command','droid']:['Tactical','droid'],['Full body','Head','Detail'],{
     posture:option('Stance',...posture),
     weapon:option('Right hand',...gear)
   },(s,i)=>[
     [s.posture==='point'?-.221:-.375,.054,s.posture==='point'?.13:0,.904,.035,s.posture==='point'?1.78:1.25,1.85,.135],
     [-.208,.036,0,sup?1.697:1.721,.03,.525,.447,.057],
-    [-.415,.058,0,1.363,.03,.961,.795,.139]
+    s.weapon==='pistol'?[sup?1.34:1.015,.134,sup?-.418:-.472,sup?1.234:1.305,.617,.618,.44,.083]:
+      s.weapon==='staff'?[-.653,.106,-.412,1.17,.267,.58,.712,.087]:
+      [-.415,.058,0,1.363,.03,.961,.795,.139]
   ][i],{keywords:sup?'Kalani Kraken Aut-O super tactical droid':'TX T series tactical K2-B4'});
 }
 unit('tactical','T-series tactical droid');
@@ -215,10 +228,10 @@ define('aat',armor,'Trade Federation',['AAT'],['Overview','Turret','Launchers'],
   hatch:option('Cupola',['closed','Sealed'],['open','B1 commander']),
   bearing:option('Main cannon',['center','Traversing forward'],['slew','Starboard'],['rise','Elevated'])
 },(s,i)=>[
-  [-.678,.267,0,.862,.039,3.28,2.25,.243],
-  [.725,.209,0,1.309,-.566,1.78,1.43,.241],
-  [-.566,.162,0,.363,1,2.393,1.421,.181]
-][i],{vehicle:true,keywords:'armored armoured assault tank AAT trade federation medium tank'});
+  [s.bearing==='slew'?.419:-.678,.267,0,.862,.039,3.28,2.25,.243],
+  [s.bearing==='slew'?.17:.789,.257,0,s.hatch==='open'?1.497:1.359,-.766,1.43,.967,.185],
+  [-.921,.076,-.774,.382,.894,1.531,.827,.113]
+][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'armored armoured assault tank AAT trade federation medium tank'});
 unit('aat','AAT assault tank');
 unit('aatCommand','AAT · command','aat',{hatch:'open',bearing:'slew'});
 
@@ -237,9 +250,9 @@ unit('saberBeam','TX-130 · beam turret','saber',{turret:'beam',crew:'gunner',ai
 define('persuader',armor,'NR-N99',['Persuader','tank droid'],['Overview','Sensors','Cannons'],{
   riders:option('Running boards',['bare','Clear'],['boarded','B1 infantry']),
   aim:option('Cannon elevation',['level','Level'],['raised','Raised'])
-},(s,i)=>[[-.906,.203,0,.683,0,3.26,2.104,.258],
-  [.61,.153,.076,1.059,.417,1.421,1.17,.151],
-  [-1.021,.177,-.542,.571,.378,1.841,1.307,.173]][i],{vehicle:true,keywords:'NR N99 Persuader snail tank Corporate Alliance track tank droid'});
+},(s,i)=>[[s.riders==='boarded'?-1.047:-.843,.153,0,.754,.043,3.03,1.859,.249],
+  [.69,.139,.076,1.068,.569,.956,.76,.125],
+  [-1.133,.197,-.435,s.aim==='raised'?.562:.441,.706,1.565,1.084,.148]][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'NR N99 Persuader snail tank Corporate Alliance track tank droid'});
 unit('persuader','NR-N99 Persuader');
 unit('persuaderB1','NR-N99 · B1 riders','persuader',{riders:'boarded'});
 
@@ -247,9 +260,9 @@ define('hailfire',artillery,'IG-227',['Hailfire','droid'],['Overview','Optics','
   payload:option('Launch tubes',['full','Fully loaded'],['partial','Partial salvo'],['empty','Empty tubes']),
   posture:option('Rack angle',['level','Low angle'],['salvo','High angle']),
   cannon:option('Blaster',['level','Level'],['down','Lowered'],['retract','Retracted'])
-},(s,i)=>[[-.526,.117,0,.85,.018,3.277,2.251,.224],
-  [-.216,.213,0,.679,.141,1.2,1.01,.153],
-  [.23,.29,.355,.962,-.037,1.162,.934,.149]][i],{vehicle:true,keywords:'IG 227 IG Banking Clan missile wheel rocket artillery'});
+},(s,i)=>[[-.443,.167,0,.882,.018,2.399,1.984,.224],
+  [-.217,.052,0,.613,.148,.97,.844,.157],
+  [.408,.218,.041,.853,-.028,.972,.714,.153]][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'IG 227 IG Banking Clan missile wheel rocket artillery'});
 unit('hailfire','IG-227 Hailfire droid');
 
 const field='Republic walkers';
@@ -280,9 +293,9 @@ define('stap',speeders,'STAP',['Patrol','platform'],['Overview','Steering','Blas
   crew:option('Rider',['pilot','B1 pilot'],['pack','B1 with receiver'],['empty','Empty platform']),
   drive:option('Turbines',['on','Powered'],['off','Idle']),
   bearing:option('Blasters',['level','Level'],['up','Raised'])
-},(s,i)=>[[-.843,.08,0,1.123,.057,1.897,2.51,.231],
-  [-.978,.179,0,1.621,-.111,1.5,1.342,.157],
-  [-.589,.104,0,1.739,.354,1.314,.997,.135]][i],{vehicle:true,keywords:'STAP B1 single trooper aerial platform reconnaissance speeder'});
+},(s,i)=>[[-.921,.112,0,1.146,-.067,1.852,2.298,.218],
+  [-1.175,.18,0,s.crew==='empty'?1.52:1.735,-.451,1.526,1.288,.176],
+  [-.373,.22,-.058,s.bearing==='up'?1.831:1.735,.04,1.375,1.013,.141]][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'STAP B1 single trooper aerial platform reconnaissance speeder'});
 unit('stap','STAP patrol platform');
 
 const fire=option('Ball turrets',['level','Forward'],['split','Split arcs']);
@@ -319,8 +332,9 @@ define('ddt',artillery,'DDT',['Defoliator','tank'],['Overview','Cupola','Launche
   hatch:option('Cupola',['open','B1 commander'],['closed','Sealed']),
   bearing:option('Launcher',['standard','Raised'],['high','High angle'],['low','Lowered'],['slew','Traverse'])
 },(s,i)=>[[.746,.157,0,.963,.017,3.742,2.355,.238],
-  [1.375,.235,.339,1.465,-.978,1.118,.886,.152],
-  [-.782,.263,0,s.bearing==='high'?1.836:1.604,-.172,1.847,1.429,.164]][i],{vehicle:true,keywords:'DDT Defoliator Deployment Tank Lok Durd AAT Maridun'});
+  [s.bearing==='slew'?1.713:1.216,.235,s.bearing==='slew'?.31:.496,1.531,s.bearing==='slew'?-1.32:-1.069,.97,.817,.129],
+  [-.782,.263,0,s.bearing==='high'?2.089:1.869,-.293,1.879,1.396,.164]
+][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'DDT Defoliator Deployment Tank Lok Durd AAT Maridun'});
 unit('ddt','DDT Defoliator tank');
 
 define('spha',artillery,'SPHA-T',['Heavy','turbolaser'],['Overview','Tower','Emitter'],{
@@ -350,18 +364,20 @@ unit('superTank','Geonosian super tank');
 define('mtt',transports,'MTT',['Multi-troop','transport'],['Overview','Bridge','Bay'],{
   load:option('Deployment bay',['closed','Secured'],['full','Deploy 112 B1s'],['half','Deploy 56 B1s'],['empty','Empty rack']),
   aim:option('Blasters',['level','Level'],['raise','Elevated'])
-},(s,i)=>[[-.888,.169,0,.613,0,3.666,1.93,.278],
-  [.582,.182,0,.821,s.load==='closed'?.441:.248,1.193,.982,.144],
-  [s.load==='closed'?-.466:-1.156,.125,0,.496,s.load==='closed'?1.041:1.233,1.446,1.008,.129]][i],{vehicle:true,keywords:'MTT Trade Federation multi troop transport B1 deployment rack'});
+},(s,i)=>[[-.852,.186,0,.459,s.load==='closed'?-.34:0,3.666,1.93,.278],
+  [.786,.241,0,.599,.118,1.216,.926,.153],
+  s.load==='closed'?[-.434,.139,0,.39,.686,1.024,.864,.143]:
+    [-1.17,.125,0,.347,1.124,1.417,.695,.116]][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'MTT Trade Federation multi troop transport B1 deployment rack'});
 unit('mtt','MTT transport');
 unit('mttDeploy','MTT deployment rack','mtt',{load:'full'});
 
 define('carrier',transports,'Trade Federation',['Droid','carrier'],['Overview','Pilots','Rack'],{
   crew:option('Drivers',['both','Two B1 pilots'],['solo','Single pilot'],['empty','Empty platform']),
   load:option('Droid rack',['full','Loaded'],['half','Half load'],['empty','Empty rack'],['clear','Bare platform'])
-},(s,i)=>[[.988,.172,0,.428,0,3.282,1.728,.226],
-  [-.937,.133,0,.443,.888,1.047,.796,.146],
-  [1.23,.132,0,.49,-.442,1.879,.981,.125]][i],{vehicle:true,keywords:'Trade Federation platoon attack craft B1 battle droid carrier transport PAC'});
+},(s,i)=>[[.947,.267,0,.424,0,3.282,1.728,.226],
+  [-2.345,.76,0,.337,.755,.399,.328,.049],
+  s.load==='clear'?[-2.127,.604,0,.207,-.42,2.012,1.42,.133]:
+    [-1.035,.393,0,.49,-.383,1.94,1.17,.185]][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'Trade Federation platoon attack craft B1 battle droid carrier transport PAC'});
 unit('carrier','Battle droid carrier');
 
 define('turbo',armor,'HAVw A6',['Clone','turbo tank'],['Overview','Front cab','Turrets'],{
@@ -528,6 +544,21 @@ define('vulture',walkers,'Ground sentry',['Vulture','droid'],['Overview','Sensor
   [-.441,.17,0,1.351,.187,1.863,1.323,.121]][i],{vehicle:true,keywords:'Variable Geometry Self Propelled Battle Droid walking mode Trade Federation vulture ground sentry'});
 unit('vulture','Vulture droid · sentry');
 
+define('hmp','Air support','HMP',['Droid','gunship'],['Overview','Sensors','Payload'],{
+  payload:option('Hardpoints',['missiles','Missile clusters'],['empty','Empty pylons']),
+  bay:option('Deployment',['none','None'],['racks','Empty racks'],['b1','12 folded B1s']),
+  aim:option('Battery',['level','Forward'],['down','Depressed'],['spread','Split arcs']),
+  wings:option('Outriggers',['swept','Swept'],['level','Extended'])
+},(s,i)=>[
+  s.bay==='none'?[-.643,.464,0,.648,.031,3.29,2.2,.31]:
+    [-1.154,-.215,0,.648,.031,3.29,2.2,.31],
+  [-.436,.142,0,.601,.961,1.672,1.126,.239],
+  s.bay==='none'?[.792,-.336,.642,.482,.106,1.552,1.058,.196]:
+    [2.033,-.199,.219,.345,-.493,1.938,1.074,.229]
+][i],{vehicle:true,orbitFit:true,keywords:'HMP heavy missile platform CIS Separatist air support gunship droid dropship carrier transport deployment racks'});
+unit('hmp','HMP droid gunship');
+unit('hmpTransport','HMP droid gunship · transport','hmp',{bay:'b1'});
+
 const service='Field support';
 define('pk',service,'PK series',['Worker','droid'],['Full body','Optic','Cargo'],{
   load:option('Salvage',['drum','Recovered assembly'],['motor','Drive motor'],['empty','Empty hands']),
@@ -557,3 +588,4 @@ define('viper',service,'Viper',['Recon','droid'],['Overview','Sensors','Grippers
 unit('viper','Viper recon droid');
 
 fieldEquipment(define,unit,option);
+registerProps(define,unit,option);

@@ -37,19 +37,21 @@ function prop(display) {
     const root=group(model,'Field stores');
     root.scale.setScalar(display);
     displayScale(model,.001,display);
-    const body=place(root,m,c,c.machine);
+    // Keep the original joint names when migrating legacy GAR stores.
+    const id={garDrum:'drum',garPallet:'pallet'}[c.machine]??c.machine;
+    const body=place(root,m,c,id);
     return {head:body,weapon:body};
   };
 }
 const props={
   reel:[cableReel,1.338],
   holo:[commandTable,0.704],
-  pallet:[cargoPallet,0.785],
+  garPallet:[cargoPallet,0.785],
   power:[powerUnit,1.155],
   screen:[blastScreen,0.67],
   medcase:[medChest,1.151],
   water:[waterCask,1.72],
-  drum:[fluidDrum,1.32],
+  garDrum:[fluidDrum,1.32],
   cargo:[cargoChest,0.855],
   ammo:[ammoCase,1.415],
   wall:[barricade,0.8],

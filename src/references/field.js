@@ -33,7 +33,7 @@ function wallChecks({box,one,parts,size,gap,scale,rows}) {
   // slightly, so average the two post heights and both edge setbacks.
   const unit='% of post span';
   const w=size('Post casting').x;
-  const check=scale(w,648,'wallFront',unit);
+  const check=scale(w,648,'barrierPost',unit);
   const height=box('End buttress').max.y;
   check('End height',height,297,8);
   check('Post centers',gap('Post casting'),563,12);
@@ -47,10 +47,10 @@ function wallChecks({box,one,parts,size,gap,scale,rows}) {
   check('Slot height',one('Recess').getSize(new Vector3()).y,47,5);
   check('Slot width',one('Recess').getSize(new Vector3()).x,14,4);
   rows.push({label:'Upper recesses',value:parts('Recess').length,target:7,spread:0,
-    unit:'openings',study:'wallFront'});
+    unit:'openings',study:'barrierPost'});
   // Positivity, 514 px wide rear crop. Read the two foot sockets in
   // the plane of the panel, before the splayed toes project toward us.
-  scale(w,393,'wallFeet',unit)('Rear hinge spacing',gap('Folding shoe'),332,14);
+  scale(w,393,'barrierStand',unit)('Rear hinge spacing',gap('Folding shoe'),332,14);
   return {unit,rows};
 }
 
@@ -269,10 +269,10 @@ function screenChecks({parts,at,one,box,scale,camera,rows},c) {
   // Third game view at 1000 x 1000, crop (218,79). The camera is
   // looking down. Use the ridge and both plate tangents to recover
   // that pitch instead of treating the narrower shoe as orthographic.
-  const view=camera('wallFront','standing screen',new Vector3(0,885,0),
+  const view=camera('barrierPost','standing screen',new Vector3(0,885,0),
     [-.0667,.4754,.3164,201.4443,296.2124,282,421,1768.269,.0593]);
   const body=box('Shield core'),base=one('Shoe plate');
-  const check=scale(body.max.y,1770,'wallFront',unit);
+  const check=scale(body.max.y,1770,'barrierPost',unit);
   check('Overall span',body.max.x-body.min.x,1013,21);
   check('Base span',base.max.x-base.min.x,873,25);
   const corner=(name,j,k)=>{
@@ -480,11 +480,11 @@ function reelChecks({parts,size,one,gap,rows,scale,pos},c) {
   return {unit,rows};
 }
 
-const checks={reel:reelChecks,holo:holoChecks,pallet:palletChecks,power:powerChecks,screen:screenChecks,medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
+const checks={reel:reelChecks,holo:holoChecks,garPallet:palletChecks,power:powerChecks,screen:screenChecks,medcase:medcaseChecks,water:waterChecks,garDrum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   if(!inspect)return;
-  const review=inspect(vehicleViews(model,c.machine,extent),c);
+  const review=inspect(vehicleViews(model,model.getObjectByName('Field stores').children[0].name,extent),c);
   // Compare one instance of each repeated payload in its local frame.
   // Its global rotation, deck height and studio scale must cancel out.
   const measured=new Set();

@@ -4,6 +4,7 @@ import * as T from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {batchModel} from './model/batch.js';
 import {makeAtlas} from './model/atlas.js';
+import {scaleForExport} from './model/exportScale.js';
 import {finishFragment,finishVertex,wearFragment,finishUniforms} from './finish.js';
 import {writeSkinnedGLB} from './rig/export.js';
 import {bakeVisibility} from './visibility.js';
@@ -152,6 +153,7 @@ export async function exportGLB(trooper,studio,description) {
       const mat=source.clone();
       mat.color.set(0xffffff);
       mat.map=paint;
+      if(source.userData.projector)mat.emissiveMap=paint;
       if(source.userData.katarn) {
         mat.emissive.setHex(0xffffff);
         mat.emissiveMap=paint;
@@ -174,7 +176,8 @@ export async function exportGLB(trooper,studio,description) {
   if(field) batch.add(field);
   const restore=physicalScale(batch,trooper.model.userData.dimensions,rig);
   try {
-    if(rig)return await writeSkinnedGLB(batch,rig);
+    const physicalRig=trooper.model.userData.dimensions?rig:scaleForExport(batch,rig,trooper.exportScale);
+    if(physicalRig)return await writeSkinnedGLB(batch,physicalRig);
     return await new GLTFExporter().parseAsync(batch,{binary:true,onlyVisible:true});
   } finally {
     restore();

@@ -12,6 +12,34 @@ import {arcFighter} from './arc170.js';
 import {lifter} from './lifter.js';
 import {enforcer} from './enforcer.js';
 import {gunship} from './gunship.js';
+import {chassisScale} from '../model/exportScale.js';
+import {grips,buildBlaster} from '../machines/blasters.js';
+import {bxMaterials} from '../machines/bx.js';
+import {buildBlade} from '../machines/bxEquipment.js';
+import {magnaMaterials} from '../machines/magna.js';
+import {buildStaff,spacing} from '../machines/electrostaff.js';
+import {commandWeapon} from '../machines/commandWeapon.js';
+import {tooling} from '../machines/hardware.js';
+import {battleDroidProfile} from './battleDroid.js';
+import {superBattleDroidProfile} from './superBattleDroid.js';
+import {destroyerProfile} from './destroyer.js';
+import {commandoProfile} from './commando.js';
+import {magnaProfile} from './magna.js';
+import {tankProfile} from './tank.js';
+import {persuaderProfile} from './persuader.js';
+import {hailfireProfile} from './hailfire.js';
+import {stapProfile} from './stap.js';
+import {mttProfile} from './mtt.js';
+import {carrierProfile} from './carrier.js';
+import {gunshipProfile} from './hmp.js';
+import {crateProfile} from './crate.js';
+import {barrierProfile} from './barrier.js';
+import {cellProfile} from './cell.js';
+import {ammoProfile} from './ammo.js';
+import {drumProfile} from './drum.js';
+import {palletProfile} from './pallet.js';
+import {fluidTankProfile} from './fluidTank.js';
+import {chargerProfile} from './charger.js';
 import {rigTrooper} from './trooper.js';
 
 const humanoid={
@@ -21,11 +49,18 @@ const humanoid={
 };
 
 const mechanical={
+  supplyCrate:crateProfile,cargoBox:crateProfile,barricade:barrierProfile,
+  powerCell:cellProfile,ammoBox:ammoProfile,drum:drumProfile,pallet:palletProfile,
+  fluidTank:fluidTankProfile,charger:chargerProfile,
+  mtt:mttProfile,carrier:carrierProfile,
+  aat:tankProfile,ddt:tankProfile,persuader:persuaderProfile,hailfire:hailfireProfile,stap:stapProfile,
+  b1:battleDroidProfile,b2:superBattleDroidProfile,bx:commandoProfile,magna:magnaProfile,
+  droideka:destroyerProfile,ddkSniper:destroyerProfile,hmp:gunshipProfile,
   reel:fieldRig('Cable reel',[['free','Release'],['turn','Turn drum'],['set','Lock']],
     'Pull the brake shoe back first. The cable and both flanges turn together on the central spindle.'),
   holo:fieldRig('Command table',[['low','Lower'],['high','Raise'],['turn','Turn head']],
     'The table rises on a telescoping column. The projection follows the central optical head.'),
-  pallet:fieldRig('Cargo pallet',[['up','Raise'],['flat','Stow']],
+  garPallet:fieldRig('Cargo pallet',[['up','Raise'],['flat','Stow']],
     'Four tie-down eyes pivot out of the rim. Keep them flat when stacking pallets.'),
   power:fieldRig('Field generator',[['route','Turn lead'],['release','Release'],['connect','Plug in'],['rest','Stow'],['carry','Carry']],
     'The plug disconnects along the socket. The flexible lead follows a chain of thirteen joints. Both end grips fold down independently.'),
@@ -35,7 +70,7 @@ const mechanical={
     'Lift the lid before setting it behind the chest. Cylinders on top follow the lid. Packed ones remain in the liner.'),
   water:fieldRig('Water cask',[['seat','Seat'],['carry','Carry'],['raise','Lift plug'],['open','Open']],
     'Fold both carry rings up on the cross pins. Lift the plug clear before setting it down on the top panel.'),
-  drum:fieldRig('Coolant drum',[['raise','Raise'],['clear','Clear'],['off','Uncap'],['service','Service'],['seat','Seal']],
+  garDrum:fieldRig('Coolant drum',[['raise','Raise'],['clear','Clear'],['off','Uncap'],['service','Service'],['seat','Seal']],
     'Lift the cap clear of the neck before placing it beside the drum. Service releases the front port block.'),
   cargo:fieldRig('Cargo chest',[['lifted','Raise'],['clear','Clear'],['aside','Remove'],['unpack','Lift tray'],['closed','Seat']],
     'Raise the lid, carry it back, then lower it behind the chest. The two inner trays can be lifted separately.'),
@@ -53,6 +88,7 @@ const mechanical={
 export function profileFor(config) {
   if(!config.machine)return humanoid;
   const profile=mechanical[config.machine];
+  if(typeof profile==='function')return profile(config);
   if(config.machine==='power'&&config.lead==='bare'){
     return {...profile,poses:profile.poses.filter(([key])=>['bind','rest','carry'].includes(key)),
       hint:'Both end grips fold down independently. Fit a power lead to inspect the plug and flexible cable.'};
@@ -72,7 +108,12 @@ export function riggedSubject(config) {
 }
 
 export function canDetach(config) {
-  return !config.machine&&config.weapon!=='unarmed';
+  if(!config.machine)return config.weapon!=='unarmed';
+  if(config.machine==='bx'&&config.weapon==='blade')return true;
+  if(config.machine==='magna')return ['active','staff'].includes(config.weapon);
+  if(config.machine==='tactical')return config.weapon==='pistol';
+  if(config.machine==='superTac')return ['pistol','staff'].includes(config.weapon);
+  return ['b1','bx'].includes(config.machine)&&Object.hasOwn(grips,config.weapon);
 }
 
 // The grip is the origin. Keep the local bore axis along positive X and
@@ -81,13 +122,34 @@ export function detachedWeapon(config) {
   if(!canDetach(config))throw Error('No handheld weapon');
   const model=group(null,'Handheld equipment');
   const m=makeMaterials(config);
-  const weapon=armament(model,m,config.weapon,config);
-  if(config.weapon==='pistols')weapon.userData.grip=sidearm(weapon,m).userData.grip;
-  const [x,y,z]=weapon.userData.trigger??[0,0,0];
-  const grip=weapon.userData.grip??[x-33,y-41,z];
-  weapon.rotation.set(0,0,0);
-  weapon.position.set(-grip[0],-grip[1],-grip[2]);
+  let weapon;
+  if(config.machine==='tactical'||config.machine==='superTac') {
+    tooling(m);
+    weapon=commandWeapon(model,m,config);
+  } else if(config.machine==='magna') {
+    magnaMaterials(m);
+    weapon=buildStaff(model,m,config.weapon==='active');
+    weapon.rotation.z=-Math.PI/2;
+    weapon.position.x=spacing;
+  } else if(config.machine) {
+    if(config.machine==='bx')bxMaterials(m);
+    else tooling(m);
+    if(config.weapon==='blade')weapon=buildBlade(model,m);
+    else {
+      weapon=buildBlaster(model,m,config.weapon);
+      weapon.position.fromArray(grips[config.weapon].right).negate();
+    }
+  } else {
+    weapon=armament(model,m,config.weapon,config);
+    if(config.weapon==='pistols')weapon.userData.grip=sidearm(weapon,m).userData.grip;
+    const [x,y,z]=weapon.userData.trigger??[0,0,0];
+    const grip=weapon.userData.grip??[x-33,y-41,z];
+    weapon.rotation.set(0,0,0);
+    weapon.position.set(-grip[0],-grip[1],-grip[2]);
+  }
   model.scale.setScalar(UNIT);
   model.updateMatrixWorld(true);
-  return {model,weapon,m,config};
+  // The B1 and BX share the very same blaster dimensions.
+  const owner=config.machine&&Object.hasOwn(grips,config.weapon)?'b1':config.machine;
+  return {model,weapon,m,config,exportScale:chassisScale(owner)};
 }

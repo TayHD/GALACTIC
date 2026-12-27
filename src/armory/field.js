@@ -28,7 +28,7 @@ export function fieldEquipment(define,unit,option) {
   },{...prop,keywords:'Republic field command post tactical hologram map holotable holoprojector console table'});
   unit('holo','Command table');
 
-  define('pallet',category,'Logistics',['Cargo','pallet'],['Overview','Deck','Tie-down'],{
+  define('garPallet',category,'Logistics',['Cargo','pallet'],['Overview','Deck','Tie-down'],{
     load:option('Load',['empty','Empty'],['crates','Crates'],['cases','Chests'],['fluids','Fluids']),
     eyes:option('Tie-downs',['flat','Stowed'],['up','Raised'])
   },(s,i)=>{
@@ -39,7 +39,7 @@ export function fieldEquipment(define,unit,option) {
       [-.389,loaded?.192:.566,0,.246,1.016,.688,high?.552:.411,.068]
     ][i];
   },{...prop,keywords:'Republic stores logistics pallet cargo stacking fork platform deck supplies'});
-  unit('pallet','Cargo pallet');
+  unit('garPallet','Cargo pallet');
 
   define('power',category,'Power',['Field','generator'],['Overview','Terminal','Radiator'],{
     lead:option('Power lead',['on','Connected'],['free','Released'],['bare','Removed']),
@@ -88,7 +88,7 @@ export function fieldEquipment(define,unit,option) {
   ][i],{...prop,keywords:'Republic water cask barrel canister supplies hydration storage drum'});
   unit('water','Water cask');
 
-  define('drum',category,'Fluids',['Coolant','drum'],['Overview','Filler','Couplings'],{
+  define('garDrum',category,'Fluids',['Coolant','drum'],['Overview','Filler','Couplings'],{
     cap:option('Cap',['seat','Sealed'],['raise','Lifted'],['off','Removed']),
     ports:option('Port block',['lock','Attached'],['free','Released'])
   },(s,i)=>{
@@ -99,7 +99,7 @@ export function fieldEquipment(define,unit,option) {
       [-.504,.163,0,.807,free?.731:.546,.943,1.025,.145]
     ][i];
   },{...prop,keywords:'Republic barrel cylinder supply drum coolant fuel canister fluid ports'});
-  unit('drum','Coolant drum');
+  unit('garDrum','Coolant drum');
 
   define('cargo',category,'Logistics',['Cargo','chest'],['Overview','Lid','End grip'],{
     lid:option('Lift-off lid',['closed','Seated'],['lifted','Raised'],['aside','Removed']),

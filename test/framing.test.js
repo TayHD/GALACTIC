@@ -4,7 +4,7 @@ import {PerspectiveCamera} from 'three';
 import {machines,chassis} from '../src/armory/machines.js';
 import {batchModel} from '../src/model/batch.js';
 import {createMachine} from '../src/machines/index.js';
-import {useField} from '../src/machines/deflector.js';
+import {useField,fieldEnvelope} from '../src/machines/deflector.js';
 import {fitGeometry} from '../src/framing.js';
 import {preset} from '../src/camera.js';
 
@@ -41,17 +41,34 @@ test('full presets, builder mode and export fit the viewport',t=>{
       for(const panel of [null,drawer,'export']) {
         let pose=preset(0,w,h,spec,panel==='export'?null:panel,model);
         if(panel==='export') {
-          if(useField(spec))continue;
-          pose=fitGeometry(model,{...pose,sx:.5,sy:.5},w*.912,h*.91,h,focal);
+          pose=fitGeometry(useField(spec)?fieldEnvelope():model,{...pose,sx:.5,sy:.5},w*.912,h*.91,h,focal);
         }
-        const [l,top,rgt,b]=bounds(model,pose,w,h);
+        const [l,top,rgt,b]=bounds(useField(spec)?fieldEnvelope():model,pose,w,h);
         const left=!isBottom&&panel===drawer?drawer.right/w:0;
         const bottom=isBottom&&panel===drawer?drawer.top/h:1;
         const why=id+' '+w+'x'+h+' '+(panel===drawer?'drawer':panel||'regular')+' '+[l,top,rgt,b].map(x=>x.toFixed(3)).join(' ');
         assert.ok(l>=left-.003&&rgt<=1.001&&top>=-.001&&b<=bottom+.001,why);
+        if(!panel&&w<=620&&h>540&&chassis[spec.machine].reserveControls) {
+          assert.ok(l*w>=13.99&&rgt*w<=w-55.99,why+' phone controls');
+        }
         count++;
       }
     }
   }
   t.diagnostic(count+' fits checked with actual Three.js projection matrices');
+});
+
+test('orbit acceleration agrees with the full scan in both orientations',()=>{
+  const model=batchModel(createMachine(chassis.vulture.spec).model);
+  for(const [w,h] of [[1440,900],[390,844]]) {
+    for(const [a,b] of [[0,0],[1.52,.32],[Math.PI,-.37],[2.3,1.57],[-.381,-1.57]]) {
+      const args=[model,{a,b,x:.2,y:.75,z:.1},w*.7,h*.6,h,focal];
+      assert.deepEqual(fitGeometry(...args,true),fitGeometry(...args));
+    }
+  }
+  const p=model.children[0].geometry.attributes.position;
+  p.setXYZ(0,-4,-5,-9);
+  p.needsUpdate=true;
+  const changed=[model,{a:0,b:0,x:0,y:0,z:0},700,560,800,focal];
+  assert.deepEqual(fitGeometry(...changed,true),fitGeometry(...changed));
 });

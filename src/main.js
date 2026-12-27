@@ -1,4 +1,4 @@
-import {machineDescription} from './armory/machines.js';
+import {machineDescription,machineLabel} from './armory/machines.js';
 import './style.css';
 import { createTrooper } from './model/index.js';
 import { batchModel } from './model/batch.js';
@@ -106,7 +106,8 @@ function setUpExport(getModel,camera,studio) {
         if(format!=='png') {
           const subject=format==='rigged'?riggedSubject(trooper.config):
             format==='weapon'?detachedWeapon(trooper.config):trooper;
-          const title=format==='weapon'?equipment.weapon.find(([w])=>w===trooper.config.weapon)[1]:name;
+          const title=format!=='weapon'?name:trooper.config.machine?machineLabel(trooper.config,'weapon'):
+            equipment.weapon.find(([w])=>w===trooper.config.weapon)[1];
           const buffer=await exportGLB(subject,studio,{name:title,id,custom,format});
           file=new Blob([buffer],{type:'model/gltf-binary'});
         } else file=await camera.capture();

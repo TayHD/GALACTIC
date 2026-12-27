@@ -14,6 +14,40 @@ function arch(u,t,d=0) {
   return [(w+d)*Math.sin(u),y+(h-y+d)*k,z];
 }
 
+// A compact version of the same arched shell for repeated passengers.
+// The snout points down the chest when folded. Keep the split lenses on
+// the actual brow surface even at the lower tessellation.
+export function foldedHead(g,m,compact=false) {
+  const head=group(g,'Folded head',[0,385,109],[1.463,0,0]);
+  head.scale.set(.755,1,.88);
+  const point=(u,v)=>arch((.5-u)*Math.PI,v);
+  const segments=compact?8:14,rows=compact?8:12;
+  surface(head,m.skin,segments,rows,point);
+  surface(head,m.edge,2,rows,(u,v)=>{
+    const [x,y,z]=point(0,v);
+    return [x*(2*u-1),y-1,z];
+  });
+  surface(head,m.edge,segments,1,(u,v)=>{
+    const [x,y,z]=point(u,1);
+    return [x,mix(y,-3,v),z];
+  });
+  axial(head,m.under,[[10,24,12],[113,20,14],[159,13,11]],10);
+  if(!compact)for(const t of [.352,.755]) {
+    tube(head,m.under,Array.from({length:13},(_,i)=>point(i/12,t)),1.24,false,5);
+  }
+  ellipsoid(head,m.edge,[0,30,-16],[46.3,31,33],null,compact?8:12);
+  axial(head,m.skin,[[-64,21,12,0,4],[-50,33,19,0,15],[-32,37,27,0,24],[-14,42,31,0,30]],12);
+  for(const s of sides) {
+    const lens=(x,y,d)=>arch(s*(.721+x*.116+y*.092),.549+y*.0195-x*.03,d);
+    surface(head,m.black,compact?8:14,compact?1:2,(u,v)=>lens(Math.sin(u*tau)*(.03+.97*v),Math.cos(u*tau)*(.03+.97*v),1.6-v*.73),
+      {wrap:true,caps:[true,false],reverse:s===-1});
+    surface(head,m.skin,4,1,(u,v)=>lens(2.2*u-1.1,.46*v-.23,1.96),{reverse:s===1});
+    cylinder(head,m.under,[s*49,15,2],11,9,'x',11,10);
+    if(!compact)cylinder(head,m.edge,[s*54,15,2],8,2,'x',8,8);
+  }
+  return head;
+}
+
 function shell(head,m) {
   const limits=(u)=>[.293+.107*Math.cos(u*1.68),.785-.071*Math.cos(u*1.52)];
   const cut=(i,u)=>[0,...limits(u),1][i];
@@ -85,8 +119,10 @@ function rearCasing(head,m) {
 }
 
 export function b1Head(g,m,config,origin=[0,1034,12],yaw=.15,pitch=.362) {
-  const neck=group(g,'Cervical actuator',[0,842,-5]);
-  const [link,len]=linkage(neck,'Neck beam',[0,0,0],[origin[0],origin[1]-842,origin[2]+5]);
+  const standing=config.machine==='b1';
+  const base=standing?896:842;
+  const neck=group(g,'Cervical actuator',[0,base,-5]);
+  const [link,len]=linkage(neck,'Neck beam',[0,0,0],[origin[0],origin[1]-base,origin[2]+5]);
   ellipsoid(link,m.under,[0,10,0],[22,23,22]);
   loft(link,m.skin,[[4,25,21],[17,24,20],[27,19,16],[43,13,12,0,0,.52],[len-41,12,12,0,0,.46],[len-18,16,18],[len-5,17,18]],null,24);
   for(const s of sides) {
@@ -99,8 +135,10 @@ export function b1Head(g,m,config,origin=[0,1034,12],yaw=.15,pitch=.362) {
   for(const s of sides) box(link,m.under,[s*26.6,len,0],[1.5,28,2.36],.4,[.34,0,0]);
   const yawJoint=group(g,'B1 head',origin,[0,yaw,0]);
   const head=group(yawJoint,'Sensor housing',[0,9,1],[pitch,0,0]);
-  rearCasing(head,m);
-  shell(head,m);
+  const casting=group(head,'Cranial casting');
+  if(standing)casting.scale.set(.755,1,.88);
+  rearCasing(casting,m);
+  shell(casting,m);
   if(config.optic==='aerial') mast(head,m,[0,61,0],62,2.7,m.skin,[-pitch,0,0]);
   if(config.optic==='lamp') {
     const lamp=group(head,'Forward illuminator',[0,62,6],[-pitch*.42,0,0]);

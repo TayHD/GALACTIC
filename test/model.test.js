@@ -185,9 +185,12 @@ test('a mixed configuration and extreme combinations build cleanly',()=>{
 });
 
 test('atlas coverage, geometry and texture coordinates',()=>{
-  for(const [id,size] of [['p1',4096],['p2',4096],['arcPhase',2048],['rc',4096],['droideka',4096],['b1',2048]]) {
+  const cases=[['p1',4096],['p2',4096],['arcPhase',2048],['rc',4096],['droideka',4096],['b1',2048],['persuaderB1',2048]];
+  for(const [id,size] of cases) {
     const mesh=batchModel(createTrooper(configuration(id)).model,true);
-    const {coverage,charts}=makeAtlas(mesh,size);
+    const {coverage,charts,pad}=makeAtlas(mesh,size);
+    assert.ok(pad>=2);
+    if(id==='p1'||id==='b1')assert.equal(pad,size===4096?5:3);
     assert.ok(coverage>.60&&coverage<=1, id+' coverage '+coverage);
     assert.ok(charts>250);
     for(const m of mesh.children) {
@@ -196,6 +199,7 @@ test('atlas coverage, geometry and texture coordinates',()=>{
       assert.equal(g.attributes.position.count,g.attributes.uv.count);
       const {normal,tangent}=g.attributes;
       assert.equal(normal.count,tangent.count);
+      assert.equal(tangent.itemSize,4);
       for(let i=0;i<tangent.count;i++){
         const x=tangent.getX(i),y=tangent.getY(i),z=tangent.getZ(i);
         const dot=x*normal.getX(i)+y*normal.getY(i)+z*normal.getZ(i);

@@ -78,7 +78,7 @@ const holo=shape(steel,'M13 30h30v11q-15 8-30 0Z')+
   shape('#68cce6','M14 27l9-11 4 6 7-12 8 17q-14 6-28 0Z');
 const reel=shape(steel,'M12 17h32v24H12Z')+line(ink,2,'M18 18v22m5-22v22m5-22v22m5-22v22m5-22v22')+
   mirror(shape(gold,'M8 14h6v29H8z')+line(gray,2.5,'M9 27H5v18h23'));
-const badges={reel,holo,pallet,power,screen,medcase,water,drum,cargo,ammo,wall,cube,laat,b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
+const badges={garPallet:pallet,garDrum:drum,reel,holo,pallet,power,screen,medcase,water,drum,cargo,ammo,wall,cube,laat,b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
 export function machineBadge(spec,vehicle) {
   return '<svg class="badge" aria-hidden="true" viewBox="0 0 56 56">'+(badges[spec.machine]||(vehicle?tank:droid))+'</svg>';
 }

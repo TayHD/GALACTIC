@@ -18,11 +18,12 @@ console.log('Preset'.padEnd(19),'3D studies   Ratios   Rig                  Open
 let gaps=0;
 for(const v of selection) {
   const {id}=v,spec=configuration(id);
-  const {keys,note,caveat}=references(id);
+  const {keys,note,caveat,parts,body}=references(id);
   const urls=new Set(keys.map(key=>studies[key]?.url).filter(Boolean));
   const subject=createTrooper(spec);
   const {rows}=compareProportions(subject);
   const missing=[];
+  const measured=rows.length>0;
   if(!spec.machine&&spec.weapon!=='unarmed') {
     const record=handheld[spec.weapon];
     const props=new Set(record?.[0].split(' ').map(key=>studies[key]?.url).filter(Boolean));
@@ -32,9 +33,13 @@ for(const v of selection) {
     if(measurements?.rows.length)rows.push(...measurements.rows);
     else missing.push('handheld measurements');
   }
-  if(urls.size<3)missing.push('three independent 3D studies');
+  if(new Set(body.map(key=>studies[key]?.url).filter(Boolean)).size<3)missing.push('three independent 3D studies');
+  for(const part of parts) {
+    const count=new Set(part.keys.map(key=>studies[key]?.url).filter(Boolean)).size;
+    if(count<3)missing.push(part.label+' '+count+'/3');
+  }
   if(!(spec.machine?machines:infantry)[id]||!note||!caveat)missing.push('individual review');
-  if(!rows.length)missing.push('measurement');
+  if(!measured)missing.push('measurement');
   for(const row of rows) {
     if(!row.within)missing.push(row.label+' '+row.value.toFixed(2)+' vs '+row.target+' ± '+row.spread);
     if(!studies[row.study])missing.push('source for '+row.label);

@@ -1,21 +1,27 @@
-import {metal} from './hardware.js';
 import {formed} from './sheet.js';
-import {group,box,cylinder,ring,loft,tube,sides,ellipsoid,surface,through,panel,patch,mix,clamp,tau} from '../model/geometry.js';
-import {axial,linkage,pivot,bar,strut,port,vent,mast} from './hardware.js';
+import {group,box,cylinder,ring,loft,tube,sides,ellipsoid,through,panel,patch,clamp} from '../model/geometry.js';
+import {metal,pivot,port,vent} from './hardware.js';
+
+export const hipCenter=[0,613,-11];
+export const shoulderCenter=s=>[s*192,983,-12];
 
 function abdomen(g,m) {
   const h=group(g,'B2 ventral bellows');
   // Overlapping flanges fade from a downward point to a rising arch.
   const row=(t,add=0)=>{
-    const [y,w,d,z]=through([[518,43,54,-15],[557,85,86,-10],[626,93,92,-6],
-      [683,100,98,0],[738,113,110,4],[790,118,116,8]],t,.94);
+    const [y,w,d,z]=through([[612,39,47,-13],[641,57,66,-9],[684,76,85,-6],
+      [723,90,95,0],[767,103,107,4],[816,112,116,8]],t,.94);
     return [y,w+add,d+add,0,z,1.33];
   };
   const slope=([x,y,z],{c})=>{
-    const t=clamp((y-520)/243);
+    const t=clamp((y-612)/184);
     return [x,y+32*Math.pow(Math.abs(c),3)*(2*t-1),z];
   };
-  const n=15;
+  const front=t=>{
+    const [y,,d,,z]=row(t);
+    return slope([0,y,z+d],{c:1});
+  };
+  const n=12;
   const base=Array.from({length:24},(_,i)=>row(i/23,-1.25));
   loft(h,m.bearing,base,slope,48);
   for(let j=0;j<n;j++){
@@ -23,49 +29,49 @@ function abdomen(g,m) {
     const lip=t+.819/n;
     loft(h,m.under,[row(t+.003,-.24),row(t+.012,1.16),row(lip-.007,1.95),row(lip,3.16)],slope,44);
     loft(h,m.edge,[row(lip-.012,1.93),row(lip-.009,3.34),row(lip-.002,3.32),row(lip,1.5)],slope,44);
-    const [y,w,d,_x,z]=row(lip);
-    const ty=y+32*(2*clamp((y-520)/243)-1);
-    const [py,,pd,,pz]=row(t);
-    const by=py+32*(2*clamp((py-520)/243)-1);
-    box(h,m.under,[0,(ty+by)*.5,(d+z+pd+pz)*.5],[33,(ty-by)+2,15],1.18,[Math.atan2((d+z-pd-pz),ty-by),0,0]);
-    box(h,m.edge,[0,ty,d+z+6],[30,3,4],.79);
+    const [,ty,tz]=front(lip),[,by,bz]=front(t);
+    box(h,m.under,[0,(ty+by)*.5,(tz+bz)*.5],[24,Math.hypot(ty-by,tz-bz)+2,11],1.18,[Math.atan2(tz-bz,ty-by),0,0]);
+    box(h,m.edge,[0,ty,tz+5],[22,2,4],.79);
   }
   // Pelvis cap rising toward the circular hip couplings.
-  loft(h,m.edge,[[517,81,71,0,-9,1.21],[525,93,83,0,-8,1.31],[541,95,85,0,-8,1.31],[548,92,85,0,-8,1.29]],
-    ([x,y,z],{c})=>[x,y+13-36*Math.pow(Math.abs(c),3),z],42);
-  pivot(h,m,[0,529,-11],50,139,m.bearing,2);
+  const axle=group(g,'Pelvic axle',hipCenter);
+  loft(axle,m.edge,[[10,48,44,0,4,1.21],[17,57,59,0,4,1.31],[35,59,68,0,3,1.31],[41,57,67,0,3,1.29]],
+    ([x,y,z],{c})=>[x,y+10-38*Math.pow(Math.abs(c),3),z],42);
+  pivot(axle,m,[0,0,0],41,108,m.bearing,2);
   for(const s of sides) {
-    for(let i=0;i<4;i++) cylinder(h,m.edge,[(37+11*i)*s,529,-11],(48-i),6,'x');
-    ring(h,m.black,[s*73,529,-11],42,6.2,'x');
+    for(let i=0;i<4;i++) cylinder(axle,m.edge,[(18+11*i)*s,0,0],(42-i),6,'x');
+    ring(axle,m.black,[s*56,0,0],38,4.2,'x');
   }
 }
 
 function breastplate(g,m,pack) {
   const h=group(g,'Arched breastplate');
-  const curved=([x,y,z],{c,j})=>[x,y+Math.pow(Math.abs(c),2.88)*Math.max(0,1-(y-700)/275)*145*(c>0?1:.48),z];
+  const curved=([x,y,z],{c})=>[x,y+Math.pow(Math.abs(c),2.88)*clamp((986-y)/240)*(c>0?124:39),z];
   const rows=[
-    [705,134,129,0,-4],[708,138,134,0,-4],[721,140,136,0,-4],[757,146,136,0,-2],
+    [744,122,120,0,-4],[747,126,126,0,-4],[754,132,128,0,-4],[772,140,132,0,-2],
     [800,155,135,0,0],[858,165,136,0,1],[917,167,132,0,1],[950,163,126,0,2],
     [991,151,117,0,2],[1025,126,102,0,0],[1062,90,75,0,-4],[1084,57,52,0,-6],[1090,20,29,0,-6]];
   // Inner impact shield and a free outer lip.
-  const bottom=([x,y,z],{c})=>[x,y+Math.pow(Math.abs(c),3.25)*68*clamp((814-y)/142)*(c>0?1:.65),z];
-  loft(h,m.bearing,[[684,123,103],[693,134,112],[728,137,118],[801,145,122],[918,143,121]],bottom,64);
-  loft(h,m.edge,[[693,133,113],[698,134,115],[715,137,120],[759,142,124],[853,146,124]],bottom,76);
+  const bottom=([x,y,z],{c})=>[x,y+Math.pow(Math.abs(c),3.25)*clamp((887-y)/160)*(c>0?89:13),z];
+  loft(h,m.bearing,[[723,112,100],[732,120,109],[755,127,113],[801,139,122],[918,143,121]],bottom,64);
+  loft(h,m.edge,[[730,115,111],[735,122,115],[755,132,119],[784,139,124],[853,146,124]],bottom,76);
   loft(h,m.skin,rows,curved,88);
-  loft(h,m.edge,[[703,135,129,0,-4],[704,138,135,0,-4],[707,139,135,0,-4],[711,138,135,0,-4]],curved,88);
-  tube(h,m.edge,Array.from({length:53},(_,i)=>{const a=(i/52-.5)*Math.PI;return curved([139*Math.sin(a),706,135*Math.cos(a)-4],{c:Math.cos(a)});}),2.51);
+  loft(h,m.edge,[[741,122,120,0,-4],[744,127,126,0,-4],[747,128,128,0,-4],[749,127,127,0,-4]],curved,88);
+  tube(h,m.edge,Array.from({length:53},(_,i)=>{const a=(i/52-.5)*Math.PI;return curved([128*Math.sin(a),745,128*Math.cos(a)-4],{c:Math.cos(a)});}),2.1);
   for(const s of sides) {
-    const rib=group(h,'Side service hatch',[s*141,775,-3],[0,s*Math.PI/2,-.043*s]);
-    ellipsoid(rib,m.under,[0,0,-.5],[72,88,15]);
-    ellipsoid(rib,m.edge,[0,0,1.5],[69,83,15.5]);
-    ellipsoid(rib,m.bearing,[0,-2,6.7],[45,63,11]);
-    vent(rib,m,[0,0,17],34,44,6);
+    const rib=group(h,'Side service hatch',[s*138,821,-3],[0,s*Math.PI/2,0]);
+    rib.rotateX(.21);
+    ellipsoid(rib,m.under,[0,0,-3],[65,75,19]);
+    ellipsoid(rib,m.edge,[0,0,1.5],[62,70,16]);
+    ellipsoid(rib,m.bearing,[0,-2,7.8],[42,49,11]);
+    vent(rib,m,[0,0,18],32,42,6);
   }
-  loft(h,m.bearing,[[747,37,22,0,103],[756,39,26,0,103],[772,36,24,0,104],[781,29,17,0,103]],null,44);
-  loft(h,m.skin,[[767,37,24,0,105],[788,31,25,0,106],[805,20,23,0,106],[810,15,21,0,106],[813,9,18,0,106],[815,3,14,0,106]],null,44);
+  loft(h,m.bearing,[[803,30,20,0,106],[813,34,24,0,107],[824,32,21,0,106],[831,26,16,0,103]],null,44);
+  loft(h,m.skin,[[815,31,21,0,111],[832,27,22,0,111],[844,20,19,0,111],[852,10,14,0,111],[854,3,11,0,111]],null,44);
   for(const s of sides) {
-    cylinder(h,m.bearing,[s*174,954,-4],58,62,'x');
-    ring(h,m.black,[s*192,954,-4],51,6,'x');
+    const [x,y,z]=shoulderCenter(s);
+    cylinder(h,m.bearing,[x-s*34,y,z],52,44,'x');
+    ring(h,m.black,[x-s*22,y,z],48,4,'x');
     const a=group(h,'Deltoid yoke'); a.scale.x=s;
     // Curved saddle runs from under the central cowling, over the shell
     // crown and back to the bearing. Its lower edge is a compound curve.
@@ -78,6 +84,14 @@ function breastplate(g,m,pack) {
       [[36,1036,-116],[69,1020,-112],[104,991,-101],[134,960,-90],[159,933,-77],[177,928,-66],[185,931,-61]],
       [[37,983,-127],[66,967,-124],[96,944,-113],[127,899,-98],[142,880,-81],[173,900,-56],[185,909,-44]]
     ];
+    // Turn the socket end of the yoke up toward the shoulder bearing
+    // without crushing the centerline seam into the cowling.
+    for(const row of f)for(const p of row) {
+      const k=clamp((p[0]-121)/65);
+      p[0]-=19*k;
+      p[1]+=18*k;
+      p[2]-=7*k;
+    }
     const back=f.map(row=>row.map(([x,y,z])=>[x*.90,y-18,z*.82]));
     patch(a,m.skin,f,.92,5);
     patch(a,m.edge,back,.92,4,true);
@@ -96,20 +110,26 @@ function breastplate(g,m,pack) {
     tube(a,m.under,seam,1.47);
   }
   if(pack!=='jet') {
-  const beacon=group(h,'Status light',[143,951,89],[-.18,.517,.04]);
-  cylinder(beacon,m.edge,[0,0,-3],13.2,9,'z');
-  port(beacon,m,[0,0,3.5],11.8,m.hot,'z',m.bearing);
-  ellipsoid(beacon,m.hot,[0,0,7],[6.27,6.27,3.3]);
+    const beacon=group(h,'Status light',[122,976,102],[-.23,.574,.04]);
+    cylinder(beacon,m.edge,[0,0,-3],12,9,'z');
+    port(beacon,m,[0,0,3.5],10,m.hot,'z',m.bearing);
+    ellipsoid(beacon,m.hot,[0,0,7],[5.6,5.6,3.1]);
   }
-  // The dorsal access panel is defined separately from the chest.
+  // A tapered center cap laps over two swept plates. These meet in a V
+  // below the shoulder sockets, leaving the waist free to bend.
   const spine=group(h,'Back mount',[0,0,0],[0,Math.PI,0]);
-  loft(spine,m.edge,[[754,47,17,0,107,.62],[818,77,28,0,112,.55],[938,87,32,0,104,.55],[1014,66,27,0,92,.7],[1075,41,18,0,53]],null,36);
-  box(spine,m.edge,[0,884,130],[85,96,15],2.42,[.065,0,0]);
-  vent(spine,m,[0,884,138],68,79,10,[.065,0,0]);
   for(const s of sides) {
-    bar(spine,m.under,[s*44,819,138],[s*49,958,130],6,7,1);
-    port(spine,m,[s*28,803,136],7,m.bearing);
+    const plate=group(spine,'Swept back plate');
+    plate.scale.x=s;
+    const warp=(x,y,z)=>[x,y,142+z-.0034*x*x-.0016*Math.max(0,y-893)**2];
+    const outline=[[0,833],[64,872],[117,896],[143,903],[147,976],[107,971],[34,949],[0,930]];
+    formed(plate,m.under,outline,14,warp);
+    formed(plate,m.edge,[[1,839],[61,876],[114,899],[141,908],[144,971],[109,967],[37,945],[1,925]],8,warp,[0,0,6]);
+    tube(plate,m.under,outline.slice(0,4).map(([x,y])=>warp(x,y,6)),2);
   }
+  const fin=group(spine,'Dorsal keel');
+  loft(fin,m.under,[[832,4,8,0,144],[907,37,22,0,136],[986,71,28,0,117],[1035,84,30,0,95],[1071,66,27,0,68],[1100,36,22,0,30]],null,48);
+  loft(fin,m.skin,[[839,4,7,0,149],[915,34,20,0,141],[989,66,27,0,122],[1034,80,30,0,99],[1072,61,27,0,72],[1098,35,24,0,39],[1106,21,15,0,22]],null,48);
 }
 
 function hood(g,m) {

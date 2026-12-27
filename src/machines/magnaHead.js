@@ -1,11 +1,20 @@
-import {group,box,cylinder,ring,ellipsoid,tube,loft,sides,panel,through,surface,tau,mix,clamp,signedPow} from '../model/geometry.js';
-import {metal,linkage,pivot,bar,port,vent} from './hardware.js';
+import {group,box,cylinder,ring,ellipsoid,tube,loft,sides,panel,through,surface,tau,mix} from '../model/geometry.js';
+import {pivot,bar,port} from './hardware.js';
 
 export function magnaHead(g,m,config) {
-  const neck=group(g,'IG-100 neck',[0,888,-7],[.224,0,0]);
-  cylinder(neck,m.black,[0,37,0],32,83);
-  for(let j=0;j<5;j++) ring(neck,m.bearing,[0,13*j,0],32,4,'y',28);
-  const h=group(g,'MagnaGuard head',[0,1021,21],[.022,-.132,0]);
+  const neck=group(g,'IG-100 neck',[0,916,-7]);
+  cylinder(neck,m.under,[0,40,4],15,92);
+  cylinder(neck,m.bearing,[0,55,4],19,51);
+  for(const s of sides) {
+    bar(neck,m.edge,[s*35,7,-18],[s*18,78,-5],8,9,1.2);
+    bar(neck,m.under,[s*27,-8,33],[s*17,74,19],8,8,1.5);
+    tube(neck,m.pin,[[s*16,-9,57],[s*22,3,48],[s*21,34,43],[s*14,70,13]],3.2);
+    cylinder(neck,m.bearing,[s*17,60,5],12,9,'x');
+  }
+  pivot(neck,m,[0,80,5],23,33,m.bearing,1);
+  const joint=group(g,'MagnaGuard head',[0,996,-2],[.018,-.112,0]);
+  const h=group(joint,'Cranial mask',[0,46,5]);
+  h.scale.set(.695,.794,.72);
   const shrouded=config.mantle!=='bare';
   loft(h,m.under,[[-83,18,18,0,21],[-71,31,35,0,21],[-46,43,53,0,10],[-24,55,60,0,4],[7,58,60],[38,58,60],[66,48,53],[81,35,46],[90,12,27]],null,42);
   loft(h,m.edge,[[17,61,66,0,-2],[27,63,67,0,-1],[48,61,64,0,-1],[68,52,57,0,-2],[80,44,50],[89,32,41],[95,18,28],[96,11,16]],null,56);
@@ -54,12 +63,12 @@ export function magnaHead(g,m,config) {
   if(shrouded) {
     const fabric=group(h,'Head wrapping');
     surface(fabric,m.cloak,78,34,(u,v)=>{
-      const a=u*tau,c=Math.cos(a),s=Math.sin(a);
+      const a=u*tau;
       const open=mix(.46,1.27,v);
       const theta=open+(tau-2*open)*u;
-      const y=mix(-131,21,v);
-      const width=through([[99],[74],[57],[62],[65]],v)[0];
-      const d=through([[91],[76],[68],[65]],v)[0];
+      const y=mix(-108,21,v);
+      const width=through([[108],[92],[68],[64],[68]],v)[0];
+      const d=through([[99],[81],[72],[69]],v)[0];
       const fold=2.6*Math.cos(a*7+1.5*v)*(1-v);
       return [(width+fold)*Math.sin(theta),y+6*Math.sin(2*a)*v,(d+fold)*Math.cos(theta)-3];
     });
@@ -71,73 +80,5 @@ export function magnaHead(g,m,config) {
     surface(fabric,m.cloak,72,12,band,{wrap:true});
     for(const t of [0,1]) tube(fabric,m.hem,Array.from({length:73},(_,i)=>band(i/72,t)),1.68);
   }
-  return h;
-}
-
-export function magnaFabric(g,m) {
-  // The sling curves from the raised clasp to the opposite upper arm.
-  // Each row follows a different cross-section around the shoulders.
-  const h=group(g,'Shoulder wrap and cape');
-  const curves=[
-    [[-235,729,17],[-179,718,102],[-114,751,149],[-21,800,154],[72,847,129],[128,904,62],[165,913,-45]],
-    [[-229,772,28],[-170,745,126],[-105,766,156],[-23,813,164],[73,855,132],[128,900,65],[156,910,-34]],
-    [[-217,842,30],[-176,808,105],[-101,835,143],[-13,855,149],[77,878,105],[121,906,54],[125,918,-52]],
-    [[-209,883,-18],[-181,875,92],[-111,876,128],[-18,884,131],[50,898,104],[103,923,57],[107,947,-41]],
-    [[-175,906,-36],[-139,909,48],[-95,913,83],[-33,916,115],[48,921,102],[90,941,62],[91,957,-31]],
-    [[-100,897,-77],[-91,926,-5],[-75,938,63],[-27,935,102],[42,938,87],[79,955,54],[73,972,-24]]
-  ];
-  const sling=(u,v)=>{
-    const p=through(curves.map(c=>through(c,u)),v);
-    const wrinkle=11.12*Math.sin(v*21+u*3.67)+4.76*Math.sin(24*u+7*v);
-    p[2]+=wrinkle*(.67+.31*Math.cos(v*2))*Math.sin(u*Math.PI);
-    p[0]-=wrinkle*(1-u)*.76;
-    p[1]+=4*Math.sin(v*16+u*5.34)-33*clamp((u-.88)/.12);
-    return p;
-  };
-  surface(h,m.cloak,62,48,sling);
-  for(const v of [0,1]) tube(h,m.hem,Array.from({length:42},(_,j)=>sling(j/41,v)),2.12);
-  for(const u of [.197,.227]) tube(h,m.braid,Array.from({length:36},(_,j)=>sling(u,j/35)),1.85);
-  const cape=(u,v)=>{
-    const a=(u-.5)*Math.PI;
-    const base=62+190*(u-.45)**2+23*Math.sin(12*u);
-    const y=mix(base,923-105*(2*u-1)**4,v)+Math.cos(u*22)*10*(1-v)+12*Math.sin(u*9+1.74);
-    const drop=1-v;
-    const w=176+139*drop;
-    const x=-32-78*drop+w*Math.sin(a)+drop*17*Math.sin(u*8+4*drop);
-    const d=111+drop*202;
-    const fold=8+19*drop;
-    const z=-(d+Math.cos(u*35-v*4)*fold+9*Math.sin(54*u+v*3.3))*(.43+.57*Math.cos(a))
-      +Math.max(0,v-.8)*128+Math.max(0,.3-u)*140;
-    return [x,y,z];
-  };
-  surface(h,m.cloak,98,44,cape);
-  // Continuous rear yoke between the cape and the two ends of the sling.
-  const yoke=(u,v)=>{
-    const a=cape(u,1);
-    const p=u<.5?sling(.984*u,1):sling(.492+1.016*(u-.5),1);
-    const [x,y,z]=a.map((q,i)=>mix(q,p[i],v));
-    const drape=Math.sin(v*Math.PI);
-    return [x+(u-.56)*drape*51,y+18*drape,z-54*drape];
-  };
-  surface(h,m.cloak,76,16,yoke);
-  for(const s of [0,1]) {
-    surface(h,m.cloak,28,20,(u,v)=>{
-      const a=cape(.045+u*.91*s,.793+.196*u);
-      const b=sling(.034+s*.941,u*.944);
-      const ripple=5.1*Math.sin(v*17+u*7)*Math.sin(v*Math.PI);
-      const rise=Math.sin(v*Math.PI);
-      const alt=s===1?cape(.97,.81+.19*u):a;
-      return [mix(alt[0],b[0],v)+(s?1:-1)*(rise*34+ripple),
-        mix(alt[1],b[1],v)+(25+u*16)*rise,
-        mix(alt[2],b[2],v)+ripple];
-    });
-  }
-  for(const u of [0,1]) tube(h,m.hem,Array.from({length:39},(_,j)=>cape(u,j/38)),1.9);
-  tube(h,m.hem,Array.from({length:78},(_,j)=>cape(j/77,0)),2.62);
-  for(const x of [.084,.101,.138]) tube(h,m.braid,Array.from({length:42},(_,j)=>cape(x,j/41)),1.43);
-  const brooch=group(h,'Mantle clasp',[105,903,92],[-.32,.446,-.45]);
-  cylinder(brooch,m.edge,[0,0,0],22,14,'z');
-  cylinder(brooch,m.red,[0,0,8],18.7,4,'z');
-  for(let i=0;i<4;i++) box(brooch,m.under,[-8+i*5,0,11],[2.43,27,2],.64);
-  ring(brooch,m.brass,[0,0,11],17.8,1.8,'z');
+  return joint;
 }

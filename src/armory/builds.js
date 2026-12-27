@@ -17,8 +17,15 @@ const aliases=new Map(Object.entries(previous).flatMap(([kit,ids])=>ids.map(id=>
 export const resolveKit=id=>Object.hasOwn(byVariant,id)?id:aliases.get(id);
 
 export function restoreBuild(record,legacy=false) {
-  const id=typeof record?.id==='string'&&resolveKit(record.id);
-  const old=record?.spec;
+  let id=typeof record?.id==='string'&&resolveKit(record.id);
+  let old=record?.spec;
+  // Legacy Republic and Separatist saves used the same two IDs. Only
+  // the Republic parts exposed these particular controls.
+  if((id==='drum'&&old?.ports!==undefined)||(id==='pallet'&&old?.eyes!==undefined)) {
+    if(old.machine!==id)return;
+    id=id==='drum'?'garDrum':'garPallet';
+    old={...old,machine:id};
+  }
   if(!id||!old||!Array.isArray(old.extras))return;
   const spec=configuration(id);
   if(old.machine!==spec.machine)return;
@@ -26,6 +33,12 @@ export function restoreBuild(record,legacy=false) {
   for(const [key,options] of Object.entries(choices)) {
     if(key==='extras')continue;
     if(legacy&&key==='backplate'&&old[key]===undefined)continue;
+    if(id==='hmp'&&key==='bay'&&old.bay===undefined)continue;
+    if(spec.machine==='b2'&&key==='leftArm'&&old.leftArm===undefined) {
+      // Older builds inferred a second module from stance and propulsion.
+      spec.leftArm=old.posture==='salvo'||old.pack==='boost'||old.weapon==='triple'?old.weapon:'hand';
+      continue;
+    }
     const rows=spec.machine?options.rows:options;
     if(!rows.some(([value])=>value===old[key]))return;
     spec[key]=old[key];

@@ -75,7 +75,7 @@ export function armory({change,wear,drawerChanged,toast,getModel}) {
     }
     const loaded=getModel();
     const custom=JSON.stringify(spec)!==JSON.stringify(byVariant[id].spec);
-    showReferences(el('studies'),id,loaded.id===id?loaded.trooper:null,custom);
+    showReferences(el('studies'),id,loaded.id===id?loaded.trooper:null,custom,spec);
   }
   function partLink(anchor,key,code) {
     const study=partStudy(key,code);

@@ -8,7 +8,9 @@ export function jointOverlay(joints) {
   const lines=[],points=[];
   for(const joint of joints) {
     if(/^(root|interaction|center_of_mass|ik_)/.test(joint.name))continue;
-    const parent=byName.get(joint.parent);
+    // A closed mechanism can be drawn in physical order even though
+    // its moving pieces are independent children of one rigid frame.
+    const parent=byName.get(joint.link??joint.parent);
     if(parent&&parent.name!=='root')lines.push(parent.position,joint.position);
     points.push(joint.position);
   }

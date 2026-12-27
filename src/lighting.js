@@ -118,7 +118,8 @@ const fragmentShader=`
       float stem=falloff(ax-12.,4.)*falloff(vLocal.y-100.,13.)*max(0.,-n.x*sign(vLocal.x));
       diffuse+=vec3(.002,.083,.147)*(hot+.59*stem);
     }
-    gl_FragColor=vec4(diffuse+glow,opacity+(1.-opacity)*grazing*.48);
+    vec3 emission=surfaceType==6?base*glow:glow;
+    gl_FragColor=vec4(diffuse+emission,opacity+(1.-opacity)*grazing*.48);
   }
 `;
 

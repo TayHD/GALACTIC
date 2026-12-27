@@ -183,9 +183,9 @@ test('Closed stacks clear raised locks and land on every pad',()=>{
 });
 
 test('Coolant drum opens above the rim and clears the manifold seat',()=>{
-  const closed=subject('drum',{},16),lifted=subject('drum',{cap:'raise'},15);
-  const off=subject('drum',{cap:'off'},15);
-  const released=subject('drum',{cap:'off',ports:'free'},11);
+  const closed=subject('garDrum',{},16),lifted=subject('garDrum',{cap:'raise'},15);
+  const off=subject('garDrum',{cap:'off'},15);
+  const released=subject('garDrum',{cap:'off',ports:'free'},11);
   const a=poseBatch(closed),b=poseBatch(lifted),c=poseBatch(off),d=poseBatch(released);
   assert.equal(closed.rig.bones.length,4);
   equivalent(poseBatch(closed,'raise'),b);
@@ -337,7 +337,7 @@ test('Rig inspector omits controls for removed loads',()=>{
 });
 
 test('Cargo pallet has four fork channels, sixteen through holes and four independent eyes',()=>{
-  const flat=subject('pallet',{},24),raised=subject('pallet',{eyes:'up'},24);
+  const flat=subject('garPallet',{},24),raised=subject('garPallet',{eyes:'up'},24);
   const a=poseBatch(flat),b=poseBatch(raised);
   assert.equal(flat.rig.bones.length,6);
   equivalent(poseBatch(flat,'up'),b);
@@ -367,7 +367,7 @@ test('Cargo pallet has four fork channels, sixteen through holes and four indepe
 });
 
 test('Pallet loads have separate joints, no overhang and firm contact under every container',()=>{
-  const deck=subject('pallet');
+  const deck=subject('garPallet');
   const u=deck.model.userData.dimensions.display*UNIT;
   const ray=new Raycaster();
   const supported=(x,z)=>{
@@ -376,8 +376,8 @@ test('Pallet loads have separate joints, no overhang and firm contact under ever
     return !!hit&&Math.abs(hit.point.y/u-202)<.01;
   };
   for(const [load,checks,joints,n] of [['crates',35,30,4],['cases',51,14,2],['fluids',56,36,9]]){
-    const flat=subject('pallet',{load},checks);
-    const raised=subject('pallet',{load,eyes:'up'},checks);
+    const flat=subject('garPallet',{load},checks);
+    const raised=subject('garPallet',{load,eyes:'up'},checks);
     assert.equal(raised.rig.bones.length,joints);
     equivalent(poseBatch(flat,'up'),poseBatch(raised));
     const boxes=[];

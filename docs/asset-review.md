@@ -24,6 +24,15 @@ the original views until the comparison is finished.
    length includes the sight overhang if it projects past the muzzle.
    Positions run from the back end toward the front. The grip measurement
    is the hand socket. Recheck its placement visually whenever the grip changes.
+   List direct evidence for interchangeable machine parts in
+   [equipment.js](../src/references/equipment.js) by chassis, slot and value.
+   Use an empty string for a fitted part with no matching study. Leave
+   uninstalled options out. The viewer and review command flag each recorded
+   part with fewer than three sources, independent of the body count.
+   If one selector installs multiple parts, list separate label and study
+   pairs for that option. The HMP uses this for the open cradles and the
+   folded B1s. A seated or folded passenger study can inform the passenger
+   without establishing how the vehicle mounts the seat.
 3. Establish scale using a projected orthographic or long-lens view. Record
    the endpoints and uncertainty. Use floor to crown for a standing figure.
    For vehicles separate hull, tracks or stance, weapon travel and antennae.
@@ -74,6 +83,15 @@ Validate actual downloads using `node test/validate.mjs path/to/model.glb`.
 Check exported texture channels, UVs, bones, normalized weights and unit
 scale. For a skeletal export, run the Blender round trip with `--check`.
 Separate results obtained in a DCC from tests performed in Unreal.
+
+Each current GLB uses one sRGB base color JPEG, one linear PNG with
+roughness in green and metallic in blue, and one linear tangent-space
+normal PNG. The normal map uses glTF's +Y convention. Each UV chart
+has its own tangent and handedness. Inspect both sides of a mirrored
+part under grazing light. Blank normal texels should be neutral blue,
+and the clean metal setting should have very little surface relief.
+The atlas is up to 4096 pixels square on desktop and 2048 on touch
+devices. The transparent deflector has its own untextured material.
 
 Keep the status as work in progress if any prescribed view, source,
 proportion, mechanical fit or material check is unresolved. Include the

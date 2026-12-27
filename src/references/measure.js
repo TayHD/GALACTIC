@@ -3,14 +3,23 @@ import {fieldChecks} from './field.js';
 import {reconChecks,podChecks} from './walkers.js';
 import {barcChecks} from './speeders.js';
 import {saberChecks} from './armor.js';
-import {gunshipChecks,carrierChecks} from './gunship.js';
+import {gunshipChecks,carrierChecks as laatCarrierChecks} from './gunship.js';
 import {Box3,Vector3} from 'three';
+import {dimensions} from './dimensions.js';
+import {commandChecks} from './commandMeasures.js';
+import {tankChecks} from './tankMeasures.js';
+import {persuaderChecks} from './persuaderMeasures.js';
+import {hailfireChecks} from './hailfireMeasures.js';
+import {mttChecks} from './mttMeasures.js';
+import {carrierChecks} from './carrierMeasures.js';
+import {stapChecks} from './stapMeasures.js';
+import {crateChecks,barrierChecks,cellChecks,boxChecks,drumChecks,palletChecks,transferChecks,chargerChecks} from './propMeasures.js';
 
 // Only measure geometry that contributes to the surface. The hierarchy
 // retains hidden stock parts, for example under the insulated trousers.
 export function extent(root,ignore=()=>false,frame=null) {
   const bounds=new Box3(),p=new Vector3();
-  const inverse=frame?.matrixWorld.clone().invert();
+  const inverse=frame?.isMatrix4?frame:frame?.matrixWorld.clone().invert();
   function visit(part) {
     if(!part.visible||ignore(part))return;
     if(part.isMesh) {
@@ -396,7 +405,23 @@ function trooperChecks({model,head,config}) {
 
 // Ratios from the projected model, independent of zoom, framing and units.
 // Projected widths are more useful here than the length of a diagonal link.
-function machineChecks({model,config}) {
+function stowedChecks({find,pos,extent,exportScale,rows}) {
+  // Morales, plate 3 at 1080 px. Average the two staggered soles.
+  // Standing y=980 to 60. Folded y=1022 to 526, excluding the
+  // receiver whips. Allow for the angled feet and slight perspective.
+  const passenger=find('Stowed B1'),box=extent(passenger);
+  const height=box.max.y-box.min.y;
+  rows.push({label:'Folded height',value:100*height*exportScale/dimensions.b1.height,
+    target:53.9,spread:3,study:'b1Fold',unit:'% of standing B1 height'});
+  for(const [label,name,y] of [['Shoulders','Folded shoulder',640],
+    ['Knees','Folded knee',759],['Hip axle','Stowed B1',891]]) {
+    const pin=pos(passenger.getObjectByName(name));
+    rows.push({label,value:100*(pin.y-box.min.y)/height,target:Math.round(1000*(1022-y)/496)/10,
+      spread:2.6,study:'b1Fold',unit:'% of folded B1 height'});
+  }
+}
+
+function machineChecks({model,config,exportScale=1}) {
   const rows=[];
   const {machine}=config;
   const field=fieldChecks(model,config,extent);
@@ -409,7 +434,7 @@ function machineChecks({model,config}) {
   if(machine==='btlb')return btlChecks(model,config,extent);
   if(machine==='arc170')return arcChecks(model,config,extent);
   if(machine==='laat')return gunshipChecks(model);
-  if(machine==='laatc')return carrierChecks(model,extent);
+  if(machine==='laatc')return laatCarrierChecks(model,extent);
   const find=name=>model.getObjectByName(name);
   const named=name=>model.children.filter(o=>o.name===name);
   const pos=part=>part.getWorldPosition(new Vector3());
@@ -450,14 +475,294 @@ function machineChecks({model,config}) {
     }
     return {unit:'% of hull length',rows};
   }
+  if(machine==='supplyCrate'||machine==='cargoBox')return crateChecks({find,config,pos,extent,size,add,rows});
+  if(machine==='barricade')return barrierChecks({find,pos,size,extent,add,rows});
+  if(machine==='powerCell')return cellChecks({find,pos,extent,size,add,rows});
+  if(machine==='ammoBox')return boxChecks({find,config,pos,extent,size,add,rows});
+  if(machine==='drum')return drumChecks({find,pos,extent,size,add,rows});
+  if(machine==='pallet')return palletChecks({find,pos,extent,size,add,rows});
+  if(machine==='fluidTank')return transferChecks({find,pos,size,add,rows});
+  if(machine==='charger')return chargerChecks({find,pos,extent,size,add,rows});
+  if(machine==='mtt'||machine==='carrier'){
+    const transport=machine==='mtt'?mttChecks:carrierChecks;
+    const checks=transport({model,find,pos,extent,add,rows});
+    if(find('Stowed B1'))stowedChecks({find,pos,extent,exportScale,rows});
+    return checks;
+  }
+  if(machine==='stap')return stapChecks({model,find,pos,extent,add,rows});
+  if(machine==='hailfire')return hailfireChecks({model,config,find,pos,extent,add,rows});
+  if(machine==='persuader')return persuaderChecks({model,find,pos,extent,add,rows});
+  if(machine==='aat'||machine==='ddt') {
+    return tankChecks({model,config,find,pos,extent,add,rows});
+  }
+  if(machine==='tactical'||machine==='superTac') {
+    return commandChecks({model,config,find,pos,extent,add,rows});
+  }
+  if(machine==='magna') {
+    const mask=extent(find('Cranial mask'),o=>o.name==='Head wrapping');
+    const foot=find('Walk pad'),floor=extent(foot).min.y,height=mask.max.y-floor;
+    const width=mask.getSize(new Vector3());
+    const body=(label,value,target,spread)=>add(label,value,height,target,spread,'magnaPlate');
+    const level=name=>pos(find(name)).y-floor;
+    const span=name=>gap(...model.getObjectsByProperty('name',name));
+    // Shulman, sheet 5 at 1600 px. Front crest y=18 and soles y=864,
+    // 879. Slight head turn, staggered feet and partly covered pivots.
+    body('Mask width',width.x,8.7,1.1);
+    body('Mask height',width.y,12.8,1.1);
+    body('Shoulder height',level('Shoulder bearing'),80.4,1.8);
+    body('Shoulder spacing',span('Shoulder bearing'),24,1.8);
+    body('Chest receptor',level('Secondary receptor'),69.2,1.6);
+    body('Hip height',level('Hip bearing'),56.9,1.7);
+    body('Hip spacing',span('Hip bearing'),14,1.5);
+    body('Knee spacing',span('Knee bearing'),24.8,2);
+    // Left profile y=85–841. Knee and ankle at 590 and 736.
+    // The near shoe runs from x=177 to 330. Allow for toe turnout.
+    body('Mask depth',width.z,9.3,1.3);
+    body('Knee height',level('Knee bearing'),33.2,1.7);
+    body('Ankle height',level('Ankle axle'),13.9,1.1);
+    body('Foot depth',size(foot).z,20.2,1.6);
+    const staff=find('Electrostaff'),basis=staff.matrixWorld.clone().invert();
+    const length=part=>extent(part,o=>o.name==='Staff grip',basis).getSize(new Vector3()).y;
+    const total=length(staff)*staff.getWorldScale(new Vector3()).y;
+    const spacing=name=>{
+      const [a,b]=staff.getObjectsByProperty('name',name);
+      return pos(a).distanceTo(pos(b));
+    };
+    // Opposing upright staffs span 746 and 802 px against 756 px.
+    // Left profile tip y=68–151 and collars y=225,656. The front
+    // grip intervals project to about 326 of 776 px on the diagonal.
+    body('Staff length',total,102.4,6);
+    const rod=(label,value,target,spread)=>rows.push({label,value:100*value/total,
+      target,spread,study:'magnaPlate',unit:'% of staff length'});
+    rod('Tapered end',length(find('Tapered ferrule'))*staff.getWorldScale(new Vector3()).y,11.1,1.3);
+    rod('Collar spacing',spacing('Electrode collar'),57.8,2.5);
+    rod('Grip spacing',spacing('Staff grip'),42,4);
+    return {unit:'% of sole-to-crown height',rows};
+  }
+  if(machine==='hmp') {
+    const hull=size(find('Repulsor hull')).x;
+    const frame=find('HMP airframe');
+    const opposite=name=>['Left','Right'].map(side=>find(side+' '+name));
+    const width=pair=>extent(pair[0]).max.x-extent(pair[1]).min.x;
+    // Castiglioni, front plate 7 at 803 px. The duct lip spans
+    // x=322–489 and the rim x=77–730. These are near the same depth.
+    add('Lift duct',size(find('Duct lip')).x,hull,25.6,1.7,'hmpDeck');
+    if(config.wings==='swept') {
+      // Blue-Six6 at 1920 px. Outer shield tips x=677–1243 and
+      // edge of the circular plate x=706–1214.
+      add('Wing tips',width(opposite('outrigger')),hull,111.4,3,'hmpFront');
+    }
+    // Use front pairs at similar depths. Allow a small difference
+    // in magnification from the tips of the forward barrels.
+    const pair=name=>frame.getObjectsByProperty('name',name).sort((a,b)=>pos(b).x-pos(a).x);
+    // Castiglioni, plate 7. Ball centers on the four barrel sockets
+    // x≈265 and 501, intake cap centers x=230 and 554.
+    if(config.aim==='level'){
+      const guns=pair('Cheek blaster'),sensors=pair('Forward sensor');
+      const span=(gap(guns[0],guns[3])+gap(guns[1],guns[2]))*.5;
+      rows.push({label:'Gun sockets',value:100*span/gap(...sensors),target:72.8,
+        spread:4,study:'hmpDeck',unit:'% of intake spacing'});
+    }
+    if(config.payload==='missiles') {
+      // Blue-Six6. Outer tips of the two clusters x≈741–1179. Their
+      // shorter range and soft silhouette add about 6% uncertainty.
+      add('Missile span',width(opposite('hardpoint')),hull,86.2,6.5,'hmpFront');
+    }
+    if(find('Suspension rail')) {
+      // RDSE last still at 1158 px. Disk x=240..768, spar x=291..610.
+      // The plate centers are near x=332..596. The middle guards cover
+      // about 55 px vertically. Obliquity and depth change across the row.
+      const mounts=find('Left transit rail').getObjectsByProperty('name','Cradle mount');
+      const separation=pos(mounts[0]).distanceTo(pos(mounts.at(-1)));
+      add('Rail length',size(find('Suspension rail')).z,hull,60.4,4.4,'hmpDropship');
+      add('Station pitch',separation/5,hull,10,1.1,'hmpDropship');
+      add('Round plate',size(find('Cradle plate')).y,hull,10.4,1.6,'hmpDropship');
+    }
+    if(config.bay==='b1') {
+      stowedChecks({find,pos,extent,exportScale,rows});
+    }
+    return {unit:'% of projected hull width',rows};
+  }
+  if(machine==='bx') {
+    const joint=(side,part)=>find(side+(part==='Shoulder bearing'?' arm':' leg')).getObjectByName(part);
+    const head=extent(find('BX head'));
+    const floor=Math.min(...['Left','Right'].map(side=>extent(joint(side,'Pedal')).min.y));
+    const height=head.max.y-floor;
+    const pin=(name,level,span)=>{
+      const left=joint('Left',name),right=joint('Right',name);
+      add(name.split(' ')[0]+' height',pos(left).y-floor,height,level,1,'bxPlate');
+      add(name.split(' ')[0]+' spacing',gap(left,right),height,span,1.3,'bxPlate');
+    };
+    // LisFOX, sheet 4 at 1024 px. Front crown/sole y=32/552, outer
+    // shoulder centers x=326/434 at y=127, hips 351/410 at y=274,
+    // knees 340/421 at y=402 and ankles 332/430 at y=527.
+    pin('Shoulder bearing',81.7,20.8);
+    pin('Hip bearing',53.5,11.3);
+    pin('Knee bearing',28.8,15.6);
+    pin('Pedal',4.8,18.8);
+    // Head front x=358–402 and grille bottom y=89. Side x=126–186.
+    // Profile shoe x=105–189. Allow for the slight yaw of both parts.
+    const box=head.getSize(new Vector3());
+    add('Head height',box.y,height,11,.75,'bxPlate');
+    add('Head width',box.x,height,8.5,.85,'bxPlate');
+    add('Head depth',box.z,height,11.5,1,'bxPlate');
+    add('Shoe depth',size(joint('Left','Pedal')).z,height,16.2,1,'bxPlate');
+    if(config.weapon==='blade'){
+      // LisFOX, sheet 5 at 800 px. Upper profile x=49–485,
+      // y=43–101, grip center about x=102 and spring x=359–431.
+      const blade=find('Vibroblade'),basis=blade.matrixWorld.clone().invert();
+      const bounds=extent(blade,undefined,basis);
+      const length=bounds.max.x-bounds.min.x;
+      const spring=extent(find('Drive spring'),undefined,basis);
+      const measure=(label,x,target,spread)=>rows.push({label,value:100*x/length,
+        target,spread,study:'bxPlate',unit:'% of sword length'});
+      measure('Blade and spring height',bounds.max.y-bounds.min.y,13.3,1.2);
+      measure('Grip from pommel',-bounds.min.x,12.2,1.4);
+      measure('Drive spring',spring.max.x-spring.min.x,16.5,1.4);
+    }
+    if(config.offhand==='shield'){
+      // StarWarsEnjoyer at 560 px. Rail ends y=19–276, width
+      // x=214–344 and center boss about 42 px. Aviator plate 3
+      // places the shield behind the carrier (200/187 at 560 px).
+      // Widen the last interval for perspective and the bent knees.
+      const frame=find('Projector frame'),basis=frame.matrixWorld.clone().invert();
+      const rails=extent(frame,undefined,basis).getSize(new Vector3());
+      const boss=extent(find('Center boss'),undefined,basis).getSize(new Vector3());
+      for(const [label,d,target] of [['Frame width',rails.x,50.6],['Center boss',boss.x,16.3]]) {
+        rows.push({label,value:100*d/rails.y,target,spread:2,study:'bxRim',unit:'% of shield height'});
+      }
+      const scale=new Vector3().setFromMatrixScale(frame.matrixWorld);
+      add('Shield height',rails.y*scale.y,height,107,9,'bxShield');
+    }
+    return {unit:'% of sole-to-crown height',rows};
+  }
+  if(machine==='b1') {
+    const head=find('Cranial casting');
+    const floor=Math.min(...['Left leg','Right leg'].map(side=>extent(find(side).getObjectByName('Pedal')).min.y));
+    const height=extent(head).max.y-floor;
+    const hinge=side=>find(side+' arm').children.find(o=>o.name==='Hinge');
+    // Choi, plate 3 at 1200 px: front crown/sole y=55/642,
+    // shoulders x=118/234 at y=180, hips y=343 and knees y=467.
+    // Allow for locating pin centers and the staggered firing stance.
+    const level=part=>pos(part).y-floor;
+    add('Shoulder height',level(hinge('Left')),height,78.7,1.4,'b1Plates');
+    add('Shoulder span',gap(hinge('Left'),hinge('Right')),height,19.8,1.4,'b1Plates');
+    add('Hip bearing',level(find('Hip carriage').getObjectByName('Hinge')),height,50.9,1.3,'b1Plates');
+    add('Knee bearing',level(find('Upper leg')),height,29.8,1.4,'b1Plates');
+    // Front x=155–197. Tegnemaskin, sheet 2 at 960 px, left
+    // profile x=364–454 for 488 px of height. A small yaw remains.
+    add('Head width',size(head).x,height,7.2,.75,'b1Plates');
+    add('Head depth',size(head).z,height,18.4,1.8,'b1Side');
+    if(config.pack==='receiver') {
+      // Choi rear: x=741–828 and y=138–268 over ~594 px.
+      const pack=size(find('Receiver casing'));
+      add('Receiver width',pack.x,height,14.6,1.2,'b1Plates');
+      add('Receiver height',pack.y,height,21.9,1.4,'b1Plates');
+    }
+    if(config.weapon==='binocs') {
+      // Tegnemaskin, plate 6 at 518 px. Hood x=168–350 and y=139–215,
+      // apertures x=214/306. Plate 3 at 662 px: y=41–335, front x=115
+      // and eye tips x≈598/617. Allow for asymmetry in that oblique.
+      const hood=find('Objective hood');
+      const lenses=hood.children.filter(c=>c.name==='Objective');
+      const span=size(hood);
+      const optic=(label,length,target,spread)=>rows.push({label,value:100*length/span.x,
+        target,spread,study:'b1Survey',unit:'% of objective hood width'});
+      optic('Lens centers',gap(...lenses),50.5,2.6);
+      optic('Hood height',span.y,41.8,2.5);
+      optic('Housing depth',size(find('Binocular housing')).z,167.5,6.5);
+    }
+    return {unit:'% of sole-to-crown height',rows};
+  }
+  if(machine==='b2') {
+    const left=find('Left leg'),right=find('Right leg');
+    const foot=leg=>leg.getObjectByName('Foot');
+    const floor=Math.min(extent(foot(left)).min.y,extent(foot(right)).min.y);
+    const shoulder=side=>find(side+' arm').getObjectByName('Shoulder bearing');
+    const height=Math.max(extent(find('Arched breastplate')).max.y,
+      extent(find(config.pack==='jet'?'Repulsor flight sensors':'Integrated sensor head')).max.y)-floor;
+    // Juan_gm, sheet 2 scaled to 720 px. Crown/sole y≈63/481,
+    // shoulder centers x≈270/409 at y≈109. Axle y≈249, knees y≈354,
+    // ankles x≈304/377. The dark hinge edges span several pixels.
+    const level=part=>pos(part).y-floor;
+    add('Shoulder height',level(shoulder('Left')),height,89,1.6,'b2Front');
+    add('Shoulder span',gap(shoulder('Left'),shoulder('Right')),height,33.3,1.9,'b2Front');
+    add('Hip axle',level(find('Pelvic axle')),height,55.5,1.6,'b2Front');
+    add('Knee bearing',level(find('Knee bearing')),height,30.4,1.7,'b2Front');
+    add('Ankle spacing',gap(foot(left),foot(right)),height,17.5,1.6,'b2Front');
+    // Batista, rear sheet 3 at 750 px. Crown y≈9, tip y≈112,
+    // heel line y≈393–402. The pack can hide this tip in the viewport.
+    add('Dorsal point',extent(find('Dorsal keel')).min.y-floor,height,73.5,2.1,'b2Rear');
+    if(config.pack==='boost') {
+      // Van de Wetering, plate 28 rear at 725 px. Compare x≈418–559,
+      // pod top y≈5, center crown y≈39 and soles y≈372.
+      const pods=extent(find('Twin dorsal boosters'));
+      add('Boost pack span',pods.max.x-pods.min.x,height,42.3,2,'droidMod');
+      add('Boost pack top',pods.max.y-floor,height,110.2,2,'droidMod');
+    }
+    // Measure each forearm in its own frame. +Y follows the bore from
+    // the elbow pin, regardless of the pitch or roll of the arm.
+    for(const side of ['Right','Left']) {
+      const fore=find(side+' arm').getObjectByName('Weapon mount');
+      const module=side==='Right'?config.weapon:config.leftArm;
+      const basis=fore.matrixWorld.clone().invert();
+      const box=name=>extent(fore.getObjectByName(name),undefined,basis);
+      const scale=fore.getWorldScale(new Vector3()).y;
+      if(module==='acm') {
+        // Webber, front plate 3 at 882 px. Elbow/tip y≈175/334
+        // over 473 px. The broad casing spans x≈376–416.
+        const housing=box('Heavy arm cannon');
+        add(side+' cannon reach',housing.max.y*scale,height,33.6,1.9,'b2GunArm');
+        add(side+' cannon width',(housing.max.x-housing.min.x)*scale,height,8.5,1.3,'b2GunArm');
+      } else if(module==='ha') {
+        // Duong, plate 1 at 640 px high. Elbow/tip y≈204/366,
+        // sleeve width ≈32 px and crown/sole y≈22/611.
+        const housing=box('Launch tube');
+        add(side+' launcher reach',housing.max.y*scale,height,27.5,1.9,'b2Launcher');
+        add(side+' sleeve width',(housing.max.x-housing.min.x)*scale,height,5.4,.8,'b2Launcher');
+      } else if(module==='twin'||module==='quad') {
+        const twin=module==='twin';
+        const gun=fore.getObjectByName(twin?'Paired wrist blasters':'Four-port wrist blaster');
+        const ports=gun.children.filter(o=>o.name==='Recessed port');
+        const width=box(twin?'Recessed port':gun.name).getSize(new Vector3()).x;
+        // Clarke, view 4 at 725 px. The projected centers are 35 px
+        // apart across a 24–26 px rim. Plate 28 at 1600 px shows
+        // four lights spanning ≈24 px across a 43 px oblique bank.
+        rows.push({label:side+' port spacing',value:100*Math.abs(ports[0].position.x-ports.at(-1).position.x)/width,
+          target:twin?140:56,spread:twin?16:8,study:twin?'b2Twin':'droidMod',
+          unit:twin?'% of muzzle width':'% of wrist bank width'});
+      }
+    }
+    return {unit:'% of sole-to-crown height',rows};
+  }
   if(machine==='droideka'||machine==='ddkSniper') {
     const cowl=find('Dorsal carapace');
-    const floor=Math.min(...named('Talon').map(part=>extent(part).min.y));
-    const height=extent(cowl).max.y-floor;
     if(config.posture==='roll') {
-      // The deployed target envelope doesn't apply to a tucked wheel.
+      // Beschet, last motion sheet, zero-based frame 25 at 650 px.
+      // Vertical span 154–463, horizontal 143–455. The broadside
+      // near emitter spans x=144–276. Allow for perspective and yaw.
+      const wheel=size(model);
+      const gun=find('Twin blaster').getObjectByName('Emitter');
+      const axis=new Vector3(0,0,1).transformDirection(gun.matrixWorld);
+      axis.x=0;
+      axis.normalize();
+      const p=new Vector3();
+      let start=Infinity,end=-Infinity;
+      gun.traverseVisible(part=>{
+        if(!part.isMesh)return;
+        const positions=part.geometry.attributes.position;
+        for(let i=0;i<positions.count;i++) {
+          const t=p.fromBufferAttribute(positions,i).applyMatrix4(part.matrixWorld).dot(axis);
+          start=Math.min(start,t);
+          end=Math.max(end,t);
+        }
+      });
+      add('Profile depth',wheel.z,wheel.y,101,5,'ddkTurn');
+      add('Stowed emitter',end-start,wheel.y,42.7,4,'ddkTurn');
       return {unit:'% of wheel height',rows};
     }
+    const floor=Math.min(...named('Talon').map(part=>extent(part).min.y));
+    const height=extent(cowl).max.y-floor;
     const sniper=machine==='ddkSniper';
     // Meysman, front view at 860px. The near and far toes reach y=447
     // and y=357. A tripod-weighted ground center gives y=417, crown 27.
@@ -467,7 +772,7 @@ function machineChecks({model,config}) {
     add('Leg pivots',gap(...named('Coxa').slice(1)),height,29.8,3,'ddkPlates');
     if(sniper) {
       add('Rifle axis',pos(find('Centerline rifle')).y-floor,height,71,3.5,'ddkScope');
-      add('Mantlet width',size(find('Sniper mantlet')).x,height,25,2.5,'ddkScope');
+      if(config.armor!=='open')add('Mantlet width',size(find('Sniper mantlet')).x,height,25,2.5,'ddkScope');
     } else {
       const hinge=side=>find(side+' cannon').children.find(c=>c.name==='Hinge');
       add('Shoulder pivots',gap(hinge('Left'),hinge('Right')),height,56.4,2.5,'ddkPlates');
@@ -479,11 +784,61 @@ function machineChecks({model,config}) {
   return {unit:'',rows};
 }
 
+// Project in the handheld frame. The carrier also contains both claws,
+// which must not extend the silhouette of the equipment itself.
+function blasterChecks({weapon,config}) {
+  const type=config.weapon;
+  const body=weapon.children[0],basis=weapon.matrixWorld.clone().invert();
+  const dim=part=>extent(part,undefined,basis).getSize(new Vector3());
+  const width=name=>dim(body.getObjectByName(name)).x;
+  const box=extent(body,undefined,basis);
+  const length=box.max.x-box.min.x;
+  const grip=weapon.children.find(o=>o.name==='Manipulator').position;
+  const rows=[];
+  const measure=(label,span,target,spread,study)=>rows.push({
+    label,value:100*span/length,target,spread,study,unit:'% of weapon length'
+  });
+  const profile=(study,height,gripX,verticalSpread=1.5,horizontalSpread=2.3)=>{
+    measure('Overall height',box.max.y-box.min.y,height,verticalSpread,study);
+    measure('Grip from rear',grip.x-box.min.x,gripX,horizontalSpread,study);
+  };
+  if(type==='e5') {
+    // Hunter, plate 4 at 800 px. Muzzle to cap x=16–794, jacket
+    // x=119–311, crest to grip toe y=69–387, grip center x≈533.
+    profile('e5Plate',40.9,33.5);
+    measure('Vented jacket',width('Slotted jacket'),24.7,1.9,'e5Plate');
+    measure('Bore above grip',-grip.y,18,2.2,'e5Plate');
+  } else if(type==='e5c') {
+    // Dabrosin, opposing obliques 2 and 3 at 552 px. The jacket
+    // projects 90/452 and 150/460, the grip 203/452 and 124/460.
+    // Bracket both views until a true elevation is available.
+    measure('Vented jacket',width('Slotted jacket'),26.3,6.9,'e5cGame');
+    measure('Grip from rear',grip.x-box.min.x,36,9.4,'e5cGame');
+  } else if(type==='e5s') {
+    // Lichzar at 800 px. x=197–606, grip center ≈535, y=184–265.
+    // Sight x=371–456, visible barrel x=225–355. The seams are soft.
+    profile('e5sScope',19.8,17.4);
+    measure('Sight length',width('Optical sight'),20.8,1.6,'e5sScope');
+    measure('Exposed barrel',width('Exposed barrel'),31.8,2.5,'e5sScope');
+  } else if(type==='e60r') {
+    // Thomas, sheet 2 at 760 px. Tube endpoints x=106–684,
+    // crest/fin y=180–303 and rear/forward grips x=355/295.
+    profile('e60Game',21.3,56.9);
+    const support=weapon.children.filter(o=>o.name==='Manipulator')[1];
+    measure('Grip spacing',support.position.x-grip.x,10.4,1.5,'e60Game');
+    measure('Muzzle housing',width('Muzzle'),15.7,1.9,'e60Game');
+  }
+  return rows;
+}
+
 // An in-range landmark only describes that dimension. It makes no claim
 // about other geometry, colors, surface details or an entire preset.
 export function compareProportions(subject) {
   subject.model.updateWorldMatrix(true,true);
   const check=subject.config.machine?machineChecks(subject):trooperChecks(subject);
+  if(['b1','bx'].includes(subject.config.machine)&&['e5','e5c','e5s','e60r'].includes(subject.config.weapon)) {
+    check.rows.push(...blasterChecks(subject));
+  }
   for(const row of check.rows)row.within=Math.abs(row.value-row.target)<=row.spread;
   return check;
 }

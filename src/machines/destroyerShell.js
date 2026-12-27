@@ -2,7 +2,7 @@ import {group,panel,ellipsoid,loft,box,cylinder,ring,tube,sides,clamp,mix,tau,su
 import {port,linkage,pivot,bar,strut,shaft,axial,vent} from './hardware.js';
 
 export function cowl(g,m,fold,sniper) {
-  const shell=group(g,'Dorsal carapace',fold?[0,438,0]:sniper?[0,777,4]:[0,675,4],[fold?.751:0,0,0]);
+  const shell=group(g,'Dorsal carapace',fold?[0,430,0]:sniper?[0,777,4]:[0,675,4],[fold?.751:0,0,0]);
   const leading=sniper?-.94:-.498;
   const point=(x,a,depth=0)=>{
     const w=(sniper?124:133)+8*Math.cos(a-.3);
@@ -38,7 +38,7 @@ export function cowl(g,m,fold,sniper) {
     box(shell,m.under,point(x,a,-.2),[11,4,18],1.1,[-a,0,-x*.43]);
   }
   for(const x of [-.038,.038])tube(shell,m.under,
-    Array.from({length:10},(_,i)=>point(x,.31+i*.041,.16)),1.25);
+    Array.from({length:10},(_,i)=>point(x,.31+i*.041,-.31)),1.25);
   for(const s of sides) {
     const edge=Array.from({length:46},(_,i)=>point(s*.945,mix(leading+.015,2.12,i/45),1));
     tube(shell,m.edge,edge,3.21);
@@ -145,7 +145,8 @@ export function destroyerTop(g,m,fold,sniper) {
     }
   }
   if(fold) {
-    tube(g,m.copper,[[0,421,393],[0,487,405],[0,557,394],[0,600,371]],26.49,false,18);
+    const bridge=group(g,'Forward shell');
+    tube(bridge,m.copper,[[0,421,393],[0,487,396],[0,557,378],[0,600,357]],26.49,false,18);
   }
   return head;
 }

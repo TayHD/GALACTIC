@@ -1,9 +1,10 @@
-"""Convert GALACTIC rigged GLBs to centimeter FBX files in Blender 4.3+.
+"""Convert GALACTIC rigged or static GLBs to centimeter FBX files in Blender 4.3+.
 
 blender --background --factory-startup --python-exit-code 1 \
     --python tools/ue_fbx.py -- --output Export --check phase-ii-rig.glb
 """
 import argparse
+from hashlib import sha256
 import json
 from math import pi
 from pathlib import Path
@@ -11,6 +12,8 @@ import struct
 import sys
 
 import bpy
+import numpy as np
+from bpy_extras.node_shader_utils import PrincipledBSDFWrapper
 from mathutils import Matrix, Quaternion, Vector
 
 
@@ -109,8 +112,9 @@ def objects():
 
 def activate(arm, mesh):
     bpy.ops.object.select_all(action="DESELECT")
-    bpy.context.view_layer.objects.active = arm
-    arm.select_set(True)
+    bpy.context.view_layer.objects.active = arm or mesh
+    if arm:
+        arm.select_set(True)
     mesh.select_set(True)
 
 
@@ -155,12 +159,81 @@ def centimeters():
     units.scale_length = .01
 
 
-def convert(path, destination, check):
-    data = glb_header(path)
-    expected = bone_frames(data)
-    maps = texture_files(path, data, destination)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(path), bone_heuristic="BLENDER", import_pack_images=True)
+def split_surface(source, stem, include_metallic):
+    """FBX cannot express the glTF shader's Separate Color node."""
+    width, height = source.size
+    rgba = np.empty((width * height, 4), dtype=np.float32)
+    source.pixels.foreach_get(rgba.ravel())
+    result = {}
+    # Read the two source channels before reusing the RGBA buffer.
+    channels = {"Roughness": rgba[:, 1].copy()}
+    if include_metallic:
+        channels["Metallic"] = rgba[:, 2].copy()
+    rgba[:, 3] = 1
+    for role, channel in channels.items():
+        rgba[:, :3] = channel[:, None]
+        name = f"{stem}_{role}"
+        image = bpy.data.images.new(name, width, height, alpha=False, is_data=True)
+        image.filepath_raw = f"//{name}.png"
+        image.file_format = "PNG"
+        image.pixels.foreach_set(rgba.ravel())
+        image.pack()
+        result[role] = image
+    return result
+
+
+def prepare_textures(mesh, data, stem):
+    """Give each packed image a path and connect single-channel maps directly."""
+    # Blender deduplicates embedded files by path. All GLB images arrive
+    # with an empty path, which would alias the normal map to the albedo.
+    legacy = len(data["images"]) == 2
+    factors = {m["name"]: m["pbrMetallicRoughness"].get("metallicFactor", 1)
+               for m in data["materials"]} if legacy else {}
+    surface = None
+    for mat in mesh.data.materials:
+        wrapper = PrincipledBSDFWrapper(mat)
+        inputs = wrapper.node_principled_bsdf.inputs
+        color = wrapper.base_color_texture.image
+        color.filepath_raw = f"//{stem}_BaseColor.jpg"
+        if not legacy:
+            wrapper.normalmap_texture.image.filepath_raw = f"//{stem}_Normal.png"
+        if surface is None:
+            separator = inputs["Roughness"].links[0].from_node
+            packed = separator.inputs[0].links[0].from_node.image
+            surface = split_surface(packed, stem, not legacy)
+        for role, image in surface.items():
+            image_node = mat.node_tree.nodes.new("ShaderNodeTexImage")
+            image_node.image = image
+            mat.node_tree.links.new(image_node.outputs["Color"], inputs[role])
+        if legacy:
+            # Earlier two-map GALACTIC downloads store a white blue channel
+            # with a different metallic factor for each material.
+            metal = inputs["Metallic"]
+            for link in list(metal.links):
+                mat.node_tree.links.remove(link)
+            metal.default_value = factors[mat.name]
+
+
+def texture_bindings(mesh, legacy):
+    """Compare the embedded bytes actually wired to each material input."""
+    cache, result = {}, {}
+    roles = ("base_color", "roughness") if legacy else ("base_color", "roughness", "metallic", "normalmap")
+    for mat in mesh.data.materials:
+        shader = PrincipledBSDFWrapper(mat)
+        for role in roles:
+            slot = getattr(shader, role + "_texture")
+            image = slot.image if slot else None
+            if not image:
+                raise ValueError(f"Missing {role} map on {mat.name}")
+            if image not in cache:
+                if not image.packed_file or min(image.size) <= 0:
+                    raise ValueError(f"Missing embedded {role} on {mat.name}")
+                cache[image] = sha256(image.packed_file.data).digest()
+            result[mat.name, role] = cache[image]
+    return result
+
+
+def prepare_skeleton(path, expected):
     arm, mesh = objects()
     activate(arm, mesh)
     # Import in meters first. Store centimeters in the data, never scale the
@@ -189,9 +262,77 @@ def convert(path, destination, check):
     for pose in arm.pose.bones:
         pose.matrix_basis.identity()
         pose.custom_shape = None
+    return arm, mesh
+
+
+def prepare_static(path, data):
+    """Bake all rigid parts into one floor-aligned mesh with one shared UV atlas."""
+    parts = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
+    if not parts or any(obj.find_armature() for obj in parts):
+        raise ValueError("Expected unskinned parts")
+    # The viewer keeps editable part names. A populated scene benefits
+    # from drawing identical baked shaders together. Keep lights separate.
+    signatures = {}
+    for mat in data["materials"]:
+        shader = {k: v for k, v in mat.items() if k not in ("name", "extras")}
+        signatures[mat["name"]] = json.dumps(shader, sort_keys=True)
+    common = {}
+    centimeters()
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in parts:
+        world = obj.matrix_world.copy()
+        obj.parent = None
+        obj.matrix_world = Matrix.Identity(4)
+        obj.data.transform(Matrix.Scale(100, 4) @ world)
+        for slot in obj.material_slots:
+            material = slot.material
+            slot.material = common.setdefault(signatures[material.name], material)
+        obj.select_set(True)
+    mesh = parts[0]
+    bpy.context.view_layer.objects.active = mesh
+    if len(parts) > 1:
+        bpy.ops.object.join()
+    mesh.name = "SM_" + path.stem.replace("-", "_")
+    mesh.data.name = mesh.name
+    for index, material in enumerate(mesh.data.materials):
+        material.name = f"{mesh.name}_Surface_{index:02d}"
+    return None, mesh
+
+
+def static_stats(mesh):
+    if mesh.parent or mesh.find_armature() or mesh.vertex_groups:
+        raise ValueError("Unexpected hierarchy on static mesh")
+    if not mesh.data.uv_layers.active:
+        raise ValueError("Missing UV atlas")
+    if max(abs(n) for row in mesh.matrix_world - Matrix.Identity(4) for n in row) > 1e-4:
+        raise ValueError("Static mesh moved from its placement origin")
+    counts = {mat.name: 0 for mat in mesh.data.materials}
+    for face in mesh.data.polygons:
+        if face.loop_total != 3:
+            raise ValueError("Expected triangulated surface")
+        counts[mesh.data.materials[face.material_index].name] += 1
+    return dict(vertices=len(mesh.data.vertices), faces=len(mesh.data.polygons), materials=counts)
+
+
+def convert(path, destination, check, static=False):
+    data = glb_header(path)
+    if static and (data.get("skins") or len(data.get("images", [])) != 3 or
+                   any("normalTexture" not in m or m.get("alphaMode", "OPAQUE") != "OPAQUE"
+                       for m in data["materials"])):
+        raise ValueError("Choose a static GALACTIC model with one opaque three-map atlas")
+    expected = None if static else bone_frames(data)
+    maps = texture_files(path, data, destination) if any("occlusionTexture" in m for m in data["materials"]) else []
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(path), bone_heuristic="BLENDER", import_pack_images=True)
+    arm, mesh = prepare_static(path, data) if static else prepare_skeleton(path, expected)
     bpy.context.view_layer.update()
-    before = check_skin(arm, mesh, expected)
+    prepare_textures(mesh, data, destination.stem)
+    before = static_stats(mesh) if static else check_skin(arm, mesh, expected)
+    if check:
+        legacy = len(data["images"]) == 2
+        textures = texture_bindings(mesh, legacy)
     dims = mesh.dimensions.copy()
+    corners = [Vector(p) for p in mesh.bound_box]
     activate(arm, mesh)
     bpy.ops.export_scene.fbx(
         filepath=str(destination), use_selection=True, object_types={"ARMATURE", "MESH"},
@@ -199,17 +340,28 @@ def convert(path, destination, check):
         global_scale=1, apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE",
         use_armature_deform_only=False, add_leaf_bones=False,
         use_mesh_modifiers=False, bake_anim=False, bake_space_transform=False,
-        mesh_smooth_type="FACE", path_mode="COPY", embed_textures=True
+        mesh_smooth_type="FACE", use_tspace=True, path_mode="COPY", embed_textures=True
     )
     if check:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         centimeters()
         bpy.ops.import_scene.fbx(filepath=str(destination), automatic_bone_orientation=False,
-                                 ignore_leaf_bones=False, use_anim=False)
-        arm, mesh = objects()
-        after = check_skin(arm, mesh, expected)
-        if not mesh.data.uv_layers:
-            raise ValueError("Missing FBX texture coordinates")
+                                 ignore_leaf_bones=False, use_anim=False, use_image_search=False)
+        if static:
+            mesh, = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+            after = static_stats(mesh)
+            if before["materials"] != after["materials"]:
+                raise ValueError("Static mesh material assignments changed")
+            if max((p - Vector(q)).length for p, q in zip(corners, mesh.bound_box)) > .02:
+                raise ValueError("Static mesh placement changed")
+        else:
+            arm, mesh = objects()
+            after = check_skin(arm, mesh, expected)
+        imported = texture_bindings(mesh, legacy)
+        if imported != textures:
+            bad = [key for key in textures.keys() | imported.keys() if imported.get(key) != textures.get(key)]
+            raise ValueError(f"FBX changed texture bindings: {bad}")
+        after["embedded_maps"] = len(set(imported.values()))
         after["maps"] = maps
         if before["faces"] != after["faces"] or (dims - mesh.dimensions).length > .02:
             raise ValueError(f"FBX changed topology or dimensions {dims} -> {mesh.dimensions}")
@@ -223,8 +375,9 @@ if __name__ == "__main__":
     parser.add_argument("models", type=Path, nargs="+")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--check", action="store_true", help="Reimport and check each exported FBX")
+    parser.add_argument("--static", action="store_true", help="Combine opaque static parts into one placement mesh")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     output = args.output.resolve()
     output.mkdir(exist_ok=True, parents=True)
     for model in args.models:
-        convert(model.resolve(), output / (model.stem + ".fbx"), args.check)
+        convert(model.resolve(), output / (model.stem + ".fbx"), args.check, args.static)

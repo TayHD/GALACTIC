@@ -1,4 +1,13 @@
 import {fieldBuilders} from '../field/index.js';
+import {hmp} from '../vehicles/hmp.js';
+import {crate} from '../props/crate.js';
+import {barricade} from '../props/barrier.js';
+import {powerCell} from '../props/cell.js';
+import {ammoBox} from '../props/ammo.js';
+import {drum} from '../props/drum.js';
+import {pallet} from '../props/pallet.js';
+import {fluidTank} from '../props/fluidTank.js';
+import {charger} from '../props/charger.js';
 import {ev,pk,viper} from './service.js';
 import {vulture} from './vulture.js';
 import {geoCannon} from '../vehicles/geoCannon.js';
@@ -44,10 +53,12 @@ import {droideka} from './droideka.js';
 import {b2} from './b2.js';
 import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
+import {chassisScale} from '../model/exportScale.js';
 import {tooling} from './hardware.js';
 import {b1} from './b1.js';
 
-const builders={...fieldBuilders,laat,laatc,arc170,torrent,btlb,viper,ev,pk,vulture,geoCannon,geonosian,j1,utat,speeder,freeco,atot,isp,turbo,carrier,mtt,superTank,rx200,spha,ddt:aat,av7,atap,atte,stap,barc,atrt,hailfire,persuader,saber,aat,retail,tri,crab,homing,dwarf,aqua,tactical,superTac:tactical,b1,b2,bx,magna,droideka,ddkSniper:droideka};
+const builders={...fieldBuilders,hmp,laat,laatc,arc170,torrent,btlb,viper,ev,pk,vulture,geoCannon,geonosian,j1,utat,speeder,freeco,atot,isp,turbo,carrier,mtt,superTank,rx200,spha,ddt:aat,av7,atap,atte,stap,barc,atrt,hailfire,persuader,saber,aat,retail,tri,crab,homing,dwarf,aqua,tactical,superTac:tactical,b1,b2,bx,magna,droideka,ddkSniper:droideka};
+Object.assign(builders,{supplyCrate:crate,cargoBox:crate,barricade,powerCell,ammoBox,drum,pallet,fluidTank,charger});
 export function createMachine(config) {
   const def=chassis[config.machine];
   config={...def?.spec,...config};
@@ -56,5 +67,5 @@ export function createMachine(config) {
   const parts=builders[config.machine](model,m,config);
   model.scale.setScalar(UNIT);
   model.updateMatrixWorld(true);
-  return {model,config,m,...parts};
+  return {model,config,m,exportScale:chassisScale(config.machine),...parts};
 }

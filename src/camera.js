@@ -1,5 +1,5 @@
 import {fitGeometry,fitPositions} from './framing.js';
-import {useField} from './machines/deflector.js';
+import {useField,fieldEnvelope} from './machines/deflector.js';
 import {chassis} from './armory/machines.js';
 import {Vector3} from 'three';
 import {clamp,mix} from './model/geometry.js';
@@ -9,7 +9,7 @@ const focal=2*Math.tan(FOV*Math.PI/360);
 const arc=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 
 // Camera view offsets reserve space for labels without skewing the pose.
-export function preset(id,w,h,spec,drawer,model) {
+export function preset(id,w,h,spec,drawer,model,orbit) {
   const mobile=w<=620 && h>540;
   const tablet=w/h<=1.1 && h>540;
   const landscape=h<=540;
@@ -26,7 +26,7 @@ export function preset(id,w,h,spec,drawer,model) {
   const sy=(top+available*.5)/h;
   const sx=drawer?(space+.48*area)/w:tablet?.5:.515;
   const viewport=bottomPanel?available/h:1;
-  if(model?.userData.joints&&id===0) {
+  if(model?.userData.joints&&id===0&&!useField(spec)&&!chassis[spec.machine]?.orbitFit) {
     const left=drawer&&!bottomPanel?space:tablet||mobile?8:w*.287;
     const right=bottomPanel?8:mobile?54:landscape?65:92;
     const room=w-left-right;
@@ -47,15 +47,19 @@ export function preset(id,w,h,spec,drawer,model) {
     const zoom=id>0;
     const fh=zoom&&!bottomPanel&&!mobile?h*.89:available;
     const fw=zoom&&!bottomPanel&&!mobile?Math.max(bound,area*.64):bound;
-    if(!zoom&&model&&!useField(spec)) {
+    if(!zoom&&model) {
       // Reserve the caption and side controls. A phone's caption sits
       // above a wide machine, freeing up the full width of the canvas.
       const phone=mobile&&!bottomPanel;
-      const centerX=phone&&wide?.484:center;
+      // A long diagonal handheld can cross the phone controls even
+      // when the rest of the body clears them. Keep both tips visible.
+      const sideMargin=phone&&chassis[spec.machine].reserveControls;
+      const centerX=sideMargin?(w+left-right)/2/w:phone&&wide?.484:center;
       const centerY=phone?Math.max(.499,sy):sy;
-      const allowedWidth=phone&&wide?w*.866:fw*.948;
+      const allowedWidth=sideMargin?w-left-right:phone&&wide?w*.866:fw*.948;
       const allowedHeight=phone?Math.min(fh*.906,Math.max(h*.37,2*(h*(1-centerY)-191))):fh*.949;
-      return fitGeometry(model,{a,b,x,y,z,sx:centerX,sy:centerY},allowedWidth,allowedHeight,h,focal);
+      return fitGeometry(useField(spec)?fieldEnvelope():model,
+        {a:orbit?.a??a,b:orbit?.b??b,x,y,z,sx:centerX,sy:centerY},allowedWidth,allowedHeight,h,focal,!!orbit);
     }
     return {a,b,x,y,z,sx:center,sy:zoom&&!bottomPanel&&!mobile?.471:sy,
       r:Math.max(height*h/fh,width*h/fw)/focal+clearance};
@@ -105,8 +109,9 @@ export function createCamera(studio,canvas,display,spec) {
   let editing=false;
   let subject=studio.scene.children[0];
   const memo=new Map();
-  const presetFor=(id,withPanel=editing)=>{
+  const presetFor=(id,withPanel=editing,angle)=>{
     const rect=withPanel?document.getElementById('drawer').getBoundingClientRect():null;
+    if(id===0&&angle&&chassis[spec.machine]?.orbitFit)return preset(id,w,h,spec,rect,subject,angle);
     const key=[id,w,h,rect?.top,rect?.right].join('/');
     if(!memo.has(key))memo.set(key,preset(id,w,h,spec,rect,subject));
     return {...memo.get(key)};
@@ -144,15 +149,15 @@ export function createCamera(studio,canvas,display,spec) {
   // Keep the angle, panning and relative zoom while moving between the
   // open and closed builder, or while switching gear in a close-up.
   function reframe(nextSpec,panel) {
-    const before=presetFor(view);
     const src=flight?goal:current;
+    const before=presetFor(view,editing,src);
     const switchChassis=spec.machine!==nextSpec.machine;
     spec=nextSpec;
     subject=studio.scene.children[0];
     memo.clear();
     editing=panel;
     if(switchChassis||view===2 && spec.weapon==='unarmed') {select(0,false);return;}
-    const after=presetFor(view);
+    const after=presetFor(view,editing,src);
     for(const k of ['a','b','x','y','z']) after[k]+=src[k]-before[k];
     after.r=Math.max(.51,after.r*src.r/before.r);
     fly(after,false);
@@ -166,6 +171,9 @@ export function createCamera(studio,canvas,display,spec) {
   }
   function render(fast=false,stage=true) {
     const {a,b,r,x,y,z,sx,sy}=current;
+    // Portrait views of long hulls can put the tail past the studio's
+    // normal far plane, especially with the rig controls visible.
+    camera.far=Math.max(24,r+5);
     camera.setViewOffset(w,h,w*(.5-sx),h*(.5-sy),w,h);
     camera.position.set(x+r*Math.sin(a)*Math.cos(b),y+r*Math.sin(b),z+r*Math.cos(a)*Math.cos(b));
     camera.lookAt(x,y,z);
@@ -182,7 +190,7 @@ export function createCamera(studio,canvas,display,spec) {
       const t=clamp((time-flight.start)/(software?480:620));
       for(const k in goal) current[k]=mix(flight.from[k],goal[k],t*t*(3-2*t));
       if(t>=1) flight=null;
-    } else if(rotating) current.a+=step*.35;
+    } else if(rotating) orbit(current.a+step*.35,current.b);
     const motion=!!flight||rotating||time<movingUntil;
     if(dirty||motion) {
       render(motion);
@@ -200,10 +208,22 @@ export function createCamera(studio,canvas,display,spec) {
     current.r=clamp(current.r*factor,.51,Math.max(11.5,presetFor(0).r*1.25));
     invalidate(150);
   }
+  // A wide hull can become taller than the window when viewed from
+  // above. Keep the user's zoom and pan relative to the current angle.
+  function orbit(a,b) {
+    if(view===0&&chassis[spec.machine]?.orbitFit) {
+      const before=presetFor(0,editing,current);
+      const after=presetFor(0,editing,{a,b});
+      for(const k of ['x','y','z'])current[k]+=after[k]-before[k];
+      current.r=Math.max(.51,current.r*after.r/before.r);
+    }
+    current.a=a;
+    current.b=b;
+  }
   function rotate(dx,dy) {
     cancel();
-    current.a-=dx;
-    current.b=clamp(current.b+dy,-1.18,1.48);
+    const limit=chassis[spec.machine]?.orbitFit?Math.PI/2-.0001:0;
+    orbit(current.a-dx,clamp(current.b+dy,limit?-limit:-1.18,limit||1.48));
     invalidate(130);
   }
   function pan(dx,dy) {
@@ -262,14 +282,14 @@ export function createCamera(studio,canvas,display,spec) {
   function capture() {
     const factor=Math.min(4,Math.max(pixelRatio,Math.min(2400/Math.max(w,h),Math.sqrt(4800000/(w*h)))));
     const previous=current;
-    const fit=presetFor(view);
+    const fit=presetFor(view,editing,current);
     let output=view===0?Math.max(2.06,1.46*h/w)/focal:presetFor(view,false).r;
     if(spec.machine) {
       const [,,,,,width,height,clearance=.09]=chassis[spec.machine].frame(spec,view);
       output=Math.max(height,width*h/w)*1.094/focal+clearance;
     }
-    if(view===0&&(subject?.userData.joints||spec.machine&&!useField(spec))) {
-      const full=fitGeometry(subject,fit,w*.912,h*.91,h,focal);
+    if(view===0&&(subject?.userData.joints||spec.machine)) {
+      const full=fitGeometry(useField(spec)?fieldEnvelope():subject,fit,w*.912,h*.91,h,focal);
       current={...current,r:Math.max(.51,current.r*full.r/fit.r),sx:.5,sy:.5,
         x:full.x+current.x-fit.x,y:full.y+current.y-fit.y,z:full.z+current.z-fit.z};
     } else current={...current,r:Math.max(.51,current.r*output/fit.r),sx:.5,sy:.5};
