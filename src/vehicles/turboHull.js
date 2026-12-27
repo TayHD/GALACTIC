@@ -4,10 +4,10 @@ import {rivet,fasteners,flange,hatch} from './chassis.js';
 import {plating,sheet,rect,breach,halo,noise} from './turboPlate.js';
 
 // Cabin breaks: [z, x, underside, roof, half width, upper bevel, lower bevel, lean].
-export const bow=[[403,0,387,790,236,23,13],[584,0,387,704,236,18,13],[731,0,386,632,206,14,13],[875,0,384,574,156,9,12]];
-export const waist=[[-315,0,382,673,211,19,15],[-194,0,383,733,229,21,12],[-72,0,384,791,236,17,17]];
-export const neck=[[-537,0,384,650,186,17,14],[-315,0,384,664,186,17,14]];
-export const stern=[[-516,0,372,679,203,16,19],[-637,0,372,679,207,16,23],[-866,0,373,679,207,16,21,.17]];
+export const bow=[[403,0,402,790,236,23,13],[584,0,402,704,236,18,13],[731,0,402,632,206,14,13],[875,0,401,574,156,9,12]];
+export const waist=[[-315,0,401,673,211,19,15],[-194,0,401,733,229,21,12],[-72,0,402,791,236,17,17]];
+export const neck=[[-537,0,400,650,186,17,14],[-315,0,400,664,186,17,14]];
+export const stern=[[-516,0,397,679,203,16,19],[-637,0,397,679,207,16,23],[-866,0,397,679,207,16,21,.17]];
 export const doorway={z0:-50,z1:184,y0:410,y1:584};
 const podSlot={z0:229,z1:389,y0:584,y1:716};
 
@@ -28,8 +28,8 @@ export function forward(g,m,{damaged,wreck}){
     holes:wreck?{'0:side:l':[{x:-10,y:-20,r:92,seed:4}],'1:side:r':[{x:2,y:-4,r:62,seed:9}],'2:roof':[{r:66,seed:12}],'0:side:r':[{x:20,y:-62,r:59,seed:8}]}:
       damaged?{'1:side:l':[{x:4,y:-6,r:48,seed:3}],'0:roof':[{x:97,y:22,r:51,seed:6}],'0:side:r':[{x:-24,y:-72,r:58,seed:8}]}:{}});
   if(wreck)for(let i=0;i<4;i++)bar(h,m.rib,[-190,700-i*21,598+i*36],[190,700-i*21+(i-1)*9,598+i*36+i*7],11,14,.8);
-  const nose=group(h,'Bow plate',[0,473,878]);
-  sheet(nose,m.skin,[[-150,-76],[150,-76],[150,18],[-150,18]],[[[-60,-73],[60,-73],[42,-20],[-42,-20]]],11,1.4);
+  const nose=group(h,'Prow',[0,473,878]);
+  sheet(nose,m.skin,[[-150,-73],[150,-73],[150,18],[-150,18]],[[[-60,-68],[60,-68],[42,-20],[-42,-20]]],11,1.4);
   // The recessed louver doubles as the intake for the forward cabin.
   box(nose,m.black,[0,-46,-7],[128,62,6]);
   panel(nose,m.panel,[[-58,-72],[58,-72],[39,-22],[-39,-22]],5,1.2,[0,0,1]);
@@ -40,7 +40,6 @@ export function forward(g,m,{damaged,wreck}){
     for(const x of [101,117,133])lamp(nose,m,[s*x,-4,11]);
     rivet(nose,m,[s*137,-59,11],4.2);
     rivet(nose,m,[s*94,-59,11],4.2);
-    flange(nose,m,[s*118,-83,-8],15,14,'z',m.bearing,6);
   }
   box(nose,m.edge,[0,53,-4],[316,67,16],2.1);
   box(nose,m.window,[0,52,5],[300,43,6],2);
@@ -106,17 +105,17 @@ export function reverse(g,m,{damaged,wreck}){
   const rear=group(h,'Reverse face',[0,0,-868],[0,Math.PI,0]);
   // The glacis leans in above a wide sight slot.
   const face=group(rear,'Reverse visor',[0,527,-21],[-.1684,0,0]);
-  sheet(face,m.skin,[[-198,-151],[198,-151],[198,150],[-198,150]],[rect(-183,183,43,91)],12,1.5);
+  sheet(face,m.skin,[[-198,-127],[198,-127],[198,150],[-198,150]],[rect(-183,183,43,91)],12,1.5);
   box(face,m.window,[0,67,-3],[374,51,8],1.7);
   for(const x of [-122,-41,41,122])box(face,m.edge,[x,67,5],[5,47,7],1);
   box(face,m.trim,[0,97,8],[389,8,15],1.5);
-  panel(face,m.panel,[[-52,-141],[52,-141],[33,-87],[-33,-87]],4,1,[0,0,8]);
+  panel(face,m.panel,[[-52,-119],[52,-119],[35,-72],[-35,-72]],4,1,[0,0,8]);
   for(const s of sides){
-    panel(face,m.trim,[[s*71,-139],[s*181,-139],[s*181,-71],[s*51,-71]],5,1.2,[0,0,8]);
+    panel(face,m.trim,[[s*69,-117],[s*181,-117],[s*181,-67],[s*51,-67]],5,1.2,[0,0,8]);
     panel(face,m.panel,[[s*96,9],[s*179,9],[s*179,26],[s*110,26]],3,.8,[0,0,8]);
     panel(face,m.edge,[[s*15,-59],[s*81,-59],[s*106,-29],[s*106,4],[s*15,4]],4,1.1,[0,0,8]);
-    for(const y of [-131,-79])rivet(face,m,[s*171,y,12],3.8);
-    for(const x of [82,98])lamp(face,m,[s*x,-154,12]);
+    for(const y of [-108,-76])rivet(face,m,[s*171,y,12],3.8);
+    for(const x of [82,98])lamp(face,m,[s*x,-134,8]);
     const p=group(h,'Rear flank');p.scale.x=s;
     const wall=group(p,'Side sight',[209,561,-744],[0,Math.PI/2,0]);
     box(wall,m.trim,[0,0,0],[222,47,8],1.4);
@@ -125,7 +124,7 @@ export function reverse(g,m,{damaged,wreck}){
     panel(p,m.panel,[[-131,-8],[91,-8],[91,8],[-114,8]],3,.8,[209,499,-722],[0,Math.PI/2,0]);
     box(p,m.edge,[209,438,-629],[7,58,83],1.6);
     vent(p,m,[213,438,-629],64,39,5,[0,Math.PI/2,0]);
-    fasteners(p,m,[210,404,-690],[210,404,-840],5,3.2,'x');
+    fasteners(p,m,[210,418,-690],[210,418,-840],5,3.2,'x');
     rail(p,m,[205,632,-570],[205,632,-640],[13,3,0]);
   }
   box(h,m.deck,[0,681,-590],[292,3,99],.7);
@@ -168,7 +167,7 @@ export function waistline(g,m,{damaged,wreck}){
     vent(grille,m,[0,43,7],54,107,10,[0,0,0],gone?m.char:m.bearing);
     box(grille,m.under,[0,-55,7],[54,71,6],2);
     for(const y of [-76,-55,-34])box(grille,m.edge,[0,y,11],[46,12,4],1);
-    tube(a,m.gun,[[193,396,-501],[204,391,-440],[204,391,-352],[196,401,-322]],8,false,8);
+    tube(a,m.gun,[[193,406,-501],[204,402,-440],[204,402,-352],[196,410,-322]],8,false,8);
     // Exhausts leave the roof of the power section with soot around them.
     for(const z of [-476,-431]){
       cylinder(h,m.scorch,[s*117,662,z],27,2,'y',25,24);
@@ -188,7 +187,7 @@ export function middle(g,m,{damaged,wreck}){
     skip:wreck?['0:upper:l']:[],
     holes:damaged?{'0:roof':[{x:-88,y:4,r:46,seed:44}]}:wreck?{'1:roof':[{x:60,y:0,r:58,seed:41}],'1:side:r':[{x:0,y:30,r:56,seed:43}]}:{}});
   // Wrap plates outside the shaft of the side doors and the missile rack.
-  const outline=rect(-403,72,397,774);
+  const outline=rect(-403,72,403,774);
   const holes=[rect(-doorway.z1,-doorway.z0,doorway.y0,doorway.y1),rect(-podSlot.z1,-podSlot.z0,podSlot.y0,podSlot.y1)];
   for(const s of sides){
     const a=group(h,'Port armor');a.scale.x=s;
@@ -197,11 +196,11 @@ export function middle(g,m,{damaged,wreck}){
     const hits=wreck&&s<0?[{x:-306,y:492,r:78,seed:47},{x:-120,y:712,r:42,seed:49}]:
       damaged&&s>0?[{x:-306,y:492,r:61,seed:48}]:wreck?[{x:-296,y:486,r:67,seed:46}]:[];
     for(const hit of hits){
-      halo(wall,m,rect(-402,-192,398,582).map(([x,y])=>hit.y>600?[x===-402?-222:20,y===398?588:772]:[x,y]),hit,7);
+      halo(wall,m,rect(-402,-192,404,582).map(([x,y])=>hit.y>600?[x===-402?-222:20,y===404?588:772]:[x,y]),hit,7);
       torn.push(breach(wall,m,hit));
     }
-    sheet(wall,m.skin,outline,[...holes,...torn],10,1.3);
-    sheet(wall,m.frame,rect(-401,70,400,772),holes,5,0,[0,0,-15]);
+    sheet(wall,m.skin,outline,[...holes,...torn],10,1.3,undefined,undefined,false);
+    sheet(wall,m.frame,rect(-401,70,406,772),holes,5,0,[0,0,-15],undefined,false);
     // Door jamb. The inner lining carries it into the troop bay.
     const {z0,z1,y0,y1}=doorway;
     for(const z of [z0,z1])box(a,m.under,[219,(y0+y1)/2,z],[37,y1-y0+14,9],1.2);
@@ -234,7 +233,7 @@ export function middle(g,m,{damaged,wreck}){
     halo(upper,m,rect(-218,218,-402,71),hit,2);
     return breach(upper,m,hit);
   });
-  sheet(roof,m.skin,rect(-219,219,-403,72),scar,10,1.3,[0,785,0],[-Math.PI/2,0,0]);
+  sheet(roof,m.skin,rect(-219,219,-403,72),scar,10,1.3,[0,785,0],[-Math.PI/2,0,0],false);
   roofDetail(roof,m,wreck,damaged);
   return h;
 }

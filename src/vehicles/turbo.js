@@ -49,7 +49,7 @@ function materials(m,condition){
 }
 
 // Contact heights keep every wheel on the floor after the hull settles.
-const slump={drop:50,roll:.034,pitch:.041};
+const slump={drop:32,roll:.034,pitch:.041};
 function gearState(condition,s,i){
   if(condition==='damaged'&&s<0&&i===3)return {state:'shred',travel:rimRadius+1-rideHeight};
   if(condition==='damaged'&&s>0&&i===1)return {state:'flat',travel:-33};
@@ -59,7 +59,7 @@ function gearState(condition,s,i){
 }
 
 function wreckage(g,m){
-  const loose=group(g,'Road wheel',[-497,97,293],[.02,.4,Math.PI/2-.03]);
+  const loose=group(g,'Road wheel',[-497,88,235],[.02,.4,Math.PI/2-.03]);
   loose.userData.station='r2';
   wheel(loose,m,'rim');
   const field=group(g,'Debris');
@@ -106,7 +106,7 @@ export function turbo(g,m,c){
   // A burnt hull always lies open. Its ramp stops at the ground.
   const open=c.doors==='open';
   const ramp=rampDoor(h,m,open||wreck);
-  if(wreck)ramp.rotation.x=-1.87;
+  if(wreck)ramp.rotation.x=-1.93;
   const turn=c.steer==='right'?1:c.steer==='left'?-1:0;
   for(const s of sides){
     const side=group(h,s>0?'Left station':'Right station');

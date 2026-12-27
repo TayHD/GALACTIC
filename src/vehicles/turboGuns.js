@@ -76,8 +76,8 @@ export function cupola(g,m,p,{battery,condition},aft=false){
   surface(dome,m.black,1,12,(u,v)=>arch((u-.5)*48,1.8)(v));
   for(const s of sides){
     tube(dome,m.edge,[0,.25,.5,.75,1].map(u=>arch(s*26,1)(u)),3.7,false,6,3);
-    box(dome,m.under,[s*r*.67,r*.36,-r*.25],[13,21,33],1.6);
-    box(dome,m.window,[s*r*.75,r*.33,r*.35],[7,12,21],1.3,[0,s*.45,0]);
+    box(dome,m.under,[s*r*.87,r*.22,-r*.27],[17,21,33],1.6);
+    box(dome,m.window,[s*r*.83,r*.25,r*.4],[13,12,25],1.3,[0,-s*.45,0]);
   }
   const gun=group(dome,'Laser cannon',[0,r*.36,r*.35],[wreck?.16:battery==='rise'?-.38:0,0,0]);
   cylinder(gun,m.bearing,[0,0,0],27,45,'x',27,28);

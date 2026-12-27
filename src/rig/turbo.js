@@ -22,6 +22,8 @@ function setup({find,all,bind,xyz,model,rig,config}) {
   const axis=(x,y,z)=>new Vector3(x,y,z).applyQuaternion(upright);
   const slide=(joint,x,y,z)=>rig.bone(joint).position.add(axis(x,y,z).multiplyScalar(unit));
   const hull=bind(frame,'hull','root');
+  const debris=model.getObjectByName('Debris');
+  if(debris)rig.attach(debris,'root');
 
   const gear=[];
   for(const side of [find(frame,'Left station'),find(frame,'Right station')]) {
@@ -53,7 +55,7 @@ function setup({find,all,bind,xyz,model,rig,config}) {
   }
   const main=find(frame,'Main turret'),cannon=find(main,'Main cannon');
   mount(main,cannon,'main',[0,0,257]);
-  const recoil=all(cannon,'Main barrel').map(tube=>bind(tube,'main_recoil_'+code(tube.position.x),'main_pitch'));
+  const recoil=all(cannon,'Main barrel').sort((a,b)=>b.position.x-a.position.x).map(tube=>bind(tube,'main_recoil_'+code(tube.position.x),'main_pitch'));
   for(const [label,id,reach] of [['Forward cupola','fore',182],['Reverse cupola','aft',219]]){
     const dome=find(find(frame,label),'Laser mount');
     mount(dome,find(dome,'Laser cannon'),id,[0,0,reach]);

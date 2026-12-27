@@ -6,7 +6,7 @@ import {noise} from './turboPlate.js';
 // Five sliding-pillar stations per side. The pillar carries the load and
 // is also the kingpin. An inclined ram, ball mounted on the keel, takes
 // the braking load. Station 1 is at the bow.
-export const pitch=345,wheelbase=[2,1,0,-1,-2].map(k=>k*pitch-28);
+export const pitch=345,wheelbase=[2,1,0,-1,-2].map(k=>k*pitch-73);
 export const wheelRadius=161,rideHeight=161,rimRadius=97;
 export const steering=[-.19,-.098,0,.098,.19];
 const pillar=202,track=319;
@@ -14,9 +14,9 @@ const anchor=[188,350,96],ball=[-12,10,26];
 
 // Round shoulders and four drain grooves separate five ribs. The lugs
 // sit on the ribs, leaving the grooves clear for the whole revolution.
-const section=[[-81,84],[-81,122],[-77,141],[-69,153],[-60,157],[-47,157],[-45,147],[-39,147],[-37,157],
+const section=[[-66,85],[-78,88],[-81,97],[-81,122],[-77,141],[-69,153],[-60,157],[-47,157],[-45,147],[-39,147],[-37,157],
   [-15,157],[-13,147],[-8,147],[-6,157],[6,157],[8,147],[13,147],[15,157],[37,157],[39,147],[45,147],
-  [47,157],[60,157],[69,153],[77,141],[81,122],[81,84]];
+  [47,157],[60,157],[69,153],[77,141],[81,122],[81,97],[78,88],[66,85]];
 
 function lugs(h,m,skip=()=>false){
   for(let j=0;j<26;j++){
@@ -78,12 +78,12 @@ export function wheel(h,m,state='ready'){
   const skin=worn?m.char:m.skin,dark=worn?m.burnt:m.under;
   // A drop center rim, exposed once the casing has gone.
   const bare=worn||state==='shred';
-  if(bare)loft(h,dark,[[-79,83],[-76,97],[-66,97],[-52,79],[52,79],[66,97],[76,97],[79,83]],null,40).rotateZ(-Math.PI/2);
-  else cylinder(h,dark,[0,0,0],rimRadius-1,150,'x',rimRadius-1,40);
-  ring(h,worn?m.char:m.gun,[79,0,0],92,4.4,'x',48);
-  ring(h,worn?m.char:m.bearing,[-79,0,0],92,4.4,'x',40);
+  if(bare)loft(h,dark,[[-64,85],[-76,97],[-66,97],[-52,79],[52,79],[66,97],[76,97],[64,85]],null,40).rotateZ(-Math.PI/2);
+  else cylinder(h,dark,[0,0,0],82,128,'x',82,40);
+  ring(h,worn?m.char:m.gun,[78,0,0],91,4,'x',48);
+  ring(h,worn?m.char:m.bearing,[-78,0,0],91,4,'x',40);
   // Pale outer cap, a raised bar in a shallow slot and eight studs.
-  const face=group(h,'Hub cap',[76,0,0]);
+  const face=group(h,'Hub cap',[63,0,0]);
   cylinder(face,m.black,[1,0,0],86,9,'x',86,44);
   cylinder(face,skin,[7,0,0],76,9,'x',70,44);
   ring(face,worn?m.char:m.edge,[11,0,0],64,2.2,'x',40);
@@ -96,11 +96,11 @@ export function wheel(h,m,state='ready'){
   }
   for(let j=0;j<12;j++){
     const a=group(h,'Rim section',[0,0,0],[tau*j/12,0,0]);
-    box(a,m.gun,[80,83,0],[4,10,13],1);
+    box(a,m.gun,[70,84,0],[9,8,13],1);
   }
   // Hub motor on the inboard side, inside the tyre bead.
-  cylinder(h,m.gun,[-78,0,0],74,20,'x',78,36);
-  ring(h,m.bearing,[-88,0,0],57,3,'x',36);
+  cylinder(h,m.gun,[-72,0,0],74,20,'x',78,36);
+  ring(h,m.bearing,[-82,0,0],57,3,'x',36);
 }
 
 export function station(side,m,i,{travel=0,steer=0,state='ready',spin=0,lost=false}={}){
@@ -110,7 +110,7 @@ export function station(side,m,i,{travel=0,steer=0,state='ready',spin=0,lost=fal
   cylinder(mount,m.under,[pillar,330,0],32,118,'y',32,28);
   cylinder(mount,m.keel,[pillar,331,0],35,55,'y',35,28);
   for(const y of [294,369]){
-    ring(mount,metalOf,[pillar,y,0],33,3.6,'y',32);
+    ring(mount,metalOf,[pillar,y,0],33,3.6,'y',28);
     box(mount,metalOf,[176,y,0],[31,19,49],2);
   }
   cylinder(mount,m.black,[pillar,267,0],28,14,'y',31,28);

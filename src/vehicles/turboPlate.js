@@ -8,7 +8,9 @@ import {chine} from './chassis.js';
 export const noise=(i,k=0)=>{const n=Math.sin(i*12.9898+k*78.233)*43758.5453;return n-Math.floor(n);};
 
 // A flat sheet with true openings and a return on every cut edge.
-export function sheet(g,mat,outline,holes,thickness,bevel=1.2,pos,rot){
+// Plates bolted to the frame leave out the hidden back. Those faces have
+// no light, so a distant detail level would drag black across the armor.
+export function sheet(g,mat,outline,holes,thickness,bevel=1.2,pos,rot,backed=true){
   const shape=new Shape(outline.map(p=>new Vector2(...p)));
   for(const hole of holes)shape.holes.push(new Path(hole.map(p=>new Vector2(...p))));
   const geo=new ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:bevel>0,bevelSize:-.01,bevelThickness:bevel,bevelSegments:1,steps:1});
@@ -20,6 +22,17 @@ export function sheet(g,mat,outline,holes,thickness,bevel=1.2,pos,rot){
     edge.setXY(i,face?32:d-v.getZ(i),face?32:d+v.getZ(i));
   }
   geo.setAttribute('cut',edge);
+  // The face floats 3 mm over its return. Sharing corner positions would
+  // let a decimator blend the two normals and smear light over flat armor.
+  for(let i=0;i<v.count;i+=3)if([0,1,2].every(k=>n.getZ(i+k)>.999))for(let k=0;k<3;k++)v.setZ(i+k,v.getZ(i+k)+.2);
+  if(!backed){
+    const back=-thickness/2+.01,index=[];
+    for(let i=0;i<v.count;i+=3)if([0,1,2].some(k=>v.getZ(i+k)>back))index.push(i,i+1,i+2);
+    geo.setIndex(index);
+    // Compact so unused corners don't reach the exported buffers.
+    const open=geo.toNonIndexed();
+    return mesh(g,open,mat,pos,rot);
+  }
   return mesh(g,geo,mat,pos,rot);
 }
 export const rect=(x0,x1,y0,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
@@ -49,7 +62,7 @@ export function breach(h,m,{x=0,y=0,r=40,seed=1,flat=.8},thickness=9){
   const n=13,rim=[];
   // The pocket behind the skin is burnt out and crossed by one bent frame.
   const pocket=Array.from({length:14},(_,i)=>[x+Math.cos(tau*i/14)*r*1.2,y+Math.sin(tau*i/14)*r*1.04]);
-  sheet(h,m.voids,pocket,[],2,0,[0,0,-15]);
+  sheet(h,m.voids,pocket,[],2,0,[0,0,-15],undefined,false);
   bar(h,m.char,[x-r*.9,y-r*.3,-9],[x+r*.8,y+r*.42,-5],9,7,.7);
   for(let i=0;i<n;i++){
     const a=tau*i/n,q=r*mix(.62,1.13,noise(i,seed));
@@ -83,8 +96,8 @@ export function halo(h,m,outline,{x=0,y=0,r=40,seed=1},z){
     const a=i*tau/13,q=r*mix(.62,1.13,noise(i,seed))*1.02;
     return [x+Math.cos(a)*q,y+Math.sin(a)*q*.8];
   });
-  sheet(h,m.scorch,ringAt(1.75,2.5,11),[inner],1,0,[0,0,z]);
-  sheet(h,m.char,ringAt(1.25,1.75,17),[inner],1,0,[0,0,z+.9]);
+  sheet(h,m.scorch,ringAt(1.75,2.5,11),[inner],1,0,[0,0,z],undefined,false);
+  sheet(h,m.char,ringAt(1.25,1.75,17),[inner],1,0,[0,0,z+.9],undefined,false);
 }
 
 // Armor sits on a frame, 16 units off the inner shell. Each fold has its own
@@ -112,7 +125,7 @@ export function plating(g,m,rows,{tag,thick=9,gap=2.2,finish={},skip=[],holes={}
         const mat=finish[id]??finish[common]??finish[face]??m.skin;
         const outline=shrink(points,face==='side'||face==='roof'?gap:gap*.4);
         const damage=holes[id];
-        sheet(h,mat,outline,damage?damage.map(d=>{halo(h,m,outline,d,2);return breach(h,m,d,thick);}):[],face==='side'||face==='roof'?thick:thick*.7,1.3,[0,0,-thick*.5]);
+        sheet(h,mat,outline,damage?damage.map(d=>{halo(h,m,outline,d,2);return breach(h,m,d,thick);}):[],face==='side'||face==='roof'?thick:thick*.7,1.3,[0,0,-thick*.5],undefined,false);
         parts[id]={h,points,out};
       }
     }

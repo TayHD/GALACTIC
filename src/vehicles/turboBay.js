@@ -51,11 +51,11 @@ export function keel(g,m,{condition}){
   const h=group(g,'Keel');
   const {floor,roof,half,aft,bulkhead}=hold;
   // Solid nose carries the power plant. The hold shell starts behind it.
-  chine(h,m.keel,[[bulkhead,0,74,386,163,8,14],[668,0,74,386,163,8,18],[805,0,103,368,141,12,24]]);
+  chine(h,m.keel,[[bulkhead,0,74,404,163,8,14],[668,0,74,404,163,8,18],[805,0,103,392,141,12,24]]);
   const mid=(aft+bulkhead)/2,len=bulkhead-aft;
   box(h,m.keel,[0,79,mid],[326,14,len],2);
   box(h,m.deck,[0,floor-5,mid],[half*2,6,len-2]);
-  box(h,m.under,[0,371,mid],[326,32,len],2);
+  box(h,m.under,[0,377,mid],[326,46,len],2);
   for(const s of sides){
     box(h,m.keel,[s*156,226,mid],[14,281,len],2);
     box(h,m.lining,[s*145.5,226,mid],[6,257,len-6]);
