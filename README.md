@@ -21,6 +21,7 @@ Open the URL printed by Vite. Append `#b1`, `#b2`, `#droideka` or `#rc` to open 
 
 ## Source guide
 
+- [Narrative](narrative/README.md) contains *Second Lift*, a 30-chapter infantry campaign, with field records and research notes.
 - `src/armory` contains the catalog, equipment options, editor and reference links.
 - `src/model`, `src/machines` and `src/vehicles` generate meshes in code.
 - `src/finish.js` and `src/model/materials.js` handle weathering and surface details.
