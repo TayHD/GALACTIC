@@ -46,6 +46,11 @@ export function hatch(g,m,r,open) {
   ring(h,m.edge,[0,12,0],r*1.015,r*.091);
   ring(h,m.bearing,[0,9,0],r*.94,r*.035);
   for(let j=0;j<12;j++)rivet(h,m,[Math.sin(j*tau/12)*r*1.07,16,Math.cos(j*tau/12)*r*1.07],r*.029,'y');
+  domeLid(h,m,r,open);
+  return h;
+}
+
+export function domeLid(h,m,r,open) {
   const hinge=group(h,'Lid hinge',[0,14,-r],[open?-1.93:0,0,0]);
   pivot(hinge,m,[0,0,0],r*.107,r*.72,m.edge,1);
   const lid=group(hinge,'Dome lid',[0,0,r]);
@@ -59,7 +64,7 @@ export function hatch(g,m,r,open) {
     box(lid,m.under,[d*r*.17,r*.427,0],[r*.07,r*.14,r*.12],1.57);
   }
   box(lid,m.edge,[0,r*.51,0],[r*.42,r*.063,r*.116],1.47);
-  return h;
+  return hinge;
 }
 
 // Polygonal hull stations are [z, x, bottom, top, halfWidth, upper bevel,

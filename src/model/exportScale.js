@@ -6,7 +6,7 @@ import {dimensions} from '../references/dimensions.js';
 // calibration as its standing chassis, without inspecting the current pose.
 export function chassisScale(id) {
   const source=dimensions[id];
-  if(source?.span)return source.height/(source.span*UNIT);
+  if(source?.span)return source[source.axis||'height']/(source.span*UNIT);
   return 1;
 }
 
