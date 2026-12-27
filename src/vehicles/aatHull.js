@@ -57,6 +57,9 @@ function skirtArmor(h,m,holes) {
       tile(mat,a,b,lo,.775,lift,10,6,lift+3);
       tile(m.skin,a,b,.79,.95,8,8,5,11);
     }
+    // A dark keel rail under the mouths. It cuts the tan skirt cleanly
+    // from pale ground when the tank is seen from above.
+    tile(m.edge,.01,1.56,.002,.034,7,40,1,9);
     // Lip course between the launch mouths and the deck.
     for(const [a,b] of [[.05,.39],[1.02,1.27],[1.29,1.55]])tile(m.edge,a,b,.445,.515,6,8,3,8);
     for(const a of [1.155,1.36])tile(m.skin,a,a+.18,.07,.41,6,6,5,8);
@@ -170,7 +173,7 @@ function stern(deck,m) {
   const parts=[[.03,.135],[.145,.25],[.26,.37]];
   for(const s of sides)for(const [i,[a,b]] of parts.entries()) {
     const [u,w]=s>0?[a,b]:[-b,-a];
-    belt.tile(i%2?m.skin:m.plate,u,w,.03,.43,7,8,4,9);
+    belt.tile(m.edge,u,w,.03,.43,7,8,4,9);
     belt.tile(m.skin,u,w,.53,.95,9.5,8,5,12);
   }
   for(const s of sides)belt.tile(m.under,...(s>0?[.03,.37]:[-.37,-.03]),.44,.52,2,24,1);
@@ -218,7 +221,7 @@ export function repulsors(g,m) {
     const shield=group(engine,'Lift sleeve',[0,0,0],[0,s*Math.PI/2,0]);
     const curve=(a,y,r)=>[r*Math.sin(a),y,r*Math.cos(a)];
     const lip=.77;
-    for(const [r,reverse,mat] of [[70,false,m.skin],[65,true,m.under]]) {
+    for(const [r,reverse,mat] of [[70,false,m.plate],[65,true,m.under]]) {
       surface(shield,mat,34,1,(u,v)=>curve(mix(lip,tau-lip,u),mix(-94,94,v),r),{reverse});
     }
     for(const sign of sides) {
@@ -233,7 +236,7 @@ export function repulsors(g,m) {
     }
     for(const d of sides) {
       const end=group(engine,'Sleeve',[0,0,0],[0,0,d<0?Math.PI:0]);
-      loft(end,m.skin,[[75,64],[81,70],[126,71],[214,80],[263,83],[275,80],[298,67]],null,44);
+      loft(end,m.plate,[[75,64],[81,70],[126,71],[214,80],[263,83],[275,80],[298,67]],null,44);
       for(const [y,r] of [[69,59],[79,69],[130,71],[211,80]])ring(end,m.edge,[0,y,0],r,2.67);
       cylinder(end,m.bearing,[0,70,0],60,16);
     }
