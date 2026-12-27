@@ -79,3 +79,53 @@ export function facing(g,mat,parent,count,firstRow,lastRow,path,height=1,steps=3
     return sample(j+firstRow,x,'position').addScaledVector(normal,offset).toArray();
   });
 }
+
+// A cast block with crisp corners. Each ring lists the same number of points
+// around the part. Neighboring planes never share a normal, while each plane
+// stays smooth along its length, so a tapering limb keeps broad clean faces.
+export function facets(g,mat,rings,caps=true) {
+  const p=[],trim=[],index=[];
+  // Rings may run either way around. Enclosed volume tells which way is out.
+  const base=V(...rings[0][0]);
+  const solid=(a,b,c)=>V(...a).sub(base).dot(V(...b).sub(base).cross(V(...c).sub(base)));
+  let volume=0;
+  for(let j=0;j<rings.length-1;j++)rings[j].forEach((a,i)=>{
+    const k=(i+1)%rings[j].length;
+    volume+=solid(a,rings[j][k],rings[j+1][i])+solid(rings[j+1][i],rings[j][k],rings[j+1][k]);
+  });
+  for(const [ring,sign] of [[rings[0],-1],[rings.at(-1),1]])
+    for(let i=1;i<ring.length-1;i++)volume+=sign*solid(ring[0],ring[i],ring[i+1]);
+  if(volume<0)rings=rings.map(ring=>[...ring].reverse());
+  const n=rings[0].length,rows=rings.length;
+  const gap=(a,b)=>V(...a).distanceTo(V(...b));
+  for(let i=0;i<n;i++) {
+    const k=(i+1)%n,start=p.length/3;
+    rings.forEach((ring,j)=>{
+      const near=Math.min(gap(ring[i],rings[0][i]),gap(ring[i],rings.at(-1)[i]));
+      for(const v of [ring[i],ring[k]]) {
+        p.push(...v);
+        trim.push(near,2);
+      }
+      if(j===rows-1)return;
+      const a=start+j*2;
+      index.push(a,a+1,a+2,a+2,a+1,a+3);
+    });
+  }
+  if(caps)for(const end of [0,1]) {
+    const ring=rings.at(end?-1:0),start=p.length/3;
+    ring.forEach(v=>{p.push(...v);trim.push(1,1);});
+    p.push(...ring.reduce((q,v)=>q.map((x,i)=>x+v[i]/n),[0,0,0]));
+    trim.push(20,20);
+    for(let i=0;i<n;i++) {
+      const a=start+i,b=start+(i+1)%n;
+      if(end)index.push(a,b,start+n);
+      else index.push(b,a,start+n);
+    }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  geo.setAttribute('cut',new T.Float32BufferAttribute(trim,2));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  return mesh(g,geo,mat);
+}

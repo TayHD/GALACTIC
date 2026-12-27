@@ -1,5 +1,6 @@
 import {group,panel,ellipsoid,loft,box,cylinder,ring,tube,hose,sides,clamp,mix,tau,surface,V,through} from '../model/geometry.js';
 import {port,linkage,pivot,bar,strut,shaft,axial,vent,barrel} from './hardware.js';
+import {facets,formed} from './sheet.js';
 
 function pair(h,m,side) {
   const h0=group(h,'Twin blaster',[0,0,0],[0,0,side*.318]);
@@ -32,13 +33,15 @@ function pair(h,m,side) {
 function pad(g,m,s,p) {
   const guard=group(g,'Outer arm plate',p,[-.11,0,s*.21]);
   guard.scale.x=s;
-  const xy=[[-69,-63],[-34,-92],[39,-70],[54,-32],[53,55],[36,91],[11,102],[-21,99],[-45,65]];
+  const xy=[[-62,-60],[-34,-92],[36,-72],[52,-34],[52,55],[36,90],[11,102],[-21,99],[-46,62]];
   const shape=(x,y,z)=>[z+22-.0018*y*y-.0023*x*x,y,-x];
-  panel(guard,m.copper,xy,18,2.36,[0,0,0],null,shape);
-  panel(guard,m.under,[[-16,-31],[14,-37],[14,60],[-16,65]],4,1.58,[10,0,0],null,shape);
+  // A thin curved shell. The slot shows a dark backing and three lugs.
+  formed(guard,m.under,xy.map(([x,y])=>[x*.93,y*.93]),9,shape,[-8,0,0]);
+  formed(guard,m.copper,xy,9,shape);
+  formed(guard,m.under,[[-14,-34],[12,-39],[14,-33],[14,58],[-10,64],[-16,58]],4,shape,[5,0,0]);
   for(let j=0;j<3;j++) {
     const y=j*29-21;
-    box(guard,m.edge,[34-.0018*y*y,y,0],[4.52,15,18],1.44,[0,0,.0036*y]);
+    box(guard,m.edge,[30-.0018*y*y,y,0],[4.52,15,18],1.44,[0,0,.0036*y]);
   }
   box(guard,m.under,[0,-7,0],[29,58,72],2.18);
 }
@@ -71,11 +74,15 @@ export function blasterArm(g,m,s,fold) {
   const wrist=world([0,0,-88]);
   const brace=world([0,18,15]);
   const [trans,len]=linkage(h,'Shoulder beam',base,shoulder,[0,1,0]);
-  box(trans,m.edge,[0,len*.5,0],[56,len,62],2.4);
+  // The beam is deepest where it enters the center block.
+  const face=(y,w,d)=>[[-w,y,-d*.62],[-w*.7,y,-d],[w*.7,y,-d],[w,y,-d*.62],[w,y,d*.62],[w*.7,y,d],[-w*.7,y,d],[-w,y,d*.62]];
+  facets(trans,m.edge,[face(0,37,45),face(len*.3,33,40),face(len*.86,26,29),face(len,25,28)]);
   for(const a of sides) {
-    box(trans,m.under,[a*28,len*.56,0],[9,len*.75,51],1.95);
-    box(trans,m.bearing,[a*32,len*.62,0],[6,len*.63,29],1.8);
-    strut(trans,m,[a*36,len*.19,0],[a*36,len*.86,0],6.81,.52,m.skin);
+    // Recessed trough with a sliding rod, following the taper.
+    const lie=y=>a*(37-12*y/len);
+    bar(trans,m.under,[lie(len*.24),len*.24,0],[lie(len*.86),len*.86,0],7,30,1.6,[0,0,1]);
+    bar(trans,m.black,[lie(len*.28)+a*1.6,len*.28,0],[lie(len*.82)+a*1.6,len*.82,0],6,21,1.2,[0,0,1]);
+    strut(trans,m,[lie(len*.3)+a*4,len*.3,0],[lie(len*.8)+a*4,len*.8,0],6.4,.5,m.skin);
   }
   cylinder(trans,m.under,[0,14,0],44,25,'y');
   pivot(h,m,shoulder,39,91,m.edge,1).rotation.y=-.41*s;

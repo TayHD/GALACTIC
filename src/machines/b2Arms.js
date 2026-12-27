@@ -1,43 +1,57 @@
-import {bar,port,strut,barrel,axial,pivot,linkage} from './hardware.js';
+import {bar,port,strut,barrel,axial,pivot,linkage,rimmed} from './hardware.js';
 import {jacket} from './blasters.js';
 import {shoulderCenter} from './b2Body.js';
+import {facets} from './sheet.js';
 import {box,sides,cylinder,ring,tube,loft,group,ellipsoid,panel,through,surface,clamp,tau,signedPow} from '../model/geometry.js';
+
+// Eight-sided link. Rows are [length, half width, half depth, shift Z].
+const link=rows=>rows.map(([y,w,d,z=0])=>[[-w*.62,y,z+d],[w*.62,y,z+d],[w,y,z+d*.56],
+  [w,y,z-d*.56],[w*.62,y,z-d],[-w*.62,y,z-d],[-w,y,z-d*.56],[-w,y,z+d*.56]]);
 
 // The gun frame runs from the elbow (+Y) to the fist. Local +Z is the
 // dorsal surface, even when the arm is brought up into the firing pose.
+// The finger joints keep their spacing. The castings around them are wider.
 function fingers(h,m,folded,side) {
   const hand=group(h,'Manipulator',[0,203,-8],[folded?-1.03:-.13,0,0]);
-  pivot(hand,m,[0,0,0],19,61,m.bearing,0);
-  panel(hand,m.edge,[[-38,8],[-35,43],[-29,51],[31,51],[37,41],[38,10],[30,-4],[-26,-5]],36,2.41);
-  box(hand,m.skin,[0,25,18],[69,37,6],2.39);
+  pivot(hand,m,[0,0,0],23,70,m.bearing,0);
+  // Palm block, with a thick heel below and a stepped guard on the back.
+  facets(hand,m.edge,link([[-9,28,17],[2,38,24,-1],[22,45,28,-2],[43,46,26,-1],[52,41,18]]));
+  facets(hand,m.skin,link([[1,31,5,23],[10,40,7.5,26],[34,43,8,27],[45,38,5,23]]));
+  for(const x of [-23,0,23])box(hand,m.under,[x*1.12,41,31],[3,14,4],.8);
+  box(hand,m.under,[0,24,-29],[60,26,6],2.2);
   for(const x of [-22,0,22]) {
     const joint=group(hand,'Finger',[x,51,0],[folded?-.947:-.51,0,x*.002]);
-    cylinder(joint,m.under,[0,0,0],10.3,19.8,'x',10.3,16);
-    box(joint,m.edge,[0,18,0],[18.7,27,22],2.32);
-    box(joint,m.skin,[0,19,10],[14,23,4],.8);
+    const off=Math.sign(x)*5.5;
+    const part=group(joint,'Finger casting',[off,0,0]);
+    cylinder(part,m.under,[0,0,0],13.4,24,'x',13.4,18);
+    facets(part,m.edge,link([[4,10.6,12],[11,12,15.4,1],[25,11.4,14,1],[33,9.8,11]]));
+    facets(part,m.skin,link([[7,7.4,3,15],[11,9,4,17],[24,8.6,4,15.6],[30,6.6,3,13]]));
     const tip=group(joint,'Distal hinge',[0,34,0],[folded?-1.19:-.89,0,0]);
-    cylinder(tip,m.bearing,[0,0,0],9.5,18,'x',9.5,16);
-    box(tip,m.edge,[0,15,0],[16,24,19],2.41);
-    box(tip,m.under,[0,19,-10],[14,17,4],.91);
+    const end=group(tip,'Finger casting',[off,0,0]);
+    cylinder(end,m.bearing,[0,0,0],11.4,22,'x',11.4,18);
+    facets(end,m.edge,link([[4,9.8,11],[12,10.4,12.6],[24,8.8,10],[31,5.6,6]]));
+    facets(end,m.under,link([[8,7.4,3,-10],[22,6.6,3,-9]]));
   }
   const thumb=group(hand,'Thumb',[side*27,13,-16],[-.92,0,-side*.29]);
-  pivot(thumb,m,[0,0,0],10,21,m.bearing,0);
-  box(thumb,m.edge,[0,16,0],[21,31,23],2.32);
+  pivot(thumb,m,[0,0,0],14,27,m.bearing,0);
+  facets(thumb,m.edge,link([[3,11,12],[12,13.4,15],[27,11,12]]));
   const tip=group(thumb,'Distal hinge',[0,29,0],[.52,0,side*.67]);
-  cylinder(tip,m.bearing,[0,0,0],9,21,'x');
-  box(tip,m.skin,[0,11,0],[20,24,21],2.24);
+  cylinder(tip,m.bearing,[0,0,0],11,24,'x');
+  facets(tip,m.skin,link([[3,10.4,11],[12,11.4,12],[25,6.6,7]]));
 }
 
 function gauntlet(h,m,module,folded,side) {
   const armed=!!module;
-  loft(h,m.bearing,[[0,28,24],[52,30,27],[127,32,29],[177,30,29],[196,27,18]],null,40);
-  const contour=[[16,34,28],[42,38,36],[103,41,42],[148,39,43],[181,35,36],[196,33,28]];
+  loft(h,m.bearing,[[4,32,25],[52,38,31],[127,38,31],[177,34,30],[199,30,22]],null,40);
+  // The sleeve is broad at the elbow and draws in to the wrist. Extra depth
+  // hangs below the bore so the wrist blaster keeps its seat and axis.
+  const contour=[[12,51,42,-6],[36,57.5,50,-8],[80,56.5,51,-9],[126,50,47,-7],[168,43,41,-4],[198,38,33,-2]];
   const cover=(a,t,d=0)=>{
-    const [y,w,r]=through(contour,t);
+    const [y,w,r,shift]=through(contour,t);
     const x=Math.sin(a),z=Math.cos(a);
     const cut=clamp(z*1.12)**2;
     const start=clamp(1-t*2);
-    return [signedPow(x,.86)*(w+d),y+start*37*cut-(armed?56:39)*cut*clamp(t*2-1),signedPow(z,.89)*(r+d)];
+    return [signedPow(x,.86)*(w+d),y+start*37*cut-(armed?56:39)*cut*clamp(t*2-1),shift+signedPow(z,.89)*(r+d)];
   };
   surface(h,m.skin,52,24,(u,v)=>cover(tau*u,v),{wrap:true});
   for(const t of [0,1]) {
@@ -46,6 +60,8 @@ function gauntlet(h,m,module,folded,side) {
   }
   for(const s of sides) {
     tube(h,m.under,Array.from({length:12},(_,i)=>cover(s*1.49,i/11,.15)),1.13);
+    // Raised outer rib, following the sleeve from elbow to wrist.
+    surface(h,m.edge,4,14,(u,v)=>cover(s*(1.86+.3*u),.1+.76*v,3.4*Math.sin(Math.PI*u)**.4*Math.sin(Math.PI*v)**.25),{reverse:s<0});
     for(let i=0;i<4;i++) {
       const p=cover(s*1.17,.38+.07*i,0);
       cylinder(h,m.under,p,3.63,3,'x',3.63,12);
@@ -136,32 +152,33 @@ function upperArm(h,m,s,shoulder,elbow) {
   cap.name='Shoulder bearing';
   const bell=group(cap,'Shoulder shield');
   bell.scale.x=s;
-  // A thin, convex shield wraps around the front and back of the joint,
+  // A heavy convex shield wraps the front, back and crown of the joint,
   // with the bearing disk visible through the central recess.
   const shield=[
-    [-84,21,18,8],[-66,22,36,13],[-33,19,53,21],[0,17,58,24],
-    [29,13,55,23],[48,9,42,19],[62,6,23,13],[66,4,8,6]
+    [-90,21,21,9],[-73,24,42,14],[-42,23,58,24],[-6,21,65,28],
+    [30,17,62,27],[54,12,48,22],[70,8,29,15],[75,5,11,7]
   ];
-  loft(bell,m.skin,shield.map(([y,x,w,d])=>[y,d,w,x,-4,.86]),
-    ([x,y,z],{j,c})=>[x,y+((j<3)?Math.abs(c)*19:0),z],42);
-  cylinder(cap,m.under,[s*35,0,0],37.5,9,'x');
-  ring(cap,m.skin,[s*38,0,0],35.5,2.3,'x');
-  ellipsoid(cap,m.bearing,[s*38,0,0],[8,32.5,32.5]);
+  loft(bell,m.skin,shield.map(([y,x,w,d])=>[y,d,w,x,-4,.8]),
+    ([x,y,z],{j,c})=>[x,y+((j<3)?Math.abs(c)*20:0),z],42);
+  cylinder(cap,m.under,[s*46,0,0],41,9,'x');
+  ring(cap,m.skin,[s*50,0,0],38.5,3.1,'x');
+  ellipsoid(cap,m.bearing,[s*49,0,0],[8,35,35]);
   cylinder(cap,m.edge,[s*18,0,0],45,9,'x');
-  for(const side of sides) {
-    const x=13*side;
-    strut(arm,m,[x,14,3],[x,len-21,3],12,.49,m.under);
-    strut(arm,m,[0,10,x*1.67],[0,len-17,x*1.67],10.5,.52,m.edge);
-  }
-  // Rounded upper casting narrows into two visible actuator rails.
-  loft(arm,m.skin,[[36,20,25,0,-3,.69],[60,21,28,0,-3,.78],[98,24,31,0,-4],[len-78,28,39],[len-41,30,47],[len-8,28,51],[len+24,25,44],[len+42,18,29],[len+49,12,11]],
-    ([x,y,z],{j,c})=>[x,y+Math.abs(c)*clamp((len-50-y)/90)*32,z],40);
+  // Shift the casting outboard. The inner face still clears the yoke.
+  const out=s*5;
+  strut(arm,m,[0,12,0],[0,len-17,0],15,.5,m.under);
+  loft(arm,m.skin,[[33,20,27,out,-2,.62],[41,25,36,out,-2,.62],[62,28,41,out,-2,.64],[len-104,30,44,out,-1,.68],
+      [len-72,32,49,out,0,.74],[len-40,32,53,out,0,.82],[len-8,29,55,s*3,0],[len+24,26,47,s*3,0],[len+42,19,31,s*2,0],[len+49,12,12,s*2,0]],
+    ([x,y,z],{j,s:side})=>[x,y+(j<2?Math.abs(side)*9:0),z],44);
+  // Open channel down the outer face, with the actuator seated in it.
+  const face=group(arm,'Actuator channel',[s*33.5,0,0]);
+  box(face,m.under,[0,len*.42,0],[7,len*.46,36],2.2);
+  strut(face,m,[s*4,30,0],[s*4,len-64,0],8.6,.42,m.edge);
   for(const z of [-1,1]) {
-    const zz=z*32;
-    bar(arm,m.edge,[s*8,19,zz*.82],[s*16,len-39,zz],12,12,2.41);
-    strut(arm,m,[s*19,29,zz*.685],[s*23,len-62,zz],6.5,.59,m.under);
+    box(face,m.edge,[s*2,len*.42,z*20],[8,len*.5,6],1.7);
+    box(arm,m.under,[out,len*.47,z*46.5],[24,40,3],1.1);
+    for(let i=0;i<3;i++)box(arm,m.edge,[out,len*.47-11+i*11,z*47.6],[18,5,3],.8);
   }
-  box(arm,m.edge,[s*21,65,0],[12,58,38],2.34);
 }
 
 export function b2Arm(g,m,s,config) {
@@ -175,10 +192,9 @@ export function b2Arm(g,m,s,config) {
   upperArm(h,m,s,shoulder,elbow);
   const aim=raised?[s*187,883,422]:[s*228,540,63];
   const [fore]=linkage(h,'Weapon mount',elbow,aim,raised?[0,1,0]:[s*.951,0,.23]);
-  const hinge=pivot(h,m,elbow,39,62,m.edge,0);
+  const hinge=pivot(h,m,elbow,43,74,m.edge,0);
   hinge.name='Elbow bearing';
-  cylinder(hinge,m.bearing,[s*34,0,0],30,7,'x');
-  cylinder(hinge,m.skin,[s*38,0,0],25,4,'x');
+  for(const side of sides)rimmed(hinge,m,side*39,43);
   if(module==='acm'||module==='ha')heavyCannon(fore,m,module==='ha');
   else gauntlet(fore,m,module,raised,s);
   return fore;

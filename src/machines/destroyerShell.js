@@ -1,5 +1,6 @@
 import {group,panel,ellipsoid,loft,box,cylinder,ring,tube,sides,clamp,mix,tau,surface,V,through} from '../model/geometry.js';
 import {port,linkage,pivot,bar,strut,shaft,axial,vent} from './hardware.js';
+import {facets} from './sheet.js';
 
 export function cowl(g,m,fold,sniper) {
   const shell=group(g,'Dorsal carapace',fold?[0,430,0]:sniper?[0,777,4]:[0,675,4],[fold?.751:0,0,0]);
@@ -91,10 +92,13 @@ export function destroyerTop(g,m,fold,sniper) {
   for(let i=0;i<11;i++) {
     const a=spinePoint(i/11),b=spinePoint((i+1)/11);
     const [block,len]=linkage(spine,'Vertebra',a,b);
-    const w=137-22*i/11;
-    box(block,m.under,[0,len/2,0],[w,len*.98,132],2.42);
-    box(block,m.edge,[0,len/2,54],[w*.954,len*.82,55],2.38);
-    box(block,m.skin,[0,len/2,81],[w*.87,len*.558,8],1.66);
+    // Overlapping plates make one tapering column. Each lower lip stands
+    // proud of the plate beneath, front and back.
+    const w=140-32*i/10;
+    box(block,m.under,[0,len/2,0],[w*.9,len*1.04,124],2.42);
+    const tile=(y,x,front,rear)=>[[-x,y,-rear+12],[-x+10,y,-rear],[x-10,y,-rear],[x,y,-rear+12],
+      [x,y,front-15],[x-13,y,front],[-x+13,y,front],[-x,y,front-15]];
+    facets(block,i%2?m.edge:m.skin,[tile(-1,w*.47,80,68),tile(4,w*.5,86,72),tile(len*.55,w*.485,81,68),tile(len*.84,w*.46,74,62)]);
     for(const s of sides) cylinder(block,m.bearing,[s*w*.49,len*.5,0],len*.386,14,'x',len*.386,22);
   }
   for(const s of sides) {
@@ -117,9 +121,20 @@ export function destroyerTop(g,m,fold,sniper) {
     pivot(frame,m,high,30,45,m.under,1);
     pivot(frame,m,front,28,41,m.edge,1);
     if(!fold) {
-      bar(frame,m.under,high,[s*86,262,-176],28,29,2.36);
-      strut(frame,m,[s*74,-87,-102],[s*92,126,sniper?-295:-364],12.56);
-      bar(frame,m.bearing,[s*65,-265,-85],[s*85,46,sniper?-315:-416],29,18,2.22,[1,0,0]);
+      // Two jointed arms carry the shell from the cradle, each on a shoe
+      // bolted inside the arch. The rams below only steady the tail.
+      const crown=[s*86,262,-176],tail=[s*92,126,sniper?-295:-364];
+      bar(frame,m.under,high,crown,34,40,2.36);
+      bar(frame,m.edge,[s*98,186,-94],[s*98,243,-153],8,24,1.6);
+      strut(frame,m,[s*74,-87,-102],tail,15.5);
+      for(const [end,w,d] of [[crown,40,62],[tail,34,56]]) {
+        // Point out from the center of the arch, through its inner face.
+        const y=end[1]+(sniper?-19:83),z=end[2]+26,r=Math.hypot(y,z);
+        const reach=(sniper?294:395)-r+4;
+        const at=k=>[end[0],end[1]+y/r*k,end[2]+z/r*k];
+        bar(frame,m.bearing,at(-9),at(reach),w*.62,d*.55,2);
+        bar(frame,m.edge,at(reach-8),at(reach),w,d,2.2);
+      }
     } else {
       bar(spine,m.edge,[s*84,605,-23],[s*94,837,4],26,23,2.32);
       bar(spine,m.bearing,[s*73,488,371],[s*74,595,364],33,29,2.27);
