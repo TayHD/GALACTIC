@@ -4,6 +4,18 @@ export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
   const lid=option('Lid',['closed','Closed'],['open','Open']);
+  define('ammo',category,'Resupply',['Ammunition','box'],['Overview','Packing','Clasp'],{
+    lid,contents:option('Rack',['full','Full'],['empty','Empty'])
+  },(s,i)=>{
+    const open=s.lid==='open';
+    return [
+      [.405,open?.54:.284,0,open?.701:.401,open?-.111:.014,2.025,open?1.933:1.395,.244],
+      [-.529,open?1.103:.81,0,.511,0,1.951,open?1.53:1.34,.203],
+      [-.33,.184,-.439,open?.271:.416,open?.581:.378,.682,.694,.101]
+    ][i];
+  },{...prop,keywords:'Republic power cells ammunition supply case logistics box storage ammo'});
+  unit('ammo','Ammunition box');
+
   define('wall',category,'Fieldworks',['Portable','cover'],['Overview','Bracing','Faceplate'],{
     feet:option('Rear supports',['down','Deployed'],['up','Stowed'])
   },(s,i)=>[

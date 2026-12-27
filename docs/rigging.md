@@ -241,6 +241,12 @@ feet. Each turns up by 90° about its axle, 80 mm above the floor. Allow
 There is 1.73 m of clear space between the feet. The top of the end post
 is 1.04 m above the ground.
 
+The ammunition box has ten joints with a full rack or five when empty.
+Rotate the two levers forward 120° before lifting the lid by 107°. The
+five inserts each have a sliding carrier. The Lift insert check raises
+the center insert by 116 mm with the lid open. The hoop span is about
+720 mm and the top rises 352 mm above the ground when closed.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

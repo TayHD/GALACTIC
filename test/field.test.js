@@ -97,3 +97,28 @@ test('Portable cover folds the two supports independently, inside the end posts'
   const right=bounds(deployed,a,['wall_shoe_r']);
   assert.ok(left.min.x-right.max.x>1700);
 });
+
+test('Ammunition case releases both levers and lifts only the requested insert',()=>{
+  for(const contents of ['full','empty']){
+    const closed=subject('ammo',{contents},31),open=subject('ammo',{lid:'open',contents},15);
+    const a=poseBatch(closed),b=poseBatch(open),released=poseBatch(closed,'release');
+    assert.equal(closed.rig.bones.length,contents==='full'?10:5);
+    equivalent(poseBatch(closed,'open'),b);
+    equivalent(poseBatch(open,'secure'),a);
+    const handles=['ammo_latch_l','ammo_latch_r'];
+    assert.ok(Math.abs(bounds(closed,a).min.y)<.001);
+    assert.ok(Math.abs(bounds(closed,a).max.y-352)<.001);
+    assert.ok(bounds(closed,released,handles).max.z>306);
+    assert.ok(bounds(closed,released,handles).min.y>10);
+    assert.ok(bounds(open,b,['ammo_lid']).max.z< -184);
+    if(contents==='empty')continue;
+    const load=poseBatch(closed,'issue');
+    for(let i=1;i<=5;i++){
+      const key=['ammo_insert_'+i];
+      const fitted=bounds(open,b,key),lifted=bounds(closed,load,key);
+      assert.ok(fitted.max.y<196&&fitted.min.y>49);
+      assert.ok(Math.abs(lifted.max.y-fitted.max.y-(i===3?116:0))<.001);
+      assert.ok(Math.abs(lifted.min.x-fitted.min.x)<.001);
+    }
+  }
+});

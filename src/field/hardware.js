@@ -88,3 +88,12 @@ export function hinge(g,label,p,key,axis,angle,poses) {
 export function rim(g,mat,profile,segments=6) {
   return tray(g,mat,[...profile,profile[0]],segments,false);
 }
+
+// A slide travels in its parent's local frame. Keep any fixed turn of
+// the payload inside the slider so that the carrier and rig axes agree.
+export function slide(g,label,p,key,axis,offset,poses) {
+  const h=group(g,label,p);
+  h.position[axis]+=offset;
+  h.userData.motion={key,axis,bind:offset,poses,slide:true};
+  return h;
+}

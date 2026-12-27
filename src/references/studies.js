@@ -250,4 +250,9 @@ export const studies={
   wallEnd: art("98rn2o","Morbus Ra","Barrier · section","Morbus Ra’s 3D study. Compare the end cut, upper rail and recessed back of the waist-high barrier. Use the perimeter section only."),
   wallFeet: model("e6070543262d4b1384145ce2ed7091b5","Positivity","Barrier · back","Look behind the cover for two low supports with separate side rails, casing above the pivots and an open center for the operator."),
   wallRake: model("c35e5695065b4c51b26724993f31f237","mAlkAvIAn","Sloped screen","The top is shallower than the lower beam. Check the setback of the upright ends relative to the sloping field."),
+  ammoForm: art("AqYAQe","Luke Massassi","Gray case","Digital views 3–5 on white. Use the two broad sides to locate five hoops, a pair of latches and the top ribs. Use the end view for the shorter braces. Exclude the physical prints."),
+  ammoFinish: model("f6c29ecaa107458f9715ad2a128c17b1","Reset","Ammunition crate","Front-right game mesh. Check the two grip frames, triple corner straps, deep lid split and smooth coated shell behind the raised cage."),
+  ammoWrap: model("41f5e52ba888495a8a1be4caaceba427","tegnemaskin","Ribbed case","Inspect the front-left corner. Count the short wraps around the end and follow the side ribs over the crown. This longer variant has an extra full hoop."),
+  insertTop: art("GaykQN","Luke Massassi","Supply inserts","Rendered first two views. Small box proportions, split stripe and recessed handhold inform the loose insert. No printed objects were used."),
+  insertEnd: model("db00456beb9f429b87b791fc5eabe276","tegnemaskin","Supply insert end","Raised lid, stepped shoulder and inset end at the right on the Yavin ammunition canister."),
 };

@@ -22,16 +22,18 @@ export function vehicleViews(model,label,extent) {
     rows.push({label,value:100*value/base,target,spread,study,unit});
   };
   // [azimuth, elevation, pixels per unit, projected origin, principal
-  // point, focal length in pixels]. The optical center can lie outside a
-  // crop. For a parallel projection an infinite focal length is valid.
-  const camera=(study,view,origin,[a,b,k,cx,cy,u,v,f=Infinity])=>{
+  // point, focal length in pixels, camera roll]. The optical center can
+  // fall outside a crop. For a parallel projection the focal length is infinite.
+  const camera=(study,view,origin,[a,b,k,cx,cy,u,v,f=Infinity,roll=0])=>{
     return (label,point,x,y,tolerance=6)=>{
       const p=point.clone().sub(origin);
       const q=p.x*Math.sin(a)+p.z*Math.cos(a);
       const depth=1-k*(p.y*Math.sin(b)+q*Math.cos(b))/f;
       const r=u+(cx-u+k*(p.x*Math.cos(a)-p.z*Math.sin(a)))/depth;
       const t=v+(cy-v+k*(q*Math.sin(b)-p.y*Math.cos(b)))/depth;
-      rows.push({label,value:Math.hypot(r-x,t-y),target:0,spread:tolerance,study,
+      const dx=cx-x+(r-cx)*Math.cos(roll)-(t-cy)*Math.sin(roll);
+      const dy=cy-y+(r-cx)*Math.sin(roll)+(t-cy)*Math.cos(roll);
+      rows.push({label,value:Math.hypot(dx,dy),target:0,spread:tolerance,study,
         unit:'px from reference · '+view});
     };
   };

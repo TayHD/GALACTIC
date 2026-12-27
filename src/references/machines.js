@@ -64,4 +64,7 @@ export const machines={
   wall:["wallFront wallEnd wallFeet wallRake",
     "Matched the post spacing, rail height and seven recessed channels of the game prop. The shoe pivots sit near the ends, 73 mm farther aft than on the first fit. This clears the outer braces.",
     "The supports and face detail combine mechanical studies. The folding mechanism and a 1.04 m post height are design estimates."],
+  ammo:["ammoForm ammoFinish ammoWrap insertTop insertEnd",
+    "Matched the five-hoop case and three bands around each rounded end. The shell separates at the upper joint. Both clasp levers have to come forward to clear it.",
+    "Width is estimated at 72 cm. The hinge, padded interior and removable rack load are inferred. The two insert studies support its form but the contents lack an independent third view."],
 };

@@ -54,7 +54,57 @@ function wallChecks({box,one,parts,size,gap,scale,rows}) {
   return {unit,rows};
 }
 
-const checks={cube:cubeChecks,wall:wallChecks};
+function ammoChecks({parts,at,size,gap,camera,scale,rows},c) {
+  const unit='% of case span';
+  const span=size('End band').x;
+  // The camera in each 960 x 540 render has a little roll. Fit the
+  // projections jointly using the bottom turns and the far side of the
+  // roof. The points on the clasps and shoulders can then be compared
+  // without changing the lens between the parts of the assembly.
+  const view=(label,cam)=>camera('ammoForm',label,new Vector3(0,176,0),cam);
+  const east=view('right',[.2694,.3144,.8309,443.08,259.19,480,270,1513.29,.0266]);
+  const west=view('left',[-.4387,.4,.8146,481.38,233.42,480,270,1151.97,-.0326]);
+  const lower=parts('Lower strap'),upper=parts('Upper strap');
+  const shut=c.lid==='closed';
+  const count=(label,value,target,study)=>rows.push({label,value,target,spread:0,study,unit:'rails'});
+  count('Hoops across body',lower.length,5,'ammoFinish');
+  count('Wraps at each end',parts('End band').length/2,3,'ammoWrap');
+  if(shut)count('Hoops across lid',upper.length,5,'ammoForm');
+  // Reference landmarks recovered by fitting the two views together,
+  // normalized to a nominal 720 mm span. The absolute size is inferred.
+  const check=scale(span,720,'ammoForm',unit);
+  check('Outer hoop centers',gap('Lower strap'),527,8);
+  check('Latch centers',gap('Case latch'),395,6);
+  check('Cage depth',size('Lower strap').z,375,12);
+  if(shut) {
+    check('Cage height',size('ammo').y,351,7);
+    check('End band spread',gap('End band','y'),183,7);
+  }
+  for(const [k,j] of [0,2,4].entries()) {
+    const name=['Left','Middle','Right'][k];
+    const foot=at(lower[j],0,-2,-150);
+    east(name+' foot',foot,[190,397,626][k],[409,439,474][k],7);
+    west(name+' foot',foot,[332,548,725][k],[472,411,359][k],8);
+    if(shut){
+      const arch=at(upper[j],0,-.95,-144);
+      east(name+' arch',arch,[291,479,688][k],[78,91,107][k],7);
+      west(name+' arch',arch,[224,430,604][k],[96,68,44][k],6);
+      east(name+' shoulder',at(upper[j],0,-3,146),[183,410,642][k],[129,148,165][k],7);
+    }
+  }
+  for(const [j,pivot] of parts('Case latch').entries()){
+    east('Latch pin '+(j+1),at(pivot),[224,569][j],[347,391][j],8);
+    west('Latch pin '+(j+1),at(pivot),[385,695][j],[383,307][j],8);
+    if(shut) {
+      const grip=at(parts('Latch handle')[j]);
+      east('Handhold '+(j+1),grip,[224,568][j],[275,317][j],7);
+      west('Handhold '+(j+1),grip,[387,705][j],[309,238][j],8);
+    }
+  }
+  return {unit,rows};
+}
+
+const checks={ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   return inspect?.(vehicleViews(model,c.machine,extent),c);

@@ -21,6 +21,8 @@ const humanoid={
 };
 
 const mechanical={
+  ammo:fieldRig('Ammunition box',[['release','Release'],['open','Open'],['issue','Lift insert'],['secure','Secure']],
+    'Release both clasps, then open the lid. With a full rack, Lift insert raises the middle case.'),
   wall:fieldRig('Portable cover',[['deploy','Deploy'],['fold','Stow']],
     'Independent rear shoes fold up 90° on the two horizontal pins. Place the front and end pads at ground level.'),
   cube:fieldRig('Supply crate',[['secure','Stowed'],['carry','Carry'],['open','Open']],
