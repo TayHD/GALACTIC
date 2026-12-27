@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  hailfire:["igPlate igGame igVents igAngle",
+    "The hubless wheels run against two small rollers per side. Open guards span the axles. Each sloped shoulder carries sixteen individual launch tubes. Two thin vanes flank the single blaster beneath the eye.",
+    "De Nanteuil sets the proportions in the wheel plane. The splay, brow and slats follow Cheney. Zimmer shows longer missile tails. The spent-cell pattern, internal drive and telescoping barrel are interpretations. No cutaway establishes the stowed travel."],
   persuader:["nrBody nrRiders nrGuard",
     "The lower guns reach well ahead of the lighter outer pair. Raised guards cover narrow glowing slits. A fan of sloped webs connects the main drive to the rear return. Two shorter track runs support the boards.",
     "Hernandez governs the proportions and the open tread pattern. Isaiah and Sailer show larger lenses with a different glow. Keep one slit on each dark lens. The transverse measurements come from oblique views. Track pitch, concealed rollers and sight travel remain estimates."],

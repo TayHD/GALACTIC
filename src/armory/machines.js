@@ -256,9 +256,9 @@ define('hailfire',artillery,'IG-227',['Hailfire','droid'],['Overview','Optics','
   payload:option('Launch tubes',['full','Fully loaded'],['partial','Partial salvo'],['empty','Empty tubes']),
   posture:option('Rack angle',['level','Low angle'],['salvo','High angle']),
   cannon:option('Blaster',['level','Level'],['down','Lowered'],['retract','Retracted'])
-},(s,i)=>[[-.526,.117,0,.85,.018,3.277,2.251,.224],
-  [-.216,.213,0,.679,.141,1.2,1.01,.153],
-  [.23,.29,.355,.962,-.037,1.162,.934,.149]][i],{vehicle:true,keywords:'IG 227 IG Banking Clan missile wheel rocket artillery'});
+},(s,i)=>[[-.443,.167,0,.882,.018,2.399,1.984,.224],
+  [-.217,.052,0,.613,.148,.97,.844,.157],
+  [.408,.218,.041,.853,-.028,.972,.714,.153]][i],{vehicle:true,orbitFit:true,reserveControls:true,keywords:'IG 227 IG Banking Clan missile wheel rocket artillery'});
 unit('hailfire','IG-227 Hailfire droid');
 
 const field='Republic walkers';

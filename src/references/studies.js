@@ -6,6 +6,13 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  // InterGalactic Banking Clan artillery
+  igPlate: art("YBER1V","Eudes de Nanteuil","IG-227 Hailfire droid · game model","Front and side views in 2 at 1600 pixels. Take the tire diameter, guide span, roller stations, hood, launcher centers and blaster from this pair. These wheels stand upright."),
+  igGame: art("XBqa9n","Eric Zimmer","Battlefront II · Hailfire droid","The intact model in turnaround 2 shows the front sight, rear hood, launcher tails and center bridge. Use only the rendered left side of 6 for the short open truss, segmented rim, axle covers and raised rail."),
+  igVents: art("m8E0Vv","Jeff Cheney","IG-227 Hailfire-class Droid Tank","All four angles on plate 1. Check the canted hoops, two auxiliary lights, slatted vents and pair of blades under the chin. The side shows the exposed nose and tail of each round."),
+  igAngle: model("329606fa866a4130a00d289d387b3488","Jakob Sailer","IG-227 Hailfire-class droid tank","Front quarter. Confirm the low core between splayed wheels, high launch angle, four rows of projectiles per rack, vented lower housing and the single long blaster between two thin fins."),
+  igSalvo: art("w69gQO","Maxence Rouillet","IG-227 Hailfire · Battle of Geonosis","The vehicle in 1 and launcher close-up in 5 show a raised battery, collars, projecting noses and a departing missile. The empty tubes and sequence of spent cells are inferred."),
+
   // Corporate Alliance tracked armor
   nrBody: art("zPWAGD","Brian Hernandez","NR-N99 · game model","Use the wireframe in 7 for the mast pair, eye centers, both muzzle pairs, drive rim and return wheels. Compare the upper surfaces in 2 and 6, the open links, recessed distributor and lower cannon in 3 and the rear drum, fan of webs and road wheels in 4."),
   nrRiders: art("6b0KA6","Isaiah","NR-N99 · Snail Tank","The first rendering shows two seated B1s on the near running board. The upper view in 2 shows their rifles, outward orientation and the other board. The cropped front in 3 gives the slits and relative position of the two guns. The plain belt and narrow platforms differ from Hernandez."),

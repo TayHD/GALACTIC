@@ -13,6 +13,11 @@ const tank={
   note:'The fixed bow and rear access cover set the length. Turning the turret leaves the hull and crew at the same scale.'
 };
 export const dimensions={
+  hailfire:{
+    url:'https://www.starwars.com/databank/hailfire-droid',
+    credit:'Star Wars Databank · Hailfire Droid',length:8.5,axis:'length',span:1198.79,
+    note:'Overall length runs between the front and rear guide shields. The canted wheels sit inside that span.'
+  },
   persuader:{
     url:"https://www.starwars.com/databank/nr-n99-persuader-class-tank-droid",
     credit:"Star Wars Databank · NR-N99",length:10.96,height:6.2,axis:"length",span:1684.28,

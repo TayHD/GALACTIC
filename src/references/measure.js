@@ -3,6 +3,7 @@ import {dimensions} from './dimensions.js';
 import {commandChecks} from './commandMeasures.js';
 import {tankChecks} from './tankMeasures.js';
 import {persuaderChecks} from './persuaderMeasures.js';
+import {hailfireChecks} from './hailfireMeasures.js';
 
 // Only measure geometry that contributes to the surface. The hierarchy
 // retains hidden stock parts, for example under the insulated trousers.
@@ -131,6 +132,7 @@ function machineChecks({model,config,exportScale=1}) {
   const size=part=>extent(part).getSize(new Vector3());
   const gap=(a,b)=>Math.abs(pos(a).x-pos(b).x);
   const add=(label,part,whole,target,spread,study)=>rows.push({label,value:100*part/whole,target,spread,study});
+  if(machine==='hailfire')return hailfireChecks({model,config,find,pos,extent,add,rows});
   if(machine==='persuader')return persuaderChecks({model,find,pos,extent,add,rows});
   if(machine==='aat'||machine==='ddt') {
     return tankChecks({model,config,find,pos,extent,add,rows});
