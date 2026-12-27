@@ -1,7 +1,7 @@
 import {b2Arm} from './b2Arms.js';
 import {b2Jets} from './b2Flight.js';
 import {b2Body,hipCenter} from './b2Body.js';
-import {tooling,bar,strut,axial,pivot,linkage} from './hardware.js';
+import {tooling,bar,strut,axial,pivot,linkage,rimmed} from './hardware.js';
 import {box,sides,cylinder,tube,loft,group,panel,clamp,signedPow} from '../model/geometry.js';
 
 function leg(g,m,s) {
@@ -25,17 +25,19 @@ function leg(g,m,s) {
     },44);
   tube(upper,m.under,[[s*24,50,24],[s*33,100,24],[s*38,l-62,26],[s*29,l-16,38]],1.57);
   box(upper,m.edge,[-s*27,l-96,5],[17,63,24],2.4);
-  pivot(h,m,knee,35,54,m.skin,0).name='Knee bearing';
+  const pin=pivot(h,m,knee,37,58,m.skin,0);
+  pin.name='Knee bearing';
+  for(const side of sides)rimmed(pin,m,side*31,37);
   const [shin,d]=linkage(h,'Lower leg',heel,knee);
   strut(shin,m,[0,d-25,-5],[0,12,-8],17.5,.57,m.under);
   strut(shin,m,[0,d-41,12],[0,1,9],16.25,.55,m.edge);
-  loft(shin,m.skin,[[7,24,23],[25,22,21],[86,16,18],[124,19,23],[147,22,29,0,-2],[154,27,43,0,-13],[d-55,31,51,0,-12],[d-31,29,41,0,-9],[d-16,24,30]],
+  loft(shin,m.skin,[[7,26,26],[25,25,25],[80,20.5,24],[116,22,28],[143,25,34,0,-2],[152,30,46,0,-13],[d-55,34,54,0,-12],[d-31,31,43,0,-9],[d-16,25,31]],
     ([x,y,z],{c,j})=>[x,y-(j>4?1:0)*Math.max(0,-c)*26,z],38);
   for(const a of sides) {
-    panel(shin,m.edge,[[45,d-65],[41,155],[20,147],[-1,143],[-17,153],[-16,d-42],[2,d-30],[16,d-41]],4,1.91,[a*20,0,-8],[0,Math.PI/2,0]);
-    bar(shin,m.skin,[a*9,10,16],[a*9,137,17],10,11,1.77);
+    panel(shin,m.edge,[[45,d-65],[41,155],[20,147],[-1,143],[-17,153],[-16,d-42],[2,d-30],[16,d-41]],4,1.91,[a*23,0,-8],[0,Math.PI/2,0]);
+    bar(shin,m.skin,[a*11,10,20],[a*11,137,23],11,11,1.77);
   }
-  tube(shin,m.edge,[[0,100,21],[0,163,31],[0,d-55,39],[0,d-24,32]],3.52);
+  tube(shin,m.edge,[[0,92,25],[0,163,34.5],[0,d-55,42],[0,d-24,34]],3.52);
   const foot=group(h,'Foot',heel,[0,s*.107,0]);
   pivot(foot,m,[0,0,0],26.3,64,m.edge,1);
   // Split the tread at the instep, leaving a separate heel pad.

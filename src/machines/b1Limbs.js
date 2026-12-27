@@ -1,18 +1,37 @@
 import {group,box,cylinder,ring,loft,tube,sides,ellipsoid,surface,through,panel,V} from '../model/geometry.js';
 import {linkage,pivot,bar,strut,shaft} from './hardware.js';
+import {facets} from './sheet.js';
+import {profileAt} from '../model/plates.js';
+
+// Octagonal section of a limb casting. Rows are [height, half width, half
+// depth, shift Z, front crease]. The crease pushes the front plane out.
+const casting=rows=>rows.map(([y,w,d,z=0,crest=0])=>[
+  [0,y,z+d+crest],[w*.55,y,z+d*.9],[w,y,z+d*.42],[w,y,z-d*.5],[w*.6,y,z-d],[0,y,z-d*1.04],
+  [-w*.6,y,z-d],[-w,y,z-d*.5],[-w,y,z+d*.42],[-w*.55,y,z+d*.9]
+]);
 
 function foot(g,m,p,yaw,pitch=0) {
   const h=group(g,'Pedal',p,[pitch,yaw,0]);
-  const profile=[[43,-56],[40,-24],[28,8],[13,19],[-8,19],[-34,4],[-54,-20],[-97,-27],[-122,-35],[-125,-56],[-21,-56],[-13,-49],[13,-49],[18,-56]];
-  panel(h,m.skin,profile,47,2.31,[0,0,0],[0,Math.PI/2,0],
-    (x,y,z)=>[x,y,z*(1+Math.max(0,(-x-48)/80)*.224)]);
-  box(h,m.under,[0,-59,73],[58,6,107],1.4);
-  box(h,m.under,[0,-59,-31.5],[49,6,27],1.47);
-  box(h,m.edge,[0,-34.7,106],[45,4.3,39],2,[.254,0,0]);
+  // Plan and profile change together: a narrow heel, a high instep behind
+  // the ankle pin and a wide, low toe. [Z, half width, top width, top Y]
+  const rows=[[-42,15,10,-30],[-37,20,14,-12],[-20,23,16,10],[2,25,17,18],[17,26,17,14],
+    [38,29,18,-3],[62,32,20,-20],[92,33,21,-31],[114,31,20,-38],[125,26,17,-45]];
+  const shell=([z,w,t,y])=>[[-w,-56,z],[-w,-45,z],[-t-(w-t)*.35,y-Math.min(9,(y+45)*.3+3),z],[-t,y,z],
+    [t,y,z],[t+(w-t)*.35,y-Math.min(9,(y+45)*.3+3),z],[w,-45,z],[w,-56,z]];
+  facets(h,m.skin,rows.map(shell));
+  // The sole is a separate slab with a heel break.
+  const sole=(from,to)=>facets(h,m.under,[from,to].map(([z,w])=>[[-w,-62,z],[-w,-55,z],[w,-55,z],[w,-62,z]]));
+  sole([-41,18],[-14,22]);
+  sole([8,24],[62,30.5]);
+  sole([64,30.5],[122,27.5]);
+  // Seams fan out over the instep and close behind the toe cap.
   for(const s of sides) {
-    tube(h,m.under,[[s*18,-56,127],[s*18,-41,126],[s*16,-31,101],[s*14,-26,61]],.88);
-    panel(h,m.edge,[[39,-50],[36,-23],[16,4],[-10,9],[-21,-9],[-6,-37],[16,-40],[23,-50]],2,1.31,[s*24,0,0],[0,Math.PI/2,0]);
+    tube(h,m.under,[[s*13,15.6,17],[s*14,-1,37],[s*16,-18.4,61],[s*18,-29.6,90]],1,false,6,2);
+    tube(h,m.under,[[s*33.2,-46,92],[s*24,-32.8,91],[s*18,-29.8,90],[0,-29.8,90]],1,false,6,2);
+    box(h,m.edge,[s*25.5,-28,-2],[3,26,30],1.2);
   }
+  box(h,m.under,[0,-13.8,54],[15,2,17],.7,[.62,0,0]);
+  box(h,m.edge,[0,-13,54],[11,2,13],.6,[.62,0,0]);
   pivot(h,m,[0,0,0],22.7,57,m.skin,1);
 }
 
@@ -25,28 +44,42 @@ export function b1Legs(g,m,stance=null) {
     const yaw=stance?.yaw??.154;
     const [thigh,height]=linkage(h,'Upper leg',knee,hip);
     pivot(h,m,hip,34.9,47,m.skin,0);
-    loft(thigh,m.skin,[[51,16,16,0,-4,.37],[69,22,20,0,1,.41],[122,23,26,0,0,.49],[153,25,30,0,-2,.52],[height-55,22,28,0,-2,.63],[height-14,21,22,0,-3,.71]],null,24);
-    loft(thigh,m.skin,[[97,22,30,0,-1,.34],[105,24,32,0,0,.37],[height-92,24,34,0,0,.36],[height-64,23,31,0,0,.47],[height-45,21,28,0,0,.56]],null,24);
-    box(thigh,m.under,[0,100,23],[38,5,15],1);
-    box(thigh,m.edge,[0,162,34],[19,71,5],1.8,[-.024,0,0]);
-    box(thigh,m.skin,[0,169,36],[15,51,5],1.8);
+    // A deep faceted housing hangs from the drum. It steps down to a fork
+    // that carries the knee pin.
+    facets(thigh,m.skin,casting([[52,15,17,0],[60,20,24,0,2],[84,25,31,2,3],[118,28.5,37,3,4],
+      [height-76,30,40,1,4],[height-46,29.5,39,-2,3],[height-27,26,33,-4,1],[height-17,20,26,-5]]));
+    for(const y of [76,height-41])for(const side of sides)
+      box(thigh,m.under,[side*(y<100?24:30),y,-3],[2,3,y<100?28:36],.6);
+    // Inset cooling panel on the front face.
+    const vent=group(thigh,'Thigh panel',[0,height-88,42.6],[-.02,0,0]);
+    box(vent,m.under,[0,0,0],[20,58,5],1.6);
+    box(vent,m.edge,[0,15,1.4],[14,20,4],1);
+    for(let i=0;i<4;i++)box(vent,m.edge,[0,-22+i*6.4,1.8],[14,2.6,3],.5);
     for(const side of sides) {
-      bar(thigh,m.edge,[side*19,92,-12],[side*19,height-38,-12],8,19,1.47);
-      box(thigh,m.under,[side*23,149,-10],[1.9,68,4.13],.65);
+      bar(thigh,m.edge,[side*17,6,-1],[side*17,64,-1],9,22,1.6);
+      box(thigh,m.edge,[side*30.4,height-88,-3],[4,44,26],1.5);
+      cylinder(thigh,m.under,[side*32,height-74,-3],5.4,3,'x',5.4,14);
     }
-    strut(thigh,m,[0,-1,5],[0,83,2],15,.32,m.edge);
-    tube(thigh,m.under,[[0,0,-18],[0,51,-19],[0,87,-19]],6);
-    // Tall triangular calf casting with a lighter exposed piston.
+    strut(thigh,m,[0,-1,5],[0,83,2],12,.32,m.edge);
+    tube(thigh,m.under,[[0,0,-18],[0,51,-22],[0,87,-26]],6);
+    // Leaf-shaped calf: slim at the ankle, widest below the knee and
+    // creased down the shin.
     const [shin,l]=linkage(h,'Lower leg',ankle,knee);
-    loft(shin,m.skin,[[0,13,15,0,0,.57],[27,14,17,0,0,.45],[l-114,18,26,0,-6,.53],[l-72,20,34,0,-10,.48],[l-64,20,33,0,-9,.38],[l-28,17,21,0,-1,.47],[l-4,16,16]],null,24);
-    panel(shin,m.edge,[[12,18],[14,l-34],[23,l-69],[16,28]],17,1.1,[0,0,1],[0,-Math.PI/2,0]);
+    const leaf=[[0,10.5,13,0],[28,11,15,0,1],[l*.32,15,21,-2,3],[l*.52,21,29,-6,5],
+      [l*.68,26,36,-9.5,6],[l*.75,26.6,37,-10,6],[l*.83,22.5,30,-6.5,4],[l*.91,16,21,-1,2],[l-6,13,16]];
+    facets(shin,m.skin,casting(leaf));
     for(const side of sides) {
-      panel(shin,m.edge,[[10,40],[28,l-72],[25,l-69],[10,l-70],[3,49]],4.6,1.18,[14*side,0,0],[0,Math.PI/2,0]);
-      bar(shin,m.skin,[side*20,l-69,4],[side*12,23,4],6.5,16,1.58);
+      // Scribed side plate and the two clevis cheeks at the ankle.
+      const outline=[[5,l*.4],[13,l*.64],[12,l*.73],[-3,l*.75],[-13,l*.68],[-5,l*.4]];
+      panel(shin,m.edge,outline,2.4,1,[0,0,-9],[0,-Math.PI/2,0],
+        (x,y,z)=>[x,y,z-side*(.7+profileAt(leaf,y)[1])]);
+      bar(shin,m.edge,[side*11,2,0],[side*11,30,0],6,19,1.4);
     }
-    strut(shin,m,[0,l-83,-38],[0,34,-18],6.51,.66,m.under);
-    box(shin,m.under,[0,l-61,21],[29,5,4],.65);
+    // The piston sits in a dark channel behind the calf.
+    box(shin,m.under,[0,l*.56,-37],[12,l*.36,12],2,[.075,0,0]);
+    strut(shin,m,[0,l-72,-49],[0,30,-19],6.51,.6,m.under);
     pivot(h,m,knee,26.3,47.4,m.skin,0);
+    for(const side of sides)cylinder(h.children.at(-1),m.edge,[side*25.4,0,0],14,3,'x',14,24);
     foot(h,m,ankle,yaw*s,stance?.pitch);
   }
 }
@@ -90,8 +123,10 @@ export function b1Arm(g,m,s,wrist,pole=[s*.79,-1,-.45],tool=false,shoulders=[133
   pivot(h,m,a,40.5,50,m.skin,0);
   loft(arm,m.edge,[[0,16,17],[l-98,17,17],[l-70,19,19],[l-10,20,22]],null,24);
   for(const side of sides) {
-    box(arm,m.skin,[side*17,l-76,0],[11,l*.59,29],1.8);
-    box(arm,m.under,[side*22,l-94,0],[2.1,27,12],.84);
+    // Tapered side plates instead of flat stock.
+    panel(arm,m.skin,[[-18,l-10],[18,l-10],[17,l-52],[11,l-92],[11,l-132],[-11,l-132],[-11,l-92],[-17,l-52]],
+      8,1.5,[side*17.5,0,0],[0,Math.PI/2,0]);
+    box(arm,m.under,[side*23,l-104,0],[2.1,30,9],.84);
     bar(arm,m.skin,[side*16,16,0],[side*18,113,0],7,15,1.7);
   }
   const guard=group(arm,'Shoulder cap',[0,l,0]);
@@ -103,7 +138,9 @@ export function b1Arm(g,m,s,wrist,pole=[s*.79,-1,-.45],tool=false,shoulders=[133
   }
   const [fore,length]=linkage(h,'Forked forearm',b,wrist,[s,0,0]);
   for(const side of sides) {
-    bar(fore,m.skin,[side*17,0,0],[side*13,length,0],16,21,1.64);
+    panel(fore,m.skin,[[-14,-8],[-13,26],[-8,58],[-7.5,length*.62],[-11,length-24],[-11,length+4],
+      [11,length+4],[11,length-24],[7.5,length*.62],[8,58],[13,26],[14,-8]],10,1.5,
+      [side*17.4,0,0],[0,Math.PI/2,side*.021]);
     bar(fore,m.edge,[side*13.55,17,-8],[side*11,length-6,-8],6,6,.67);
   }
   box(fore,m.skin,[0,33,0],[47,36,25],2.17);

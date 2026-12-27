@@ -112,3 +112,14 @@ export function barrel(g,m,p,len,r,mat=m.gun,f=1) {
   ring(h,m.black,[0,0,len+lip*.078],lip*.61,lip*.059,'z',28);
   return h;
 }
+
+// A turned face with a proud rim and a sunken hub. The large open bearings
+// separate the links of the arm and leg on every study.
+export function rimmed(h,m,x,r) {
+  const s=Math.sign(x);
+  cylinder(h,m.under,[x,0,0],r*.93,3,'x',r*.93,36);
+  ring(h,m.edge,[x+s*1.4,0,0],r*.83,r*.105,'x',36);
+  cylinder(h,m.black,[x+s*1.6,0,0],r*.7,1.4,'x',r*.7,32);
+  cylinder(h,m.bearing,[x+s*2.6,0,0],r*.5,3.6,'x',r*.42,28);
+  cylinder(h,m.edge,[x+s*4.6,0,0],r*.2,2,'x',r*.17,18);
+}

@@ -1,13 +1,14 @@
 import {group,panel,ellipsoid,loft,box,cylinder,ring,tube,sides,clamp,mix,tau,surface,V} from '../model/geometry.js';
-import {port,linkage,pivot,bar,strut,shaft} from './hardware.js';
+import {port,linkage,pivot,bar,strut,shaft,rimmed} from './hardware.js';
 
 function generator(g,m,s) {
   const h=group(g,'Deflector array',[s*137,98,-104],[-.262,s*.27,-s*.064]);
   h.scale.x=s;
   const frame=[[-26,-54],[-31,76],[32,119],[88,87],[116,58],[114,2],[37,-59]];
   const warp=(x,y,z)=>[x,y,z-x*x*.00182];
-  panel(h,m.under,frame,34,3.15,[0,0,0],null,warp);
-  panel(h,m.copper,frame,16,2.11,[0,0,23],null,warp);
+  // Thin perforated plate with a dark backing sheet.
+  panel(h,m.under,frame,8,2,[0,0,9],null,warp);
+  panel(h,m.copper,frame,11,2.11,[0,0,22],null,warp);
   for(let i=0;i<3;i++) {
     for(let j=0;j<3;j++) {
       if(i===2&&j===0) continue;
@@ -18,7 +19,10 @@ function generator(g,m,s) {
       ring(aperture,m.copper,[0,0,3.6],11,1.8,'z',22);
     }
   }
-  for(let j=0;j<5;j++) box(h,m.bearing,[32,-23+22*j,-25],[86,9,11],1.67);
+  // One bent stay carries it from the crown of the sphere.
+  box(h,m.edge,[18,14,-6],[34,86,16],2.2);
+  box(h,m.bearing,[46,10,-3],[60,20,12],2);
+  for(const y of [-18,46])cylinder(h,m.under,[18,y,-15],7,6,'z',7,16);
 }
 
 // The three outriggers have the same socket, arched casting, hinge and
@@ -26,7 +30,9 @@ function generator(g,m,s) {
 function claw(g,m,a,b,c,guide) {
   const [upper,len]=linkage(g,'Coxa',a,b,guide);
   const link=group(upper,'Curved spar');
-  const outline=[[0,-24],[27,-32],[len*.49,-12],[len-18,-22],[len+7,-13],[len+8,29],[len-26,38],[len*.67,60],[len*.41,67],[len*.19,66],[19,48]];
+  // Deep at the hip, one smooth arch, slim at the ankle.
+  const outline=[[4,-30],[27,-35],[len*.2,-30],[len*.34,-18],[len*.48,-10],[len*.62,-9],[len*.76,-13],[len-20,-21],
+    [len+7,-13],[len+8,25],[len-14,31],[len*.8,44],[len*.67,56],[len*.54,64],[len*.4,69],[len*.26,69],[len*.13,61],[17,49]];
   // Local XY profile mapped to length (+Y) and height (+Z).
   const cast=(shape,d,bev,mat,x=0)=>panel(link,mat,shape,d,bev,[x,0,0],null,(u,v,w)=>[w,u,v]);
   cast(outline,48,2.81,m.edge);
@@ -35,7 +41,8 @@ function claw(g,m,a,b,c,guide) {
     cast([[34,-4],[len*.62,8],[len-32,3],[len-36,14],[len*.6,35],[len*.35,38],[32,23]],2,1.34,m.skin,s*28);
   }
   cast([[23,47],[len*.21,64],[len*.41,69],[len*.69,61],[len-13,36],[len*.76,61],[len*.47,81],[len*.38,82]],11,1.56,m.skin);
-  pivot(upper,m,[0,0,0],39,69,m.edge,2);
+  const hip=pivot(upper,m,[0,0,0],45,72,m.edge,0);
+  for(const s of sides)rimmed(hip,m,s*38,45);
   pivot(upper,m,[0,len,0],31,73,m.skin,1);
   const [shin,h]=linkage(g,'Talon',b,c,guide);
   shin.userData.tip=c;
@@ -52,6 +59,20 @@ function claw(g,m,a,b,c,guide) {
   for(const s of sides)panel(shin,m.under,[[63,-21],[74,-21],[h*.56,-3],[h-31,-2],
     [h-16,6],[h-39,12],[h*.54,13],[80,-3]],3,1.1,[0,0,0],null,
     (u,v,w)=>[s*(w+21.7-11*(u-60)/(h-60)),u,v]);
+}
+
+// The leg seats in a turned cup on the drive sphere. A flange, gaiter and
+// yoke step out from the casting to the hip bearing.
+function collar(axle,m,skin,length) {
+  const ringed=(y,h,r,r2,mat)=>cylinder(axle,mat,[0,y+h/2,0],r,h,'y',r2,32);
+  ringed(skin-14,20,56,52,m.under);
+  ringed(skin+4,8,51,48,m.edge);
+  ringed(skin+11,3,45,45,m.black);
+  ringed(skin+14,Math.max(8,length-skin-20),45,40,m.edge);
+  for(let i=0;i<8;i++) {
+    const a=(i+.5)*tau/8;
+    cylinder(axle,m.bearing,[Math.sin(a)*47,skin+7,Math.cos(a)*47],3.4,10,'y',3.4,8);
+  }
 }
 
 export function destroyerBase(g,m,fold) {
@@ -86,7 +107,7 @@ export function destroyerBase(g,m,fold) {
       const c=[x*436,1.88,z*436-20];
       const knee=[x*472,217,z*472-20];
       const socket=[x*188,346,z*188-20];
-      shaft(g,m.edge,[x*99,346,z*99-20],socket,38);
+      collar(shaft(g,m.edge,[x*99,346,z*99-20],socket,36),m,33,89);
       claw(g,m,socket,knee,c,[x,0,z]);
     } else {
       const q=i===0?0:i===1?-1:1;
@@ -95,7 +116,7 @@ export function destroyerBase(g,m,fold) {
       // space above the outer claws for the stowed blaster muzzles.
       const knee=[q*161,66.9+25*q*q,-120];
       const toe=[q*110,39.9+30*q*q,91];
-      shaft(g,m.edge,[q*81,372,-219],socket,38);
+      collar(shaft(g,m.edge,[q*81,372,-219],socket,36),m,18,72);
       claw(g,m,socket,knee,toe,[0,-1,-1]);
     }
   }

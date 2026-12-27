@@ -52,3 +52,82 @@ closer view. Folds hidden under the upper arm plate were removed anyway.
 Still open: the trunk stays narrower than the stocky study so the arms keep
 clearance. The boots keep their earlier shape. Fingers are plain tubes.
 The hand shield can meet the cuff in an extreme wrist bend.
+
+## B1 battle droid and E-5
+
+Studies: `b1Rigged`, `b1Aged`, `b1Aim`. Blaster: `e5Slots`, `e5Works`,
+`e5Cast`.
+
+| # | Fault | Change |
+| ---: | --- | --- |
+| 1 | Shin was an even column in front view | Creased leaf-shaped casting, widest below the knee, slim at the ankle |
+| 2 | Thigh was a thin tube with small steps | Deep faceted housing that steps down to a fork, with an inset vent |
+| 3 | Foot was an extruded side profile, square from the front | Narrow heel, high instep, wide low toe, split sole and fanned seams |
+| 4 | Receiver was a pointed slab in profile | Capsule profile with rounded ends, two raised tanks, side slots, latch and carry handle |
+| 5 | Pelvis was only a drum | Angular plate that drops between the legs |
+| 6 | Waist yoke was made of square bars | Curved pipes with end sleeves |
+| 7 | Arm plates were flat rectangular stock | Tapered upper plates and waisted forearm links |
+| 8 | E-5 had no cell on the left of its receiver | Projecting cell housing |
+
+As % of sole-to-crown height. Study values are read from turned views and
+carry about ±0.7.
+
+| Section | Studies | Before | Now |
+| --- | ---: | ---: | ---: |
+| Thigh, widest | 5–6.7 | 4.3 | 5.4 |
+| Thigh, deepest | 7–8 | 6.1 | 7.6 |
+| Calf, widest | 4.8 | 3.6 | 4.8 |
+| Ankle, width | 2.4 | 2.5 | 2.0 |
+
+Still open: the fingers are square bars. The chest keeps its measured
+section and looks narrower than `b1Rigged`. The head is unchanged.
+
+## B2 super battle droid
+
+Studies: `b2Scort`, `b2Smooth`, `b2Polished`. The chest, hood, back plates
+and the small red lamp were already close and are unchanged. No shield or
+extra light was added.
+
+| # | Fault | Change |
+| ---: | --- | --- |
+| 1 | Forearm was thin for the chest it hangs from | Sleeve widest just below the elbow, extra depth under the bore, raised outer rib |
+| 2 | Gun hand was a small square block | Palm with heel and stepped guard, tapered finger links around the original joints, heavier thumb |
+| 3 | Upper arm thinned to loose rods above the elbow | Deep casting along the full link with an actuator set in an open outer channel |
+| 4 | Elbow and knee were blank drums | Proud rim, sunken face and hub on both sides |
+| 5 | Shoulder shield was small | Larger, thicker shell with a bigger bearing |
+| 6 | Shin pinched in to a rod | Fuller lower shin and wider clevis bars |
+
+As % of standing height:
+
+| Section | Studies | Before | Now |
+| --- | ---: | ---: | ---: |
+| Forearm, widest | 9–12 | 7.4 | 10.3 |
+| Upper arm depth near the elbow | 9–12 | 5.0 | 7.4 |
+| Palm, width | 7–9 | 6.2 | 8.3 |
+
+The wrist blaster keeps its seat, bore and muzzle. The bind pose is 26 mm
+wider on the gun side. The game's hit radius does not come from this mesh.
+
+Still open: the upper arm stays slimmer than `b2Polished` to clear the chest
+yoke. The fixed shoulder shield overlaps the arm slightly at full raise. The
+thigh is unchanged.
+
+## Droideka
+
+Studies: `ddkSphere`, `ddkClay`, `ddkCopper`.
+
+| # | Fault | Change |
+| ---: | --- | --- |
+| 1 | Legs met the sphere as bare pipes | Bolted flange, gaiter and yoke seated in the sphere, larger hip bearing with an open face |
+| 2 | Shell hung on long crossed bars with no footing | Lowest bars removed. Two arms and two rams end on shoes inside the arch |
+| 3 | Spine read as a ladder of bright boxes | Overlapping plates that taper toward the cradle, front and back |
+| 4 | Shoulder beams were constant boxes | Deep at the center block, tapering to the shoulder, with a recessed rod |
+| 5 | Leg arch had hard kinks | Smooth arch, deep at the hip and slim at the ankle |
+| 6 | Arm shields were thick and shaded in broken triangles | Thin curved shells |
+| 7 | Deflector arrays were thick blocks with exposed rear ribs | Thin plates on one bent stay |
+
+The tripod and wheel forms use the same parts. The rear stays keep the names
+and direction that the game uses to retract them.
+
+Still open: the array holes are dark insets, not through-holes. The head,
+cannons and shell plates are unchanged. The sphere stays at its measured size.
