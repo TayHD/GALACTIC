@@ -17,6 +17,7 @@ public as a clay model that can be orbited. It counts once.
 | White outlines stood for the wing seams | A recessed groove inside a bevelled lip | Cut groove and raised field |
 | The runner bay held rows of small ports | A framed radiator and one stout damper | Rebuilt bay |
 | Rear door had flat red quarters | Louvers around the central lock | Fourteen blades per side |
+| The nose and cabin between the pods were bare castings | Stepped shoulder and cheek plates | Five bolted fields a side, tie rails, roof bin and smoke tubes. The roof fittings are our own design |
 | Dark bolts became black dots at play distance | Bolts match the plate | Fewer, brighter heads |
 
 Open: the interior, both hinges and the recoil length are still estimates.

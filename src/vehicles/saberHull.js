@@ -2,6 +2,7 @@ import {box,cylinder,group,loft,mix,panel,ring,sides,tube} from '../model/geomet
 import {bar,port,vent} from '../machines/hardware.js';
 import {chine,fasteners,flange,opening,rivet} from './chassis.js';
 import {deckPlate} from './saberSkid.js';
+import {facet,inset,rect} from './turboPlate.js';
 
 function wings(g,m,s) {
   const side=group(g,'Wing saddle');
@@ -93,6 +94,47 @@ function glacis(g,m) {
     bar(side,m.edge,[187,263,-140],[149,158,104],9,7,1.32,[0,1,0]);
     bar(side,m.trim,[184,261,-134],[150,162,101],4,9,1.07,[0,1,0]);
     fasteners(side,m,[112,269,-148],[113,164,87],7,2.94,'y');
+  }
+}
+
+// Bolt-on armor for the center hull. Each field follows one flat face of
+// the casting below it and leaves a margin, so the seams are open steps.
+function applique(g,m) {
+  const h=group(g,'Hull applique');
+  for(const s of sides) {
+    const side=group(h,'Hull armor');side.scale.x=s;
+    const field=(name,corners,out,mat=m.skin)=>{
+      const {h:face,points}=facet(side,name,corners,out);
+      const cut=k=>points.map(([x,y])=>{const r=Math.hypot(x,y);return [x-x/r*k,y-y/r*k];});
+      inset(face,m.edge,cut(7),5,1.5,[0,0,2]);
+      inset(face,mat,cut(13),4,1.4,[0,0,5.5]);
+      for(const [x,y] of cut(21))rivet(face,m,[x,y,8.5],3.1);
+      return face;
+    };
+    // Two stepped plates run down each shoulder of the nose.
+    const upper=field('Shoulder plate',[[111,271,-140],[187,271,-140],[182,238,-61],[106,238,-61]],[0,1,0]);
+    box(upper,m.under,[0,0,8],[37,24,3],1);
+    for(let i=0;i<4;i++)box(upper,m.bearing,[0,-8+i*5.4,10],[33,3,5],.7,[.4,0,0]);
+    field('Bow plate',[[104,231,-46],[181,231,-46],[155,187,44],[96,187,44]],[0,1,0],m.panel);
+    field('Cheek plate',[[222,139,-141],[222,234,-141],[213,203,-59],[213,139,-59]],[1,0,0]);
+    field('Lower cheek',[[212,139,-49],[212,200,-49],[183,156,44],[183,139,44]],[1,0,0]);
+    // Grab rail and hose along the join with the cabin.
+    tube(side,m.bearing,[[198,262,-128],[207,274,-120],[203,250,-72],[194,241,-66]],3.4,false,8);
+    tube(side,m.black,[[118,276,-160],[108,284,-120],[104,262,-70],[101,247,-52]],5,false,8);
+    // Cabin flank behind the forward service panel.
+    const flank=field('Cabin flank',[[214,166,-420],[214,322,-420],[219,316,-346],[219,166,-346]],[1,0,0]);
+    for(let i=0;i<3;i++)box(flank,m.under,[0,-34+i*13,8],[27,6,3],.9);
+    // Roof corners carry a tie rail, a smoke tube pair and a tool bin.
+    const roof=group(side,'Roof fittings',[151,362,-388]);
+    inset(roof,m.edge,rect(-32,24,-22,45),4,1.2,[0,0,0],[-Math.PI/2,0,0]);
+    box(roof,m.skin,[-4,9,-14],[45,15,47],2);
+    box(roof,m.edge,[-4,17,-14],[40,3,42],1);
+    for(const z of [-27,-1])box(roof,m.under,[-4,11,z],[48,18,4],1);
+    for(const x of [-15,3]) {
+      const launcher=group(roof,'Smoke tube',[x,9,21],[-.42,0,0]);
+      cylinder(launcher,m.gun,[0,0,3],7,26,'z',7,18);
+      cylinder(launcher,m.black,[0,0,16.5],5.2,1.6,'z',5.2,16);
+    }
   }
 }
 
@@ -225,4 +267,5 @@ export function saberHull(g,m,c) {
   well(g,m);
   afterbody(g,m,c.ramp==='lower');
   bridge(g,m);
+  applique(g,m);
 }
