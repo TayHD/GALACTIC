@@ -1,3 +1,4 @@
+import {tankAngles} from './tankJoints.js';
 import {group,panel,loft,box,cylinder,ring,tube,sides,clamp} from '../model/geometry.js';
 import {port,pivot,axial,barrel,tooling,metal,mast} from '../machines/hardware.js';
 import {chassisScale} from '../model/exportScale.js';
@@ -58,7 +59,7 @@ function gunDeck(h,m) {
     tube(fork,m.edge,[[162,96,-93],[178,96,-17],[165,96,87],
       [151,98,154],[139,105,211],[126,109,242]],2.02);
     for(let i=0;i<4;i++)rivet(fork,m,[127+8*i,134-i*1.41,115-i*22],3,'y');
-    mast(h,m,[s*72,114,-134],s<0?155:130,2.17,m.edge,[-.051,0,0]);
+    mast(h,m,[s*117,98,-109],s<0?171:146,2.17,m.edge,[-.051,0,0]);
   }
   const aft=group(h,'Aft port',[0,67,-217]);
   axial(aft,m.edge,[[-38,34],[-35,39],[-6,45],[17,44]]);
@@ -108,10 +109,11 @@ function station(g,m,c) {
 }
 
 function turret(g,m,c) {
-  const h=group(g,'Rotating gun platform',[0,747,-552],[0,c.bearing==='slew'?-.657:0,0]);
+  const {yaw,pitch}=tankAngles(c);
+  const h=group(g,'Rotating gun platform',[0,747,-552],[0,yaw,0]);
   gunDeck(h,m);
   station(group(h,'Command hatch',[0,138,-22]),m,c);
-  const gun=group(h,'Main cannon',[0,76,313],[c.bearing==='rise'?-.149:0,0,0]);
+  const gun=group(h,'Main cannon',[0,76,313],[pitch,0,0]);
   mainGun(gun,m);
   return {head:h,weapon:gun};
 }

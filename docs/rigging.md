@@ -278,3 +278,28 @@ capacity and travel are provisional. An ImageGen three-view study supplied
 the saddle shape. The standing and folded comparison in Luis Morales’s
 [B1 model](https://www.artstation.com/artwork/WXXBlD) sets the passenger
 height. The pack and rifle are omitted in the cradle.
+
+## AAT and Defoliator
+
+Both tanks have seven joints with a sealed hatch and nine with a B1
+commander. The ground origin stays on the root. The hull carries the
+hover offset. Use the selected configuration as the bind pose.
+
+- **Traverse** turns the turret about Y. **Elevate gun** turns the
+  trunnion about its local X. Both tests reproduce the corresponding
+  loadout setting, including its other axis. The two joints can move
+  independently in an engine. The Defoliator has a different axis
+  height and pitch range.
+- **Side guns** turns each three-barrel group around its own X pivot
+  at the end of the tapered axle. The two short hull guns stay fixed.
+- **Open hatch** rotates the lid on the rear pin. With a commander
+  fitted, **Commander scan** turns the head and keeps the hands on the
+  rim. Keep the lid up while the seat is occupied. The commander is an
+  upper-body insert with a separate head.
+- **Bank right** tests both the hover clearance and parent transforms.
+
+The [Databank AAT length](https://www.starwars.com/databank/aat) of
+9.19 m runs from the access cover at the rear to the bow on the fixed
+assembly. The Defoliator uses the same scale. Its provisional extended
+skirt reaches behind that datum. The launcher and command platform
+remain under review.

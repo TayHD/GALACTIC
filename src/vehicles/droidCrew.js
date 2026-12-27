@@ -35,7 +35,7 @@ export function b1Commander(g,config,scale=.31) {
   trunk(captain,m,true);
   for(const s of sides) {
     const wrist=[s*174,766.6,192];
-    b1Arm(captain,m,s,wrist,[s*1,-.62,-.26],false,[111,868,-7]);
+    b1Arm(captain,m,s,wrist,[s,-.62,-.26],false,[111,868,-7]);
     curledHand(captain,m,s,wrist,[.16,s*.43,0]);
   }
   return captain;

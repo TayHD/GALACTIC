@@ -1,3 +1,4 @@
+import {tankAngles} from './tankJoints.js';
 import {group,loft,box,panel,cylinder,sides,ring,surface,tube,through,clamp} from '../model/geometry.js';
 import {axial,metal,strut,bar,pivot,port,vent} from '../machines/hardware.js';
 import {flange,rivet} from './chassis.js';
@@ -47,7 +48,8 @@ export function defoliator(g,m,c,station) {
   m.safety=metal('Ochre shell',0xc0984c,.496,.455,1.275);
   m.tan=metal('Device casing',0x9c783f,.443,.491,1.147);
   skirt(g,m);
-  const h=group(g,'DDT turntable',[0,747,-552],[0,c.bearing==='slew'?.577:0,0]);
+  const {yaw,pitch}=tankAngles(c);
+  const h=group(g,'DDT turntable',[0,747,-552],[0,yaw,0]);
   loft(h,m.tan,[[0,163,168],[12,193,193],[44,189,189],[66,168,164],[74,149,151]],null,48);
   ring(h,m.under,[0,24,0],191,4.45);
   for(const s of sides){
@@ -66,8 +68,7 @@ export function defoliator(g,m,c,station) {
   loft(obs,m.tan,[[-62,103],[-51,111],[-25,115],[-10,108]],null,48,false);
   for(let j=0;j<6;j++)box(obs,m.edge,[99,-46,-32+j*13],[22,27,5],1.28);
   station(obs,{...m,skin:m.tan,edge:m.safety},c);
-  const angle=c.bearing==='low'?-.144:c.bearing==='high'?-.728:-.44;
-  const gun=group(h,'Defoliator weapon',[0,288,13],[angle,0,0]);
+  const gun=group(h,'Defoliator weapon',[0,288,13],[pitch,0,0]);
   pivot(gun,m,[0,0,0],60,377,m.under,2);
   for(const s of sides)flange(gun,m,[s*195,0,0],57,18,s>0?'x':'-x',m.tan,8);
   const tube=group(gun,'Launcher tube');
