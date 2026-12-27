@@ -1,27 +1,5 @@
-import {Box3,Vector3} from 'three';
-
-// Use the design frame for every projected measurement. Multiple groups
-// can share a name, for example mirrored wings and gun barrels.
-function view(model,label,extent) {
-  const frame=model.getObjectByName(label);
-  const inverse=frame.matrixWorld.clone().invert();
-  const parts=name=>frame.getObjectsByProperty('name',name);
-  const pos=name=>parts(name)[0].getWorldPosition(new Vector3()).applyMatrix4(inverse);
-  const box=(name,ignore)=>parts(name).reduce((b,o)=>b.union(extent(o,ignore,frame)),new Box3());
-  const one=name=>extent(parts(name)[0],undefined,frame);
-  const gap=(name,key='x')=>{
-    const coords=parts(name).map(o=>o.getWorldPosition(new Vector3()).applyMatrix4(inverse)[key]);
-    return Math.max(...coords)-Math.min(...coords);
-  };
-  const size=name=>box(name).getSize(new Vector3());
-  const rows=[];
-  const scale=(base,pixels,study,unit)=> (label,value,distance,error)=>{
-    const target=+(100*distance/pixels).toFixed(2);
-    const spread=+(100*error/pixels).toFixed(2);
-    rows.push({label,value:100*value/base,target,spread,study,unit});
-  };
-  return {frame,parts,box,one,pos,size,gap,scale,rows};
-}
+import {Vector3} from 'three';
+import {vehicleViews as view} from './vehicleViews.js';
 
 export function arcChecks(model,c,extent) {
   const {box,pos,one,gap,size,scale,rows}=view(model,'ARC-170',extent);

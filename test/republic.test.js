@@ -283,3 +283,58 @@ test('BTL-B crew, elevation, recoil and level three-point gear use the exported 
     assert.ok(Math.abs((bounds(rest,gun).max.z-bounds(flight,gun).max.z)/unit-6)<.001);
   }
 });
+
+test('AT-RT fixed leg lengths, shoe contact, boot clearance and independent gun slides',()=>{
+  const stagger=rigged('atrt'),twin=rigged('atrt2',{aim:'down'});
+  const aligned=rigged('atrt',{crew:'empty',stance:'stand'});
+  compare(stagger,15);
+  compare(twin,21);
+  compare(aligned,24);
+  assert.equal(stagger.rig.bones.length,15);
+  assert.equal(twin.rig.bones.length,16);
+  for(const rider of [stagger,twin]){
+    const get=name=>rider.model.getObjectsByProperty('name',name);
+    const boots=get('Boot');
+    assert.equal(boots.length,2);
+    const rams=get('Hydraulic ram').map(o=>new Box3().setFromObject(o,true));
+    assert.ok(rams.length>=2);
+    for(const boot of boots){
+      const shoe=new Box3().setFromObject(boot,true);
+      assert.ok(Math.abs(shoe.min.y/UNIT-707.5)<.5);
+      assert.ok(rams.every(ram=>!ram.intersectsBox(shoe)));
+    }
+  }
+  assert.equal(aligned.model.getObjectByName('Seated clone'),undefined);
+  const rest=poseBatch(stagger),stand=poseBatch(stagger,'stand'),step=poseBatch(stagger,'step');
+  const t=poseBatch(twin),aim=poseBatch(twin,'target'),gun=poseBatch(stagger,'target');
+  const distance=(b,p,q)=>joint(b,p).distanceTo(joint(b,q))/UNIT;
+  for(const side of ['_l','_r']){
+    const chain=['hip','hock','knee','ankle','toe'].map(k=>k+side);
+    for(const [i,k] of chain.entries()){
+      for(const [a,b] of [[stand,t],[rest,aim]]){
+        const p=bounds(a,k),q=bounds(b,k);
+        assert.ok(p.min.distanceTo(q.min)<.001*UNIT&&p.max.distanceTo(q.max)<.001*UNIT,k);
+      }
+      if(i===0)continue;
+      const span=pose=>distance(pose,k,chain[i-1]);
+      for(const pose of [stand,step,t,aim])assert.ok(Math.abs(span(pose)-span(rest))<.001,k);
+    }
+    for(const pose of [rest,stand,step,aim]){
+      const foot=bounds(pose,'ankle'+side);
+      const up=pose===step&&side==='_l';
+      assert.ok(up?foot.min.y>100*UNIT:Math.abs(foot.min.y)<.001*UNIT);
+    }
+  }
+  assert.ok(bounds(step,'toe_l').min.y>95*UNIT);
+  assert.ok(Math.abs(distance(stand,'hip_l','hip_r')-334)<.001);
+  assert.ok(Math.abs(distance(gun,'recoil','gun_pitch')-20)<.001);
+  for(const pose of [aim,t]){
+    assert.ok(Math.abs(distance(pose,'recoil_l','recoil_r')-36)<.001);
+    for(const key of ['recoil_l','recoil_r']){
+      const r=Math.hypot(18,pose===aim?20:34);
+      assert.ok(Math.abs(distance(pose,key,'gun_pitch')-r)<.001);
+    }
+  }
+  assert.ok(bounds(aim,'recoil_r').max.x>95*UNIT);
+  assert.ok(bounds(aim,'recoil_l').max.y>bounds(t,'recoil_l').max.y+22*UNIT);
+});

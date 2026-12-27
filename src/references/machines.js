@@ -31,4 +31,10 @@ export const machines={
   btlb:["btlPlan btlGame btlBay btlDrive btlCockpit btlSkid",
     "Long closed nacelles flank the center keel. A raked gun recess replaces the flat front plate. The glazing separates the forward seat, traversing gunner and service dome. The short stern and swept side radiators follow the plan and rear view.",
     "Miguel Ángel’s model sets the plan and two elevated cameras. The game model informs nose spacing, panel breaks and ochre accents. The 23.8 m overall length, canopy hinge and skid travel are working estimates. Gear checks describe these three constructed bays."],
+  atrt:["rtSurvey rtGame rtMechanics rtRear rtDriver",
+    "The shield narrows to the instrument face. A longer center toe rocks between two short pads. Opening the frame under the saddle and moving both shock cylinders inboard clears the boots. Hip, hock, knee and ankle now keep the same spacing through a step.",
+    "The plan uses the poses of the 3D walkers. Measurements from the angled views are projections. The rider sets scale at 1.85 m standing. The modeled aerial reaches 3.19 m. The aligned stance exposes more joint checks than the staggered one."],
+  atrt2:["rtSurvey rtGame rtPlate rtMechanics rtDriver",
+    "The shared walker has new knees, a slotted lower link and two rear equipment rails. The second fit has two shorter tubes, independent recoil slides and canisters on the rear housing.",
+    "The three views measure the shared chassis only. These 3D studies show a single gun. An ImageGen turnaround based on our empty walker guides the alternate muzzle sleeves and canister placement. Their dimensions and the paired barrel spacing remain provisional."],
 };

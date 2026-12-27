@@ -220,4 +220,10 @@ export const studies={
   btlDrive: model("581aaadf38c74a74aa4005287c1b88e3","AdmiralPlackbar","BTL-B · Low side view","Raking 3D view of nose guns, slim keel and raised rails along the full length of each engine."),
   btlCockpit: model("102aab8967174476b264d69e979f9d70","A308 Digital","BTL-B · Cab and turret","Forward quarter view. Canopy breaks, dorsal turret placement and recessed panel between the nose bores."),
   btlSkid: art("3qQQ2g","Sigurd.W.Gruenke","BTL-B · Landing contact","Three-quarter model with the single runner under the forward pod and a recessed attachment point. No visibility into its retraction path."),
+  rtSurvey: art("Dxar3o","Isaak Anderson","AT-RT · Running gear","Front 5, side 6 and low quarter 1. Hip, triple link, slotted shin and center rocker in 4. Seat and lamp in 3 and 7."),
+  rtGame: art("oJWoGB","John Oakey - Brown","AT-RT · Battlefront II study","Beauty, front, side and controls in 1–5. AO model in 8 shows the center post, fork, linked toe and swept fin edges."),
+  rtMechanics: model("22ef70d90e834539ac4e6c790acba8dd","Jakob Sailer","AT-RT · Walker rig","Right quarter of the animated model. Fins, lower lamp, tapered barrel, rear radiator and shock placement."),
+  rtRear: model("6c070bb32be44b9cbb65c1ed389b0a9f","Neut2000","AT-RT · Battlefront II","Rear game model. Cylindrical hip shafts, two outer foot pads and upright mast."),
+  rtDriver: art("8bzlkn","Project Infinity 3D","AT-RT · Rider and lamps","Rigged walker and seated driver, near-front angle. Lamp placement and exposed shoulders."),
+  rtPlate: model("d3c25a8a7e6d47359273dd3fee59c3b5","FallenRedn","AT-RT · Side shields","Forward quarter of the game-ready walker. Observe the open keel and centerline pivot under the forked shield."),
 };

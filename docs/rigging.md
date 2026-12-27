@@ -151,6 +151,22 @@ also opens the pilot hood. The channels and hinges are inferred from
 external views. The working length is approximately 23.8 m including
 the nose guns. Scene lift is excluded from exported positions.
 
+## AT-RT
+
+The walker uses 15 joints with the standard gun and 16 with the optional
+pair. Both feet share a transverse axle at the top of the legs. Each side
+has its own hip, hock, knee, ankle and center toe. The molded links stay
+the same length as the foot moves. Aligned puts both soles on the floor.
+Step up raises the left ankle by about 31 cm and tips the central claw.
+Traverse advances that leg, turns the gun post and retracts the tube in
+its cradle. The two tubes have separate slides on the alternative fitting.
+That fitting is provisional. Its dimensions have no independent model study.
+
+The aerial reaches 3.19 m when the rider scale is set to 1.85 m standing.
+The seated rider is rigid on the chassis. Select **Empty seat** to attach
+a separately animated character. The footrests sit under the boots and
+the hydraulic cylinders mount behind the heels.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

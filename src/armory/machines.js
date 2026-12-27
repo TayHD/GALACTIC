@@ -260,7 +260,7 @@ define('atrt',field,'AT-RT',['Recon','walker'],['Overview','Cockpit','Cannon'],{
   stance:option('Legs',['stride','Staggered'],['stand','Aligned'])
 },(s,i)=>[[-.727,.086,0,1.009,.064,1.661,2.24,.191],
   [-1.01,.239,0,1.588,.023,1.353,1.149,.176],
-  [-.72,.038,0,1.166,.666,1.147,.843,.132]][i],{...republic,keywords:'AT RT All terrain recon transport walker scout Umbara'});
+  [-.797,.048,0,1.118,.594,1.147,.843,.132]][i],{...republic,keywords:'AT RT All terrain recon transport walker scout Umbara'});
 unit('atrt','AT-RT recon walker');
 unit('atrt2','AT-RT · twin cannon','atrt',{crew:'arf2',turret:'twin',stowage:'canisters',stance:'stand'});
 
