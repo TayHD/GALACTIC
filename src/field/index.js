@@ -14,6 +14,7 @@ import {cargoPallet} from './cargoPallet.js';
 import {commandTable} from './commandTable.js';
 import {cableReel} from './cableReel.js';
 import {supplyCube} from './supplyCube.js';
+import {fobProps} from './fob/index.js';
 
 // Build loose assets and field layouts from the same full-size parts.
 // Only the surrounding studio frame scales to fit the display.
@@ -38,7 +39,8 @@ function prop(display) {
     root.scale.setScalar(display);
     displayScale(model,.001,display);
     // Keep the original joint names when migrating legacy GAR stores.
-    const id={garDrum:'drum',garPallet:'pallet'}[c.machine]??c.machine;
+    const id={garDrum:'drum',garPallet:'pallet',rayShield:'ray_shield',shieldField:'ray_field',
+      spawnBeacon:'beacon',gnkStation:'gnk',ewebNest:'eweb'}[c.machine]??c.machine;
     const body=place(root,m,c,id);
     return {head:body,weapon:body};
   };
@@ -55,7 +57,8 @@ const props={
   cargo:[cargoChest,0.855],
   ammo:[ammoCase,1.415],
   wall:[barricade,0.8],
-  cube:[supplyCube,1.27]
+  cube:[supplyCube,1.27],
+  ...fobProps
 };
 export const fieldBuilders=Object.fromEntries(
   Object.entries(props).map(([id,[,display]])=>[id,prop(display)]));

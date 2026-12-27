@@ -1,5 +1,6 @@
 import {Vector3} from 'three';
 import {vehicleViews} from './vehicleViews.js';
+import {fobChecks} from './fobMeasures.js';
 
 function cubeChecks({box,one,parts,pos,at,camera,scale,rows},c) {
   // Republic crate at 898 x 763. Recover the square footprint from
@@ -480,7 +481,7 @@ function reelChecks({parts,size,one,gap,rows,scale,pos},c) {
   return {unit,rows};
 }
 
-const checks={reel:reelChecks,holo:holoChecks,garPallet:palletChecks,power:powerChecks,screen:screenChecks,medcase:medcaseChecks,water:waterChecks,garDrum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
+const checks={...fobChecks,reel:reelChecks,holo:holoChecks,garPallet:palletChecks,power:powerChecks,screen:screenChecks,medcase:medcaseChecks,water:waterChecks,garDrum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   if(!inspect)return;

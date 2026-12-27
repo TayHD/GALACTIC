@@ -6,6 +6,24 @@ const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details
 
 export const studies={
 
+  rayCanister: model("b231ad94fa704d63b24dc9cf6fc98db5","Michael.G","Battlefront II · portable squad shield generator","Default view with folded and open units together. Orbit to the open one. Compare the crown and cage widths, petal reach, twin core cones and the stays from the drum to each petal."),
+  rayProjector: model("1276b2d5de3d424483517973c284936f","photon","Deployable shield projector","Front and side orbits. Check the exposed core behind the plate and the folding strut legs. Single flat emitter, different use."),
+  rayCoil: model("e69f4eeaf4034cd2aee03b89396d1882","rivetech","Sci-Fi Shield Generator","Default view. Compare the stacked core, low radial feet and arms that open around the emitter."),
+  rayPylon: model("3e1134030680403bbf306ff49a81f07b","Vince Dulay","Arena-X · energy shield generator","High front quarter. Faceted hub with a lit top and radial arms. Read the star outline from above, not the tall aerials."),
+  fieldSphere: model("bb80cd68b5a74bd989cb18c186192c9b","dabori","Spherical hex force field","Any orbit. Compare the mix of hexagons and pentagons, and how the brighter lines sit over a thin film."),
+  fieldPlates: model("a49ffaf74cd4452eb61b52bde97f2e3e","St. John","Reflect Power · curved hex shield","Side orbit with the kneeling figure. Separate cells with a dark gap, a raised rim and a shallow curve."),
+  beaconPost: model("0146e589fd9d4429bcfa6a0d9d7ac45d","LarsH.","Battlefront · command post","Default view. Eight-sided base with sloped lit panels. Measure the projection width against its height. Ignore the faction symbols."),
+  beaconCage: model("9e2eab97f99f4b32a126f304f3aa3936","Theo_Nelson","Beacon","Front view. Compare the caged light column with the width of the body, the side screen and the bracket feet."),
+  beaconWalker: model("6c6b4c635bcf4913a55aa91a3159aca4","himanshu.fx","Apex Legends · mobile respawn beacon","Front orbit. Four jointed legs around a faceted body with one aerial. Different foot."),
+  beaconMast: model("f7e29ab3a4b143dea605f3ba11556778","bmikes","Sci-Fi Antenna Communications","Default view. Telescoping mast with marked collars and a head that folds away. Different angled base."),
+  gonkBlue: model("95325871b808477d8fd8861f4678994f","gazthing","GNK droid","Front orbit. Measure the band, roof, hull and feet. Check the recessed window, round socket and stepped hatch."),
+  gonkField: model("99e5fe9631d74b0aaa3ff0b8223c72d3","Alana G","GNK droid · aerial and lamp","Front orbit. Second set of band and hull ratios. Compare the whip aerial, roof lamp and corrugated ankles."),
+  gonkGrey: model("14f77062bf884c01bfad060a6378d27c","aclarke064","Gonk droid","Front orbit. Check the depth of the window frame and the double lip of the band."),
+  gonkWars: model("b2d843529a094460ae3bf98ab412af4e","Gwyn","Clone Wars gonk droid","Untextured orbits. Compare the split side hull, stacked side sockets and separate toes."),
+  ewebGar: model("cea104918ccb404b9ddcacdd3c2ea9e2","Foxtrott","E-Web · Grand Army of the Republic","Side orbit. Measure the muzzle, flare, yoke, receiver, hand bails and leg spread against the full gun length."),
+  ewebWars: model("05e7a18aeeb94478b45454eaa609346f","zakeriiino","E-Web · Clone Wars","Default and rear views. Compare the ring base, sloped yoke cheeks, rear control face and slatted power case with its lead."),
+  ewebLegion: model("6e6a7cea389548a9b9565428bc9fb68e","Alatyr","E-Web · Republic Commando II","Orbits around the tripod version. Check the fins and dome of the power case and the slack in the lead. Later gun with three legs."),
+
   // Separatist supply equipment
   uprightDock: art("BXYyEl","Lauryn Brown","Battery Charger","The first two renders show one upright cell, the small gap below the foot, the depth of the overhead contacts and a folding handle across the top. The sliding side fittings are visible on the near wall."),
   pairedDock: model("177070a1877d413caa2a1259f88baa4f","Fox3D","Power Cell Charging Station","In the open view on the right compare both socket centers, mouth diameters and the short bridge between them. This unit uses a shallow base with a hinged cover."),

@@ -1,5 +1,7 @@
 // Field equipment shares the mechanical editor, reference drawer and
 // export pipeline. Roles identify the props independently of vehicles.
+import {detailRows,stateRows} from '../field/fob/kit.js';
+
 export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
@@ -147,4 +149,55 @@ export function fieldEquipment(define,unit,option) {
     ][i];
   },{...prop,keywords:'Republic Clone Wars storage cube cargo crate box resupply cover logistics'});
   unit('cube','Supply crate');
+
+  // Forward base set. Condition picks intact, unfinished, hit or destroyed
+  // geometry. Detail picks the bake source or one of three game levels.
+  const base='Forward base';
+  const condition={state:option('Condition',...stateRows),detail:option('Detail',...detailRows)};
+  define('rayShield',base,'Shield',['Ray shield','generator'],['Overview','Core','Petal'],{
+    legs:option('Petals',['deploy','Open'],['half','Half open'],['fold','Folded']),...condition
+  },(s,i)=>[
+    [.46,.33,0,.79,0,3.35,2.17,.86],
+    [.3,.16,0,1.22,0,1.62,1.34,.3],
+    [.02,.56,0,.24,1.05,1.7,1.2,.32]
+  ][i],{...prop,keywords:'Republic portable squad shield generator deflector FOB logistics ray bubble'});
+  unit('rayShield','Ray-shield generator');
+
+  define('shieldField',base,'Shield',['Ray','field'],['Overview','Ground line','Cells'],{
+    shape:option('Field',['dome','Dome'],['wall','Wall']),...condition
+  },(s,i)=>[
+    [.4,.3,0,.74,0,3.75,2.2,1.72],
+    [.2,.07,0,.4,0,3.6,1.3,1.72],
+    [.5,.62,0,1.0,0,2.6,1.9,1.72]
+  ][i],{...prop,keywords:'Republic ray shield dome wall energy barrier bubble FOB field'});
+  unit('shieldField','Ray field');
+
+  define('spawnBeacon',base,'Command',['Spawn','beacon'],['Overview','Halo','Console'],{
+    mast:option('Mast',['raise','Raised'],['half','Half raised'],['stow','Stowed']),
+    signal:option('Projection',['on','On'],['off','Off']),...condition
+  },(s,i)=>{
+    const up=s.state==='wreck'?0:s.state==='build'||s.mast==='half'?.33:s.mast==='stow'?0:.65;
+    return [
+      [.42,.24,0,s.state==='wreck'?.25:.62+up*.6,0,1.7,s.state==='wreck'?1.1:1.52+up*1.15,.62],
+      [.5,.5,0,.8+up,0,1.0,.9,.4],
+      [.1,.2,0,.42,.1,.95,.86,.42]
+    ][i];
+  },{...prop,keywords:'Republic rally reinforcement respawn beacon FOB command post antenna mast signal'});
+  unit('spawnBeacon','Spawn beacon');
+
+  define('gnkStation',base,'Resupply',['GNK','station'],['Overview','Droid','Stock'],{
+    bays:option('Bays',['serve','Open'],['shut','Closed']),...condition
+  },(s,i)=>[
+    [.42,.3,0,.93,0,3.5,2.5,.94],
+    [.3,.1,0,.96,.35,1.5,1.75,.5],
+    [.35,.8,0,1.05,-.5,2.7,1.3,.5]
+  ][i],{...prop,keywords:'Republic gonk power droid ammunition resupply charging station FOB cells battery'});
+  unit('gnkStation','GNK supply station');
+
+  define('ewebNest',base,'Fieldworks',['E-Web','nest'],['Overview','Gun','Grips'],{...condition},(s,i)=>[
+    [.62,.4,0,.52,0,3.4,2.0,1.3],
+    [1.2,.2,0,.95,.1,2.0,.9,.8],
+    [2.75,.35,0,.95,-.45,1.05,.8,.5]
+  ][i],{...prop,keywords:'Republic EWEB heavy repeating blaster emplacement tripod turret gun nest FOB cover'});
+  unit('ewebNest','E-Web nest');
 }
