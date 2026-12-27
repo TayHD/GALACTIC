@@ -93,3 +93,33 @@ test('changing stance leaves different right and left modules in place',()=>{
     }
   }
 });
+
+test('the existing chest indicator glows independently of the B2 optics',()=>{
+  for(const {id} of units) {
+    const {model,m,config}=createMachine(configuration(id));
+    const beacon=model.getObjectByName('Status light');
+    if(config.pack==='jet') {
+      assert.equal(beacon,undefined);
+      assert.equal(m.core.emissiveIntensity,3.7);
+      continue;
+    }
+    const lens=beacon.children.at(-1);
+    assert.equal(lens.material,m.statusLens);
+    assert.deepEqual(lens.position.toArray(),[0,0,7]);
+    assert.deepEqual(beacon.position.toArray(),[114,1003,67]);
+    assert.equal(m.statusLens.emissive.getHex(),0xff001a);
+    assert.ok(m.statusLens.emissiveIntensity>=4&&m.statusLens.emissiveIntensity<=6);
+    assert.ok(m.statusEdge.emissiveIntensity>0&&m.statusEdge.emissiveIntensity<1);
+    const brow=model.getObjectByName('Polished brow');
+    assert.equal(brow.children.filter(o=>o.material===m.hot).length,2);
+    assert.equal(m.hot.emissiveIntensity,2.08);
+    assert.equal(m.hot.emissive.getHex(),0xff0801);
+    const count=mat=>{
+      let n=0;
+      model.traverse(o=>{if(o.material===mat)n++;});
+      return n;
+    };
+    assert.equal(count(m.statusLens),2);
+    assert.equal(count(m.statusEdge),1);
+  }
+});

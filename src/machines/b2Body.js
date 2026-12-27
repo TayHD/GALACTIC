@@ -102,8 +102,14 @@ function breastplate(g,m,pack) {
   if(pack!=='jet') {
     const beacon=group(h,'Status light',[114,1003,67],[-.26,.54,.04]);
     cylinder(beacon,m.edge,[0,0,-4],10,13,'z');
-    port(beacon,m,[0,0,3.5],8,m.hot,'z',m.bearing);
-    ellipsoid(beacon,m.hot,[0,0,7],[4.9,4.9,2.7]);
+    // The existing socket catches a dim red edge. Keep the brow optics
+    // on the shared indicator so only this lens gets the brighter glow.
+    m.statusLens=metal('B2 status lens',0x9e0015,.24,.18,0,0xff001a);
+    m.statusLens.emissiveIntensity=5.4;
+    m.statusEdge=metal('B2 status rim',0x440008,.37,.46,0,0xcb0012);
+    m.statusEdge.emissiveIntensity=.42;
+    port(beacon,{...m,recess:m.statusEdge},[0,0,3.5],8,m.statusLens,'z',m.bearing);
+    ellipsoid(beacon,m.statusLens,[0,0,7],[4.9,4.9,2.7]);
   }
   // A tapered center cap laps over two swept plates. These meet in a V
   // below the shoulder sockets, leaving the waist free to bend.
