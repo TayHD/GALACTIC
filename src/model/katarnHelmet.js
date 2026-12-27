@@ -1,228 +1,223 @@
-// Classic Katarn helmet. The lower edge of each side sweeps towards the
-// chin. The shallow wedge of the brow overhangs the illuminated T lens.
-import {group,loft,box,panel,patch,cylinder,ring,tube,surface,through,sides,tau,mix,clamp,coons,signedPow} from './geometry.js';
+// Classic Katarn shell. One unit system for the head and its accessories.
+// Crown to lower guard is 200 units. The ear axis is at Y 132, Z 5.
+import {group,loft,box,panel,patch,cylinder,ring,tube,surface,through,sides,tau,mix,clamp,signedPow} from './geometry.js';
+import {cheekLip,cheekRail,cheekBase,faceplate,visor,vocoder} from './katarnFace.js';
 
-function domePoint(a,t) {
-  const b=t*Math.PI*.498;
-  const s=Math.sin(a), c=Math.cos(a), f=Math.sin(b),radius=Math.cos(b);
-  const width=62.7-1.3*f;
-  const base=124.2+3.9*s*s-15.3*clamp((.53-c)/1.5)-4.5*s*s*clamp((.47-c)/.47);
-  return [width*signedPow(s,.842+.158*f)*radius,
-    mix(base,194.3,f),
-    -2-8*f+(85.5-1.6*f)*signedPow(c,.83+.17*f)*radius];
+// The lower rim of the cap flares over the visor, then wraps around a
+// scallop in the temple above the coupler. The crown is broad and low.
+const sections=[
+  [136.6,68.7,85.85,1.43,.847],[145,68.74,85.19,1.41,.855],
+  [154,67.2,83.18,1.33,.879],[163,63.46,78.91,1.25,.906],
+  [174,56.56,70.98,1.09,.937],[183.8,47.67,61.13,.65,.957],
+  [192,36.1,48.7,.25,.981],[198.4,24.2,33.65,-.2,.996],
+  [202.45,12.48,17.53,-.74,1],[203.6,6.6,8.9,-.95,1],[204,.84,1.1,-1,1]
+];
+function cut(a) {
+  const c=Math.cos(a);
+  const offset=Math.abs(1.43+85.85*signedPow(c,.847)-5);
+  return .206*Math.sqrt(Math.max(0,1-(offset/23.25)**2));
 }
+
+function meridian(a,t) {
+  const c=Math.cos(a),s=Math.sin(a);
+  const [y,w,d,z,p]=through(sections,t,.96);
+  const base=c>0?-1.65*c**2:1.7*Math.min(1,-c*2);
+  return [w*signedPow(s,p),y+base*(1-t)**4,z+d*signedPow(c,p)];
+}
+
+const dome=(a,t)=>meridian(a,mix(cut(a),1,t));
 
 function canopy(g,m) {
-  const shell=group(g,'Katarn crown');
-  surface(shell,m.armor,104,26,(u,v)=>domePoint(u*tau,v),{wrap:true,caps:true});
-  const seam=group(g,'Crown access seam');
-  for(const s of sides) {
-    const path=[];
-    for(let i=0;i<=60;i++) {
-      const a=i/60*Math.PI;
-      const rail=clamp((a-.8)/.065);
-      const rise=Math.sin(clamp((a-.86)/2.29)*Math.PI);
-      let t=.093+rail*.039+rise*.113;
-      const p=domePoint(a,t);
-      path.push([s*p[0],p[1],p[2]]);
-    }
-    tube(seam,m.gasket,path,.56);
-    for(let i=0;i<3;i++) {
-      const a=[.23,.632,.80][i],p=domePoint(a,.047);
-      const fastener=group(seam,'Countersunk brow bolt',[s*p[0],p[1],p[2]],[0,s*a,0]);
-      cylinder(fastener,m.gasket,[0,0,-.48],1.25,1.38,'z',1.1,16);
-      cylinder(fastener,m.gun,[0,0,.13],.72,.32,'z',.64,16);
-    }
-  }
-  // A bevel at the front physically shades the upper edge of the glass.
-  surface(shell,m.edging,88,4,(u,v)=>{
-    const p=domePoint(u*tau,0);
-    return [p[0]*(.975+.025*v),p[1]-1.75*(1-v),p[2]*(.964+.036*v)];
+  const top=group(g,'Katarn crown');
+  surface(top,m.armor,136,31,(u,v)=>dome(u*tau,v),{wrap:true,caps:[false,true]});
+  surface(top,m.edging,136,2,(u,v)=>{
+    const [x,y,z]=dome(u*tau,0);
+    return [x*(.982+.018*v),y-1.09*(1-v),z*(.985+.015*v)];
+  },{wrap:true});
+  surface(top,m.gasket,136,2,(u,v)=>{
+    const [x,y,z]=dome(u*tau,0);
+    return [x*(.933+.049*v),y-1.09-.48*(1-v),z*(.919+.066*v)];
   },{wrap:true,caps:[true,false]});
-  // The recessed black and grey seals stop inside the side housings.
-  for(const [y0,y1,mat] of [[84,100,m.moulding],[100,126,m.recess]]) {
-    surface(shell,mat,72,10,(u,v)=>{
-      const a=1.17+u*(tau-2.34);
-      const r=1-.022*Math.sin(v*Math.PI);
-      return [60.3*r*Math.sin(a),mix(y0,y1,v)+2.8*Math.sin(a)**2,-2+80.8*Math.cos(a)*r];
-    });
+
+  // Use the same parametric meridians for the cap and the panel seam.
+  for(const s of sides) {
+    const joint=group(g,'Crown access seam');
+    joint.scale.x=s;
+    const seam=[];
+    for(let i=0;i<=66;i++) {
+      const a=mix(.664,Math.PI,i/66);
+      const t=.101+.329*Math.sin((a-.664)*1.45);
+      const rear=a>1.75?.23+.1*Math.cos((a-1.75)*2.43)+.098*Math.exp(-((a-1.75)**2)/.6):t;
+      seam.push(meridian(a,rear));
+    }
+    tube(joint,m.gasket,seam,.49,false,6,2);
+    const p=seam[0];
+    tube(joint,m.gasket,[dome(.664,.007),p],.56,false,6);
+    const q=dome(.54,.105);
+    tube(joint,m.graphite,[q,dome(.51,.206)],.75,false,7);
+    for(const a of [.109,.203]) {
+      const [x,y,z]=dome(a,.099);
+      const latch=group(joint,'Brow latch',[x,y,z],[0,a*.82,0]);
+      cylinder(latch,m.inlay,[0,0,0],1.68,1.8,'z',1.4,16);
+    }
   }
-  const arch=group(g,'Crown heel',[0,0,-82.3],[0,Math.PI,0]);
-  const warp=(x,y,z)=>[x,y,z-.003*(y-112)**2-.013*x*x];
-  panel(arch,m.armor,[[-25,115],[-20,127],[-14,135],[-5,138],[5,138],[14,135],[20,127],[25,115],[22,110],[7,106],[-7,106],[-22,110]],12,2.3,[0,0,0],null,warp);
-  panel(arch,m.inlay,[[-9,107],[-6.7,123],[-5.5,125],[5.5,125],[6.7,123],[9,107],[5,105],[-5,105]],1.1,.8,[0,0,8.2],null,warp);
-}
 
-const glassDepth=(x,y)=>80.6-.0074*x*x-.00000060*x**4+(123.1-y)*.245-1.75*clamp((x-47)/4)*clamp((y-117)/7);
-const aperture=[[0,62],[8.1,62],[9.25,72.5],[10.75,86.8],[12.95,99.4],[13.65,102.55],[15,103.9],
-  [21.2,105.2],[30.8,107.2],[40,109.3],[47.4,111.8],[50.9,113.55],[52.25,116],[52.5,119.2],
-  [52.15,123.6],[50.8,125.2]];
-const lens=aperture.map(([x,y])=>[x,y,glassDepth(x,y)]);
-const lip=lens.map(([x,y,z])=>[x*1.022,y-.45,z+2.35]);
-const frownTop=[lip[0],lip[1],[15.4,56.9,94.5],[23.9,51.4,89.3],[33.5,45.2,80.6],[41.8,40.8,72.7],[48.35,38,64]];
-const frownBase=[[0,52.6,101.6],[8.6,52.6,100.75],[16.2,48.1,96.1],[25,43.1,89.8],[34.9,39.1,81.95],[42.3,38.2,73.4],[48.3,37.74,64.15]];
-const arch=[frownTop[6],[43.5,44,65.2],[40.1,52,65.7],[39.4,61,66.4],[41.6,71.5,66.3],[45.5,79,64.6],[50.4,87,60.4],
-  [52.6,95.1,58.65],[52.7,105,58],lip[11]];
-
-function mask(h,m) {
-  const plate=group(h,'Katarn faceplate');
-  // Trace the outside of the aperture. Each transverse slice of the
-  // lens uses the same curvature, so the lamp has no centre crease.
-  surface(plate,m.katarnLens,90,20,(u,v)=>{
-    const [x,y]=through(lens,u,.74);
-    const xx=mix(x,50*u,v), yy=mix(y,123.42+.00085*(50*u)**2,v);
-    return [xx,yy,glassDepth(xx,yy)];
-  });
-  patch(plate,m.edging,[lip,lens],.74,6);
-  const face=coons(u=>through(frownTop,(1+u*5)/6,.765),u=>through(lip,(6+u*5)/15,.74),
-    v=>through(lip,(1+5*v)/15,.74),v=>through(arch,v,.91),2.25);
-  surface(plate,m.armor,40,45,face);
-  patch(plate,m.gasket,[frownBase,frownTop],.765,6);
-  // Slot under the cheekbone. Its two facets fold into the ear column.
-  const outside=[[48.35,38,64],[50.3,43,62],[52.9,51,57.5],[56.8,60,48.9],[58.9,66.6,40.1],
-    [60.7,71.6,29.2],[61.8,74.4,16],[61,90,15],[60.6,106,15],[60.2,117.4,15]];
-  const valley=[[48.33,37.8,64],[44,44.1,63.4],[42.8,52,61.1],[43.4,60,59.6],[46.1,68.7,55.3],[50.4,75.4,51.1],
-    [54.7,82.6,44.8],[57,91,42],[57.7,104,41.5],[58,117,41.5]];
-  patch(plate,m.edging,[
-    outside,valley,arch
-  ],.78,6);
-  patch(plate,m.armor,[
-    [lip[11],valley[9],outside[9]],
-    [lip[12],[58.2,119.3,41.5],[60.8,119,15]],
-    [lip[13],[58.35,122.3,41.7],[60.9,121.8,15]],
-    [lip[14],[58.5,125,42],[61,124,15]],
-    [lip[15],[58.45,127.5,42],[61.08,126,15]]
-  ],.77,6);
-  // Lower plane with the three cheek vents and a narrow reveal.
-  const bevel=[[48.34,37.8,64.1],[50.1,39,59],[52.4,41,53],[55.4,44,45],[57.6,47.3,37],[60.2,50.3,27],[61.35,51.9,15]];
-  const cut=[[48.25,37.8,64],[49,40.1,60],[50.7,45,55.6],[53.2,49.2,48.2],[56,54,39],[58.1,58.5,27.8],[60.8,61.1,15.5]];
-  patch(plate,m.edging,[bevel,cut,outside.slice(0,7)],.72,4);
-  tube(plate,m.gasket,cut.slice(1),.5);
-  const row=outside.slice(0,7);
-  for(let j=0;j<3;j++) {
-    surface(plate,m.gasket,12,2,(u,v)=>{
-      const t=.617+u*.189;
-      const a=through(cut,t,.72),b=through(row,t,.72);
-      const [x,y,z]=a.map((x,i)=>mix(x,b[i],.2+j*.21+.108*v));
-      return [x+.55,y,z+.25];
-    });
+  const brow=group(g,'Katarn brow');
+  // A chamfered reinforcing band sits under the forward part of the dome.
+  const band=(t,v,d=0)=>{
+    const a=(2*t-1)*(.631+.035*v);
+    const [x,y,z]=dome(a,.004+.099*v);
+    const lip=clamp((Math.abs(t-.5)-.434)/.06);
+    const h=y-(1-v)*(2.29-2.61*lip);
+    return [x+(1.21+d)*Math.sin(a),h,z+(1.61+d)*Math.cos(a)];
+  };
+  surface(brow,m.armor,56,3,(u,v)=>band(u,v));
+  surface(brow,m.edging,56,1,(u,v)=>band(u,0,(v-1)*3.2));
+  surface(brow,m.edging,56,1,(u,v)=>band(u,1,-v*2.5));
+  for(const k of [0,1])surface(brow,m.edging,2,4,(u,v)=>band(k,v,-u*3.1),{reverse:k===0});
+  for(const t of [.12,.5,.88]) {
+    const seat=group(brow,'Brow fastener',band(t,.488),[0,(t-.5)*1.04,0]);
+    cylinder(seat,m.gasket,[0,0,-.28],1.55,.98,'z',1.39,18);
+    cylinder(seat,m.gun,[0,0,.19],.98,.35,'z',.85,16);
+    box(seat,m.recess,[0,0,.39],[1.32,.42,.14],0,[0,0,.48]);
   }
 }
 
-function jaw(h,m) {
-  const chin=group(h,'Katarn chin guard');
-  const bottom=[[0,10.8,98.5],[10,11,97.6],[17.8,11.8,95.7],[25,13.7,90.5],[34.8,15.8,81.6],[42.4,18.5,73.1],[47.8,21.6,63.7]];
-  const face=[[0,21.4,112.8],[9,21.4,112.4],[17.8,21.1,108],[26.1,21,99.3],[35.6,21.6,90.5],[43.3,23.6,79.6],[48.7,25.8,66.8]];
-  const middle=[[0,28.1,113.15],[8.7,28.1,112.55],[16.5,28.1,108.6],[26,28.3,100.8],[36.4,29,89.65],[43.95,30.6,78.2],[49,31.4,66.8]];
-  const roll=[[0,44,105.6],[8,44.1,104.9],[16.4,40.7,100.9],[25.8,37.45,94.4],[35.7,36.4,84.4],[43.6,36.2,75.8],[48.6,36.3,65.5]];
-  patch(chin,m.armor,[bottom,face,middle,roll,frownBase],.74,6);
-  const pad=[[14.9,10.6,99.5],[15.7,20.6,110.8],[14.85,26.5,110.5],[10.95,45,104.5],[9.3,52,100.2]];
-  const bevel=pad.map(([x,y,z])=>[x-1.8,y,z+2.6]);
-  patch(chin,m.edging,[pad,bevel],.45);
-  patch(chin,m.armor,[
-    [[0,10.6,102.55],[9,10.6,102.4],bevel[0]],
-    [[0,20.1,114.8],[9.3,20.3,114.5],bevel[1]],
-    [[0,26.8,115.8],[9.5,26.7,114.8],bevel[2]],
-    [[0,45.2,107.9],[6,45.2,107.4],bevel[3]],
-    [[0,52.4,103.4],[5.5,52.35,103.3],bevel[4]]
-  ],.56,6);
-  tube(chin,m.inlay,pad,.72);
-  patch(chin,m.edging,[
-    [[0,12,60],[10,12,59],[17.8,12,58],[25,12,56],[34,13,51],[40,13,46],[43,14,44]],bottom
-  ],.76);
-  const valve=group(chin,'Chin port',[36.4,23.6,90],[.33,.76,0]);
-  cylinder(valve,m.inlay,[0,0,-1.9],6.4,5.6,'z',5.7,24);
-  cylinder(valve,m.gasket,[0,0,.67],5.34,3.45,'z',4.8,24);
-  cylinder(valve,m.recess,[0,0,2.48],4.1,.77,'z');
-  ring(valve,m.gun,[0,0,2.96],3.35,.43,'z');
-  box(valve,m.gasket,[0,0,2.95],[3,1.2,.7],.24);
-  // Wrap the cheek around to the nape, maintaining a clean bottom seam.
-  const liprow=[frownBase[6],[52,41,54],[56,45,42],[59,48,30],[61.35,51.9,15],[61.8,53,-13],[58.4,53,-36],[48.2,53,-56],[34,53,-70],[16.4,53,-76],[0,53,-78]];
-  const trim=[face[6],[52,26.2,56],[55.4,27,45.7],[58.4,28,32],[60.4,29,14],[60.4,29,-14],[57.2,29.2,-34],[47,29.2,-52],[33,29.2,-64],[16.4,29,-71],[0,29,-72.5]];
-  const hem=[bottom[6],[49.2,20.5,56],[51.5,18.8,45.4],[52,17.2,32],[52.2,16,14],[52,16,-14],[48.6,16,-31],[41,16,-47],[29,16,-58],[14.9,16,-64],[0,16,-65.7]];
-  patch(chin,m.armor,[hem,trim,liprow],.77,7);
-  patch(chin,m.armor,[
-    [[43,14,44],[44,14,42],[44,14,37],[45,14,29],[45,14,14],[44,14,-14],[41,14,-27],[32,14,-41],[22,14,-49],[12,14,-53],[0,14,-55]],
-    hem
-  ],.89,4);
-  patch(chin,m.edging,[
-    [bottom[6],face[6],middle[6],roll[6],frownBase[6]],
-    [bottom[5],[47,25,71],[48.3,31,66],[48.9,36,64],[50,39,61]]
-  ],.37);
-  patch(chin,m.edging,[
-    [liprow[0],liprow[1],liprow[2],liprow[3],[61.4,51.8,15]],
-    [[48.35,38,64],[52.4,41,53],[55.4,44,45],[57.6,47.3,37],[61.35,51.9,15]]
-  ],.25);
-  for(const line of [trim,liprow]) tube(chin,m.gasket,line.slice(1),.41);
-  patch(chin,m.armor,[
-    liprow.slice(4),
-    [[62.8,64,15],[63.1,64,-13],[59.6,64,-36],[50.2,64,-58],[35,64,-71],[16.4,64,-78],[0,64,-79]],
-    [[62.4,84,15],[62.6,84,-13],[59.9,84,-36],[51,84,-58],[35,84,-72],[16,84,-79],[0,84,-80]],
-    [[60,91,15],[60,91,-13],[57,90,-36],[48.5,88,-58],[33,87,-72],[16,86,-78.5],[0,86,-80]]
-  ],.68,5);
+function rear(g,m) {
+  const yoke=group(g,'Crown heel',[0,0,-82.54],[0,Math.PI,0]);
+  const back=(x,y,z)=>[x,y,z-.012*x*x-.00383*(y-137)**2];
+  // The open notch exposes the dark seal below the horseshoe.
+  const heel=[[-23,139],[-21.7,155.6],[-19.5,162],[-15.96,166.5],[-9,169.2],
+    [0,170],[9,169.2],[15.96,166.5],[19.5,162],[21.7,155.6],[23,139],
+    [11.6,138.6],[10.4,149],[8.9,153.8],[6.5,156.7],[0,157.8],
+    [-6.5,156.7],[-8.9,153.8],[-10.4,149],[-11.6,138.6]];
+  panel(yoke,m.armor,heel,5.49,.89,[0,0,1.54],null,back);
+  panel(yoke,m.gasket,[[-10,138.5],[-8.72,151],[-6.7,155],[0,156.8],[6.7,155],[8.72,151],[10,138.5]],
+    2,.65,[0,0,1.75],null,back);
+  for(let i=0;i<4;i++)box(yoke,m.graphite,[0,141.25+3.12*i,3.44-.31*i],[13.6-i*.63,1.59,1.22],.55);
+  const v=group(g,'Spinal exhaust',[0,0,-82],[0,Math.PI,0]);
+  for(const s of sides) {
+    const rail=group(v,'Rear rail');
+    rail.scale.x=s;
+    patch(rail,m.armor,[
+      [[9.1,49,-13],[10.9,48,-7.7],[20.9,49,-8.8],[22.3,51,-14.3]],
+      [[9.1,53,-4],[10.9,52,-2.3],[20.9,53,-3.6],[22.3,54,-13.9]],
+      [[9.1,76.7,4.1],[10.9,77,6.87],[20.9,77,5.41],[22.3,77,-4.73]],
+      [[9.1,88,4.54],[10.9,88,6.9],[20.9,88,5.52],[22.3,88,-4.5]],
+      [[9.1,120.8,.84],[10.9,121.5,3.28],[20.9,121.52,2.33],[22.3,122,-6.6]],
+      [[9.1,123.7,.12],[10.9,124,1.26],[20.9,124,.76],[22.3,124,-6.8]],
+      [[9.1,124.1,-8.18],[10.9,124.1,-8.18],[20.9,124.1,-8.18],[22.3,124,-8.1]]
+    ],.44,4);
+  }
+  patch(v,m.gasket,[
+    [[-11,48,-10.4],[0,48,-9.7],[11,48,-10.4]],
+    [[-11,77,2.9],[0,77,3.55],[11,77,2.9]],
+    [[-11,90,3.15],[0,90,3.71],[11,90,3.15]],
+    [[-11,124,.21],[0,124,.34],[11,124,.21]]
+  ],.72,5);
+  for(let i=0;i<3;i++) {
+    const block=group(v,'Exhaust key',[0,85.5+i*12.78,5.1-1.13*i],[-.092,0,0]);
+    box(block,m.recess,[0,0,-.74],[17.9,12.4,4.5],1.1);
+    box(block,m.gun,[0,0,.93],[15.5,9.52,3.45],1.08);
+    box(block,m.metal,[0,-1.9,2.75],[12.6,2.54,1.44],.56);
+  }
 }
 
-function ears(h,m,light) {
-  const ear=group(h,'Katarn ear column',[60,0,-7.3],[0,Math.PI/2,0]);
-  // Swept column with its lower edge placed well forward of the earpiece.
-  panel(ear,m.armor,[[-38,51],[-27,110],[-23,120],[-13,129],[0,133],[14,129],[22,118],[22.5,105],[9,51]],
-    9,1.5,[0,0,0]);
-  panel(ear,m.edging,[[-37,52],[-31.5,74],[15,74],[9,52]],2,.65,[0,0,5]);
-  tube(ear,m.gasket,[[-31.5,74,6],[14.4,74,6]],.44);
-  cylinder(ear,m.gasket,[-1,108,3],25.2,6.4,'z',24.1,60);
-  cylinder(ear,m.edging,[-1,108,6.3],23.9,3.5,'z',23.3,60);
-  cylinder(ear,m.inlay,[-1,108,8.33],22,1.15,'z',21.7,60);
-  cylinder(ear,m.armor,[-1,108,8.97],20.4,1.66,'z',20,60);
-  ring(ear,m.edging,[-1,108,9.45],20.5,.66,'z',56);
-  // The white ribs sit proud of a continuous dark air channel.
-  panel(ear,m.recess,[[-38,50],[-43,29],[2,29],[8,50]],6,.63,[0,0,.75]);
-  for(let i=0;i<4;i++) {
-    const o=i*9;
-    panel(ear,m.armor,[[-32+o,49.6],[-36.5+o,29.65],[-31+o,29.65],[-26.5+o,49.6]],1.8,.46,[0,0,4.2]);
+// Common rows meet the edge of the cheek well at Z 22. The heel rises
+// behind the ear, leaving the neck flexible all the way to the nape.
+function wrapping(h,m) {
+  const shell=group(h,'Katarn jaw rail');
+  const lip=[cheekLip[5],[75.55,76.9,5],[74.36,78.77,-12],[70.16,82.43,-34.4],
+    [63.59,85.8,-52.9],[51.2,90.21,-67.2],[36.47,95,-75.3],[20.24,103.36,-80.91],[0,107,-82.16]];
+  const rim=[cheekRail[5],[73.49,47.17,5],[72.8,49.5,-12],[68.4,53.8,-34.45],
+    [61.04,58.2,-52.19],[49.2,65.82,-67.5],[35.45,72.3,-77.2],[20.35,77.1,-83.2],[0,79.01,-84.92]];
+  const base=[cheekBase[5],[62.89,34.28,5],[62.9,36.3,-12],[59.27,39.94,-33.93],
+    [53.7,43.32,-51.1],[42.1,46.03,-62.41],[30.66,47.8,-69.91],[17.5,48.8,-73.83],[0,49.25,-75.46]];
+  const flange=base.map(([x,y,z])=>[x*.98,y-2.98,z*.968]);
+  const inside=[[43.8,20,18],[46.2,22,4],[45.1,24.83,-10],[40.25,30,-25],
+    [32.91,33.02,-38],[26.11,35.22,-43.37],[19.6,37.69,-47.57],[10.54,38.47,-49.5],[0,39,-50.41]];
+  const edge=[[35,13.1,32],[38.3,13.9,29],[40.51,15.9,26],[41.24,17.56,23],[42.55,18.9,21],inside[0]];
+  const forward=cheekBase.map(([x,y,z],i)=>[x*.98,y-.29-2.69*i/5,z*(1-.032*i/5)]);
+  const front=group(h,'Forward jaw facet');
+  patch(front,m.armor,[cheekRail,cheekLip],.52,5);
+  patch(front,m.edging,[cheekBase,cheekRail],.55,5);
+  patch(front,m.armor,[forward,cheekBase],.57,4);
+  patch(front,m.edging,[edge,forward],.56,4);
+  patch(shell,m.armor,[rim,lip],.72,5);
+  patch(shell,m.edging,[base,rim],.67,5);
+  patch(shell,m.armor,[flange,base],.72,4);
+  patch(shell,m.edging,[inside,flange],.72,4);
+  const band=group(h,'Rear cheek step');
+  const upper=[[65.01,95.55,22],[65.87,96.1,5],[65.82,96.81,-12],[63.2,98.33,-34],
+    [56.68,100.22,-52],[46.35,103,-66.9],[34.5,107.03,-75.2],[19.57,114.23,-79.09],[0,117.57,-80.58]];
+  const bevel=lip.map(([x,y,z],i)=>[mix(x,upper[i][0],.7),y+4.3,mix(z,upper[i][2],.75)]);
+  const right=[[64.29,129.9,22],[65.57,126.1,5],[65.23,123.24,-12],[62.83,122.85,-34],
+    [56.73,122.91,-52],[46.8,123.58,-66.89],[34.69,124.18,-75.16],[19.85,124.4,-78.74],[0,124.43,-80.51]];
+  patch(band,m.edging,[lip,bevel],.73,5);
+  patch(band,m.armor,[bevel,upper,right],.66,5);
+  patch(band,m.graphite,[
+    right,right.map(([x,y,z])=>[x*.994,y+2.4,z*.994]),
+    right.map(([x,,z])=>[x*.997,145,z*.997])
+  ],.45,5);
+  const join=group(h,'Jaw panel joints');
+  tube(join,m.inlay,lip.slice(2,8),.4,false,6,4);
+  tube(join,m.inlay,rim.slice(2,8),.36,false,6,4);
+  tube(join,m.inlay,right.slice(1),.39,false,6,4);
+  tube(join,m.inlay,[base[4],rim[4],lip[4]],.48,false,6,2);
+  tube(join,m.inlay,[cheekRail[2],cheekLip[2]],.47,false,6,1);
+}
+
+function ear(h,m,lit) {
+  // In this frame X is aft, Y is up, Z points out of the helmet.
+  const e=group(h,'Katarn ear column',[66,132,5],[0,Math.PI/2,0]);
+  panel(e,m.armor,[[-17,-64.25],[-19,.3],[-17.52,6],[-13.84,11.7],[-7.93,15.89],
+    [0,17.68],[8,15.78],[13.91,11.58],[17.52,5.75],[18.3,-1.36],[16.2,-59.78]],8.42,1.12);
+  const cup=group(e,'Temple coupling');
+  cylinder(cup,m.gasket,[0,0,2.15],17.37,6.45,'z',17.08,56);
+  cylinder(cup,m.edging,[0,0,5.31],16.24,2.52,'z',15.87,56);
+  cylinder(cup,m.graphite,[0,0,6.58],15.13,1.27,'z',14.65,56);
+  cylinder(cup,m.armor,[0,0,7.23],14.33,1.98,'z',13.85,56);
+  ring(cup,m.edging,[0,0,7.91],13.22,.48,'z',48);
+  // Stagger the return of the ear column and frame each recessed vane.
+  panel(e,m.edging,[[-17.1,-64.15],[-17.9,-40.9],[16.26,-38.2],[16.25,-59.72]],3.52,.71,[0,0,6.19]);
+  tube(e,m.inlay,[[-16.78,-40.75,8.56],[15.65,-38.27,8.56]],.37,false,6);
+  const grille=group(e,'Temple vent',[0,-73.6,8.93],[.094,0,.137]);
+  box(grille,m.edging,[0,0,-2.42],[35.5,27.51,6.84],1.47);
+  box(grille,m.gasket,[0,0,.83],[32.25,24.72,1.72],.77);
+  for(const i of [-1.5,-.5,.5,1.5]) {
+    const blade=group(grille,'Heat exchanger',[7.67*i,0,1.52]);
+    box(blade,m.edging,[0,0,0],[6.86,23.25,1.28],.53);
+    box(blade,m.armor,[0,1.76,.44],[5.2,17.82,.86],.41);
+    box(blade,m.gun,[0,8.56,.95],[3.8,1.45,.4],.19);
+    for(let j=0;j<3;j++)box(blade,m.graphite,[0,-9.5+1.14*j,.72],[4.48,.52,.49],0);
   }
-  if(light) {
-    box(ear,m.edging,[0,108,11.2],[32,18,5.4],2.1);
-    const lamp=group(ear,'Spotlight',[-6,108,13.9],[0,-Math.PI/2,0]);
-    cylinder(lamp,m.edging,[0,0,-1.2],7.8,31.5,'z',8);
-    cylinder(lamp,m.gasket,[0,0,14.8],8,6.1,'z',7.4);
-    cylinder(lamp,m.alloy,[0,0,18],6.6,2,'z');
-    cylinder(lamp,m.opticGlow,[0,0,18.7],5.6,1,'z');
-  } else {
-    cylinder(ear,m.graphite,[-1,114,9.84],.94,.4,'z',.9,12);
+  if(lit) {
+    const lamp=group(e,'Spotlight',[-.7,-.2,10.5],[0,-Math.PI/2,0]);
+    box(lamp,m.edging,[-1.3,0,0],[6.92,12.22,25.3],2.36);
+    box(lamp,m.inlay,[1.58,0,-.21],[3.8,8.97,22.52],1.34);
+    box(lamp,m.gasket,[3.55,-2.7,1],[.35,1.21,17.76],.15);
+    cylinder(lamp,m.metal,[0,0,12.12],4.63,3.79,'z',4.32,28);
+    cylinder(lamp,m.recess,[0,0,13.76],3.88,1.81,'z',3.79,24);
+    ring(lamp,m.alloy,[0,0,14.7],3.11,.38,'z',24);
+    cylinder(lamp,m.opticGlow,[0,0,14.76],2.69,.51,'z',2.5,24);
   }
 }
 
 export function commando(g,m) {
   canopy(g,m);
-  loft(g,m.gasket,[[11.8,43,52,0,0],[13,47.2,57.4],[15,49.7,61],[30,53,62],[66,54,66],[87,55,69],[121,57,71]],null,66);
+  // Recessed liner follows the rake of the lower edge instead of filling
+  // the space under the heel of the shell.
+  const lining=group(g,'Helmet liner');
+  loft(lining,m.gasket,[[20,40,46],[24,46,50],[33,50,55],[66,54,65],
+    [99,57,69],[122,62,76],[146,64,78]],([x,y,z],{c})=>[x,y+clamp((50-y)/27)*(7-16*c),z],68);
+  visor(g,m);
   for(const s of sides) {
-    const h=group(g,s<0?'Right cheek':'Left cheek');h.scale.x=s;
-    mask(h,m);
-    jaw(h,m);
-    ears(h,m,s<0&&m.katarnLens.userData.katarn);
+    const h=group(g,s<0?'Right cheek':'Left cheek');
+    h.scale.x=s;
+    faceplate(h,m);
+    wrapping(h,m);
+    ear(h,m,s<0&&m.katarnLens.userData.katarn);
   }
-  const v=group(g,'Katarn vocoder',[0,15.6,109],[.54,0,0]);
-  box(v,m.recess,[0,0,0],[21.6,11.5,10.7],1.98);
-  box(v,m.gasket,[0,0,5.5],[14.3,6.45,2.2],1.6);
-  box(v,m.recess,[0,0,6.74],[10.8,1.3,.71],.35);
-  panel(g,m.recess,[[-6,76],[6,76],[11.1,107],[-11.1,107]],1.94,.2,[0,10.5,0],[Math.PI/2,0,0]);
-  const vent=group(g,'Spinal exhaust',[0,0,-76.7],[0,Math.PI,0]);
-  const back=(x,y,z)=>[x,y,z-.0028*(y-83)**2-.006*x*x];
-  panel(vent,m.moulding,[[-11,16],[11,16],[11,99],[-11,99]],9,.64,[0,0,4],null,back);
-  for(let j=0;j<4;j++) {
-    const y=40+j*15;
-    box(vent,m.recess,[0,y,8.6-.0028*(y-83)**2],[20.4,15,4],1.2);
-    box(vent,m.gun,[0,y,11.3-.0028*(y-83)**2],[15.9,11.9,4.6],1.1);
-  }
-  for(const s of sides) {
-    const rail=group(vent,'Rear rail');rail.scale.x=s;
-    patch(rail,m.armor,[
-      [[10,15,-10],[11,15,-5],[20,15,-5],[23,15,-11]],
-      [[10,26,-3],[11,26,2.2],[22,26,2],[24,26,-9]],
-      [[10,50,4],[11,50,7.4],[23,50,6.9],[25,50,-4]],
-      [[10,85,7],[11,85,10.1],[23,85,9.1],[25,85,-4]],
-      [[10,99,7],[11,99,9.1],[23,99,8.1],[25,99,-6]],
-      [[10,100,2],[11,100,1],[23,100,0],[25,100,-5]]
-    ],.48,4);
-  }
+  vocoder(g,m);
+  rear(g,m);
 }

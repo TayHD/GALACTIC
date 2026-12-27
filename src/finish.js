@@ -89,18 +89,21 @@ export const wearFragment=`
     w*=w; w/=max(.01,w.x+w.y+w.z);
     vec4 broad=field(p/258.,w);
     if(lens>1.5) {
-      // Frosted optical insert illuminated from a concealed emitter bar.
+      // Light enters behind the top rim. A narrow frosted strip fades
+      // through blue glass to the smoked lower end of the T.
       float x=abs(vLocal.x);
-      float d=max(0.,122.7+.00098*x*x-vLocal.y);
-      float center=.44+.56*falloff(x,32.);
-      float lamp=.75+.19*square(cos(x*.294))+.053*sin(x*3.);
-      float fog=.42+field(p/49.,w).g*field(p/28.,w).r*1.28;
-      float edge=falloff(max(0.,d-11.)+.08*x,15.);
-      base+=fog*center*(vec3(.003,.72,.98)*exp(-d*.103)*2.12+
-        vec3(.001,.09,.13)*falloff(d-19.,17.));
-      base+=vec3(.03,2.5,3.1)*falloff(d-2.1,3.9)*lamp;
-      base+=vec3(1.44,5.1,5.8)*falloff(d-1.7,1.18)*lamp*center;
-      base+=vec3(.02,.084,.125)*edge*max(.08,1.-.012*x);
+      float d=max(0.,128.4+.000555*x*x-vLocal.y);
+      float center=falloff(x,11.);
+      float outer=1.-.64*smoothstep(49.,57.4,x);
+      vec4 frost=field(vLocal.xyz/vec3(41.,82.,35.),w);
+      float density=.68+.45*frost.g+.23*frost.r;
+      float fall=exp(-d*(.136-.048*center));
+      float bar=falloff(d-1.4,2.65)*(.89+.1*square(cos(x*.24)));
+      base+=outer*density*(vec3(.002,1.02,1.82)*fall+
+          vec3(.002,.113,.244)*falloff(d-11.,13.)+
+          vec3(.042,1.46,1.87)*bar);
+      base+=vec3(.001,.056,.134)*center*falloff(d-26.,18.);
+      rough+=.045*frost.g;
     }
     // Organic surfaces carry their own pigment and fine relief even
     // when all soil is dialed away. No exposed primer on carapaces.

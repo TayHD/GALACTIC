@@ -98,7 +98,7 @@ function trooperChecks({model,head,config}) {
     add('Helmet width',size.x,visor?13.6:source==='plates'?13.7:13.3,1.3,source);
     add('Helmet height',size.y,visor?13.7:source==='plates'?17.9:16.8,1.6,source);
   }
-  if(['arcGunner','engineer','spec','flight','closed','stealth'].includes(config.helmet)) {
+  if(['arcGunner','engineer','spec','flight','closed','stealth','katarn','katarnPassive'].includes(config.helmet)) {
     // Use helmet coordinates. This cancels the carrier's stance and the
     // turn of the head. Restore any non-uniform scale of the local model.
     const unit='% of helmet height';
@@ -110,7 +110,19 @@ function trooperChecks({model,head,config}) {
     const depth=size.z*head.scale.z/head.scale.y;
     const part=name=>local(head.getObjectByName(name));
     const level=name=>part(name).getCenter(new Vector3()).y-bounds.min.y;
-    if(config.helmet==='flight') {
+    if(config.helmet.startsWith('katarn')) {
+      // Galactic Contention, Highpoly sheet at 3840 px. Roughly 304 px
+      // crown to chin, 175 px of glass, 52 px ear cap and 116 px between
+      // port centers. Allow for shaded returns and the mild turn of the head.
+      const lens=part('Katarn visor'),ear=part('Temple coupling');
+      at('Visor width',lens.max.x-lens.min.x,57.6,1.6,'katarnShell');
+      at('Visor foot',lens.min.y-bounds.min.y,30.3,1.6,'katarnShell');
+      at('Ear diameter',ear.max.y-ear.min.y,17.1,1.5,'katarnShell');
+      at('Ear axis',level('Temple coupling'),64,1.7,'katarnShell');
+      at('Chin port spacing',2*Math.abs(part('Chin port').getCenter(new Vector3()).x),38.2,1.7,'katarnShell');
+      at('Voice grille top',part('Katarn vocoder').max.y-bounds.min.y,9.5,1.6,'katarnShell');
+      at('Nape rise',part('Rear rail').min.y-bounds.min.y,22,2.3,'katarnShell');
+    } else if(config.helmet==='flight') {
       // The portrait model has a 274 px width against a 359 px helmet.
       at('Headset width',width,76.3,3.7,'arcPilotB');
       at('Amber brow',part('Amber visor').max.y-bounds.min.y,58.2,2.8,'arcPilotB');

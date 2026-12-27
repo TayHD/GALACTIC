@@ -108,12 +108,15 @@ const fragmentShader=`
     float grazing=pow5(1.-max(0.,dot(n,v)));
     vec3 diffuse=studioLight(n,v,base,rough,metallic,visible);
     if(lens>1.5) {
-      diffuse=base*.96;
+      // Preserve the coating reflections over the backlit insert.
+      vec3 coat=environmentBRDF(vec3(.037),clamp(dot(n,v),0.,1.),rough);
+      diffuse=base*(1.-coat)+softboxes(reflect(-v,n),rough)*coat;
     } else if(visorBounce && vLocal.w>.5 && vLocal.w<1.5 && vLocal.z>24.) {
       // Local bounce from the visor onto the brow and cheek bevels.
       float ax=abs(vLocal.x);
-      float hot=falloff(vLocal.y-120.-.00144*ax*ax,10.)*falloff(max(ax-45.,0.),10.);
-      diffuse+=vec3(.002,.117,.171)*hot;
+      float hot=falloff(vLocal.y-127.-.000555*ax*ax,7.)*falloff(max(ax-45.,0.),12.);
+      float stem=falloff(ax-12.,4.)*falloff(vLocal.y-100.,13.)*max(0.,-n.x*sign(vLocal.x));
+      diffuse+=vec3(.002,.083,.147)*(hot+.59*stem);
     }
     gl_FragColor=vec4(diffuse+glow,opacity+(1.-opacity)*grazing*.48);
   }

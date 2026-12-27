@@ -46,10 +46,7 @@ export function buildHead(parent,m,{helmet,optic}) {
   const useP1=['p1','arc1','pilot','driver','gunner','spec','scuba'].includes(type);
   const g=useP1?phaseOne(parent,m,type==='arc1',type==='scuba',
     ['pilot','driver','spec'].includes(type),type==='spec'):group(parent,'Helmet',[0,921,6],[.002,.119,0]);
-  if(type==='katarn') {
-    g.scale.set(.99,1.051,1);
-    g.position.y-=4;
-  }
+  if(type==='katarn')g.position.y-=4;
   g.name='Helmet • '+type;
   if(type==='katarn') commando(g,m);
   else if(['p2','hybrid','welded','barc','engineer','bacara','arcGunner'].includes(type)) phaseTwo(g,m,type);
@@ -62,6 +59,12 @@ export function buildHead(parent,m,{helmet,optic}) {
     const mount=group(g,'Optional optics');
     if(optic==='aerial'&&['arcGunner','arf2'].includes(type))mount.scale.x=-1;
     headAccessory(mount,m,optic,type);
+    if(type==='katarn'&&optic==='dual') {
+      // Fit the antenna base over the smaller temple coupling.
+      const radio=mount.getObjectByName('Dual commlink');
+      radio.position.set(74,132,5);
+      radio.scale.set(.86,.74,.76);
+    }
     if(type==='spec'&&['finder','aerial'].includes(optic)) {
       const stalk=mount.getObjectByName('Helmet rangefinder');
       stalk.position.set(-80,102,-5);

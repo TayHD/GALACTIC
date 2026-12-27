@@ -23,7 +23,10 @@ export const studies={
   arcShort: art("Vde5Db","Ben Walker","ARC · field equipment","Source Filmmaker render showing the short shoulder collar and sidearm reach."),
 
   // Katarn equipment
-  delta: art("AZnea5","Djordje Milivojevic","Republic Commando · in-game equipment","The paired renders isolate command, demolition, sniper and communications hardware. The last pair shows the base suit."),
+  katarnShell: art("nYgJQo","Ben (mandalo)","Galactic Contention · Republic Commando","Use the Highpoly front and side turnarounds for the T opening, temple disc, cheek curve, chin ports and neck clearance. Compare the white shaded model for the dark lower glass."),
+  katarnFront: art("NqEaJ5","Scott Webber","Republic Commando Remaster · helmet","The front portrait and the center game model show the narrow visor stem, beveled lower corners, three slots per cheek and raised chin socket."),
+  katarnSide: art("mbZ0d","Liam Pickford","Commando helmet · four views","The four exterior views after the cutaway show the upswept jaw, ear coupling and vent bank. The artist describes a heavier, more angular interpretation. Use the game study for the shell dimensions."),
+  delta: art("AZnea5","Alexander Dmitriev and Djordje Milivojevic","Republic Commando · in-game equipment","The paired renders isolate command, demolition, sniper and communications hardware. The last pair shows the base suit, recessed cheek returns and rear exhaust keys."),
   foxtrot: art("8wn6E6","Sparrow","Commando · specialist equipment","The Blender lineup and Substance views show the shoulder caps, ribbed pack and role-specific accessories."),
   remake: art("zD9nDQ","Nicolas (Nick) De La Torre","Republic Commando · 3D remake","Compare the thick forearm shells, stepped shoulders and swept visor in the squad views."),
   katarn: art("k4vwxd","Adriano Tuya","Katarn armor · digital sculpt","Standing view of the faceted brow, chest cut, exposed elbow and raised knee shields."),

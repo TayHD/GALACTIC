@@ -25,7 +25,8 @@ function projections(mesh,charts) {
         const box={
           u:(plane+1)%3,v:(plane+2)%3,
           minU:Infinity,maxU:-Infinity,minV:Infinity,maxV:-Infinity,
-          indices:[],weight:mesh.name.startsWith('Helmet') && mesh.material.userData.armor?2.65:
+          indices:[],weight:mesh.material.name==='Katarn visor'?2.9:
+            mesh.name.startsWith('Helmet') && mesh.material.userData.armor?2.65:
             mesh.material.userData.armor?1.35:mesh.material.userData.enamel?1.20:
             mesh.material.userData.cloth?.62:mesh.material.userData.wear?.84:.46
         };
