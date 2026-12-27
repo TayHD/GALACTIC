@@ -11,15 +11,13 @@ export function launcher(g,m) {
   axial(fair,m.skin,body,56);
   const shroud=(mat,a,b,r,s=r)=>axial(fair,mat,[[a,r],[b,s]],56,null,false);
   const collar=(mat,z,r,w=2)=>ring(fair,mat,[0,0,z],r,w,'z',48);
-  // Thin annular fins run across the crowns of the two drums. The
+  // Five broad cooling drums with deep gaps. Each has a rolled lip. The
   // return pipes stay low on the case so the top remains open.
-  shroud(m.under,-333,-140,62.8,62.4);
-  for(let j=0;j<14;j++) {
-    const z=-324+j*13;
-    shroud(m.exchanger,z,z+6,66.4,67.5);
-    shroud(m.edge,z+6,z+7,67.5,66.5);
-    shroud(m.bearing,z-3,z,62,66.4);
-    shroud(m.bearing,z+7,z+9,66.5,62);
+  shroud(m.black,-333,-140,61.2,61.2);
+  for(let j=0;j<5;j++) {
+    const z=-329+j*38,mat=j===2?m.panel:j%2?m.exchanger:m.edge;
+    axial(fair,mat,[[z,61],[z+2,66.4],[z+5,67.8],[z+25,67.8],[z+28,66.4],[z+30,61]],56,null,false);
+    shroud(m.bearing,z+31,z+36,62.8,62.8);
   }
   surface(fair,m.skin,16,5,(u,v)=>{
     const a=(u-.5)*(1.54+.2*v);
@@ -48,10 +46,11 @@ export function launcher(g,m) {
     surface(fair,m.panel,30,2,(u,v)=>{
       const t=(u-.5)*Math.PI*.994;
       return [Math.sin(t)*(mix(r,s,v)+.9),Math.cos(t)*(mix(r,s,v)+.9),mix(a,b,v)];
-    });
+    },{reverse:true});
   }
-  for(const [z,r] of taper.slice(1))collar(m.under,z,r+.55,1.06);
-  for(const [z,r] of [[170,61],[211,55],[265,47],[394,30]]) {
+  // One lapped joint halfway along the cone and one behind the muzzle.
+  for(const [z,r] of [[265,47.6],[394,30.4]])axial(fair,m.edge,[[z-5,r+1],[z-3,r+2.4],[z+3,r+1.7],[z+5,r]],48,null,false);
+  for(const [z,r] of [[172,61]]) {
     for(let j=0;j<14;j++) {
       const a=tau*j/14;
       rivet(fair,m,[(r+.46)*Math.sin(a),(r+.46)*Math.cos(a),z],1.6,'z');

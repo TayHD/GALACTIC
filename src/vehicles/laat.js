@@ -40,6 +40,9 @@ export function laat(root,m,c) {
   m.trim=metal('Ceramic edges',0xe4e2d8,.418,.19,.92);
   m.olive=metal('Nose fairing',0x515539,.476,.142,1.14);
   m.exchanger=metal('Burnished exchanger',0x956f5e,.49,.535,1.14);
+  // Service bays are a cooler grey than the fleet white around them.
+  m.patch=metal('Grey service panel',0x8f918d,.47,.21,1.2);
+  m.bolt=m.edge;
   m.warning=metal('Caution enamel',0xc97331,.49,.24,1.19);
   glazing(m);
   m.shield.color.setHex(0x151f25);

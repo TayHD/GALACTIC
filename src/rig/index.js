@@ -6,6 +6,7 @@ import {podRig} from './pod.js';
 import {reconRig} from './atrt.js';
 import {barcRig} from './barc.js';
 import {saberRig} from './saber.js';
+import {juggernaut} from './turbo.js';
 import {bomberRig} from './btlb.js';
 import {torrentRig} from './torrent.js';
 import {arcFighter} from './arc170.js';
@@ -80,7 +81,7 @@ const mechanical={
     'Independent rear shoes fold up 90° on the two horizontal pins. Place the front and end pads at ground level.'),
   cube:fieldRig('Supply crate',[['secure','Stowed'],['carry','Carry'],['open','Open']],
     'Lower both front catches before raising the lid. Each carry handle folds against its own face.'),
-  laat:gunship,laatc:lifter,atte:enforcer,atap:podRig,atrt:reconRig,saber:saberRig,barc:barcRig,
+  laat:gunship,laatc:lifter,atte:enforcer,atap:podRig,atrt:reconRig,saber:saberRig,barc:barcRig,turbo:juggernaut,
   arc170:arcFighter,torrent:torrentRig,btlb:bomberRig
 };
 

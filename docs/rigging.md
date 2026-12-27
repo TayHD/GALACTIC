@@ -205,6 +205,36 @@ The working scale is 8.2 m from the leading armor plate to the end of the
 aft runner. Fasteners, exhaust vanes and the lowered door add to that span.
 The belly, lift coils, seat supports and linkage travel are estimates.
 
+## A6 Juggernaut
+
+The 124-joint skeleton is the same for **turbo**, **turboDamaged** and
+**turboWreck**, so a game can exchange the mesh and keep the joints. The
+hull is 26.1 m long at 15 mm per design unit. Forward is +Z and the root
+stays on the ground. Export with the doors closed and the guns forward.
+
+- Stations 1 to 5 run from bow to stern on `l` and `r`. `travel` slides on
+  the vertical pillar, `steer` turns about the same pillar and `spin` rolls
+  the wheel about local X. Keep `travel` within 0.5 m of rest. After moving
+  it, aim `ram` and `rod` at each other as in the **Drive over** check.
+  Steer the front and rear pairs in opposite directions, 11° at the ends
+  and 5.6° at the second and fourth stations. Rolling radius is 2.4 m.
+- `main`, `fore`, `aft`, `side_l` and `side_r` each have a `yaw`, a `pitch`
+  and a `muzzle`. The muzzle joint lies on the bore center and has no mesh.
+  `main_recoil_l` and `main_recoil_r` slide back along the bore. The roof
+  gun clears the raised mast through a full turn.
+- `mast_lower` and `mast_upper` retract into the hull. `survey` turns the
+  array. `pod_l` and `pod_r` slide out 1.6 m before they turn.
+- `ramp` opens 108° to the ground. `door_l` and `door_r` fold down 90° to
+  make a sill beside the tires. Each `ladder` turns 90° about the sill, then
+  its two inner stages slide 1.85 m each.
+- `crate_01` to `crate_14` mark the floor of the 0.9 m crate places in the
+  hold. `seat_01` to `seat_12` are in the hold and the rest are on the troop
+  deck. Seats face local +Z. `hold_exit`, `deck_exit_l` and `deck_exit_r`
+  mark where troops leave. These load points have no mesh.
+
+The interior and every mechanism are our own working design. No study opens
+a door. Wreck joints describe the settled hull, so don't animate them.
+
 ## BARC speeder
 
 The solo bike has 16 joints. Either sidecar has 21. The front scoop

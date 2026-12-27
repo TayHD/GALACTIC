@@ -3,6 +3,7 @@ import {fieldChecks} from './field.js';
 import {reconChecks,podChecks} from './walkers.js';
 import {barcChecks} from './speeders.js';
 import {saberChecks} from './armor.js';
+import {turboChecks} from './turboMeasures.js';
 import {gunshipChecks,carrierChecks as laatCarrierChecks} from './gunship.js';
 import {Box3,Vector3} from 'three';
 import {dimensions} from './dimensions.js';
@@ -429,6 +430,7 @@ function machineChecks({model,config,exportScale=1}) {
   if(machine==='atap')return podChecks(model,config,extent);
   if(machine==='atrt')return reconChecks(model,config,extent);
   if(machine==='barc')return barcChecks(model,config,extent);
+  if(machine==='turbo')return turboChecks(model,config,extent);
   if(machine==='saber')return saberChecks(model,config,extent);
   if(machine==='torrent')return torrentChecks(model,config,extent);
   if(machine==='btlb')return btlChecks(model,config,extent);

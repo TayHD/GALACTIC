@@ -38,11 +38,12 @@ function breech(g,m) {
   cylinder(carrier,m.bearing,[0,0,64],31,19,'z');
   cylinder(carrier,m.under,[0,0,158],24,179,'z',23);
   cylinder(carrier,m.trim,[0,0,94],31,29,'z',28);
-  for(let j=0;j<8;j++){
-    const z=110+16*j;
-    cylinder(carrier,m.bearing,[0,0,z],26.44,9,'z',25.54,28);
-    bar(carrier,m.edge,[22,-18,z+3],[22,22,z-4],10,7,1.91);
-    bar(carrier,m.under,[-22,-18,z+3],[-22,22,z-4],7,7,1.38);
+  // Six separate cooling blocks hang from a rail over the recoil sleeve.
+  box(carrier,m.under,[0,22,163],[29,17,146],2);
+  for(let j=0;j<6;j++){
+    const z=101+25*j;
+    panel(group(carrier,'Cooling block',[0,0,z]),m.skin,[[-28,-34],[19,-34],[29,-24],[29,31],[21,38],[-21,38],[-29,31]],11,1.7);
+    box(carrier,m.edge,[0,40,z],[31,3,9],.8);
   }
   cylinder(carrier,m.edge,[0,0,242],28,29,'z',25,32);
   ring(carrier,m.under,[0,0,251],24,2.43,'z');
@@ -55,12 +56,15 @@ export function saberCannon(g,m,s,c) {
   const gun=group(side,'Heavy laser',[322,0,0],[c.aim==='rise'?-.153:0,0,0]);
   breech(gun,m);
   const bore=group(gun,'Laser barrel',[0,0,214]);
-  axial(bore,m.bearing,[[0,17],[111,16],[458,15.25],[472,16],[487,17],
-    [613,15.68],[632,15.71],[635,14],[635,10.83],[586,10.28]],36,null,false);
-  cylinder(bore,m.black,[0,0,610],11,4,'z');
-  for(const z of [70,133,461,474,588,624])ring(bore,m.under,[0,0,z],z<466?15.7:16,1.26,'z');
-  cylinder(bore,m.gun,[0,0,551],17,132,'z',16.42,36);
-  fasteners(bore,m,[16.26,0,573],[16.26,0,590],3,1.66,'x');
+  axial(bore,m.bearing,[[0,20],[96,19],[101,16.5],[430,15.5],[436,20],[449,20],[455,16],[520,16.5]],36,null,false);
+  for(const z of [58,82,441,466,484])ring(bore,m.under,[0,0,z],z<90?19.6:z===441?20:16.4,2,'z');
+  // The muzzle fork opens above and below. The liner ends inside it.
+  axial(bore,m.gun,[[516,17],[524,22.5],[560,22.5],[566,19],[592,14],[592,10.5],[556,10.3]],32,null,false);
+  cylinder(bore,m.black,[0,0,586],10.6,3,'z');
+  for(const s of sides){
+    panel(bore,m.gun,[[552,-12],[623,-12],[635,-6],[635,6],[623,12],[552,12]],8,1.5,[s*18,0,0],[0,-Math.PI/2,0]);
+    box(bore,m.black,[s*23,0,594],[2,8,46],.6);
+  }
   return gun;
 }
 
