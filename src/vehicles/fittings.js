@@ -4,11 +4,11 @@ import {rivet} from './chassis.js';
 // Close-range fittings for armored hulls: hatches, vents, doublers, hoses and
 // worn paint. Each part follows the plating it sits on. Sizes are written in
 // millimetres and `k` is the number of model units in one of them. `stud` and
-// `rim` name the materials of fasteners and frames. Use hull paint on a light
+// `rim` name the materials of fasteners and frames, `joint` the gap at a door. Use hull paint on a light
 // vehicle, where dark ones would read as holes.
 const noise=n=>{const x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x);};
 
-export function fittings(k=1,{stud='bearing',rim='edge'}={}) {
+export function fittings(k=1,{stud='bearing',rim='edge',joint='black'}={}) {
   // Studs along a line on a surface.
   function studs(g,m,p,[u0,v0],[u1,v1],n,lift,{r=8*k,axis='x',mat=m.edge}={}) {
     for(let i=0;i<n;i++){const t=n>1?i/(n-1):.5;rivet(g,m,p.sample(mix(u0,u1,t),mix(v0,v1,t),lift),r,axis,mat);}
@@ -18,7 +18,7 @@ export function fittings(k=1,{stud='bearing',rim='edge'}={}) {
   function hatch(g,m,p,[u0,u1,v0,v1],lift,{axis='x',door=m.skin,pull=true}={}) {
     const du=(u1-u0)*.09,dv=(v1-v0)*.09;
     p.tile(m[rim],u0,u1,v0,v1,lift,5,5,6*k);
-    p.tile(m.black,u0+du,u1-du,v0+dv,v1-dv,lift+1.5*k,5,5,2*k);
+    p.tile(m[joint],u0+du,u1-du,v0+dv,v1-dv,lift+1.5*k,5,5,2*k);
     p.tile(door,u0+du*1.5,u1-du*1.5,v0+dv*1.5,v1-dv*1.5,lift+6*k,5,5,5*k);
     for(const a of [.045,.955])for(const b of [.06,.35,.65,.94])rivet(g,m,p.sample(mix(u0,u1,a),mix(v0,v1,b),lift+k),6*k,axis,m[stud]);
     for(const b of [.24,.7])p.tile(m.steel,mix(u0,u1,.02),mix(u0,u1,.2),mix(v0,v1,b),mix(v0,v1,b+.08),lift+10*k,2,2,8*k);

@@ -20,12 +20,19 @@ export function hmp(g,m,c) {
   m.line.emissiveIntensity=3;
   m.exhaust=metal('Exhaust cell',0xd27221,.31,.37,.04,0xff8408);
   m.exhaust.emissiveIntensity=2.24;
+  m.steel=metal('Worn fitting',0x5a5f64,.42,.6,1.1);
+  m.steel.userData.matter='steel';
+  m.bare=metal('Chipped alloy',0x656a6e,.46,.68,.5);
+  m.bare.userData.matter='steel';
+  m.stencil=metal('Stencil paint',0x2f3f58,.6,.12,1.2);
+  // Distant levels come from a build without the small fittings.
+  const fine=c.detail!=='light';
   const h=group(g,'HMP airframe',[0,478,-208.46]);
-  hmpHull(h,m);
-  const parts=hmpProw(h,m,c);
+  hmpHull(h,m,fine);
+  const parts=hmpProw(h,m,c,fine);
   for(const s of sides) {
-    hmpOutrigger(h,m,s,c);
-    hmpPod(h,m,s,c);
+    hmpOutrigger(h,m,s,c,fine);
+    hmpPod(h,m,s,c,fine);
   }
   const exportScale=dimensions.hmp.diameter/(1500*UNIT);
   hmpRack(h,m,c,exportScale);

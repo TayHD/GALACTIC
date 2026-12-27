@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {Vector3} from 'three';
+import {Box3,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {createMachine} from '../src/machines/index.js';
 import {batchModel} from '../src/model/batch.js';
@@ -73,4 +73,13 @@ test('skin deformation reproduces the equipment controls vertex for vertex',()=>
       }
     }
   }
+});
+
+test('the HMP build for distant levels keeps every joint and the outline',()=>{
+  const [near,far]=['studio','light'].map(detail=>riggedSubject({...configuration('hmp'),detail}));
+  assert.deepEqual(far.rig.bones.map(b=>b.name),near.rig.bones.map(b=>b.name));
+  const [a,b]=[near,far].map(s=>new Box3().setFromObject(s.model));
+  for(const end of ['min','max'])assert.ok(a[end].distanceTo(b[end])*near.exportScale<.02,end);
+  const count=s=>batchModel(s.model).children.reduce((n,o)=>n+o.geometry.index.count/3,0);
+  assert.ok(count(near)-count(far)>70000);
 });

@@ -561,7 +561,8 @@ define('hmp','Air support','HMP',['Droid','gunship'],['Overview','Sensors','Payl
   payload:option('Hardpoints',['missiles','Missile clusters'],['empty','Empty pylons']),
   bay:option('Deployment',['none','None'],['racks','Empty racks'],['b1','12 folded B1s']),
   aim:option('Battery',['level','Forward'],['down','Depressed'],['spread','Split arcs']),
-  wings:option('Outriggers',['swept','Swept'],['level','Extended'])
+  wings:option('Outriggers',['swept','Swept'],['level','Extended']),
+  detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>[
   s.bay==='none'?[-.643,.464,0,.648,.031,3.29,2.2,.31]:
     [-1.154,-.215,0,.648,.031,3.29,2.2,.31],

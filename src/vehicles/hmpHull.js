@@ -2,6 +2,7 @@ import {group,box,cylinder,loft,ring,tube,surface,sides,tau,mix} from '../model/
 import {axial,port} from '../machines/hardware.js';
 import {plating} from './panels.js';
 import {rivet} from './chassis.js';
+import {backDetail,bellyDetail,crownDetail,hubDetail,intakeDetail,keelDetail,outerDetail} from './hmpDetail.js';
 
 const pi=Math.PI;
 const hingeArc=.226;
@@ -14,7 +15,7 @@ const height=r=>{
 
 // A recessed impeller below a stationary cruciform. Leave the four
 // quadrants open so the pitched vanes can be seen through the grille.
-function crown(g,m) {
+function crown(g,m,fine) {
   const deck=group(g,'Dorsal socket');
   loft(deck,m.under,[[-82,240],[-70,327],[-42,335],[79,335],[111,331],[124,322],[100,181],[85,168]],null,96);
   loft(deck,m.edge,[[117,330],[132,329],[138,317],[115,191],[117,179],[112,173],[91,173]],null,112,false);
@@ -25,7 +26,9 @@ function crown(g,m) {
   for(let i=0;i<4;i++) {
     const quadrant=group(deck,'Crown plate',[0,0,0],[0,i*pi/2,0]);
     const patch=plating(quadrant,(u,v)=>polar(mix(204,304,u),mix(.032,pi/2-.032,v),lip(mix(204,304,u))));
-    patch.tile(i%2?m.indigo:m.blue,0,1,0,1,2,4,30);
+    // Distant levels need more height, or the ring below tears through.
+    patch.tile(i%2?m.indigo:m.blue,0,1,0,1,fine?2:5.5,4,fine?30:12,fine?2:5);
+    if(fine)crownDetail(quadrant,m,patch,i);
     for(const a of [.086,pi/2-.086])for(const r of [217,291])rivet(quadrant,m,polar(r,a,lip(r)+2),2.37,'y',m.bearing);
   }
   const duct=group(deck,'Lift duct');
@@ -48,12 +51,13 @@ function crown(g,m) {
   ring(duct,m.under,[0,122,0],51,1.5,'y',56);
   cylinder(duct,m.blue,[0,123,0],47,2,'y',46,60);
   for(let i=0;i<8;i++)rivet(duct,m,polar(58,i*pi/4,121.8),2,'y');
+  if(fine)hubDetail(duct,m);
 }
 
 // Each shell has a radial section, two cut edges and a rounded lip.
 // Removing the actual sectors leaves clearance for the two hinges and
 // the prow. No complete disk sits behind the three openings.
-function sector(g,m,name,start,end,outer,panels) {
+function sector(g,m,name,start,end,outer,panels,detail) {
   const shell=group(g,name);
   const radius=(u,v)=>mix(329,outer(mix(start,end,v)),u);
   const radial=(u,v,y)=>polar(radius(u,v),mix(start,end,v),y);
@@ -105,16 +109,20 @@ function sector(g,m,name,start,end,outer,panels) {
       }),1.52);
     }
   }
+  if(detail) {
+    detail(shell,m,plate);
+    bellyDetail(shell,m,plating(shell,(u,v)=>belly(1-u,v)),panels);
+  }
   // Raised blue-grey service strips stay on the shaped deck and
   // follow its curvature even around the leading grille cutout.
   return plate;
 }
 
-function intake(g,m) {
+function intake(g,m,fine) {
   const h=group(g,'Leading intake');
   const begin=.2,end=.472;
   const z=657;
-  const edge=sector(h,m,'Intake hood',begin,end,a=>z/Math.cos(a),2);
+  const edge=sector(h,m,'Intake hood',begin,end,a=>z/Math.cos(a),2,fine&&intakeDetail);
   edge.tile(m.blue,.02,.991,.01,.112,13,10,3,9);
   edge.tile(m.edge,.812,.986,.138,.92,13,3,9,8);
   const fan=group(h,'Radiator',[0,0,z-4]);
@@ -130,8 +138,8 @@ function intake(g,m) {
   port(cap,m,[0,0,44],15,m.lens,'z',m.indigo);
 }
 
-function back(g,m) {
-  const rear=sector(g,m,'Aft fan deck',pi/2+hingeArc,pi,()=>750,6);
+function back(g,m,fine) {
+  const rear=sector(g,m,'Aft fan deck',pi/2+hingeArc,pi,()=>750,6,fine&&backDetail);
   rear.tile(m.blue,.02,.645,.008,.178,12,10,9,8);
   rear.tile(m.blue,.02,.102,.18,.81,9,3,27,5);
   rear.tile(m.blue,.02,.655,.813,.998,12,10,12,8);
@@ -160,9 +168,9 @@ function back(g,m) {
   }
 }
 
-function outer(g,m) {
+function outer(g,m,fine) {
   const side=group(g,'Outer annulus');
-  const hood=sector(side,m,'Outboard armor',.472,pi/2-hingeArc,()=>750,4);
+  const hood=sector(side,m,'Outboard armor',.472,pi/2-hingeArc,()=>750,4,fine&&outerDetail);
   hood.tile(m.blue,.02,.087,.009,.993,9,3,26,5);
   hood.tile(m.blue,.088,.645,.847,.994,12,10,6,8);
   hood.tile(m.blue,.644,.73,.424,.993,13,3,20,4);
@@ -180,11 +188,12 @@ function outer(g,m) {
   ring(cell,m.skin,[0,0,2],11,1.94,'z',24);
 }
 
-function underside(g,m) {
+function underside(g,m,fine) {
   const keel=group(g,'Ventral service bay');
   cylinder(keel,m.bearing,[0,-71,0],318,12,'y',318,88);
   cylinder(keel,m.edge,[0,-78,0],248,13,'y',255,76);
   ring(keel,m.under,[0,-85,0],208,3.2,'y',72);
+  if(fine)keelDetail(keel,m);
   for(const s of sides) {
     const panel=group(keel,'Keel fascia',[s*116,-82,-118],[0,-s*.39,0]);
     box(panel,m.under,[0,0,0],[78,23,186],4);
@@ -196,16 +205,16 @@ function underside(g,m) {
   }
 }
 
-export function hmpHull(g,m) {
+export function hmpHull(g,m,fine=true) {
   const hull=group(g,'Repulsor hull');
-  crown(hull,m);
-  underside(hull,m);
+  crown(hull,m,fine);
+  underside(hull,m,fine);
   for(const s of sides) {
     const half=group(hull,s<0?'Right shell':'Left shell');
     half.scale.x=s;
-    intake(half,m);
-    outer(half,m);
-    back(half,m);
+    intake(half,m,fine);
+    outer(half,m,fine);
+    back(half,m,fine);
     const well=sector(half,m,'Trunnion recess',pi/2-hingeArc,pi/2+hingeArc,()=>494,2);
     well.tile(m.blue,.021,.99,.009,.99,6,6,9,2);
   }
