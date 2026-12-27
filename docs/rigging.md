@@ -562,3 +562,27 @@ The ammo boxes each contain eight cells. Use the bare deck and separate
 rigged supplies for interactive lids, latches or individual cartridges.
 The lifted pose checks the deck and its children together. Forks, straps
 and a suspended load simulation are outside this assembly.
+
+## CIS transfer tank
+
+The protective frame sets a working height of 1.22 m. Align two tanks
+at that vertical interval or place one sealed supply crate on the four
+landing pads centered at X and Z = ±303 mm. Use the center below the
+tank as the floor origin. The bare assembly occupies 2.120 × 1.354 m.
+Allow 3.021 × 1.590 m for the connected build.
+
+The capped and open builds have four joints. Pull the dust cap 50 mm
+along −X before moving it 340 mm up to the parking boss. Seat the cap
+by moving it 50 mm along +X. Both sockets face −X. The wheel and cap
+turn around local Z. The wheel has a quarter-turn inspection pose.
+
+The connected build has 23 joints. The drum's center is X = −1650 mm
+and Z = 590 mm. The hose runs from the lower outlet to the drum's open
+filler. It uses 17 joints along a 993 mm centerline. Local Y follows the
+line. Raise the pick-up 92 mm to clear the filler. Keep both end tangents
+aligned with their fittings. The inspector checks link lengths and the
+pose of the probe. The solve is not embedded as a constraint in the file.
+
+The drum moves as one piece. Use the standalone drum for the removable
+cover and plug. The fittings and connection are working designs. There
+are no animation clips, fluid effects or collision shapes.

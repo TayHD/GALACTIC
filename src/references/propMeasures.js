@@ -1,3 +1,31 @@
+// Uddin, 1600 px sheet 14. The horizontal vessel at upper left runs
+// x=278..537. Its jacket is about 106 px across. The near frame edges
+// are centered at x=314 and 476, the far pair at 333 and 489.
+// Use the center jacket, excluding the pressure bands, for the end view.
+export function transferChecks({find,pos,size,add,rows}) {
+  const tank=find('Tank frame'),length=size(tank).x;
+  const diameter=size(find('Tank jacket')).y;
+  const measure=(label,v,target,tol)=>add(label,v,length,target,tol,'stores');
+  const frames=tank.getObjectsByProperty('name','End frame');
+  measure('Jacket diameter',diameter,40.9,1.9);
+  measure('Frame pitch',pos(frames[1]).x-pos(frames[0]).x,61.4,2.4);
+  // Inner bands at x=373 and 423. Long rails at y=300 and 349.
+  const bands=tank.getObjectsByProperty('name','Tank band').map(b=>pos(b).x).sort((a,b)=>a-b);
+  measure('Band pitch',bands[2]-bands[1],19.3,1.8);
+  measure('Band width',size(find('Tank band')).x,3.9,1);
+  const rails=tank.getObjectsByProperty('name','Side rail').map(r=>pos(r).y);
+  measure('Rail spacing',Math.max(...rails)-Math.min(...rails),18.9,1.4);
+  // The low panel spans about 26 px. The oblique end in plate 6
+  // runs y=354..562 with the bright rim at y=397..525. The wheel
+  // occupies roughly 96 px. Allow for the nearer valve plane.
+  measure('Panel width',size(find('Gauge housing')).x,10,1.5);
+  for(const [name,target] of [['End bezel',61.5],['Valve wheel',46.2]]) {
+    add(name,size(find(name)).y,diameter,target,4,'stores');
+    rows.at(-1).unit='% of jacket diameter';
+  }
+  return {unit:'% of vessel length',rows};
+}
+
 // ramonpablon, 720 px low end view. Near shoes below the deck at
 // y=228..277. The end faces span x=182..225, 342..378 and 496..538.
 // The centers of the outer rails converge slightly in perspective.

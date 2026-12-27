@@ -21,6 +21,12 @@ const defoliator=[
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  fluidTank:{line:{
+    sealed:[['Outlet cap','transferPlug transferKey transferKnob']],
+    open:[['Parked cap',''],['Open coupling','hoseLever transferPump']],
+    hose:[['Parked cap',''],['Hose','transferLine hoseBend hosePair'],
+      ['Tank coupling','hoseLever transferLine'],['Drum probe',''],palletDrum,['Open filler','drumFiller']]
+  }},
   pallet:{cargo:{
     mixed:[palletDrum,['Supply crate','stores storeCube storeCross']],
     long:[['Cargo box','stores storeLong storeLoose']],

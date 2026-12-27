@@ -61,4 +61,13 @@ export function registerProps(define,unit,option) {
     [-1.843,.046,-1.25,.125,0,1.932,.927,.143]
   ][i],{...studio,keywords:'CIS pallet crate supply cargo freight stores ammo drum logistics fork deck stack depot'});
   unit('pallet','CIS freight pallet');
+  define('fluidTank',group,'Bulk supply',['Transfer','tank'],['Overview','Outlet','Gauge'],{
+    line:option('Service',['sealed','Capped'],['open','Outlet open'],['hose','Drum and hose'])
+  },(s,i)=>[
+    [s.line==='hose'?-.36:-.769,s.line==='hose'?.445:.34,s.line==='hose'?-.325:0,.54,.02,3.099,1.89,.156],
+    s.line==='hose'?[-.321,.425,-1.136,.565,.384,1.31,.892,.126]:
+      [-1.321,.252,-.88,.499,.08,1.31,1.02,.154],
+    [-.27,.148,0,.578,.437,1.041,.782,.114]
+  ][i],{...studio,keywords:'CIS supply field liquid transfer tank cylinder fuel reservoir coolant valve vessel storage hose drum service bulk'});
+  unit('fluidTank','CIS transfer tank');
 }

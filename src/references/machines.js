@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  fluidTank:["stores transferFrame transferTank transferRails transferPump transferWheel transferHub",
+    "A horizontal cylinder projects through two hexagonal frames. A pair of pressure bands flanks the low display. The discharge end carries a spoked wheel, a lower socket and an upper parking point for the cap.",
+    "Uddin’s sheets 5, 6, 14 and 15 govern the silhouette. The rectangular frames inform the stays only. The landing pads, service fittings and connection to the field drum are working designs. The reference does not establish fluid type or flow."],
   pallet:["skidEnd skidFlank skidCrate skidDrum saddleEye deckEye raisedEye",
     "Three runners leave two forks clear on either axis. A split non-slip surface covers the crossed web. Four rotating tie-downs sit below the load plane at the ends.",
     "The end study governs the skids. The side passages and wider span adapt the steel pallet to two stores positions. The barrel platform informs the recessed indicators. Load combinations, covered braces and ring travel are working designs."],

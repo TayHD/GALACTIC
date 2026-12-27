@@ -27,6 +27,7 @@ import {cellProfile} from './cell.js';
 import {ammoProfile} from './ammo.js';
 import {drumProfile} from './drum.js';
 import {palletProfile} from './pallet.js';
+import {fluidTankProfile} from './fluidTank.js';
 import {rigTrooper} from './trooper.js';
 
 const humanoid={
@@ -38,6 +39,7 @@ const humanoid={
 const mechanical={
   supplyCrate:crateProfile,cargoBox:crateProfile,barricade:barrierProfile,
   powerCell:cellProfile,ammoBox:ammoProfile,drum:drumProfile,pallet:palletProfile,
+  fluidTank:fluidTankProfile,
   mtt:mttProfile,carrier:carrierProfile,
   aat:tankProfile,ddt:tankProfile,persuader:persuaderProfile,hailfire:hailfireProfile,stap:stapProfile,
   b1:battleDroidProfile,b2:superBattleDroidProfile,bx:commandoProfile,magna:magnaProfile,
