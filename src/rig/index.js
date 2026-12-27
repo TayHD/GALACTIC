@@ -21,6 +21,8 @@ const humanoid={
 };
 
 const mechanical={
+  holo:fieldRig('Command table',[['low','Lower'],['high','Raise'],['turn','Turn head']],
+    'The table rises on a telescoping column. The projection follows the central optical head.'),
   pallet:fieldRig('Cargo pallet',[['up','Raise'],['flat','Stow']],
     'Four tie-down eyes pivot out of the rim. Keep them flat when stacking pallets.'),
   power:fieldRig('Field generator',[['route','Turn lead'],['release','Release'],['connect','Plug in'],['rest','Stow'],['carry','Carry']],

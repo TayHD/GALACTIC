@@ -88,4 +88,7 @@ export const machines={
   pallet:["palletTop palletFrame palletWear palletLoad",
     "Matched the UE5 deck and pad positions, cut all sixteen apertures through the grating and carried the small crate feet on level runners. Four tie-down eyes turn up out of the edges. Two forks can enter from any side.",
     "An original metal pallet for the Republic stores. The deck is 1.72 m across to fit these boxes. Enlarged the space under the deck from the wireframe study to accept forks. The eyes and their pockets are inferred."],
+  holo:["holoForm holoBanks holoGame holoTerrain holoTopo holoGrid",
+    "Matched four raised stations and twelve smaller key banks on a ribbed ring. Recessed the glass inside each casting and checked both edges separately. The terrain uses layered luminous scan lines and three waypoint markers.",
+    "The low position follows the pedestal study. A 2.54 m diameter, 286 mm lift and terrain are original field adaptations. The last three studies inform the projection alone. No specific Republic command post or game map is identified."],
 };

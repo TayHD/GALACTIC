@@ -4,6 +4,20 @@ export function fieldEquipment(define,unit,option) {
   const category='Field equipment';
   const prop={faction:'republic',role:'prop'};
   const lid=option('Lid',['closed','Closed'],['open','Open']);
+  define('holo',category,'Command',['Command','table'],['Overview','Map','Console'],{
+    height:option('Height',['high','Standing'],['low','Seated']),
+    display:option('Projector',['relief','Terrain'],['off','Standby'])
+  },(s,i)=>{
+    const y=s.height==='high'?.33:0,lit=s.display!=='off';
+    return [
+      [-.318,.295,0,(lit?.603:.467)+y*.55,0,3.07,lit?2.148:1.968,.305],
+      lit?[.284,.509,0,1.079+y,0,1.772,1.197,.163]:
+        [.16,1.313,0,.637+y,0,3.172,3.035,.163],
+      [-.139,.684,0,.749+y,1.167,1.416,.869,.128]
+    ][i];
+  },{...prop,keywords:'Republic field command post tactical hologram map holotable holoprojector console table'});
+  unit('holo','Command table');
+
   define('pallet',category,'Logistics',['Cargo','pallet'],['Overview','Deck','Tie-down'],{
     load:option('Load',['empty','Empty'],['crates','Crates'],['cases','Chests'],['fluids','Fluids']),
     eyes:option('Tie-downs',['flat','Stowed'],['up','Raised'])

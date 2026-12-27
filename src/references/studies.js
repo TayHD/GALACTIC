@@ -281,4 +281,10 @@ export const studies={
   palletFrame: model("a550bdaabcb3440b95c52cb9b6bfa406","firzands","Steel pallet, ISO 6780","Front corner render. Two unobstructed entries between three load posts on each side. Use the open structure, not the raised corner blocks."),
   palletWear: model("c8ad60109cef46afb2de772f4da01a92","Skipperino","Weathered steel pallet","Low front render. Chamfered steel, worn edges, flush outer band and the difference between the large and small fork openings."),
   palletLoad: model("e863df93942e4160a2770c883bb9a8d0","Sickhead Games","Sci-fi crates and pallet","Warehouse pack render. Compare clearance below the box rims and the exposed working margin around a paired load."),
+  holoForm: model("23584cc0858d49368a8dd6d862e27e03","rexdelahoz","Holotable · full pedestal","Front model view. Count the four wider stations and twelve small panels. Use the near rim, barrel, pedestal and inner ring to recover the lens."),
+  holoBanks: model("02f07fc213d04accaafc1146af6911b3","eemil","Bridge holotable · raised stations","Three-quarter 3D view. Compare the stepped control banks, ribbed emitter and slim blue lights. Different front screens."),
+  holoGame: art("aRxrzL","Jim Watson","Jedi Fallen Order · holotable","First two game views. Look at the recessed screens under the enamel rim, dark inner channels and optical projection. The deep forward console is specific to this ship."),
+  holoTerrain: art("8eG0Xn","Jeff Steelman","UE4 holographic terrain map","Views 2–4. Compare the terrain relief, shape of the illuminated border and vertical point markers. Use the projected content only."),
+  holoTopo: art("kwNvWx","Jessi Ruselowski","Pillar of Autumn · terrain mesh","First game environment render. Check how the raised ridges of the projected landscape read from table height."),
+  holoGrid: study("https://steamcommunity.com/sharedfiles/filedetails/?id=3863074527","s3rg10f41","Tactical holotable · SWRP","First three in-game views. Use the thin cyan spatial grid and map boundary. Separate console design."),
 };

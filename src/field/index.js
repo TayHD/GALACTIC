@@ -11,6 +11,7 @@ import {medChest} from './medChest.js';
 import {blastScreen} from './blastScreen.js';
 import {powerUnit} from './powerUnit.js';
 import {cargoPallet} from './cargoPallet.js';
+import {commandTable} from './commandTable.js';
 import {supplyCube} from './supplyCube.js';
 
 // Build loose assets and field layouts from the same full-size parts.
@@ -40,6 +41,7 @@ function prop(display) {
   };
 }
 const props={
+  holo:[commandTable,0.704],
   pallet:[cargoPallet,0.785],
   power:[powerUnit,1.155],
   screen:[blastScreen,0.67],

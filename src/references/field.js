@@ -388,7 +388,68 @@ function palletChecks({parts,size,gap,one,rows,scale,camera,at}) {
   return {unit,rows};
 }
 
-const checks={pallet:palletChecks,power:powerChecks,screen:screenChecks,medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
+function holoChecks({parts,size,one,rows,scale,camera,at,pos},c) {
+  // Holotable at 1920 x 1080, cropped to 792 x 441 from (556,348).
+  // One lens fit using the edge of the disc, the feet and the two
+  // tangencies of the projector. In the high position only the upper
+  // assembly can be compared to the seated view.
+  const unit='% of console diameter';
+  const d=size('Main panel').x,shift=pos('Console lift').y;
+  const check=scale(d,2310,'holoForm',unit);
+  check('Pedestal diameter',size('Table plinth').x,1536,24);
+  check('Projector diameter',size('Optical barrel').x,332,13);
+  // 146 px at the near edge. Account for the foreground magnification
+  // of 1.31 at the front plate before taking the diameter ratio.
+  check('Raised key bank',one('Screen glass').getSize(new Vector3()).x,370,14);
+  check('Working rim',one('Main panel').max.y-one('Main panel').min.y,187,11);
+  if(c.height==='low')check('Working height',one('Main panel').max.y,635,17);
+  for(const [name,label,count] of [['Main panel','Main stations',4],['Auxiliary panel','Secondary stations',12]]){
+    rows.push({label,value:parts(name).length,target:count,spread:0,study:'holoForm',unit:'bays'});
+  }
+  const view=camera('holoForm','rim',new Vector3(0,366.88+shift,0),
+    [0,.322334,.274248,404,192,404,192,1479.27]);
+  const vertex=(name,i,k)=>{
+    const part=parts(name)[i];
+    const p=new Vector3().fromBufferAttribute(part.geometry.attributes.position,k);
+    return at(part,p.x,p.y,p.z);
+  };
+  const main=(i,j=6,side=0)=>vertex('Main panel',side,j*13+i);
+  const button=(i,j,side)=>vertex('Screen glass',side,j*6+i);
+  view('Far station',main(3,6,2),404,45,4);
+  view('Inner edge',main(2),404,168,5);
+  view('Front station',main(3),404,249,5);
+  view('Lower front',main(8),404,293,4);
+  const barrel=one('Optical barrel');
+  view('Objective center',new Vector3(0,barrel.max.y,0),404,128,5);
+  view('Near edge of lens',new Vector3(0,barrel.max.y,barrel.max.z),404,142,6);
+  for(const k of [0,1]){
+    const side=k?'Right ':'Left ',j=k?12:0;
+    view(side+'edge',main(8,j),[320,489][k],290,6);
+    view(side+'rim',vertex('Auxiliary panel',k?0:11,j*13+8),[161,647][k],265,6);
+    view(side+'outermost panel',main(4,12-j,k?1:3),[42,765][k],153,6);
+    view(side+'emitter',new Vector3(k?barrel.max.x:barrel.min.x,barrel.max.y,0),[352,456][k],128,5);
+    view(side+'near keys',button(2,k*10,0),[331,477][k],245,6);
+    view(side+'inner keys',button(1,k*10,0),[358,450][k],173,6);
+    // Read the casting and the recessed glass separately. The light
+    // rim extends 14–15 px past the glass on the oblique stations.
+    const bevel=i=>vertex('Key surround',i,k*60+2);
+    view(side+'panel corner',bevel(k?1:15),[186,622][k],231,6);
+    view(side+'second panel',bevel(k?2:14),[94,714][k],197,6);
+    view(side+'lower glass',button(2,k*10,k?1:15),[201,607][k],234,5);
+    view(side+'second glass',button(2,k*10,k?2:14),[106,702][k],199,5);
+  }
+  if(c.height==='low'){
+    const plinth=parts('Table plinth')[0].children[0];
+    for(const [i,j] of [0,22,74].entries()){
+      const v=new Vector3().fromBufferAttribute(plinth.geometry.attributes.position,j);
+      view(['Front pad','Right foot','Left foot'][i],at(plinth,v.x,v.y,v.z),
+        [404,634,175][i],[384,300,300][i],6);
+    }
+  }
+  return {unit,rows};
+}
+
+const checks={holo:holoChecks,pallet:palletChecks,power:powerChecks,screen:screenChecks,medcase:medcaseChecks,water:waterChecks,drum:drumChecks,cargo:cargoChecks,ammo:ammoChecks,cube:cubeChecks,wall:wallChecks};
 export function fieldChecks(model,c,extent) {
   const inspect=checks[c.machine];
   if(!inspect)return;

@@ -297,6 +297,14 @@ an instance prefix. The deck stays at full scale.
 | Two cargo chests | 14 | X 0, Z ±388 |
 | Six drums and three casks | 36 | Drums X 0 and ±538, Z −505 and 57. Casks X 0 and ±513, Z 563 |
 
+The command table spans 2.541 m. Its four joints include the root,
+stationary plinth, vertical slide and central optical head. The console
+travels 286 mm between the low and standing positions. The projection
+follows the optical head through a 90° turn. Export the Standby option
+to omit the terrain mesh. In UE, assign emissive materials to the scan
+lines, spatial grid and markers and disable their cast shadows. The
+terrain is an original static relief. The viewer contains no game data.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

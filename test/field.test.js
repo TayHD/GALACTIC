@@ -411,3 +411,35 @@ test('Pallet loads have separate joints, no overhang and firm contact under ever
     assert.equal(boxes.length,n);
   }
 });
+
+test('Command table lifts the entire rim while the optical head rotates independently',()=>{
+  for(const display of ['relief','off']){
+    const low=subject('holo',{height:'low',display},36),high=subject('holo',{display},32);
+    assert.equal(high.rig.bones.length,4);
+    assert.equal(high.rig.bone('holo_rotor').parent.name,'holo_lift');
+    const a=poseBatch(low),b=poseBatch(high),turn=poseBatch(high,'turn');
+    equivalent(poseBatch(low,'high'),b);
+    equivalent(poseBatch(high,'low'),a);
+    assert.ok(bounds(low,a,['holo']).equals(bounds(high,b,['holo'])));
+    assert.ok(Math.abs(bounds(low,a).min.y)<.001);
+    const deck=bounds(low,a,['holo_lift']);
+    assert.ok(Math.abs(deck.max.x-deck.min.x-2541)<.001);
+    assert.ok(Math.abs(bounds(high,b,['holo_lift']).max.y-deck.max.y-286)<.001);
+    const lit=display==='relief';
+    assert.equal(!!high.model.getObjectByName('Terrain projection'),lit);
+    assert.ok(lit?bounds(high,b).max.y>1498:bounds(high,b).max.y<991);
+    const optic=b.userData.joints.findIndex(j=>j.name==='holo_rotor');
+    assert.ok(optic>0);
+    // The check pose is a 90° turn about the vertical axis of the optic.
+    const p=new Vector3(),q=new Vector3();
+    for(const [i,mesh] of b.children.entries()){
+      const {position,skinIndex}=mesh.geometry.attributes;
+      for(let j=0;j<position.count;j++){
+        p.fromBufferAttribute(position,j);
+        q.fromBufferAttribute(turn.children[i].geometry.attributes.position,j);
+        if(skinIndex.getX(j)===optic)p.set(p.z,p.y,-p.x);
+        assert.ok(q.distanceTo(p)<1e-6);
+      }
+    }
+  }
+});
