@@ -8,9 +8,11 @@ import {hmpOutrigger,hmpPod} from './hmpArms.js';
 import {hmpRack} from './hmpRack.js';
 
 export function hmp(g,m,c) {
-  tooling(m,0xa4a5a3,0x747982,0x3d424d,.46);
-  m.skin.roughness=.485;
-  m.blue=metal('Armored deck',0x485f80,.462,.47,1.34);
+  tooling(m,0x969791,0x5f656f,0x2f333c,.46);
+  // Weathered field paint. Two whites separate the armor courses.
+  Object.assign(m.skin,{metalness:.24,roughness:.57});
+  m.plate=metal('Lower armor course',0x7b7e7d,.6,.26,1.35);
+  m.blue=metal('Armored deck',0x3f536f,.55,.32,1.34);
   m.indigo=metal('Keel plating',0x293950,.412,.42,1.2);
   m.shell=metal('Pod casing',0x949692,.4,.51);
   m.ruby=metal('Sensor surround',0x942304,.28,.32,0,0xff3100);

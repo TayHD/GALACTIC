@@ -8,7 +8,8 @@ const hingeArc=.226;
 const polar=(r,a,y)=>[r*Math.sin(a),y,r*Math.cos(a)];
 const height=r=>{
   const t=(r-330)/420;
-  return 132-22*t-55*t*t-46*t**4;
+  // The skin sits below the crown so the armor courses can stand on it.
+  return 126-22*t-49*t*t-46*t**4;
 };
 
 // A recessed impeller below a stationary cruciform. Leave the four
@@ -59,22 +60,44 @@ function sector(g,m,name,start,end,outer,panels) {
   const top=(u,v)=>radial(u,v,height(radius(u,v)));
   const belly=(u,v)=>radial(u,v,-11-56*(1-u**2.3));
   const n=panels*9;
-  surface(shell,m.under,15,n,top);
+  // Armor-colored, so a course lost at a distance leaves no hole.
+  surface(shell,outer(start)>600?m.plate:m.under,8,n,top);
+  if(outer(start)>600)surface(shell,m.under,1,n,(u,v)=>{
+    const [x,y,z]=top(mix(.862,.902,u),v);return [x,y+.8,z];
+  });
   surface(shell,m.edge,11,n,belly,{reverse:true});
   for(const s of [0,1]) {
     surface(shell,m.under,16,3,(u,v)=>top(u,s).map((p,i)=>mix(p,belly(u,s)[i],v)),{reverse:!!s});
   }
   surface(shell,m.edge,n,6,(u,v)=>{
     const r=radius(1,u),a=mix(start,end,u);
-    return polar(r-3+3*Math.sin(pi*v),a,mix(-11,height(r),v));
+    return polar(r-7+3*Math.sin(pi*v),a,mix(-11,height(r),v));
   });
+  // Bolted segments protect the rim, with dark joints between them.
+  const rim=plating(shell,(u,v)=>{
+    const a=mix(start,end,u),r=outer(a);
+    return polar(r-7+3*Math.sin(pi*v),a,mix(-11,height(r),v));
+  });
+  if(outer(start)>720)for(let i=0;i<panels*2;i++)
+    rim.tile(i%2?m.edge:m.plate,(i+.04)/panels/2,(i+.96)/panels/2,.06,.94,3.6,5,3);
   const plate=plating(shell,top);
   for(let i=0;i<panels;i++) {
     const a=(i+.009)/panels,b=(i+.991)/panels;
-    plate.tile(m.skin,.009,.997,a,b,4.2,16,9,5.2);
+    if(outer(start)<600)plate.tile(m.skin,.009,.997,a,b,4.2,16,9,5.2);
+    else {
+      // Three overlapping courses step down to an open channel. A separate
+      // lip carries the rim beyond it.
+      plate.tile(m.plate,.009,.3,a,b,4.2,2,4,5.2);
+      plate.tile(m.skin,.312,.6,a+.004,b-.004,8,2,4,9);
+      plate.tile(m.skin,.614,.858,a+.004,b-.004,10.5,2,4,12);
+      plate.tile(m.plate,.905,.984,a,b,6.5,1,4,7.5);
+      // Pipes and clamps run around the floor of the channel.
+      plate.line(m.bearing,.874,a,.874,b,3,2.7,8);
+      plate.line(m.gun,.891,a,.891,b,3,2,8);
+      for(const f of [.2,.5,.8])plate.tile(m.edge,.861,.903,mix(a,b,f)-.006,mix(a,b,f)+.006,7,1,1,7);
+    }
     if(outer(start)>720) {
-      plate.line(m.under,.89,a,.89,b,4.35,.97,10);
-      for(const f of [.056,.94])rivet(shell,m,plate.sample(.916,mix(a,b,f),4.8),1.72,'y');
+      for(const f of [.056,.94])rivet(shell,m,plate.sample(.95,mix(a,b,f),7),1.9,'y');
       const slot=group(shell,'Belly seam');
       tube(slot,m.under,Array.from({length:16},(_,j)=>{
         const [x,y,z]=belly(j/16,a);
@@ -92,8 +115,8 @@ function intake(g,m) {
   const begin=.2,end=.472;
   const z=657;
   const edge=sector(h,m,'Intake hood',begin,end,a=>z/Math.cos(a),2);
-  edge.tile(m.blue,.013,.991,.01,.112,6.4,10,3,2.5);
-  edge.tile(m.edge,.812,.986,.138,.92,5.4,3,9,1.3);
+  edge.tile(m.blue,.02,.991,.01,.112,13,10,3,9);
+  edge.tile(m.edge,.812,.986,.138,.92,13,3,9,8);
   const fan=group(h,'Radiator',[0,0,z-4]);
   box(fan,m.recess,[228,10,1],[190,49,13],1.4);
   for(let i=0;i<12;i++) {
@@ -109,46 +132,50 @@ function intake(g,m) {
 
 function back(g,m) {
   const rear=sector(g,m,'Aft fan deck',pi/2+hingeArc,pi,()=>750,6);
-  rear.tile(m.blue,.01,.645,.008,.178,6,10,9,2);
-  rear.tile(m.blue,.012,.102,.18,.81,6.1,3,27,2.13);
-  rear.tile(m.blue,.01,.655,.813,.998,6,10,12,2);
-  rear.tile(m.blue,.644,.729,.009,.998,6.05,3,48,2.2);
+  rear.tile(m.blue,.02,.645,.008,.178,12,10,9,8);
+  rear.tile(m.blue,.02,.102,.18,.81,9,3,27,5);
+  rear.tile(m.blue,.02,.655,.813,.998,12,10,12,8);
+  rear.tile(m.blue,.644,.729,.009,.998,13,3,48,4);
   for(let i=0;i<6;i++) {
     const u=.181+i*.071;
-    rear.tile(m.under,u,u+.046,.891,1,7.6,2,12,1.86);
-    rear.tile(m.recess,u+.007,u+.038,.899,1,8.2,2,12,1.4);
+    rear.tile(m.edge,u,u+.046,.891,1,16,2,12,5);
+    rear.tile(m.recess,u+.009,u+.036,.897,1,16.6,2,12,1.4);
   }
   for(const v of [.166,.493,.821]) {
-    const plug=rear.at('Deck port',.786,v,3);
+    const plug=rear.at('Deck port',.786,v,10);
     cylinder(plug,m.edge,[0,0,0],14,5,'z');
     ring(plug,m.bearing,[0,0,3],12,1.67,'z',24);
     cylinder(plug,m.under,[0,0,3],7.5,2,'z',7.5,8);
   }
   // The tail array is recessed between two guards. Its cells follow
   // the local slope of the aft ring.
-  rear.tile(m.under,.917,.989,.48,.936,5.2,4,38,1.27);
+  // Raised jambs and an overhanging hood turn the lit strip into a bank
+  // of real burners set back inside the lip.
+  rear.tile(m.under,.908,.98,.476,.94,8,2,38,2);
+  rear.tile(m.edge,.905,.926,.472,.944,15,1,38,9);
+  for(let i=0;i<=13;i++)rear.tile(m.edge,.926,.98,.486+i*.0342-.0022,.486+i*.0342+.0022,12.5,1,1,6);
   for(let i=0;i<26;i++) {
     const v=.49+i*.0171;
-    rear.tile(m.exhaust,.929,.976,v,v+.0118,6.13,2,2,1.4);
+    rear.tile(m.exhaust,.934,.976,v,v+.0118,9,1,1,1.4);
   }
 }
 
 function outer(g,m) {
   const side=group(g,'Outer annulus');
   const hood=sector(side,m,'Outboard armor',.472,pi/2-hingeArc,()=>750,4);
-  hood.tile(m.blue,.01,.087,.009,.993,5.8,3,26,2);
-  hood.tile(m.blue,.088,.645,.847,.994,6,10,6,2.2);
-  hood.tile(m.blue,.644,.73,.424,.993,5.97,3,20,2.11);
+  hood.tile(m.blue,.02,.087,.009,.993,9,3,26,5);
+  hood.tile(m.blue,.088,.645,.847,.994,12,10,6,8);
+  hood.tile(m.blue,.644,.73,.424,.993,13,3,20,4);
   const curve=(u,v)=>{
     const a=.397+.137*Math.cos(3.8*u)+.14*u;
-    return hood.sample(.088+.911*u,a+.108*v,6.07);
+    return hood.sample(.088+.77*u,a+.108*v,12.6);
   };
   surface(side,m.blue,22,4,curve);
   for(const d of [0,1])surface(side,m.blue,22,1,(u,v)=>{
     const [x,y,z]=curve(u,d);
-    return [x,y-2.31*v,z];
+    return [x,y-8*v,z];
   },{reverse:!!d});
-  const cell=hood.at('Hull access',.757,.19,4);
+  const cell=hood.at('Hull access',.757,.19,11);
   cylinder(cell,m.edge,[0,0,0],12,3,'z');
   ring(cell,m.skin,[0,0,2],11,1.94,'z',24);
 }

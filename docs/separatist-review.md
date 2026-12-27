@@ -45,3 +45,21 @@ The DDT shares this hull and gains the same armor in its own colors.
 
 Open: the plate divisions follow perspective views and are not measured. At the
 far level the scorch marks break into triangles.
+
+## HMP
+
+Study opened for this pass: `hmpFront`. The other listed studies are on
+ArtStation and Steam, which refused automated reads. Their recorded notes were
+used, not a fresh look, so this vehicle is **provisional** on evidence.
+
+1. **Deck was a flat graphic.** Three overlapping armor courses step down to an
+   open pipe channel, with a separate lip and bolted segments around the rim.
+2. **Gun balls were plain spheres.** Each has three thick shell plates with a
+   dark joint between them.
+3. **Neck and shields were blank.** Armor flitches cover the longerons. The
+   shields have stiffeners, a slatted vent and a wear shoe.
+4. **Exhaust was a yellow strip.** Burners now sit in a hooded bank with jambs.
+5. **Showroom finish.** Two duller whites and a darker blue.
+
+At the far level the first build grew a large spike below the hull. It no
+longer does. The deck still breaks up at 3,400 triangles.

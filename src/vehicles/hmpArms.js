@@ -1,6 +1,7 @@
 import {group,box,cylinder,ring,sides,tube,surface} from '../model/geometry.js';
 import {axial,bar,barrel,strut} from '../machines/hardware.js';
 import {rivet} from './chassis.js';
+import {plating} from './panels.js';
 import {hmpAngles} from './hmpJoints.js';
 
 export function hmpOutrigger(g,m,s,c) {
@@ -34,6 +35,12 @@ export function hmpOutrigger(g,m,s,c) {
     surface(blade,m.edge,14,1,(u,v)=>panel(u,d,3*v),{reverse:d===1});
     surface(blade,m.edge,11,1,(u,v)=>panel(d,u,3*v),{reverse:d===0});
   }
+  // Stiffeners, a slatted vent and a worn shoe at the tip.
+  const cover=plating(blade,(u,v)=>point(u,1-v));
+  for(const v of [.14,.8])cover.tile(m.edge,.3,.86,v,v+.055,8,6,1);
+  cover.tile(m.under,.42,.62,.3,.7,4.4,4,4,1);
+  for(let i=0;i<4;i++)cover.tile(m.plate,.43+i*.048,.455+i*.048,.31,.69,8.5,1,4,5);
+  cover.tile(m.plate,.915,.99,.06,.94,5,2,6);
   for(const u of [.228,.907])tube(blade,m.under,Array.from({length:11},(_,j)=>point(u,j/10,0)),1.56);
   for(const v of [.125,.875])tube(blade,m.edge,Array.from({length:14},(_,j)=>point(j/13,v,0)),2.17);
   for(const v of [.18,.82])tube(blade,m.bearing,Array.from({length:15},(_,j)=>point(.03+.065*j,v,-12)),6);

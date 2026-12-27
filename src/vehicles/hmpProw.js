@@ -15,6 +15,11 @@ function boom(g,m) {
     wall.scale.x=s;
     panel(wall,m.indigo,[[-246,-17],[-421,22],[-633,-12],[-713,-182],[-630,-203],[-257,-104]],13,2,
       [61,0,0],[0,Math.PI/2,0],(x,y,z)=>[x,y,z+Math.max(-x-468,0)*.146]);
+    // Three armor flitches over the longeron, joints left open.
+    for(const [mat,path] of [[m.blue,[[-262,-26],[-400,6],[-400,-90],[-262,-94]]],
+      [m.plate,[[-411,8],[-522,-6],[-522,-126],[-411,-94]]],[m.blue,[[-533,-10],[-626,-22],[-626,-170],[-533,-132]]]])
+      panel(wall,mat,path,10,2,[73,0,0],[0,Math.PI/2,0],(x,y,z)=>[x,y,z+Math.max(-x-468,0)*.146]);
+    for(let i=0;i<4;i++)box(wall,m.black,[85,-30-i*14,460],[5,7,62],1);
     bar(wall,m.blue,[62,-107,295],[92,-193,658],16,21,2);
     bar(wall,m.edge,[46,87,366],[72,14,624],9,17,1.9);
     strut(wall,m,[63,-69,345],[81,-126,606],8,.43,m.black);
@@ -101,7 +106,17 @@ function cheekGun(g,m,s,c) {
   axial(aim,m.edge,[[-38,83,83],[-11,94,94],[7,96,96],[32,90,90],[52,80,80],
     [68,67,67],[83,44,44],[90,23,23]],64);
   ring(aim,m.under,[0,0,29],91,1.87,'z',60);
-  axial(aim,m.skin,[[30,91,91],[53,81,81],[68,68,68],[82,49,49],[90,28,28],[92,22,22]],56);
+  axial(aim,m.edge,[[30,91,91],[53,81,81],[68,68,68],[82,49,49],[90,28,28],[92,22,22]],56);
+  // Three thick shell plates leave a Y of dark joints around the guns.
+  const ball=(u,v)=>{
+    const rows=[[30,91],[53,81],[68,68],[82,49]],z=mix(33,80,v);
+    const j=rows.findIndex(r=>r[0]>=z),[a,b]=[rows[j-1],rows[j]],r=mix(a[1],b[1],(z-a[0])/(b[0]-a[0]));
+    return [-r*Math.sin(u*2*Math.PI),r*Math.cos(u*2*Math.PI),z];
+  };
+  const shell=plating(aim,ball);
+  shell.tile(m.skin,-.15,.15,.02,.9,6,16,7);
+  for(const [a,b] of [[.175,.485],[.515,.825]])shell.tile(m.plate,a,b,.02,.74,5,16,6);
+  shell.tile(m.blue,-.045,.045,.02,.6,9,4,4,3);
   for(const d of sides) {
     tube(aim,m.under,[[d*80,3,54],[d*71,3,65],[d*51,4,81],[d*44,5,84],[d*35,12,87]],1.26);
     const gun=group(aim,'Cheek blaster',[d*21,-13,84]);
