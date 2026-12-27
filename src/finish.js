@@ -1,20 +1,22 @@
 // Shared by WebGL and the GLB baker. White armor is unmarked. Color
 // belongs to materials on physical accessories, controls and optics.
 import {UNIT} from './model/materials.js';
+import {response} from './model/matter.js';
+
+// Detail stock per type of material: tile in metres and strength.
+const STOCK={armor:['sprayed',.088,.10],paint:['sprayed',.088,.142],alloy:['brushed',.096,.13],steel:['brushed',.096,.155],
+  bronze:['brushed',.096,.155],cast:['sprayed',.06,.34],rubber:['rubber',.055,.32],leather:['rubber',.047,.26],
+  cloth:['weave',.047,.55],recess:['sprayed',.088,.12],auto:['sprayed',.088,.142]};
 
 export function finishUniforms(mat,config,map) {
   const lens=mat.userData.katarn?2:/visor|optics|glass|lens|transparen/i.test(mat.name)?1:0;
-  const rubber=/rubber|seals|leather|tread|boot welt/i.test(mat.name);
-  const kind=rubber?'rubber':mat.userData.cloth?'weave':
-    mat.metalness>.55&&!lens?'brushed':'sprayed';
-  const [tile,strength]={
-    rubber:[.055,.32],weave:[.047,.55],brushed:[.096,.155],sprayed:[.088,.142]
-  }[kind];
+  const {type,color,roughness,metalness}=response(mat);
+  const [kind,tile,strength]=STOCK[type]??STOCK.auto;
   return {
-    albedo:{value:mat.color},metal:{value:mat.metalness},roughness:{value:mat.roughness},
+    albedo:{value:color},metal:{value:metalness},roughness:{value:roughness},
     glow:{value:mat.emissive.clone().multiplyScalar(mat.emissiveIntensity)},
     wearLevel:{value:mat.userData.wear??0},lens:{value:lens},
-    surfaceType:{value:mat.userData.armor?1:mat.userData.enamel?2:mat.userData.cloth?3:mat.userData.chitin?4:mat.userData.film?5:mat.userData.projector?6:0},
+    surfaceType:{value:mat.userData.armor?1:mat.userData.enamel?2:type==='cloth'?3:mat.userData.chitin?4:mat.userData.film?5:mat.userData.projector?6:0},
     stock:{value:map.detail(kind)},spacing:{value:tile},
     grainStrength:{value:lens?.019:strength},wearMap:{value:map.wear},
     amount:{value:config.wear},visorBounce:{value:config.helmet==='katarn'}
