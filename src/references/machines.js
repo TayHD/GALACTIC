@@ -1,6 +1,9 @@
 // Each configuration can add its own studies to the chassis references.
 // Keep shared chassis data here so additions benefit every equipment option.
 export const machines={
+  drum:["cisBarrier stores depotDrum drumBung",
+    "A wide locking ring sits above the two lower hoops. The shoulder carries short inset handling strips. A smaller filler within the main cover permits access without lifting the whole cover.",
+    "The squat first drum in the CIS gallery governs the height and heavy collar. Uddin informs the ribs and low gauge. The center filler, ring travel and separate cover are original adaptations. The taller vessels only inform fittings."],
   ammoBox:["stores fieldChest fieldLid fieldLining",
     "A recessed center sits between two heavy end guards. Two front catches swing down before the double hinge rotates. The lid protects a rubber tray with two rows of individually seated power cells.",
     "Uddin governs the rail spacing and front divisions. The other chests inform the opening, liner and grips. The two rows of four, interior, hinge travel and stacked dimensions are working choices. The studies show other counts and pocket depths."],

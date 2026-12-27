@@ -31,6 +31,26 @@ export function turned(g,m,path,n=40) {
   }
 }
 
+// Roll a bevelled strip around local Y. Subdivide along the arc so the
+// center follows the vessel. Transport the normals through the same bend.
+export function curvedPlate(g,mat,r,y,angle,width,h,d,b=1) {
+  const x=d/2-b,v=h/2-b;
+  const shape=new Shape([[-x,-v],[x,-v],[x,v],[-x,v]].map(p=>new Vector2(...p)));
+  const steps=Math.max(2,Math.ceil(18*width/r));
+  const geo=new ExtrudeGeometry(shape,{steps,depth:width-2*b,bevelEnabled:true,
+    bevelSegments:2,bevelThickness:b,bevelSize:b});
+  const {position:p,normal:n}=geo.attributes;
+  for(let i=0;i<p.count;i++) {
+    const a=(width/2-b-p.getZ(i))/r,s=Math.sin(a),c=Math.cos(a);
+    const radius=p.getX(i)+r;
+    p.setXYZ(i,radius*s,p.getY(i),radius*c);
+    const nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i)*r/radius;
+    const length=Math.hypot(nx,ny,nz);
+    n.setXYZ(i,(nx*s-nz*c)/length,ny/length,(nx*c+nz*s)/length);
+  }
+  return mesh(g,geo,mat,[0,y,0],[0,angle,0]);
+}
+
 export function plate(g,m,x,z,cut,y,h,b=2) {
   return panel(g,m,outline(x-b,z-b,cut),h-b*2,b,[0,y,0],up);
 }

@@ -513,3 +513,23 @@ This leaves 10 mm below the lower face of the lid braces.
 
 The interior, catch travel and spacing are working designs. These props
 do not include pickup logic, collision or animation clips.
+
+## CIS supply drum
+
+Place the center of the sole on the ground. Sealed drums stack at
+610 mm intervals with the sole resting on the raised rim of the lower
+lid. Allow 650 mm of width for the grip blocks. One sealed drum fits
+inside a square supply crate at Y = 82 mm. These are working dimensions.
+
+The rig has five joints. The `drum` joint carries the `lock_ring` and
+`cover`. The `filler` belongs to the cover. Both release axes use +Y.
+
+- For service, turn the plug 90 degrees, lift it 52 mm clear of the lip,
+  move it 164 mm along local X and lower it 30 mm to rest on the lid.
+- For full access, reseat the plug. Turn the large ring 22.5 degrees
+  and lift the lid 70 mm. Move the lid to one side before lowering it
+  to the floor. **Cover off** sets the center of the lid 615 mm along X
+  and 36 mm along Z. The cover and its fitted plug remain one assembly.
+
+The separate plug, lock travel and loose lid position are provisional.
+The open vessel is empty. There is no simulated fluid.

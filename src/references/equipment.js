@@ -20,6 +20,11 @@ const defoliator=[
   ['Defoliator launcher','ddtDeck']
 ];
 export const fittings={
+  drum:{access:{
+    closed:[['Sealed cover','cisBarrier stores depotDrum'],['Filler plug','depotDrum drumBung drumFiller']],
+    port:[['Open filler','drumFiller']],
+    open:[['Loose cover','drumOpen'],['Open mouth','drumOpen drumMouth drumFiller']]
+  }},
   ammoBox:{
     lid:{closed:'stores fieldChest fieldLid',open:'fieldLid fieldLining cellTray'},
     load:{full:cells,half:cells,empty:[['Empty pockets','cellTray cellInsert']]}

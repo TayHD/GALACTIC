@@ -44,4 +44,12 @@ export function registerProps(define,unit,option) {
     [-.214,.161,0,.72,.28,.757,.888,.124]
   ][i],{...studio,keywords:'CIS stores power cell supply energy cartridge ammunition reload battery storage'});
   unit('powerCell','CIS power cell');
+  define('drum',group,'Bulk supply',['Supply','drum'],['Overview','Filler','Clamp'],{
+    access:option('Access',['closed','Sealed'],['port','Service port'],['open','Cover off'])
+  },(s,i)=>[
+    [-.533,.398,s.access==='open'?.47:0,.582,0,2.08,1.52,.18],
+    [-.467,1.102,s.access==='open'?1.233:0,s.access==='open'?.084:1.196,0,1.205,.785,.13],
+    [.156,.214,.044,.77,.6,1.025,.839,.12]
+  ][i],{...studio,keywords:'CIS field drum barrel fuel stores canister coolant storage liquid resupply service'});
+  unit('drum','CIS supply drum');
 }

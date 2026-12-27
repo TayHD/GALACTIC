@@ -99,3 +99,28 @@ export function boxChecks({find,config,pos,extent,size,add,rows}) {
   }
   return {unit:'% of box width',rows};
 }
+
+// DICE, first isolated drum in a 403 × 475 crop starting at (737,309).
+// Fit parallel circles to (left, right, side Y, front Y) on the lid
+// (26,374,30,71), grip (0,401,143,205)..(7,395,201,268), bottom
+// hoop (49,356,328,390) and foot (60,350,383,450). The implied tilt
+// is about 22°. A 2–3 point allowance covers the projecting tabs,
+// occluded rear edges and the shadow under the base.
+export function drumChecks({find,pos,extent,size,add,rows}) {
+  const vessel=find('Vessel'),lid=find('Drum lid'),plug=find('Service plug');
+  const cap=extent(lid,o=>o===plug),floor=extent(vessel).min.y;
+  const height=extent(vessel).max.y-floor+cap.max.y-pos(lid).y;
+  const base=extent(find('Drum base'));
+  const grips=find('Grip blocks'),band=extent(grips);
+  const hoop=vessel.getObjectsByProperty('name','Body hoop')[1];
+  const lower=extent(hoop);
+  const ratio=(label,value,target,spread=2.4)=>add(label,value,height,target,spread,'cisBarrier');
+  ratio('Cover diameter',cap.max.x-cap.min.x,88.4,3);
+  ratio('Clamp diameter',size(grips).x,105,3);
+  ratio('Clamp height',band.max.y-band.min.y,15.9,1.7);
+  ratio('Clamp center',(band.max.y+band.min.y)*.5-floor,63.8);
+  ratio('Shoulder edge',extent(find('Shoulder panel')).min.y-floor,76.7);
+  ratio('Lower hoop',(lower.min.y+lower.max.y)*.5-floor,18.1);
+  ratio('Base diameter',base.max.x-base.min.x,83.1,3);
+  return {unit:'% of sealed height',rows};
+}
