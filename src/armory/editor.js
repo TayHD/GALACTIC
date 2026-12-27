@@ -199,7 +199,7 @@ export function armory({change,wear,drawerChanged,toast,getModel}) {
     }
     for(const [code] of equipment.extras) el('add-'+code).checked=spec.extras.includes(code);
     const extra=spec.machine?[]:handheld[spec.weapon]?.[0].split(' ')||[];
-    const count=new Set([...references(id).keys,...extra]).size;
+    const count=new Set([...references(id,spec).keys,...extra]).size;
     el('reference').textContent=count?count+' total 3D studies':'Reference review';
     setWearUI();
     if(updateResults)showList();

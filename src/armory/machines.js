@@ -265,14 +265,15 @@ define('atrt',field,'AT-RT',['Recon','walker'],['Overview','Cockpit','Cannon'],{
 unit('atrt','AT-RT recon walker');
 unit('atrt2','AT-RT · twin cannon','atrt',{crew:'arf2',turret:'twin',stowage:'canisters',stance:'stand'});
 
-define('barc',speeders,'BARC',['Recon','speeder'],['Overview','Cockpit','Intake'],{
+define('barc',speeders,'BARC',['Recon','speeder'],['Overview','Cockpit','Equipment'],{
   crew:option('Rider',['barc','BARC'],...scoutRiders.filter(([id])=>id!=='barc'),['empty','Empty seat']),
-  car:option('Sidecar',['solo','Solo'],['gunner','Clone gunner'],['sidecar','Empty sidecar'])
-},(s,i)=>[[-.962,.228,0,.628,0,3.25,1.972,.232],
-  [-.823,.174,0,.773,-.382,1.342,1.153,.165],
-  s.car==='solo'?[-.517,.068,0,.321,1.117,1.037,.691,.114]:[-.517,.13,-.72,.501,.398,1.351,1.113,.178]][i],{...republic,keywords:'BARC biker advanced recon commando speeder bike'});
+  car:option('Sidecar',['solo','Solo'],['gunner','Clone gunner'],['sidecar','Empty sidecar'],['closed','Cargo pod'])
+},(s,i)=>[[-.902,.261,0,.628,0,2.58,1.49,.111],
+  [s.car==='solo'?-.823:.821,.192,0,.665,-.429,1.267,1.019,.152],
+  s.car==='solo'?[-.517,.068,0,.321,1.117,1.037,.691,.114]:[-1.03,.261,-.485,.528,-.116,1.245,1.056,.153]][i],{...republic,keywords:'BARC biker advanced recon commando speeder bike'});
 unit('barcBike','BARC speeder','barc');
 unit('barcCar','BARC · armed sidecar','barc',{crew:'p2',car:'gunner'});
+unit('barcPod','BARC · cargo sidecar','barc',{crew:'empty',car:'closed'});
 
 define('stap',speeders,'STAP',['Patrol','platform'],['Overview','Steering','Blasters'],{
   crew:option('Rider',['pilot','B1 pilot'],['pack','B1 with receiver'],['empty','Empty platform']),

@@ -183,6 +183,26 @@ The working scale is 8.2 m from the leading armor plate to the end of the
 aft runner. Fasteners, exhaust vanes and the lowered door add to that span.
 The belly, lift coils, seat supports and linkage travel are estimates.
 
+## BARC speeder
+
+The solo bike has 16 joints. Either sidecar has 21. The front scoop
+and both aft ducts have axial fan controls. Each pair of deflectors
+turns about its cross pins. The upper guns pitch on the cradle pivots.
+All four barrels recoil along their bores. The assumed length is 5.32 m
+from the curled lip to the tail, based on a 1.85 m standing rider.
+
+The sidecar rolls on the longitudinal coupling pin. **Cannon check**
+traverses the empty station and retracts the repeater in its receiver.
+The seated operator and driver are rigid. The check poses leave occupied
+controls in the hands. To use separate UE characters, select **Empty seat**
+and **Empty sidecar**. Use the three-dimensional seat and grip locations
+for your own IK goals. The gunner fit remains a provisional design.
+
+**Service** opens the cargo cover by 76° to clear the outboard fin.
+The three covered cases are fixtures on the chassis. Their individual
+straps and latches have no secondary controls. The enclosed sidecar is
+based on one custom exterior study. Its opening and load are estimates.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

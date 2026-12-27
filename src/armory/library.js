@@ -57,7 +57,7 @@ export function showReferences(root,id,subject,custom) {
   node(root,'h2',byVariant[id].name);
   const key=subject?.config.weapon;
   const prop=subject&&!subject.config.machine&&handheld[key];
-  const preset=references(id);
+  const preset=references(id,subject?.config);
   if(!prop) {
     inspection(root,preset,subject&&compareProportions(subject),custom);
     return;

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Box3,Triangle,Vector3} from 'three';
 import {UNIT} from '../src/model/materials.js';
+import {references} from '../src/armory/sources.js';
 import {configuration} from '../src/armory/catalog.js';
 import {riggedSubject} from '../src/rig/index.js';
 import {poseBatch} from '../src/rig/pose.js';
@@ -389,4 +390,80 @@ test('TX-130 side bearings, cupola, sight and both doors follow their rigid pivo
   }
   assert.ok(Math.abs(distance(target,'beam','turret_pitch')-12)<.001);
   assert.ok(Math.abs(distance(b,'tube_l','tube_r')-30)<.001);
+});
+
+// Compare the transformed vertices themselves. On a rounded cover the
+// highest vertex changes as the lid opens, so box height is not travel.
+function checkRotation(rest,posed,name,axis,degrees) {
+  const origin=joint(rest,name),k=rest.userData.joints.findIndex(j=>j.name===name);
+  const p=new Vector3(),q=new Vector3();
+  let count=0,largest=0;
+  rest.children.forEach((child,index)=>{
+    const {position,skinIndex}=child.geometry.attributes;
+    const target=posed.children[index].geometry.attributes.position;
+    for(let j=0;j<position.count;j++){
+      if(skinIndex.getX(j)!==k)continue;
+      p.fromBufferAttribute(position,j).sub(origin).applyAxisAngle(axis,degrees*Math.PI/180).add(origin);
+      q.fromBufferAttribute(target,j);
+      largest=Math.max(largest,p.distanceTo(q));
+      count++;
+    }
+  });
+  assert.ok(count>0&&largest<1e-6,name+' position error '+largest);
+}
+
+test('BARC chassis keeps both cannons and the three fans on their pins',()=>{
+  const bike=rigged('barcBike');
+  assert.equal(bike.rig.bones.length,16);
+  compare(bike,35);
+  const a=poseBatch(bike),b=poseBatch(bike,'steer'),c=poseBatch(bike,'fire');
+  const scale=bike.model.userData.dimensions.metersPerUnit;
+  assert.ok(Math.abs(scale*1656-5.32)<.01);
+  for(const part of ['intake','fan_l','fan_r','fore_vane_l','fore_vane_r','aft_vane_l','aft_vane_r']){
+    assert.ok(joint(a,part).distanceTo(joint(b,part))<1e-7);
+    const rest=bounds(a,part),turned=bounds(b,part);
+    assert.ok(rest.max.distanceTo(turned.max)>UNIT*.001);
+    const fin=part.includes('vane');
+    const angle=fin?(part.startsWith('fore')?7:-7)*(part.endsWith('_l')?1:-1):part==='fan_l'?-35:35;
+    checkRotation(a,b,part,fin?new Vector3(1,0,0):new Vector3(0,0,1),angle);
+  }
+  assert.ok(bounds(a,'handlebars').min.distanceTo(bounds(b,'handlebars').min)<1e-6);
+  for(const side of ['l','r']){
+    const name='forward_'+side;
+    assert.ok(Math.abs(bounds(a,name).max.z-bounds(c,name).max.z-19*UNIT)<1e-6);
+    const rear='rear_'+side;
+    const length=p=>joint(p,'cradle_'+side).distanceTo(joint(p,rear));
+    assert.ok(Math.abs(length(a)-length(c)-12*UNIT)<1e-6);
+    const hinge='cradle_'+side;
+    checkRotation(a,c,hinge,new Vector3(1,0,0),-8);
+    const forward=p=>joint(p,rear).clone().sub(joint(p,hinge)).normalize();
+    assert.ok(Math.abs(forward(a).angleTo(forward(c))-8*Math.PI/180)<1e-5);
+  }
+});
+
+test('BARC sidecar clears the cases, retains occupied handles and traverses empty',()=>{
+  const car=rigged('barcCar'),pod=rigged('barcPod');
+  for(const vehicle of [car,pod])assert.equal(vehicle.rig.bones.length,21);
+  compare(car,35);
+  compare(pod,43);
+  assert.equal(references('barcBike',car.config).caveat,references('barcCar').caveat);
+  assert.equal(references('barcCar',pod.config).caveat,references('barcPod').caveat);
+  const a=poseBatch(pod),b=poseBatch(pod,'service');
+  assert.ok(joint(a,'cargo_hatch').distanceTo(joint(b,'cargo_hatch'))<1e-7);
+  assert.ok(bounds(b,'cargo_hatch').max.x< -355*UNIT);
+  checkRotation(a,b,'cargo_hatch',new Vector3(0,0,1),76);
+  for(const key of ['cargo_in','cargo_out']){
+    assert.ok(Math.abs(bounds(a,key).max.z-bounds(b,key).max.z)<1e-6);
+  }
+  const loaded=poseBatch(car),fired=poseBatch(car,'fire');
+  assert.ok(bounds(loaded,'repeater_pitch').min.distanceTo(bounds(fired,'repeater_pitch').min)<1e-6);
+  assert.ok(Math.abs(joint(loaded,'repeater').z-joint(fired,'repeater').z-14*UNIT)<1e-6);
+  const empty=rigged('barcCar',{crew:'empty',car:'sidecar'});
+  compare(empty,34);
+  const aiming=poseBatch(empty,'fire');
+  assert.ok(bounds(aiming,'repeater').min.x<bounds(fired,'repeater').min.x-63*UNIT);
+  assert.ok(bounds(aiming,'repeater').max.y>bounds(fired,'repeater').max.y+35*UNIT);
+  const bank=poseBatch(empty,'steer');
+  assert.ok(bounds(bank,'handlebars').min.distanceTo(bounds(loaded,'handlebars').min)>5*UNIT);
+  assert.ok(joint(bank,'repeater').y>joint(loaded,'repeater').y+8*UNIT);
 });

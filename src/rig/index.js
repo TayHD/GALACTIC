@@ -2,6 +2,7 @@ import {armament,sidearm} from '../model/rifle.js';
 import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
 import {reconRig} from './atrt.js';
+import {barcRig} from './barc.js';
 import {saberRig} from './saber.js';
 import {bomberRig} from './btlb.js';
 import {torrentRig} from './torrent.js';
@@ -18,7 +19,7 @@ const humanoid={
 };
 
 const mechanical={
-  laat:gunship,laatc:lifter,atte:enforcer,atrt:reconRig,saber:saberRig,
+  laat:gunship,laatc:lifter,atte:enforcer,atrt:reconRig,saber:saberRig,barc:barcRig,
   arc170:arcFighter,torrent:torrentRig,btlb:bomberRig
 };
 

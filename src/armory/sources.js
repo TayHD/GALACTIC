@@ -8,12 +8,15 @@ export {studies,infantry,machines};
 
 // A project counts once even if several views or equipment slots use it.
 // A variant may inherit the chassis studies and add its own detail views.
-export function references(id) {
+export function references(id,spec) {
   const preset=byVariant[id];
   if(!preset)return;
   const base=preset.spec.machine;
   const common=base?machines[base]:infantry[id];
-  const local=base&&id!==base?machines[id]:undefined;
+  // A custom sidecar changes the applicable study and its limitations.
+  let equipmentId=id;
+  if(base==='barc'&&spec?.car)equipmentId=spec.car==='solo'?'barcBike':spec.car==='closed'?'barcPod':'barcCar';
+  const local=base&&equipmentId!==base?machines[equipmentId]:undefined;
   const keys=[...new Set([common,local].filter(Boolean).flatMap(row=>row[0].split(' ')))];
   const [,note,caveat]=local||common||[];
   return {id,keys,note,caveat};

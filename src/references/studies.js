@@ -233,4 +233,9 @@ export const studies={
   txArma: art("2qxV6B","Erick Euler","TX-130 · Arma 3","Images 1 and 3. Two thin tubes through a flat split mantlet, stepped shrouds on the side guns and a square recess in each runner. The V-shaped recess on the nose differs."),
   txCab: art("gRNZoP","PanMann","Saber · interior study","Images 2–6, 9, 11, 12 and 15. Rear ramp, open well, internal ribs, controls, gunner and access covers. Use for interior arrangement only."),
   txShield: art("wr3dlX","Agustin Galeano","Saber · beam shield","Image 1. Single heavy tube, angled notched shield, recessed twin lamps and paired towing latches. The forward plate has a different central recess."),
+  barcGame: study("https://steamcommunity.com/sharedfiles/filedetails/?id=1597828570","DICE / Gorka","Battlefront II · BARC","First model view, near profile and occupied garage view. Compare the sloped intake, control posts, seat, ducts and cannon axes. Ignore unit markings."),
+  barcArma: art("EzbNBe","Nekto","Arma 3 · BARC","High rear and overhead views show the exposed equipment channel, lighted instrument panel and elbow in each foot support."),
+  barcScout: art("lVXoza","Alexander Ivanov","GAR · BARC","The rider and empty-saddle views show where the boots bear, the outswept cheek vanes and the upper cannon brackets. The rear view shows a taper to a dark tail cone."),
+  barcForest: art("eRBW3Y","Kim Betsgren","BARC · surface study","Rear plan and low side render show the vented backs of the outboard pods and how narrow the open beam is. The mud is specific to the setting."),
+  barcPod: art("5WO41J","Trey Underhill","BARC · enclosed sidecar","Shaded and clay views of a custom closed pod. Use its vertical bow, outboard vane, lower guns and crossbeam as a packaging study only. It does not document an exposed gunner."),
 };
