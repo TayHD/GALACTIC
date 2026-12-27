@@ -112,6 +112,22 @@ round body. The model was rebuilt from measured views.
 | Root block / blade length | 16.5 | 18.5 | A308 Digital |
 | Head length / blade length | 24.8 | 22.2 | A308 Digital |
 
+Detail pass, beside the LAAT at the same distance. The LAAT had layered plates,
+framed vents, hatches, fastener lines, visible machinery, stencils and wear. The
+Vulture had one layer of flat tiles. Added in `src/machines/vultureDetail.js`:
+
+- **Blades, outside:** second armor layer, hatches with hinges, framed vents,
+  sealed joints with fasteners, cooling blocks, a rub strip and stencils.
+- **Blades, inside:** rams, hoses, radiators and access doors between the frames.
+- **Wing:** bolted leading edge, hatches, vents, real gun mounts, and a finished
+  underside with panels and pipes.
+- **Head:** studs, cheek vents, brow plates and a strut collar with two cables.
+- **Wear:** paint chipped to bare metal at plate edges and on the feet.
+
+Vent slats need about 13 mm of depth and separate rails. Thinner ones melt
+together when the game simplifies the mesh. Shape, joints and the light build
+did not change.
+
 Open: the crossed legs, open jaws, wing thickness, neck and paint layout follow art direction,
 not a measured study. DrEgguin's blades run parallel with a gap of 62 % of the
 blade depth, and Boitte's legs meet near the top with the feet closer together
