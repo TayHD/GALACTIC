@@ -43,7 +43,7 @@ function fingers(h,m,folded,side) {
 
 function gauntlet(h,m,module,folded,side) {
   const armed=!!module;
-  loft(h,m.bearing,[[4,32,25],[52,38,31],[127,38,31],[177,34,30],[199,30,22]],null,40);
+  loft(h,m.bearing,[[4,30,24],[52,34,28],[127,34,28],[177,29,24],[199,28,21]],null,40);
   // The sleeve is broad at the elbow and draws in to the wrist. Extra depth
   // hangs below the bore so the wrist blaster keeps its seat and axis.
   const contour=[[12,53,45,-6],[36,61,54,-8],[80,61,55,-9],[126,53,50,-7],[168,45,43,-4],[198,39,34,-2]];
@@ -56,7 +56,7 @@ function gauntlet(h,m,module,folded,side) {
   };
   // Upper and lower shells close on a dark liner. They part along each side.
   const half=Math.PI;
-  casting(h,m.under,cover,{a:[0,tau],y:[.03,.97],nu:52,nv:14,t:3,lift:-8});
+  casting(h,m.under,cover,{a:[0,tau],y:[.03,.97],nu:32,nv:8,t:3,lift:-12});
   casting(h,m.skin,cover,{a:[v=>-1.30-.16*Math.sin(half*v),v=>1.30+.16*Math.sin(half*v)],y:[0,.90],nu:34,nv:26,t:9,bevel:2.6});
   casting(h,m.skin,cover,{a:[v=>1.38+.16*Math.sin(half*v),v=>tau-1.38-.16*Math.sin(half*v)],y:[.02,.90],nu:36,nv:26,t:9,bevel:2.6});
   casting(h,m.edge,cover,{a:[0,tau],y:[.92,1],nu:52,nv:2,t:12,bevel:2,lift:1.6});
@@ -181,7 +181,7 @@ function upperArm(h,m,s,shoulder,elbow) {
   for(const x of [-15,-4,7])cylinder(cap,m.edge,[s*x,0,0],48,5,'x',48,44);
   const bell=group(arm,'Shoulder shield'),dish=shield(s,len);
   cylinder(bell,m.black,[s*40,len,-3],50,6,'x',50,36);
-  casting(bell,m.under,dish,{a:[0,Math.PI*2],y:[.40,.97],nu:40,nv:8,t:4,lift:-8,inside:true});
+  casting(bell,m.under,dish,{a:[0,Math.PI*2],y:[.40,.97],nu:28,nv:5,t:4,lift:-9,inside:true});
   for(const [from,to] of [[.022,Math.PI-.022],[Math.PI+.022,Math.PI*2-.022]])
     casting(bell,m.skin,dish,{a:[from,to],y:[.50,1],nu:32,nv:16,t:9,bevel:2.6});
   casting(bell,m.edge,dish,{a:[0,Math.PI*2],y:[.34,.475],nu:48,nv:3,t:9,bevel:2,lift:1});
@@ -198,7 +198,7 @@ function upperArm(h,m,s,shoulder,elbow) {
   // Arm: a dark spine, two deep slabs and an open channel between them.
   const form=sleeve(s,len),pin=Math.PI/2;
   strut(arm,m,[0,12,0],[0,len-17,0],15,.5,m.under);
-  loft(arm,m.bearing,[[24,22,22,s*4],[60,30,36,s*5],[len-60,32,44,s*5],[len,24,38,s*2]],null,26);
+  loft(arm,m.bearing,[[24,20,20,s*4],[60,25,28,s*4],[len-60,26,33,s*4],[len,20,28,s*2]],null,26);
   for(const z of [0,1]) {
     const range=z?flank(s,v=>pin+.52-.10*v,Math.PI+.62):flank(s,-.62,v=>pin-.52+.10*v);
     casting(arm,m.skin,form,{a:range,y:[a=>34+8*Math.abs(Math.sin(a)),len-20],nu:20,nv:20,t:8,bevel:2.4});

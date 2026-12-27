@@ -50,15 +50,16 @@ function abdomen(g,m) {
     for(const x of sides)cylinder(face,m.metal,[x*17,1,12],3,3,'z',3,6);
   }
   pivot(axle,m,[0,0,0],36,108,m.bearing,2);
-  // Ribbed gearbox under the axle.
-  for(let i=0;i<5;i++)box(axle,i%2?m.under:m.edge,[0,-30-i*9,-2],[46-i*6,8,48-i*5],2.4);
+  // Ribbed gearbox under the axle. A droid without legs rests on it, so it
+  // hangs no lower than the couplings.
+  for(let i=0;i<3;i++)box(axle,i%2?m.under:m.edge,[0,-22-i*8,-2],[46-i*6,7,52-i*6],2.4);
   for(const s of sides) {
     for(let i=0;i<4;i++) {
       cylinder(axle,m.bearing,[(20+11*i)*s,0,0],38,6,'x');
       cylinder(axle,m.edge,[(25+11*i)*s,0,0],43.5-i,5.4,'x',43.5-i,44);
     }
     ring(axle,m.black,[s*60,0,0],38,4.2,'x');
-    hose(axle,m.black,[[s*14,-34,18],[s*34,-46,14],[s*56,-34,2],[s*66,-14,-14]],4.4,5,10);
+    hose(axle,m.black,[[s*14,-26,22],[s*34,-32,20],[s*52,-28,14],[s*66,-14,-6]],4.4,5,10);
   }
 }
 
@@ -87,9 +88,11 @@ function yoke(h,m,s) {
     [[26,956,-133],[53,956,-131],[82,955,-125],[106,953,-115],[126,949,-101],[147,944,-85],[166,940,-68]]];
   const form=skinned(f,[40,950,-10]);
   const break_=v=>(2.35+1.05*Math.sin(Math.PI*v))/6;
-  casting(a,m.under,form,{a:[0,1],y:[0,1],nu:20,nv:24,t:4,lift:-7});
+  casting(a,m.under,form,{a:[.02,.94],y:[.02,.98],nu:10,nv:14,t:4,lift:-9});
   // The cowl laps over the shoulder casting along a swept joint.
-  casting(a,m.skin,form,{a:[0,v=>break_(v)-.004],y:[0,1],nu:16,nv:34,t:9,bevel:2.2,lift:2.6});
+  // Behind the crown it stops short of the keel and leaves a dark joint.
+  const spine=v=>.235*clamp((v-.60)/.2)**2*(3-2*clamp((v-.60)/.2));
+  casting(a,m.skin,form,{a:[spine,v=>break_(v)-.004],y:[0,1],nu:16,nv:36,t:9,bevel:2.2,lift:2.6});
   casting(a,m.skin,form,{a:[v=>break_(v)+.017,.955],y:[0,1],nu:20,nv:34,t:8,bevel:2});
   casting(a,m.edge,form,{a:[.962,1],y:[0,1],nu:3,nv:34,t:14,bevel:1.6,lift:2.6});
   tube(a,m.under,trace(form,t=>[.80+.035*Math.sin(Math.PI*t),.03+.94*t],.1,40),1.3);
@@ -101,7 +104,7 @@ function yoke(h,m,s) {
 
 function breastplate(g,m,pack) {
   const h=group(g,'Arched breastplate');
-  loft(h,m.bearing,[[742,84,66,0,8],[790,104,82,0,7],[880,112,90,0,2],[960,110,92,0,-6],
+  loft(h,m.bearing,[[752,60,40,0,0],[790,78,58,0,2],[850,104,86,0,3],[900,112,90,0,0],[960,110,92,0,-6],
     [1040,84,76,0,-14],[1080,48,48,0,-18],[1096,20,22,0,-16]],null,52);
   // Two breast shells, one above the other. The upper laps the lower.
   const rim=arch(864,92),hem=arch(806,82);
@@ -156,7 +159,6 @@ function backShell(h,m,pack) {
   for(const s of sides) {
     const at=x=>s>0?half-x:half+x;
     const range=(near,far)=>s>0?[half-far,half-near]:[half+near,half+far];
-    casting(h,m.under,trunk,{a:range(.05,1.27),y:[a=>vee(a)-7,1010],nu:24,nv:8,t:9,bevel:2,lift:3});
     casting(h,m.skin,trunk,{a:range(.05,1.24),y:[vee,1010],nu:26,nv:10,t:9,bevel:2.4,lift:9});
     tube(h,m.under,trace(trunk,t=>[at(.2+.96*t),vee(at(.2+.96*t))+13],9.1,24),1.25);
     // Exhaust louvres of the power unit, set into the lower shell.
@@ -179,10 +181,9 @@ function backShell(h,m,pack) {
   const width=y=>.028+.70*Math.pow(Math.max(0,(y-820)/272),1.15);
   const ridge=(a,y,lift=0)=>{
     const w=width(y),k=Math.max(0,1-((a-half)/w)**2);
-    return trunk(a,y,lift+11+4.5*Math.pow(k,.7));
+    return trunk(a,y,lift+11+4*clamp((y-930)/80)+4.5*Math.pow(k,.7));
   };
   const span=side=>v=>half+side*width(820+272*v);
-  casting(fin,m.under,trunk,{a:[span(-1.08),span(1.08)],y:[822,1090],nu:20,nv:20,t:8,lift:9.5});
   casting(fin,m.skin,ridge,{a:[span(-1),span(1)],y:[826,1092],nu:26,nv:26,t:9,bevel:2.4});
   for(const s of sides)tube(fin,m.under,trace(ridge,t=>[half+s*width(862+210*t)*.62,862+210*t],.1,24),1.2);
   if(pack==='jet')box(h,m.bearing,[0,906,-128],[114,76,53],5);
@@ -196,7 +197,7 @@ function hood(g,m) {
   const profile=[
     [914,25,14,0,111,.6],[921,28,18,0,109,.6],[960,30,23,0,103,.66],[1006,32,32,0,87,.76],[1044,34,37,0,70,.9],
     [1071,35,45,0,37],[1099,32,47,0,2],[1108,25,32,0,-2],[1111,14,22,0,-6]];
-  loft(h,m.under,profile.map(([y,w,d,x,z,p])=>[y-2,w+2,d,x,z-1,p]),null,52);
+  loft(h,m.under,profile.map(([y,w,d,x,z,p])=>[y-3,w+5,d,x,z-7,p]),null,40);
   loft(h,m.edge,profile,null,56);
   // Slits lie on the same elliptical sections as the brow. A narrow
   // dark gasket stays visible between the raised optic and the shell.

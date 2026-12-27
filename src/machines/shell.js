@@ -80,6 +80,10 @@ export function casting(g,mat,form,{a,y,nu=22,nv=12,t=6,bevel=1.6,lift=0,inside=
   geo.setAttribute('cut',new T.Float32BufferAttribute(cut,2));
   geo.setIndex(index);
   geo.computeVertexNormals();
+  // The doubled corner of the cut wall has no face of its own.
+  const {normal}=geo.attributes,plain=out.clone().normalize();
+  for(let i=0;i<normal.count;i++)
+    if(normal.getX(i)**2+normal.getY(i)**2+normal.getZ(i)**2<.5)normal.setXYZ(i,plain.x,plain.y,plain.z);
   return mesh(g,geo,mat);
 }
 
