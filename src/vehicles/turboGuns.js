@@ -2,6 +2,7 @@ import {Euler} from 'three';
 import {V,group,box,panel,loft,ring,tube,cylinder,ellipsoid,surface,sides,tau} from '../model/geometry.js';
 import {axial,bar,barrel,mast as aerial,pivot,port,vent} from '../machines/hardware.js';
 import {fasteners,flange,rivet} from './chassis.js';
+import {domeRibs} from './turboDress.js';
 
 // A sleeved tube with a stepped flash hider and an open bore.
 function heavyBarrel(g,m,x,len,r,name='Main barrel'){
@@ -71,6 +72,7 @@ export function cupola(g,m,p,{battery,condition},aft=false){
   const dome=group(base,'Laser mount',[0,18,0],[0,wreck?-.7:yaw,0]);
   loft(dome,m.skin,[[0,r],[12,r],[r*.34,r*.93],[r*.52,r*.81],[r*.68,r*.61],[r*.78,r*.38],[r*.81,r*.13]],null,48);
   ring(dome,m.under,[0,13,0],r*1.003,2.1,'y',48);
+  domeRibs(dome,m,r);
   // Slot cheeks and hood follow the crown, with the dark well between.
   const arch=(x,o)=>(u)=>{const a=u*1.18;return [x,Math.sin(a)*(r*.81+o)+4,Math.cos(a)*(r*.96+o)];};
   surface(dome,m.black,1,12,(u,v)=>arch((u-.5)*48,1.8)(v));

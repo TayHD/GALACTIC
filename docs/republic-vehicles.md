@@ -80,3 +80,17 @@ lines are our own design. The outline, joints, muzzles and feet are unchanged.
 
 The layout of these fittings is our own design. The measured outline, joints,
 muzzles and hatches are unchanged.
+
+### A6 Juggernaut against the LAAT/i
+
+| It lacked | Added |
+| --- | --- |
+| Anything on the bow and waist slopes, which the play camera sees most | Stepped courses, twin engine grilles, two hatches, treads, rails and bow lamps |
+| A second layer on the flanks | Panels, covers and louvers around the door, pod and flank gun |
+| Machinery behind the plates | Three open bays a side |
+| Detail on the reverse cabin | Panels, louvers, two aerials and running lamps |
+| Relief on the gunners' domes | Six ribs and two lifting eyes each |
+
+Two frames stood out past the leaning reverse face. They lean with it now.
+Panels under a hit are left off in the damaged and burnt tanks. The fittings
+are our own design. Outline, joints, muzzles, doors and wheels are unchanged.

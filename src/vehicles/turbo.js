@@ -7,6 +7,7 @@ import {forward,middle,reverse,waistline} from './turboHull.js';
 import {crateSize,cargoPlaces,keel,rampDoor,seats,sideDoor,troopDeck} from './turboBay.js';
 import {cupola,flankGun,mainTurret,mast,missilePod} from './turboGuns.js';
 import {noise} from './turboPlate.js';
+import {turboDress} from './turboDress.js';
 
 // Working scale. A clone walks through the 2.5 m flank door and the 3.9 m
 // hold, and the hull is twice as long as the AT-TE at the same scale.
@@ -26,6 +27,8 @@ function materials(m,condition){
   m.rib=metal('Primed frame',0x7b7360,.59,.36,1.1);
   m.lining=metal('Bay lining',0x86878a,.62,.18,.95);
   m.seat=metal('Rubber seat pad',0x2d3033,.83,.02,.8);
+  m.bolt=m.edge;
+  m.patch=metal('Grey service panel',0x8f918d,.47,.21,1.2);
   m.webbing=metal('Load webbing',0x776b51,.94,0,.9);
   m.scorch=metal('Heat scorched steel',0x3c342e,.71,.46,1.1);
   m.char=metal('Charred steel',0x1c1a19,.93,.14,1.2);
@@ -41,7 +44,7 @@ function materials(m,condition){
   for(const key of ['scorch','burnt','frame','rib'])m[key].userData.matter='cast';
   if(condition==='wreck'){
     const soot=(key,f)=>m[key].color.multiplyScalar(f);
-    for(const key of ['skin','edge','trim'])soot(key,.17);
+    for(const key of ['skin','edge','trim','patch'])soot(key,.17);
     for(const key of ['panel','oxide','lining','keel','deck','scuffed','rib','frame','webbing','warning'])soot(key,.27);
     for(const key of ['skin','edge','trim','keel'])m[key].roughness=.86;
     for(const key of ['lamp','lampGlow','hot','amber']){
@@ -107,6 +110,7 @@ export function turbo(g,m,c){
   middle(h,m,state);
   waistline(h,m,state);
   reverse(h,m,state);
+  turboDress(h,m,condition);
   // A burnt hull always lies open. Its ramp stops at the ground.
   const open=c.doors==='open';
   const ramp=rampDoor(h,m,open||wreck);
