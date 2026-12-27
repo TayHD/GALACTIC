@@ -288,9 +288,9 @@ const walkerCrew=option('Gunner',[...openGunner[2]],...openGunner.slice(0,2),ope
 define('atte',field,'AT-TE',['Tactical','enforcer'],['Overview','Cockpit','Cannon'],{
   crew:walkerCrew,stance:heavyStance,
   turret:option('Mass driver',['center','Forward'],['rise','Elevated'],['turn','Traverse']),fire
-},(s,i)=>[[-.811,.237,0,.891,0,3.829,2.464,.326],
-  [.531,.115,0,1.09,.941,1.889,1.363,.187],
-  [-1.054,.209,0,1.604,.489,2.266,1.412,.224]][i],{...republic,keywords:'AT TE All terrain tactical enforcer walker six legs artillery'});
+},(s,i)=>[[-.829,.206,0,.715,0,3.525,2.171,.326],
+  [.577,.17,0,.871,.945,1.78,1.3,.184],
+  [-1.054,.209,0,1.269,.58,2.082,1.015,.223]][i],{...republic,keywords:'AT TE All terrain tactical enforcer walker six legs artillery'});
 unit('atte','AT-TE tactical enforcer');
 
 define('atap',field,'AT-AP',['Attack','pod'],['Overview','Turret','Cannons'],{

@@ -62,6 +62,24 @@ crew choose empty seats and attach your separate rigged pilot models.
   **Quartz glass** and **Smoke glass**. Their source opacities are
   0.174 and 0.518. The atlas stores the opaque base color separately.
 
+## AT-TE
+
+Export the braced **AT-TE** with an empty seat if a separate character
+will operate the gun. The 41-joint walker uses its own skeleton. Keep the
+root on the ground. The shell measures 13.02 m along Z before cannons
+and fittings, using an estimated 8.5 mm per design unit.
+
+- The four outer legs have separate hip, knee and ankle joints. The main
+  pair turns about the drive caps. **Tripod step** lifts the left fore
+  and hind feet and the right center foot while the other three stay down.
+- The center jacks have a housing on the chassis and a rod on the ankle.
+  Aim each piece at its opposite pivot after posing. Maintain the overlap
+  between the sleeves without scaling bones.
+- **Traverse** checks the driver, gun sockets and exterior side panels.
+  The pivot axes start in the model frame. Turn both parts of a gun with
+  its yaw parent and elevate only the pitch child. The seated gunner
+  follows the yaw assembly. The hatches have exterior detail only.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

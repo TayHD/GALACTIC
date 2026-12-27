@@ -21,7 +21,13 @@ export function controls(rig) {
     const from=position(rig.bone(next)).sub(position(rig.bone(name))).normalize();
     rotate(name,new Quaternion().setFromUnitVectors(from,new Vector3(...direction).normalize()));
   }
-  return {turn,aim};
+  function track(name,local,toward) {
+    const joint=rig.bone(name);
+    const from=local.clone().normalize().applyQuaternion(orientation(joint));
+    const to=position(rig.bone(toward)).sub(position(joint)).normalize();
+    rotate(name,new Quaternion().setFromUnitVectors(from,to));
+  }
+  return {turn,aim,track};
 }
 
 export function testBiped(rig,pose) {

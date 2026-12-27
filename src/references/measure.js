@@ -389,6 +389,40 @@ function machineChecks({model,config}) {
   const size=part=>extent(part).getSize(new Vector3());
   const gap=(a,b)=>Math.abs(pos(a).x-pos(b).x);
   const add=(label,part,whole,target,spread,study)=>rows.push({label,value:100*part/whole,target,spread,study});
+  if(machine==='atte') {
+    // Michella's side render sampled at 862 px wide. The forward and
+    // aft chine tips are x=166/766. Floor y=412. Read the joint centers
+    // rather than the leading edges of the cleats or the ball housings.
+    const bow=extent(find('Bow shell')),stern=extent(find('Stern shell'));
+    const length=bow.max.z-stern.min.z;
+    const floor=extent(find('Front pad')).min.y;
+    const height=(label,y,px,error=6)=>add(label,y-floor,length,px/6,error/6,'atteProfile');
+    const axle=pos(find('Trunnion'));
+    height('Main drive',axle.y,206);
+    height('Middle axle',pos(find('Center pad')).y,61);
+    height('Forward knee',pos(find('Front hock')).y,70);
+    height('Rear knee',pos(find('Hind hock')).y,70);
+    height('Short axle',pos(find('Front pad')).y,42);
+    height('Roof crest',bow.max.y,269);
+    height('Shield peak',extent(find('Cannon hood')).max.y,348);
+    height('Bore axis',pos(find('Cannon on trunnion')).y,290);
+    height('Upper guns',pos(find('Upper socket')).y,193);
+    height('Lower guns',pos(find('Lower socket')).y,103);
+    add('Center drive setback',bow.max.z-axle.z,length,311/6,1.1,'atteProfile');
+    if(config.stance==='standard') {
+      add('Ankle spacing',pos(find('Front pad')).z-pos(find('Hind pad')).z,length,540/6,1.5,'atteProfile');
+      // Front wireframe, 900-pixel crop at 626 wide. The transverse
+      // beam is 292 ± 9 pixels and the main feet are 477 pixels apart.
+      const legs=model.getObjectsByProperty('name','Center pad');
+      add('Main track',gap(...legs),bow.max.x-bow.min.x,100*477/292,7.2,'atteRig');
+      rows.at(-1).unit='% of forward beam';
+    }
+    if(config.turret==='center') {
+      const bore=extent(find('Mass driver'));
+      add('Muzzle overhang',bore.max.z-bow.max.z,length,147/6,1.1,'atteProfile');
+    }
+    return {unit:'% of hull length',rows};
+  }
   if(machine==='droideka'||machine==='ddkSniper') {
     const cowl=find('Dorsal carapace');
     const floor=Math.min(...named('Talon').map(part=>extent(part).min.y));

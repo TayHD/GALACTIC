@@ -16,4 +16,7 @@ export const machines={
   laat:["laatGame laatView laatAccess laatCabin laatPlan laatLayout laatPod",
     "Moved both canopies forward and raised their shared deck. Rolled the chin openings into deeper ball seats, shortened the keel and raked the loading ramp. The forward leaf slides over the aft one. The two larger cages have seats.",
     "The plan and side views are different builds. The side mounts follow the supplied open-cage view. The closed remix puts them further forward. The closed ramp and crown checks use a perspective fit to Joazzz’s third render. No paint insignia."],
+  atte:["atteProfile atteRig attePoly atteMesh",
+    "Lowered the hull into the braced side profile. Each outer pair folds away from the center. Smaller pads carry splayed forks. The dominant middle drive has a lifting face and a separate two-piece jack. The two-tier sockets sit below a peaked cannon shield.",
+    "The low pose follows Michella. Kiselev’s taller walking pose governs lateral spacing only. The guard follows the Maya configuration. The 13.02 m shell length and mechanical travel are working estimates. Seated crew remain rigid with the mount."],
 };

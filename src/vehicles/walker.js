@@ -125,7 +125,7 @@ export function walkerLeg(g,m,{foot,hip,knee,r=1,main=false,yaw=0}) {
 
 // Ball turrets shared by the multi-gun casemates and the open transport.
 // Local +Z is the bore, with independent socket and barrel orientations.
-export function ballGun(g,m,p,yaw=0,pitch=0,r=.96) {
+export function ballGun(g,m,p,yaw=0,pitch=0,r=.96,long=false) {
   const h=group(g,'Ball turret',p,[0,yaw,0]);
   h.scale.setScalar(r);
   cylinder(h,m.under,[0,0,-26],67,43,'z',67,40);
@@ -137,6 +137,16 @@ export function ballGun(g,m,p,yaw=0,pitch=0,r=.96) {
   }
   const ball=group(h,'Gimbal',[0,0,0],[pitch,0,0]);
   ellipsoid(ball,m.bearing,[0,0,0],[56,56,56]);
+  if(long) {
+    axial(ball,m.bearing,[[-11,55],[4,56.3],[11,55.8],[24,51],[38,42],[49,27],[54,16]],44);
+    ring(ball,m.under,[0,0,22],52,1.1,'z',40);
+    ring(ball,m.under,[0,0,49],26,1.65,'z',40);
+    cylinder(ball,m.under,[0,0,56],18,16,'z');
+    axial(ball,m.bearing,[[61,12.4],[71,13.2],[72,11.6],[100,9.6],[109,6.4]],32);
+    for(const z of [75,82,89])ring(ball,m.black,[0,0,z],11,1.17,'z',24);
+    barrel(ball,m,[0,0,104],174,5.13,m.bearing,1.17);
+    return h;
+  }
   axial(ball,m.alloy,[[-11,55],[4,56.3],[11,55.8],[24,51],[38,42],[45,33],[51,25]],44);
   ring(ball,m.under,[0,0,38],41,1.65,'z',40);
   cylinder(ball,m.under,[0,0,57],21,17,'z');
