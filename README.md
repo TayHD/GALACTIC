@@ -22,6 +22,7 @@ Open the URL printed by Vite. Append `#b1`, `#b2`, `#droideka`, `#rc` or `#suppl
 - `npm run review -- gar` and `npm run review -- cis` list model review coverage for each army.
 - `node test/validate.mjs path/to/model.glb` checks an exported GLB.
 - [Convert static or rigged GLBs to FBX](docs/rigging.md) with Blender 4.3+.
+- [Assemble a CIS supply point](docs/prop-layouts.md) from individual static downloads.
 
 ## Source guide
 

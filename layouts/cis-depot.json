@@ -1,0 +1,30 @@
+{
+  "name": "CIS field supply point",
+  "assets": {
+    "BlastBarrier": {"machine":"barricade","layout":"single","feet":"down"},
+    "CargoBox": {"machine":"cargoBox","lid":"closed"},
+    "SupplyCrate": {"machine":"supplyCrate","lid":"closed"},
+    "SupplyDrum": {"machine":"drum","access":"closed"},
+    "FreightPallet": {"machine":"pallet","cargo":"empty"},
+    "AmmoBox": {"machine":"ammoBox","lid":"open","load":"full"},
+    "PowerCell-Open": {"machine":"powerCell","cap":"off"},
+    "SupplyDrum-Open": {"machine":"drum","access":"open"},
+    "AmmoBox-Sealed-Empty": {"machine":"ammoBox","lid":"closed","load":"empty"},
+    "SupplyDrum-Port": {"machine":"drum","access":"port"}
+  },
+  "placements": [
+    {"name":"Cover","asset":"BlastBarrier","mm":[0,0,-1680]},
+    {"name":"Freight","asset":"CargoBox","mm":[-1690,0,-580]},
+    {"name":"Stacked stores","asset":"SupplyCrate","parent":"Freight","mm":[-450,900,0]},
+    {"name":"Reserve drum","asset":"SupplyDrum","parent":"Freight","mm":[450,900,0]},
+    {"name":"Deck","asset":"FreightPallet","mm":[1647,0,-494],"yaw":-3},
+    {"name":"Drum on deck","asset":"SupplyDrum","parent":"Deck","mm":[-460,150,0]},
+    {"name":"Crate on deck","asset":"SupplyCrate","parent":"Deck","mm":[460,150,0]},
+    {"name":"Reload","asset":"AmmoBox","mm":[-535,0,880],"yaw":3},
+    {"name":"Loose cell","asset":"PowerCell-Open","mm":[47,0,882],"yaw":3},
+    {"name":"Open vessel","asset":"SupplyDrum-Open","mm":[-2097,0,580],"yaw":7},
+    {"name":"Empty case","asset":"AmmoBox-Sealed-Empty","mm":[1240,0,780],"yaw":12},
+    {"name":"Return case","asset":"AmmoBox-Sealed-Empty","parent":"Empty case","mm":[0,362,0]},
+    {"name":"Filling","asset":"SupplyDrum-Port","mm":[2337,0,732],"yaw":10}
+  ]
+}

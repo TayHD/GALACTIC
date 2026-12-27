@@ -545,6 +545,8 @@ The deck carries four eyes. Positive 90 degrees about each joint's
 local Z raises its loop. The opposite end has its own reversed axis.
 Both open fork passages run through the full deck length at Z = ±225 mm.
 The transverse pair runs across its width at X = ±450 mm.
+A 180 × 58 mm rectangular envelope centered 54 mm above the floor
+clears the shoes and the overhead braces along all four paths.
 
 All cargo seats are at Y = 150 mm. Positions below use X and Z in mm.
 
