@@ -334,3 +334,30 @@ lists 10.96 m length and 6.20 m height. This model uses the rear tread
 to the level lower muzzle, and the ground to the tall aerial tips. The
 envelope changes a little with track phase. The boarding arrangement
 has one direct model study.
+
+## IG-227 Hailfire
+
+The [Databank](https://www.starwars.com/databank/hailfire-droid) gives an
+8.5 m length. Measure between the foremost and rearmost wheel guards.
+The empty rig has 13 joints. Each installed round adds one, for a total
+of 29 after a partial salvo or 45 when fully loaded.
+
+- **Roll forward** turns each canted hoop by 1.6 m of travel. **Reverse**
+  uses 0.8 m in the opposite direction. The core and guards stay fixed.
+  Spin each hoop about local X by travel divided by tread radius. Both
+  rollers on the same hoop turn the same way. Multiply the angle by the
+  inner rail radius divided by the roller radius. The
+  [drive](../src/vehicles/hailfireDrive.js) supplies all three radii.
+- **Raise racks** and **Lower racks** turn two independent trunnions.
+  Each round is a child of the corresponding rack. **Release pair**
+  moves cell 07 on both sides through the open launch tubes. Use each
+  round's local +Z. Cell numbers stay fixed as the racks empty.
+- The gun hangs from a transverse pivot. **Retract gun** levels the
+  blaster and moves the sleeve and muzzle back along their local Z axes.
+  **Extend gun** restores the level configuration. Each slide contributes
+  half of the travel. The vanes follow the sleeve.
+
+The interior drive, empty cell pattern and nested barrel travel are
+provisional. A real-time controller should extend the barrel before
+lowering it. The exported file contains the selected bind pose and
+independent rigid influences.
