@@ -289,6 +289,7 @@ export function vulture(g,m,c) {
   m.lining=metal('Blade lining',0x53585c,.62,.36,1.2);
   m.eye=metal('Photoreceptor',0xd9281c,.3,.1,.05,0xf0190c);
   m.eye.emissiveIntensity=1.1;
+  m.steel.userData.matter='steel';
   m.blue=metal('Unit band',0x34466b,.53,.3,1.3);
   // The drives are only lit in the air.
   m.exhaust=metal('Drive glow',c.stance==='flight'?0xff7d86:0x2a1719,.3,.1,.05,c.stance==='flight'?0xff3b52:0);
