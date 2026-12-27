@@ -240,3 +240,46 @@ test('V-19 wing roots, keel compressor and pads follow three different axes',()=
   }
   assert.ok(bounds(sweep,'center_fin').min.y>.08);
 });
+
+test('BTL-B crew, elevation, recoil and level three-point gear use the exported rigid weights',()=>{
+  const ship=rigged('btlb');
+  const ground=rigged('btlb',{gear:'land',turret:'track',dome:'open',crew:'empty'});
+  const unit=ship.model.userData.dimensions.display*UNIT;
+  compare(ship,27);
+  compare(ground,27);
+  assert.equal(ship.rig.bones.length,14);
+  assert.equal(ground.rig.bones.length,13);
+  const stations=ship.model.getObjectsByProperty('name','Flight crew');
+  assert.equal(stations.length,2);
+  assert.ok(!ground.model.getObjectByName('Flight crew'));
+  const carrier=o=>ship.rig.rules.get(o)||carrier(o.parent);
+  assert.deepEqual(stations.map(carrier),['airframe','turret_yaw']);
+  assert.equal(ship.rig.bone('turret_pitch').parent.name,'turret_yaw');
+  const rest=poseBatch(ship),park=poseBatch(ship,'service');
+  const defense=poseBatch(ground,'attack'),travel=poseBatch(ground,'travel');
+  const parked=poseBatch(ground),flight=poseBatch(ship,'attack');
+  for(const id of ['front','l','r']){
+    const pad='pad_'+id,arm='strut_'+id;
+    const delta=pose=>joint(pose,pad).clone().sub(joint(pose,arm)).divideScalar(unit);
+    for(const [pose,fraction] of [[rest,1],[park,0],[travel,.5],[defense,1]]){
+      const angle=fraction*Math.PI/2;
+      const offset=delta(pose);
+      assert.ok(offset.distanceTo(new Vector3(0,-50*Math.cos(angle),-50*Math.sin(angle)))<.001);
+      const shape=bounds(pose,pad).getSize(new Vector3()).divideScalar(unit);
+      assert.ok(Math.abs(shape.z-63)<.001&&Math.abs(shape.y-11.74)<.001);
+    }
+    assert.ok(Math.abs(bounds(park,pad).min.y)<.001*unit);
+    assert.ok(bounds(park,pad).min.distanceTo(bounds(parked,pad).min)<.001*unit);
+    assert.ok(bounds(defense,pad).max.distanceTo(bounds(rest,pad).max)<.001*unit);
+  }
+  const barrel=pose=>bounds(pose,'turret_pitch');
+  assert.ok(barrel(parked).max.x>39*unit);
+  assert.ok(barrel(defense).min.x< -38*unit);
+  assert.ok(barrel(flight).min.distanceTo(barrel(defense).min)<.001*unit);
+  assert.ok(barrel(defense).max.y-joint(defense,'turret_yaw').y>21*unit);
+  assert.ok(bounds(park,'pilot_hood').max.x<0);
+  for(const id of ['l','r']) {
+    const gun='blaster_'+id;
+    assert.ok(Math.abs((bounds(rest,gun).max.z-bounds(flight,gun).max.z)/unit-6)<.001);
+  }
+});

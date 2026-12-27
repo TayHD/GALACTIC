@@ -28,4 +28,7 @@ export const machines={
   torrent:["torrentFold torrentGame torrentPanel torrentBay torrentVane",
     "The side blades rotate around the two long nacelles. The much shorter third nacelle faces aft after the center fin passes below the hull. An open slot through the cowl clears the root. The deep-set tip guns follow the blades.",
     "Camera fits use five Digital Shipyard model views and the game model for the smaller inlet. Engine spacing of 4.6 m is a working scale for the cockpit. Landing pad travel, canopy hinge and recoil are inferred. The measurements apply to these poses."],
+  btlb:["btlPlan btlGame btlBay btlDrive btlCockpit btlSkid",
+    "Long closed nacelles flank the center keel. A raked gun recess replaces the flat front plate. The glazing separates the forward seat, traversing gunner and service dome. The short stern and swept side radiators follow the plan and rear view.",
+    "Miguel Ángel’s model sets the plan and two elevated cameras. The game model informs nose spacing, panel breaks and ochre accents. The 23.8 m overall length, canopy hinge and skid travel are working estimates. Gear checks describe these three constructed bays."],
 };

@@ -441,6 +441,18 @@ define('torrent','Aircraft','V-19',['Torrent','starfighter'],['Overview','Flight
 },{...republic,keywords:'V-19 Torrent V19 Republic fighter folding strike fighter',summary:['wings','drive']});
 unit('torrent','V-19 Torrent');
 
+define('btlb','Aircraft','BTL-B',['Y-wing','bomber'],['Overview','Turret','Nozzles'],{
+  gear,crew:option('Crew',['two','Pilot and gunner'],['empty','Empty stations']),
+  dome:option('Astromech socket',['seated','Service dome'],['open','Vacant']),
+  turret:option('Dorsal turret',['center','Forward'],['track','Tracking']),drive:ionDrive
+},(s,i)=>{
+  const y=s.gear==='land'?0:.225;
+  return [[.733,.391,0,.271+y,.02,3.263,1.79,.323],
+    [.584,.26,.034,.392+y,.77,1.391,.842,.173],
+    [-2.882,.151,.024,.277+y,-.848,1.818,1.08,.137]][i];
+},{...republic,keywords:'BTL-B BTLB Y wing Y-wing starfighter bomber Republic bomber',summary:['turret','gear']});
+unit('btlb','BTL-B Y-wing');
+
 define('freeco',speeders,'CK-6',['Freeco','bike'],['Overview','Cabin','Turbines'],{
   crew:option('Rider',['snow','Cold assault'],['marine','Galactic marine'],...openGunner.slice(0,2),['empty','Empty seat']),
   canopy:option('Canopy',['closed','Sealed'],['up','Raised'],['off','Removed']),

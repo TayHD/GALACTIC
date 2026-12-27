@@ -136,6 +136,21 @@ adjustment, excluded from the export. The 4.6 m spacing between engine
 axes and the pad arrangement are working choices. The model views do
 not show the retraction mechanism.
 
+## BTL-B Y-wing
+
+The bomber uses 14 joints with the service dome or 13 with a vacant
+socket. The forward seat stays on the airframe. The aft station follows
+`turret_yaw` while `turret_pitch` carries only the gun pair. The nose
+blasters have separate recoil slides. To use external crew, select
+**Empty stations** before export.
+
+The two engine skids and the forward runner have independent strut
+and pad joints. Rotate each pad by the negative strut angle to keep
+its sole level. Gear travel checks the 45° intermediate pose. Parked
+also opens the pilot hood. The channels and hinges are inferred from
+external views. The working length is approximately 23.8 m including
+the nose guns. Scene lift is excluded from exported positions.
+
 ## Surface maps
 
 Every opaque exported surface uses UV 0 and three embedded textures. The

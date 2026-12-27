@@ -214,4 +214,10 @@ export const studies={
   torrentPanel: art("OyE9xv","Liam Lawless","V-19 · Wing stations","Gray model deployed and folded, views 1–2. Panel edges and fixed aft canopy on textured view 3."),
   torrentBay: model("d10a382ebe764df5afa5ad87ad12ebde","AirStudios","V-19 · Airframe deck","Raised engine surrounds, canopy crest and steps in the leading edge of the deck."),
   torrentVane: model("67804739c036405faea16120d31bc65a","A308 Digital","V-19 · Wing taper","Three-quarter model. Stripe break, tip blaster depth and taper of the split nose."),
+  btlPlan: art("Pem1PZ","Miguel Ángel","BTL-B · Enclosed bomber","Overhead 4, underside 5, canopy 6, shoulder and stern 7–8. Engine spacing, split nose, cockpit, turret, socket and ventral spine. Shape only."),
+  btlGame: art("RyPzqE","Lord Poncho","BTL-B · Game model","Views 1–3 and game views 4–6. Closed nacelles, weathered ochre edges, long dorsal covers and split cockpit glazing."),
+  btlBay: art("lGNodO","Isaiah","BTL-B · Fairings","Standard ochre model in views 7–8. Rear engine lips and underside cutouts. Excludes the X1 test scheme."),
+  btlDrive: model("581aaadf38c74a74aa4005287c1b88e3","AdmiralPlackbar","BTL-B · Low side view","Raking 3D view of nose guns, slim keel and raised rails along the full length of each engine."),
+  btlCockpit: model("102aab8967174476b264d69e979f9d70","A308 Digital","BTL-B · Cab and turret","Forward quarter view. Canopy breaks, dorsal turret placement and recessed panel between the nose bores."),
+  btlSkid: art("3qQQ2g","Sigurd.W.Gruenke","BTL-B · Landing contact","Three-quarter model with the single runner under the forward pod and a recessed attachment point. No visibility into its retraction path."),
 };

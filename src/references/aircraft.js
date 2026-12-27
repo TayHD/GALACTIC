@@ -142,3 +142,64 @@ export function torrentChecks(model,c,extent) {
   }
   return {unit,rows};
 }
+
+// Fitted extrinsics from the two elevated views of Miguel Ángel's mesh.
+// Each image is 870 x 544. Use the same projection in every load state.
+const bomberViews=[
+  [.3632,.1906,1.4918,466.2593,237.1701,.5152],
+  [.7761,.4356,.9897,436.5781,264.4701,.5486]
+];
+export function btlChecks(model,c,extent) {
+  const {frame,parts,pos,box,one,gap,size,rows,scale}=view(model,'Bomber',extent);
+  const unit='% of full length';
+  const length=size('Bomber').z;
+  const plan=scale(length,951,'btlPlan',unit);
+  // Plan at width 1000. Tips X=24, exhaust X=975. Engines Y=150
+  // and 475. The chamber mouth is between Y=273 and 352 at X=78.
+  const nose=box('Gun recess'),gun=box('Forward blaster');
+  const socket=pos('Droid well'),bearing=pos('Turret bearing');
+  const bubble=box('Turret blister'),hood=box('Windshield');
+  plan('Overall width',size('Bomber drive').x,409,5);
+  plan('Drive spacing',gap('Bomber drive'),325,4);
+  plan('Nacelle diameter',one('Bomber drive').getSize(new Vector3()).x,85,4);
+  plan('Nacelle length',size('Bomber drive').z,603,5);
+  plan('Nose to collector',nose.max.z-box('Collector').max.z,294,5);
+  plan('Nose beam',size('Gun recess').x,79,4);
+  plan('Gun separation',gap('Forward blaster'),39,3);
+  plan('Exposed gun length',gun.max.z-nose.max.z,54,4);
+  plan('Cockpit width',size('Windshield').x,52,4);
+  plan('Nose to turret',nose.max.z-bearing.z,172,4);
+  plan('Turret diameter',size('Turret blister').x,41,3);
+  plan('Socket setback',nose.max.z-socket.z,282,5);
+  plan('Central hull',nose.max.z-box('Tail unit').min.z,568,6);
+  plan('Fairing extension',nose.max.z-box('Rear fairing').min.z,739,6);
+  // Game model, first angle at 1000 px. The gun tips and nose corners
+  // lie on parallel transverse lines. Allow for the perspective change
+  // across the short unsupported length of the two barrels.
+  const local=scale(size('Gun recess').x,77,'btlGame','% of front beam');
+  local('Gun pair to mouth',gap('Forward blaster'),35.5,4.3);
+  const inverse=frame.matrixWorld.clone().invert();
+  const locate=o=>o.getWorldPosition(new Vector3()).applyMatrix4(inverse);
+  const tips=parts('Forward blaster').map(locate).sort((a,b)=>a.x-b.x);
+  for(const p of tips)p.z=gun.max.z;
+  const dome=new Vector3(0,bubble.max.y,bearing.z);
+  const sill=new Vector3(0,hood.min.y+1,hood.max.z);
+  for(const [i,[a,b,s,cx,cy,f]] of bomberViews.entries()) {
+    const read=(label,p,target,tol=6)=>{
+      const q=p.x*Math.sin(a)+p.z*Math.cos(a);
+      const w=1-s*(p.y*Math.sin(b)+q*Math.cos(b))*f/870;
+      const u=435+(cx-435+s*(p.x*Math.cos(a)-p.z*Math.sin(a)))/w;
+      const v=272+(cy-272+s*(q*Math.sin(b)-p.y*Math.cos(b)))/w;
+      const [x,y]=target[i];
+      rows.push({label,value:Math.hypot(u-x,v-y),target:0,spread:tol,study:'btlPlan',
+        unit:'px from reference · view '+(i+1)});
+    };
+    read('Starboard muzzle',tips[0],[[34,417],[16,430]]);
+    read('Port muzzle',tips[1],[[114,427],[40,448]]);
+    read('Forward sill',sill,[[205,320],[140,371]]);
+    read('Turret base',bearing,[[310,215],[244,298]]);
+    read('Bubble crown',dome,[[310,184],[244,275]]);
+    read('Socket collar',socket,[[385,227],[333,284]]);
+  }
+  return {unit,rows};
+}
