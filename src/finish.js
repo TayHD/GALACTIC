@@ -30,9 +30,16 @@ export const finishVertex=`
   varying vec4 vBox;
   varying vec4 vLocal;
   varying vec2 vMargin;
+  // Paint per vertex, a linear factor. Set the material's vertexColors for it.
+  #ifdef USE_COLOR
+  varying vec3 vPaint;
+  #endif
 `;
 
 export const finishFragment=`
+  #ifdef USE_COLOR
+  varying vec3 vPaint;
+  #endif
   varying vec4 vLocal;
   varying vec2 vMargin;
   uniform vec3 albedo,glow;
@@ -96,6 +103,9 @@ export const wearFragment=`
   // chip mask, paint, scuffing and dust sediment are separate layers.
   void finishSurface(vec3 point, vec3 normalW, out vec3 base, out float rough, out float relief, out float metallic) {
     base=albedo; rough=roughness; relief=0.; metallic=metal;
+    #ifdef USE_COLOR
+    base=min(base*vPaint,vec3(1.));
+    #endif
     // Projected light falls off away from the emitter and frame.
     // Both distances travel with the panels in a posed mesh.
     if(surfaceType==6) {
