@@ -1,6 +1,6 @@
 import {group,sides,tau} from '../../model/geometry.js';
 import {hinge,inventoryTag,slide} from '../hardware.js';
-import {around,buildSite,debris,fobFinish,kit,rest} from './kit.js';
+import {around,buildSite,debris,fobFinish,kit,rest,weather} from './kit.js';
 
 // A GNK walks onto the charging plate and feeds the cabinet behind it.
 // Power cells stand in the bay on its right hand, ammunition in the other.
@@ -16,6 +16,7 @@ function gonk(g,k) {
   k.box(g,m.frame,[0,1096,0],[438,18,520],5).name='Droid roof';
   k.box(g,skin,[0,868,0],[560,444,640],26,undefined,[.82,.83]).name='Droid upper hull';
   k.box(g,m.dark,[0,648,0],[584,18,664],3);
+  k.fine(2,()=>k.box(g,skin,[30,1112,-110],[250,22,210],k.lod?0:6));
   for(const y of [624,672])k.box(g,m.edge,[0,y,0],[610,28,690],8).name='Droid band';
   k.box(g,skin,[0,430,0],[436,376,500],24,undefined,[1.28,1.28]).name='Droid lower hull';
   k.box(g,m.frame,[0,238,0],[372,24,430],6);
@@ -27,8 +28,9 @@ function gonk(g,k) {
     k.box(face,m.edge,[0,s*118,6],[376,22,32],5);
   }
   k.fine(2,()=>{
-    k.box(face,m.lamp,[-104,44,12],[72,52,8],2);
-    k.box(face,m.caution,[-104,-44,12],[72,26,8],2);
+    k.box(face,m.glass,[-104,44,12],[84,64,8],2);
+    k.box(face,m.lamp,[-112,54,17],[44,8,4]);
+    k.box(face,m.caution,[-104,-44,12],[40,18,8],2);
     for(let i=0;i<(k.lod?3:6);i++)k.box(face,m.cover,[86,(k.lod?52:62)-i*(k.lod?52:25),12],[124,k.lod?22:11,8]);
   });
   k.fine(0,()=>{for(let i=0;i<3;i++)k.cyl(face,i?m.brass:m.lamp,[-20,54-i*48,12],13,10,'z',11,14);});
@@ -55,7 +57,8 @@ function gonk(g,k) {
     const scope=hinge(g,'Droid scope',[104,1108,70],'scope','y',0,{shut:0,serve:0,walk:38});
     k.cyl(scope,m.dark,[0,22,0],26,46,'y',22,12);
     k.box(scope,skin,[0,76,8],[132,84,96],10);
-    k.box(scope,m.lamp,[0,76,58],[98,54,8],2);
+    k.box(scope,m.glass,[0,76,58],[104,58,8],2);
+    k.box(scope,m.lamp,[22,76,63],[30,24,6]);
   }
   k.fine(1,()=>k.cyl(g,m.dark,[-150,1290,-150],8,390,'y',4,8));
   if(bare)k.box(g,m.dark,[70,1112,-90],[230,20,250],3);
@@ -77,14 +80,16 @@ function gonkLeg(g,k,s) {
 
 function cell(g,k,p,used=false) {
   const {m}=k,c=group(g,'Power cell',p);
+  if(k.lod>1){k.box(c,m.cover,[0,75,0],[92,150,92]);k.box(c,m.dark,[0,158,0],[70,18,70]);k.fine(2,()=>k.box(c,used?m.dead:m.beam,[0,170,0],[34,8,12]));return;}
   k.cyl(c,m.cover,[0,75,0],54,150,'y',54,16);
   k.fine(0,()=>k.hoop(c,m.dark,60,50,8,46,16));
-  k.cyl(c,used?m.dead:m.beam,[0,158,0],44,20,'y',38,14);
+  k.cyl(c,m.dark,[0,158,0],44,20,'y',38,14);
+  k.box(c,used?m.dead:m.beam,[0,170,0],[34,8,12]);
 }
 function round(g,k,p) {
   const {m}=k,c=group(g,'Ammunition pack',p);
   k.box(c,m.brick,[0,66,0],[92,132,150],k.lod?0:8);
-  k.box(c,m.brass,[0,142,0],[62,22,116],k.lod?0:3);
+  k.fine(2,()=>k.box(c,m.brass,[0,142,0],[62,22,116],k.lod?0:3));
   k.fine(1,()=>k.box(c,m.dark,[0,66,0],[96,18,154]));
 }
 
@@ -96,14 +101,14 @@ function cabinet(g,k,pose) {
   // Open-topped bays leave the stock visible from the play camera.
   for(const s of sides){
     const bay=group(c,'Supply bay',[s*600,0,0]);
-    const panel=bare?m.primer:state==='hurt'&&s>0?m.char:m.paint;
+    const panel=bare?m.primer:state==='hurt'&&s>0?m.char:m.paint,body=panel===m.paint?m.frame:panel;
     k.box(bay,m.dark,[0,330,-10],[560,520,400],0).name='Bay core';
-    for(const x of sides)k.box(bay,panel,[x*290,430,0],[36,700,460],8);
-    k.box(bay,panel,[0,430,-216],[560,700,28],7);
+    for(const x of sides)k.box(bay,body,[x*290,430,0],[36,700,460],8);
+    k.box(bay,body,[0,430,-216],[560,700,28],7);
     // Outer flank: two posts, a sunken louvre bank and a charge bottle
     // held in brackets, so the end wall has depth from above and beside.
     const flank=group(bay,'Bay flank',[s*308,0,0]);
-    for(const z of sides)k.box(flank,m.frame,[s*16,440,z*200],[52,730,68],k.lod?0:12);
+    for(const z of sides)k.box(flank,panel,[s*16,440,z*200],[52,730,68],k.lod?0:12);
     k.box(flank,m.frame,[s*8,772,0],[50,56,340],k.lod?0:10);
     k.fine(2,()=>k.box(flank,m.dark,[s*3,420,0],[10,600,330]));
     k.fine(1,()=>{for(let i=0;i<(k.lod?3:7);i++)k.box(flank,m.cover,[s*12,(k.lod?560:570)+i*(k.lod?68:28),0],[14,k.lod?34:14,310],0,[0,0,-s*.4]);});
@@ -129,11 +134,16 @@ function cabinet(g,k,pose) {
       const angle=pose==='shut'?0:104;
       const lid=hinge(bay,'Bay lid',[0,800,-222],s>0?'lid_l':'lid_r','x',-angle,
         Object.fromEntries(Object.entries(lidOpen).map(([p,a])=>[p,-a])));
-      k.box(lid,m.paint,[0,18,226],[612,34,456],8);
-      k.box(lid,m.cover,[0,-3,226],[500,10,360],3);
-      k.fine(2,()=>k.box(lid,m.brick,[0,37,390],[430,7,46]));
+      // A pressed lid: a deep rim, a sunken middle and a ribbed lining.
+      k.box(lid,m.frame,[0,14,226],[534,24,378]);
+      for(const x of sides)k.box(lid,m.paint,[x*290,12,226],[44,62,456],10);
+      for(const z of [16,436])k.box(lid,m.paint,[0,12,z],[540,62,40],10);
+      k.box(lid,m.paint,[0,30,226],[430,26,290],8);
+      k.fine(2,()=>{for(const x of [-150,0,150])k.box(lid,m.edge,[x,-4,226],[34,18,380]);});
+      k.fine(1,()=>k.box(lid,m.seal,[0,-18,404],[180,26,24]));
+      k.fine(2,()=>k.box(lid,m.brick,[0,44,436],[210,8,24]));
       k.fine(1,()=>{for(const x of sides)k.cyl(lid,m.edge,[x*210,0,0],22,90,'x',22,14);});
-      k.fine(0,()=>{for(const x of [-150,-50,50,150])k.box(lid,m.frame,[x,37,210],[50,8,250],2);});
+      k.fine(0,()=>{for(const x of [-90,0,90])k.box(lid,m.frame,[x,45,226],[50,8,220],2);});
     }
     if(!bare){
       const out=wreck?90:trayOut[pose];
@@ -148,10 +158,13 @@ function cabinet(g,k,pose) {
   }
   // The coupling tower between the bays carries both droid leads.
   k.box(c,m.frame,[0,420,-20],[560,700,380],8);
-  k.box(c,bare?m.primer:m.paint,[0,690,-40],[430,330,330],14,undefined,[.8,.72]).name='Coupling tower';
+  k.box(c,bare?m.primer:m.cover,[0,690,-40],[430,330,330],14,undefined,[.8,.72]).name='Coupling tower';
+  k.fine(1,()=>{for(const x of sides)k.box(c,m.dark,[x*196,690,-40],[20,200,200],0,[0,0,x*.13]);});
   k.cyl(c,m.dark,[0,872,-40],122,40,'y',112,24);
-  k.hoop(c,m.beam,896,62,34,14,24);
-  k.cyl(c,m.lamp,[0,900,-40+40],40,24,'y',32,14);
+  // The coupling sits in a clamp ring with three short lights.
+  k.hoop(c,m.edge,896,66,34,26,24);
+  k.cyl(c,m.dark,[0,900,-40],52,34,'y',44,14);
+  k.fine(2,()=>around(3,(i,a)=>k.box(group(c,'Coupling light',[0,0,-40],[0,a,0]),m.beam,[0,906,84],[44,10,12])));
   k.fine(1,()=>{
     k.box(c,m.dark,[0,480,176],[330,150,14],k.lod?0:4);
     for(let i=0;i<4;i++)k.box(c,i<3?m.lamp:m.caution,[-105+i*70,480,186],[44,96,8]);
@@ -181,7 +194,7 @@ function deck(g,k) {
       k.fine(2,()=>k.cyl(jack,m.dark,[0,11,0],104,22,'y',88,12));
       k.fine(2,()=>k.box(jack,m.brick,[0,169,0],[84,10,84]));
     }
-    k.fine(2,()=>k.box(d,m.caution,[s*600,59,470],[420,8,54]));
+      k.fine(2,()=>k.box(d,m.caution,[s*600,59,496],[420,8,22]));
   }
   k.box(d,m.frame,[0,52,622],[1800,74,150],8,[.42,0,0]);
   k.fine(2,()=>{
@@ -192,7 +205,26 @@ function deck(g,k) {
   k.facet(d,m.frame,[[54,400],[70,400],[76,384],[76,40]],8);
   k.facet(d,m.cover,[[74,340],[84,328],[84,40]],8);
   for(const part of d.children.slice(-2))part.position.z=250;
-  k.hoop(group(d,'Charge ring',[0,0,250]),m.beam,86,282,30,8,32,8);
+  const ring=group(d,'Charge ring',[0,0,250]);
+  k.hoop(ring,m.edge,86,276,40,10,32,8);
+  around(8,(i,a)=>{if(i%2)k.box(group(ring,'Charge light',undefined,[0,a,0]),m.beam,[0,93,277],[90,6,16]);},.5);
+}
+
+// Loose stores on the deck: a crate with a can on it and two more cans. They
+// stand clear of the drawers and of the droid's way down the ramp.
+function stores(g,k) {
+  const {m}=k,pile=group(g,'Loose stores');
+  const crate=group(pile,'Ration crate',[-715,96,335],[0,.12,0]);
+  k.box(crate,m.paint,[0,130,0],[330,260,430],12);
+  k.box(crate,m.frame,[0,190,0],[346,26,446]);
+  k.fine(1,()=>{for(const z of [-130,130])k.box(crate,m.dark,[0,132,z],[342,268,34]);});
+  k.fine(2,()=>k.box(crate,m.brick,[120,268,120],[60,12,90]));
+  for(const [i,[x,y,z,a]] of [[-700,358,300,.5],[790,96,205,-.1],[800,96,360,.22]].entries()){
+    const can=group(pile,'Fluid can',[x,y,z],[0,a,0]);
+    k.box(can,i===1?m.brick:m.cover,[0,115,0],[210,230,116],k.lod?0:14);
+    k.fine(2,()=>k.box(can,m.dark,[0,250,0],[110,24,30],k.lod?0:6));
+    k.fine(1,()=>k.box(can,m.dark,[76,240,0],[34,30,40]));
+  }
 }
 
 export function gnkStation(g,m,c) {
@@ -218,12 +250,14 @@ export function gnkStation(g,m,c) {
       if(s<0)rest(lid);
     }
     debris(g,k,[[-880,860,180,120,.5],[300,960,120,120,1.2],[880,620,120,90,.2],[-120,1000,90,130,.7]]);
+    weather(g,m,.45);
     return;
   }
   const droid=group(g,'GNK droid',[0,84,250]);
   gonk(droid,k);
   for(const s of sides)gonkLeg(droid,k,s);
-  if(state!=='build')leads(droid,k);
+  if(state!=='build'){leads(droid,k);stores(g,k);}
   if(state==='build')buildSite(g,k,1230,900);
   if(state==='hurt')debris(g,k,[[700,820,150,110,.4],[420,960,100,130,1.1],[-880,840,90,100,.3]]);
+  weather(g,m);
 }

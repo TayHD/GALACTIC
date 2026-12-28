@@ -1,10 +1,10 @@
-import {group,sides,tau} from '../../model/geometry.js';
+import {group,mix,sides,surface,tau} from '../../model/geometry.js';
 import {hinge,slide} from '../hardware.js';
-import {around,buildSite,debris,fobFinish,kit,rest} from './kit.js';
+import {around,buildSite,debris,fobFinish,kit,rest,sandbags,weather} from './kit.js';
 
 // The Clone Wars E-Web: a finned-collar barrel in a cheek yoke, a flared
 // receiver with two bail grips, four folding legs and a slatted power case.
-// It stands in a horseshoe of five locked cover plates.
+// It stands in a horseshoe of five armor plates behind a bank of sandbags.
 export const bore=960;
 const seat=bore-438,legPin=[208,450],legReach=690;
 const legAngle=Math.acos((48-legPin[1])/legReach)*180/Math.PI;
@@ -23,7 +23,8 @@ function legs(g,k,only=[0,1,2,3]) {
     k.fine(1,()=>{k.cyl(leg,m.bearing,[0,0,0],40,110,'x',40,16);k.hoop(leg,m.brick,480,28,10,26,14);});
     const pad=hinge(leg,'Gun foot',[0,legReach,0],'foot_'+(i+1),'x',-legAngle,
       Object.fromEntries(Object.entries(angles).map(([p,a])=>[p,-a])));
-    k.turned(pad,m.frame,[[-48,20],[-48,92],[-30,92],[4,44],[10,10]],20);
+    if(k.lod===3)k.box(pad,m.frame,[0,-22,0],[184,52,184]);
+    else k.turned(pad,m.frame,[[-48,20],[-48,92],[-30,92],[4,44],[10,10]],20);
   }
 }
 
@@ -42,18 +43,23 @@ function barrel(g,k) {
   const tube=(mat,rows,n=28)=>{
     const o=k.turned(g,mat,rows.map(([y,r])=>[z(y),r]),n);o.rotation.x=tau/4;return o;
   };
-  tube(m.cover,[[170,60],[170,98],[470,90],[490,70]]);
-  tube(m.dark,[[450,84],[548,124],[584,124],[596,64]]);
-  tube(m.edge,[[590,40],[590,64],[1010,62],[1020,40]]);
-  tube(m.frame,[[1000,60],[1008,86],[1052,86],[1060,62]]);
-  tube(m.dark,[[1060,30],[1060,68],[1130,72],[1240,34],[1240,22],[1150,18]]);
+  // A slim barrel in a slotted jacket. The flared collar throws off the heat.
+  tube(m.frame,[[170,56],[170,88],[232,88],[246,74]]);
+  tube(m.cover,[[240,50],[240,74],[474,70],[486,56]]);
+  tube(m.dark,[[450,70],[540,112],[572,112],[590,58]]);
+  tube(m.edge,[[580,30],[580,44],[1010,42],[1020,30]]);
+  tube(m.frame,[[1000,42],[1008,66],[1046,66],[1056,44]]);
+  tube(m.dark,[[1050,26],[1050,46],[1136,50],[1232,36],[1240,24],[1150,16]]);
+  // Two rods brace the muzzle against the collar.
+  k.fine(1,()=>{for(const e of sides)k.box(g,m.edge,[e*66,-26,z(790)],[16,16,410]);});
+  k.fine(1,()=>{for(let i=0;i<(k.lod?3:6);i++){const y=z(270+i*(k.lod?74:35));for(const e of sides)k.box(g,m.dark,[e*68,14,y],[14,26,k.lod?44:20]);}});
   k.fine(1,()=>{for(let i=0;i<(k.lod?3:7);i++){
     const y=(k.lod?690:650)+i*(k.lod?120:50);
-    tube(m.dark,[[y,60],[y,76],[y+16,76],[y+16,60]],22);
+    tube(m.frame,[[y,40],[y,62],[y+16,62],[y+16,40]],22);
   }});
   k.fine(0,()=>around(6,(i,a)=>{
     const slot=group(g,'Muzzle port',undefined,[0,0,a]);
-    k.box(slot,m.cover,[0,58,z(1172)],[16,10,58],2,[.33,0,0]);
+    k.box(slot,m.cover,[0,44,z(1172)],[12,8,58],2,[.14,0,0]);
   }));
 }
 
@@ -65,16 +71,27 @@ function receiver(g,k) {
   const box=group(shell,'Control box',[0,16,-360],[-tau/4,0,0]);
   k.box(box,m.paint,[0,0,0],[312,390,318],16,undefined,[1.26,1.16]).name='Receiver casing';
   k.box(box,m.dark,[0,198,0],[330,14,300],3);
-  k.box(box,m.lamp,[0,207,88],[190,8,62],2);
-  k.fine(2,()=>{for(const s of sides)k.box(box,hurt&&s>0?m.char:m.brick,[s*184,20,40],[8,240,46],0,[0,0,-s*.104]);});
+  k.box(box,m.glass,[0,206,84],[214,8,92],2);
+  k.fine(1,()=>{for(let i=0;i<3;i++)k.box(box,m.lamp,[-30,211,58+i*24],[[120,74,96][i],4,8]);});
+  // Steel frames clasp the casing. A cooler and a feed drum hang on it.
+  k.fine(2,()=>{for(const y of [-150,120])k.box(box,m.frame,[0,y,0],[y<0?300:366,34,y<0?310:346],k.lod?0:6);});
+  k.fine(1,()=>{for(const e of sides)k.box(box,m.dark,[e*170,-24,-64],[10,150,120]);});
+  k.fine(0,()=>{for(const e of sides)for(let i=0;i<5;i++)k.box(box,m.cover,[e*176,-80+i*28,-64],[12,10,112],2,[0,0,e*.4]);});
+  k.fine(2,()=>{for(const s of sides)k.box(box,hurt&&s>0?m.char:m.brick,[s*180,34,96],[8,120,26],0,[0,0,-s*.104]);});
   k.fine(1,()=>{for(let i=0;i<(k.lod?2:4);i++)k.box(box,i?m.cover:m.caution,[-66+i*44,207,-30],[28,8,30]);});
   // Sight bridge and feed cover on top.
-  k.box(shell,m.frame,[0,140,240],[54,44,760],8);
-  k.box(shell,m.cover,[0,176,-40],[86,40,220],8);
+  k.box(shell,m.frame,[0,128,150],[46,36,560],8);
+  k.box(shell,m.cover,[0,170,-60],[120,50,250],10);
+  k.fine(1,()=>{for(let i=0;i<(k.lod?3:7);i++)k.box(shell,m.dark,[0,200,-150+i*(k.lod?80:30)],[130,24,k.lod?26:10]);});
+  const drum=k.cyl(shell,m.paint,[262,-66,-300],84,170,'z',84,20);drum.name='Feed drum';
+  k.fine(2,()=>{k.cyl(shell,m.dark,[262,-66,-208],56,22,'z',44,14);k.box(shell,m.frame,[190,20,-300],[90,46,110]);});
   k.fine(1,()=>{
-    k.box(shell,m.dark,[0,220,-90],[52,56,110],k.lod?0:6);
-    k.box(shell,m.lamp,[0,220,-148],[34,34,6]);
-    for(const z of [150,520])k.box(shell,m.dark,[0,112,z],[36,40,44]);
+    // The telescope stands beside the bore on its own bracket.
+    k.box(shell,m.frame,[-112,170,-60],[40,120,60]);
+    k.cyl(shell,m.dark,[-112,244,-40],34,300,'z',34,14);
+    k.cyl(shell,m.edge,[-112,244,122],42,40,'z',42,14);
+    k.cyl(shell,m.glass,[-112,244,144],32,6,'z',32,12);
+    for(const z of [40,380])k.box(shell,m.dark,[0,104,z],[60,40,44]);
   });
 }
 
@@ -116,51 +133,95 @@ function gun(g,k,tilt=0) {
   grips(pitch,k);
 }
 
-function plate(g,k,{low=false,burnt=false,bare=false}={}) {
-  const {m}=k,h=low?640:800,skin=burnt?m.char:bare?m.primer:m.paint;
-  // Section matches the portable cover: broad foot, raked outer face.
+// One armor plate on a broad foot, raked outward. KIND picks the fittings:
+// 'slot' has a vision block, 'vent' a cooler. CANS stand on the crew side.
+function plate(g,k,{kind='slot',cans=false,low=false,burnt=false,bare=false,turn=1}={}) {
+  const {m}=k,h=low?610:790,skin=burnt?m.char:bare?m.primer:m.paint;
   const wall=group(g,'Cover plate');
   const web=group(wall,'Plate web',undefined,[0,tau/4,0]);
-  k.slab(web,m.frame,[[-190,0],[170,0],[170,70],[30,h],[-56,h],[-190,60]],940,4);
-  const front=group(wall,'Outer face',[0,h*.5+18,128],[-Math.atan2(140,h-70),0,0]);
+  k.slab(web,m.frame,[[-150,0],[150,0],[150,56],[22,h],[-34,h],[-150,56]],900,4);
+  const run=Math.hypot(128,h-56),front=group(wall,'Outer face',[0,h*.5+18,108],[-Math.atan2(128,h-56),0,0]);
   if(!bare){
-    const run=Math.hypot(140,h-70);
-    for(const s of sides)k.box(front,skin,[s*244,0,4],[440,run*.92,34],10);
-    k.fine(2,()=>k.box(front,burnt?m.char:m.brick,[-244,run*.3,24],[330,34,8]));
-    k.fine(1,()=>{
-      k.box(front,m.dark,[244,-run*.12,24],[250,run*.4,8]);
-      for(let i=0;i<(k.lod?2:4);i++)k.box(front,m.cover,[244,-run*.12-run*.13+i*run*(k.lod?.2:.088),30],[230,run*(k.lod?.09:.05),12],k.lod?0:3);
+    // The shell is one thick plate with cut corners and a second one over it.
+    const y=run*.47,cut=90;
+    k.slab(front,skin,[[-446,-y],[446,-y],[446,y-cut],[446-cut,y],[cut-446,y],[-446,y-cut]],44,7,[0,0,6]);
+    const w=turn>0?[-470,60]:[-60,470];
+    k.slab(front,skin,[[w[0],-y*.92],[w[1]-70,-y*.92],[w[1],-y*.5],[w[1],y*.34],[w[1]-70,y*.62],[w[0],y*.62]],30,5,[0,0,36]);
+    k.fine(1,()=>k.box(front,burnt?m.char:m.brick,[turn*270,y*.72,34],[190,26,8]));
+    if(kind==='slot')k.fine(2,()=>{
+      k.box(front,m.edge,[turn*250,y*.3,36],[300,104,34],k.lod?0:8);
+      k.box(front,m.glass,[turn*250,y*.3,54],[230,40,8]);
     });
-    k.fine(0,()=>{for(const s of sides)for(const x of [-180,180])for(const y of [-1,1])k.screw(front,[s*244+x,y*run*.4,22],11,x+y);});
+    if(kind==='vent'){
+      k.fine(2,()=>k.box(front,m.dark,[turn*256,-y*.12,30],[290,y*.86,12]));
+      k.fine(1,()=>{const n=k.lod?3:6;for(let i=0;i<n;i++)k.box(front,m.cover,[turn*256,-y*.5+(i+.5)*y*.8/n,42],[270,y*.8/n*.55,12],0,[.5,0,0]);});
+    }
+    k.fine(0,()=>{
+      for(const x of [-400,-200,0,200,400])for(const e of sides)k.screw(front,[x,e*y*.86,e<0&&x*turn<0?53:30],14,x+e);
+      for(const x of sides)k.box(front,m.edge,[x*330,-y*.98,36],[80,50,30],5);
+    });
   }
-  k.box(wall,m.edge,[0,h+8,13],[900,26,96],7);
-  k.box(wall,m.seal,[0,8,10],[944,16,380],4);
+  // A worn steel cap runs along the top between two lifting lugs.
+  k.box(wall,m.edge,[0,h+6,8],[880,28,84],7);
+  k.fine(1,()=>{for(const e of sides)k.box(wall,m.dark,[e*300,h+26,8],[70,28,40],k.lod?0:6);});
+  k.box(wall,m.dark,[0,16,0],[930,32,330],k.lod>1?0:6);
   k.fine(2,()=>{
-    // Inner footing rail, brace and stowage loop on the crew side.
-    k.box(wall,m.edge,[0,130,-150],[820,40,40],k.lod?0:6);
-    for(const s of sides)k.box(wall,m.cover,[s*330,h*.52,-126],[60,h*.72,46],k.lod?0:6,[.19,0,0]);
+    // Two struts and a rail carry the plate on the crew side.
+    for(const e of sides){
+      const strut=group(wall,'Plate strut',[e*330,0,0],[0,tau/4,0]);
+      k.slab(strut,m.frame,[[130,30],[205,30],[205,60],[58,h*.8],[20,h*.8]],46,4);
+    }
+    k.box(wall,m.edge,[0,h*.62,-74],[620,40,40],k.lod?0:6);
   });
+  if(cans&&!burnt&&!bare)k.fine(2,()=>{
+    for(const [i,x] of [-130,20,170].entries()){
+      const can=group(wall,'Ammunition can',[x,34,-206],[0,.1*(i-1),0]);
+      k.box(can,i===1?m.brick:m.paint,[0,120,0],[118,240,190],k.lod?0:12);
+      k.fine(1,()=>{k.box(can,m.dark,[0,250,0],[96,20,150]);k.box(can,m.edge,[0,272,0],[24,26,110]);});
+    }
+  });
+}
+
+// A canvas sheet thrown over the top of a plate, in folds.
+function tarpaulin(g,k,h) {
+  const n=[14,7,5,3][k.lod];
+  const sheet=surface(g,k.m.canvas,n,k.lod>1?3:7,(u,v)=>{
+    const fold=Math.sin(u*19)*14+Math.sin(u*7+v*3)*16,drop=v<.36?(.36-v)/.36:v>.5?(v-.5)/.5:0,out=v<.43;
+    const len=out?250+60*Math.sin(u*5):390+80*Math.sin(u*6+1),x=mix(-330,210,u)+(out?0:30*Math.sin(v*9));
+    return [x,h+44-drop*len+(drop?0:Math.abs(fold)*.4),out?66+drop*70+fold*drop:-62-drop*60+fold*drop];
+  });
+  sheet.name='Canvas sheet';sheet.material.side=2;
 }
 
 function parapet(g,k) {
   const {state,m}=k,R=1330,pitch=.72;
   const lay=(name,a)=>group(g,name,[R*Math.sin(a),0,R*Math.cos(a)],[0,a,0]);
-  plate(lay('Center cover',0),k,{low:true,burnt:state==='wreck'});
+  const center=lay('Center cover',0);
+  plate(center,k,{low:true,burnt:state==='wreck',cans:state!=='build'});
+  // Two courses of sandbags lean on the outside of the fixed plates.
+  const course=(at,rows)=>sandbags(at,k,rows.map(([x,y,z,a])=>[x,y,z,a]),[232,84,124]);
+  if(state!=='build'){
+    course(center,[[-330,56,262,.06],[118,56,272,-.05],[-120,176,236,.03],[322,172,226,-.08]]);
+  }
   for(const s of sides){
     const near=lay('Side cover',s*pitch);
     if(state==='wreck'&&s>0){
       const flat=group(near,'Toppled cover',[60,215,230],[1.4,.12,.0]);
       plate(flat,k,{burnt:true});rest(flat);continue;
     }
-    plate(near,k,{burnt:state==='hurt'&&s>0||state==='wreck',bare:state==='build'&&s>0});
+    plate(near,k,{burnt:state==='hurt'&&s>0||state==='wreck',bare:state==='build'&&s>0,kind:s>0?'vent':'slot',turn:s});
     if(state==='build'&&s>0)continue;
+    if(state!=='build'){
+      course(near,[[-s*462,56,254,s*.36],[-s*30,56,276,.07],[s*390,58,258,-.1],[-s*250,176,238,-.04],[s*176,178,240,.09]]);
+      if(s<0&&state!=='wreck')tarpaulin(near,k,790);
+    }
     if(state==='wreck')continue;
     // Outer wings turn on a hinge post at the plate joint and fold inside.
     const wing=hinge(near,'Cover wing',[s*484,0,-40],s>0?'wing_l':'wing_r','y',s*41,
       Object.fromEntries(Object.entries(wingFold).map(([p,a])=>[p,s*(41-a)])));
     k.cyl(wing,m.edge,[0,400,0],34,800,'y',34,14);
-    k.fine(2,()=>k.cyl(wing,m.brick,[0,812,0],38,26,'y',30,14));
-    plate(group(wing,'Wing mount',[s*484,0,40]),k,{burnt:state==='hurt'&&s<0});
+    k.fine(1,()=>{for(const y of [150,410,670])k.hoop(wing,m.dark,y,32,12,70,14);});
+    plate(group(wing,'Wing mount',[s*484,0,40]),k,{burnt:state==='hurt'&&s<0,kind:s>0?'slot':'vent',turn:-s});
   }
 }
 
@@ -174,7 +235,8 @@ function powerCase(g,k,rot=[0,0,0],p=[-660,0,-420]) {
   k.box(c,m.paint,[0,334,0],[390,126,700],14).name='Power case lid';
   k.fine(2,()=>k.box(c,m.brick,[0,399,-230],[250,8,60]));
   k.cyl(c,m.dark,[0,420,170],86,50,'y',62,18);
-  k.cyl(c,m.lamp,[0,402,-60],40,18,'y',34,14);
+  k.box(c,m.dark,[0,402,-60],[150,16,96]);
+  k.fine(1,()=>{for(const x of [-40,0,40])k.box(c,x?m.lamp:m.cover,[x,412,-60],[20,8,40]);});
   if(k.state==='wreck')rest(c);
   k.fine(1,()=>{for(const s of sides){
     k.box(c,m.edge,[0,350,s*372],[200,28,26],k.lod?0:5);
@@ -199,6 +261,7 @@ export function ewebNest(g,m,c) {
     }
     powerCase(g,k,[0,.35,1.5],[-900,205,-560]);
     debris(g,k,[[500,540,180,120,.4],[-120,720,120,100,1],[720,-620,130,160,.2],[-700,120,100,110,.8]]);
+    weather(g,m,.45);
     return;
   }
   const mount=group(g,'Gun mount');
@@ -224,4 +287,5 @@ export function ewebNest(g,m,c) {
     buildSite(g,k,1500,1560);
   }
   if(state==='hurt')debris(g,k,[[900,640,150,110,.5],[-980,-260,110,130,1.1],[520,-700,100,90,.2]]);
+  weather(g,m);
 }
