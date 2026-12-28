@@ -186,13 +186,15 @@ define('dwarf',walkers,'DSD1',['Dwarf spider','droid'],['Overview','Sensors','Ca
 unit('dwarf','DSD1 dwarf spider droid');
 
 define('homing',walkers,'OG-9',['Homing','spider droid'],['Overview','Hull','Dish'],{
-  detail:option('Detail',['studio','Studio'],['light','Distant'])
+  detail:option('Detail',['studio','Studio'],['light','Distant']),
+  condition:option('Condition',['ready','Operational'],['wreck','Destroyed'])
 },(s,i)=>[
   [-.5,.12,0,1.03,0,2.75,2.5,.3],
   [.45,.16,0,1.0,.1,1.3,1.2,.2],
   [-.7,.05,0,.75,.15,1.1,1.0,.2]
 ][i],{vehicle:true,keywords:'OG 9 spider walker homing laser dish Commerce Guild quadruped'});
 unit('homing','OG-9 homing spider droid');
+unit('homingWreck','OG-9 homing spider droid · wreck','homing',{condition:'wreck'});
 
 define('crab',walkers,'LM-432',['Crab','droid'],['Overview','Sensors','Cannon'],{
   frame:option('Chassis',['four','Four legs'],['six','Six legs']),
