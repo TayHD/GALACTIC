@@ -1,4 +1,4 @@
-import {BufferAttribute,BufferGeometry,Vector3} from 'three';
+import {BufferAttribute,BufferGeometry,ShapeUtils,Vector2,Vector3} from 'three';
 import {mesh} from '../model/geometry.js';
 
 // Hard edged armor from an outline in space. Points are given in order around
@@ -35,15 +35,21 @@ export function slab(g,mat,shape,{depth,bevel=depth*.5,lift=0,back=false}) {
   const inner=shrink(shape,bevel).p;
   const at=(q,h)=>q.clone().addScaledVector(normal,lift+h);
   const rows=[p.map(q=>at(q,0)),p.map(q=>at(q,depth-bevel)),inner.map(q=>at(q,depth))];
-  const position=[],face=(a,b,c)=>position.push(...a,...b,...c);
+  const position=[];
+  const face=(a,b,c)=>position.push(...a,...b,...c);
   for(let j=0;j<2;j++)for(let i=0;i<n;i++) {
     const k=(i+1)%n,[a,b,c,d]=[rows[j][i],rows[j][k],rows[j+1][k],rows[j+1][i]];
     face(a,b,c);face(a,c,d);
   }
-  const cap=(row,flip)=>{
-    const mid=row.reduce((a,b)=>a.add(b),new Vector3()).divideScalar(n);
-    row.forEach((a,i)=>{const b=row[(i+1)%n];flip?face(mid,b,a):face(mid,a,b);});
-  };
+  // Outlines may be concave, as on a skirt with a tooth.
+  const x=p[1].clone().sub(p[0]).normalize(),y=normal.clone().cross(x);
+  const flat=p.map(q=>new Vector2(q.dot(x),q.dot(y)));
+  const triangles=ShapeUtils.triangulateShape(flat,[]);
+  const turn=([a,b,c])=>flat[b].clone().sub(flat[a]).cross(flat[c].clone().sub(flat[a]))<0;
+  const cap=(row,flip)=>triangles.forEach(t=>{
+    const [a,b,c]=t.map(i=>row[i]);
+    turn(t)!==flip?face(a,c,b):face(a,b,c);
+  });
   cap(rows[2],false);
   if(back)cap(rows[0],true);
   const geometry=new BufferGeometry();

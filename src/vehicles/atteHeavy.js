@@ -12,6 +12,9 @@ import {suspension} from './atteLegs.js';
 export function atteHeavy(g,m,c) {
   republicFinish(tooling(m,0xd5d4ca,0xadaea8,0x464646,.324));
   m.bearing=metal('Worn dark casting',0x5d5a54,.44,.62,1.2);
+  m.patch=metal('Grey service panel',0x8f918d,.47,.21,1.2);
+  m.copper=metal('Oxidised line',0x75645a,.5,.48,1.1);
+  m.bolt=m.edge;
   displayScale(g,walkerMeters);
   const hull=group(g,'AT-TE hull');
   const front=frontHull(hull,m),rear=rearHull(hull,m);

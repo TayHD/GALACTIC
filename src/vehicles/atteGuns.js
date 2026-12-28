@@ -1,8 +1,10 @@
-import {group,box,cylinder,ellipsoid,panel,ring,sides,tau} from '../model/geometry.js';
+import {group,box,cylinder,ellipsoid,sides,tau,tube} from '../model/geometry.js';
 import {axial,bar} from '../machines/hardware.js';
 import {facets} from '../machines/sheet.js';
 import {controls} from './cloneCrew.js';
 import {outlineOf,shrink,slab} from './slab.js';
+import {ballCollar} from './atteFit.js';
+import {faceOf,louvers} from './dress.js';
 import {at,cannon,u} from './atteFrame.js';
 
 // Ball in a low ring, with a thin barrel on one side of a slot.
@@ -10,7 +12,8 @@ function ball(wall,m,label,p,yaw,pitch,r) {
   const seat=group(wall,label,at(...p));
   const gimbal=group(seat,'Gimbal',[0,0,0],[0,yaw,0]);
   gimbal.rotation.set(pitch,yaw,0,'YXZ');
-  ellipsoid(gimbal,m.bearing,[0,0,0],[u(r),u(r),u(r)],undefined,36);
+  ellipsoid(gimbal,m.bearing,[0,0,0],[u(r),u(r),u(r)],undefined,28);
+  ballCollar(gimbal,m,r);
   box(gimbal,m.under,[0,0,u(r*.8)],at(r*.34,r*.9,r*.5),u(.03));
   axial(gimbal,m.gun,[[u(r*.9),u(.09)],[u(r+.22),u(.09)],[u(r+.24),u(.05)],[u(r+1.2),u(.04)],[u(r+1.22),u(.055)],[u(r+1.42),u(.055)]],18);
   return seat;
@@ -20,11 +23,10 @@ export function casemates(front,rear,m,c) {
   for(const s of sides) {
     const fore=group(front,'Fire control');fore.scale.x=s;
     const yaw=split?.43:.041;
-    const upper=ball(fore,m,'Upper socket',[1.16,4.98,4.98],yaw,split?-.149:0,.5);
-    ring(upper,m.edge,[0,u(-.1),u(-.04)],u(.5),u(.055),'y',36);
-    ball(fore,m,'Lower socket',[1.06,3.52,5.0],yaw*.92,split?.223:0,.47);
+    ball(fore,m,'Upper socket',[1.16,5.0,5.06],yaw,split?-.149:0,.5);
+    ball(fore,m,'Lower socket',[1.22,3.84,5.84],yaw*.92,split?.223:0,.46);
     const aft=group(rear,'Rear gun');aft.scale.x=s;
-    ball(aft,m,'Upper socket',[1.0,5.0,-6.86],Math.PI-(split?.32:.047),0,.44);
+    ball(aft,m,'Upper socket',[.8,5.42,-6.92],Math.PI-(split?.32:.047),0,.44);
   }
 }
 
@@ -46,6 +48,12 @@ function house(h,m) {
     sheet(w,[cheek,eave,hem[1],hem[0]]);
     sheet(w,[eave,tail,hem[2],hem[1]]);
   }
+  // Louvers on each lower cheek and lift eyes along the ridge.
+  for(const s of sides) {
+    const s1=faceOf([[s*.7,.12,.3],[s*.63,.2,-.9],[s*.6,.46,-.7],[s*.68,.46,.24]].map(p=>at(...p)),[s,0,0],u(.07));
+    louvers(g,m,s1,[.12,.8,.14,.86],7);
+  }
+  for(const z of [.3,-.34])box(g,m.edge,at(0,z>0?1.05:.86,z),at(.16,.08,.1),u(.015));
   return g;
 }
 
@@ -63,7 +71,11 @@ export function battery(front,m,c) {
   for(const s of sides) {
     const rail=[[.6,.02,-.2],[.62,.3,-.8],[.56,.34,-2.0],[.5,.0,-2.26]];
     for(let i=1;i<rail.length;i++)bar(h,m.under,at(s*rail[i-1][0],rail[i-1][1],rail[i-1][2]),at(s*rail[i][0],rail[i][1],rail[i][2]),u(.06),u(.08),u(.015));
-    box(h,m.under,at(s*.5,.14,.62),at(.24,.42,.95),u(.05));
+    box(h,m.under,at(s*.5,.14,.62),at(.24,.42,.95),u(.03));
+    // Cooling vanes on the mount, a feed box and the cable that serves it.
+    for(let i=0;i<7;i++)box(h,m.edge,at(s*.635,.14,.24+i*.125),at(.05,.36,.05),u(.01));
+    box(h,m.bearing,at(s*.46,.0,-.62),at(.3,.3,.62),u(.03));
+    tube(h,m.gun,[at(s*.44,.02,-.3),at(s*.5,-.12,.0),at(s*.46,-.1,.3),at(s*.38,.1,.62)],u(.045),false,8);
   }
   house(h,m);
   const mount=group(h,'Cannon on trunnion',[0,28,u(cannon.trunnion)],[c.turret==='rise'?-.184:0,0,0]);
@@ -75,7 +87,18 @@ export function battery(front,m,c) {
   for(let i=0;i<5;i++)cylinder(gun,m.edge,[0,0,u(.42+i*.125)],u(.25),u(.055),'z',u(.25),32);
   cylinder(gun,m.recess,[0,0,u(cannon.bore)+.4],u(.08),1,'z',u(.08),20);
   for(let i=0;i<4;i++)box(group(gun,'Muzzle slot',[0,0,0],[0,0,(i+.5)*tau/4]),m.black,[0,u(.15),u(5.8)],at(.06,.03,.62),u(.008));
-  cylinder(gun,m.under,at(.24,.26,.72),u(.06),u(.9),'z',u(.06),16);
+  // Recoil cylinders below the jacket, a sight above and a loop of cable.
+  for(const s of sides) {
+    cylinder(gun,m.under,at(s*.17,-.24,1.0),u(.075),u(1.5),'z',u(.075),16);
+    cylinder(gun,m.pin,at(s*.17,-.24,1.86),u(.042),u(.5),'z',u(.042),12);
+    for(const z of [.4,1.0,1.66])cylinder(gun,m.edge,at(s*.17,-.24,z),u(.095),u(.09),'z',u(.095),16);
+  }
+  box(gun,m.edge,at(0,-.2,2.04),at(.5,.2,.1),u(.02));
+  cylinder(gun,m.under,at(.24,.27,.9),u(.06),u(1.1),'z',u(.06),16);
+  cylinder(gun,m.edge,at(.24,.27,1.47),u(.085),u(.12),'z',u(.085),16);
+  cylinder(gun,m.lens,at(.24,.27,1.535),u(.06),1,'z',u(.06),16);
+  tube(gun,m.gun,[at(-.2,.02,.5),at(-.34,-.24,.8),at(-.3,-.34,1.2),at(-.16,-.2,1.5)],u(.035),false,8);
+  for(const z of [2.6,3.5,4.4])cylinder(gun,m.edge,[0,0,u(z)],u(.185-(z-2)*.018),u(.05),'z',u(.185-(z-2)*.018),28);
   const seat=group(h,'Gunner seat',[0,-12,-175]);
   box(seat,m.under,[0,1,0],[65,11,73],2.21);
   box(seat,m.gun,[0,33,-36],[68,76,15],4.02,[-.073,0,0]);
