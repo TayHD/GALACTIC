@@ -31,10 +31,11 @@ function cover(g,m,open,fine,plain=false) {
   const door=group(hinge,'Domed hatch',[0,-ry,-19]);
   axial(door,m.under,[[-12,rx-8,ry-9],[-7,rx-3,ry-4],[-1,rx,ry],[3,rx,ry]],72);
   const dome=(u,v)=>{
-    const a=-tau*u,b=v*1.565,rad=Math.cos(b);
+    // On the smooth hull the dome closes to a point, without a small flat cap.
+    const a=-tau*u,b=v*(plain?Math.PI/2:1.565),rad=Math.cos(b);
     return [rx*Math.sin(a)*rad,ry*Math.cos(a)*rad,3+46*Math.sin(b)];
   };
-  surface(door,m.skin,plain?52:80,plain?14:27,dome,{wrap:true,caps:[false,true]});
+  surface(door,m.skin,plain?52:80,plain?14:27,dome,{wrap:true,caps:[false,!plain]});
   const face=(x,y,d=0)=>[x*rx,y*ry,3+d+46*Math.sqrt(Math.max(0,1-x*x-y*y))];
   if(!plain)for(const s of sides) {
     const path=[[.965,.056],[.655,.047],[.485,-.26],[.263,-.722],[.093,-.736],[0,-.736]];
