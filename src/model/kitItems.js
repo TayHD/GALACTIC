@@ -106,7 +106,114 @@ function slicer(g,m) {
   for(const s of sides)box(g,m.stock,[s*27,-4,0],[4,54,15],1.4);
 }
 
-const builders={cutter,detpack,injector,slicer,smoke:(g,m)=>canister(g,m),emp:(g,m)=>canister(g,m,true)};
+// Six cells in a carrying frame. It stands on Y=0 and opens upward.
+function ammoPack(g,m) {
+  box(g,m.stock,[0,41,0],[148,70,92],5);
+  for(const s of sides) {
+    panel(g,m.armor,[[-48,2],[48,2],[52,12],[52,66],[40,82],[-40,82],[-52,66],[-52,12]],15,2.6,[s*74,0,0],[0,Math.PI/2,0]);
+    for(const z of sides)for(const y of [15,64])cylinder(g,m.graphite,[s*82,y,z*34],2.8,1.8,'x',2.4,8);
+    // Grip in a recess at both ends.
+    box(g,m.recess,[s*81.4,42,0],[2,24,50],1);
+    tube(g,m.gun,[[s*82,42,-24],[s*90,42,-19],[s*90,42,19],[s*82,42,24]],3.6,false,8).userData.relief=null;
+    box(g,m.metal,[s*84,72,0],[6,12,26],1.6);
+  }
+  box(g,m.bolt,[0,78,0],[134,7,80],2);
+  box(g,m.gun,[0,82,0],[122,4,17],1.4);
+  for(let i=0;i<3;i++)for(const s of sides) {
+    const x=(i-1)*42;
+    cylinder(g,m.recess,[x,82,s*24],16.5,2,'y',16.5,24);
+    cylinder(g,m.alloy,[x,86,s*24],13.6,10,'y',13.6,24);
+    cylinder(g,m.metal,[x,92.4,s*24],12.4,4,'y',9,24);
+    ring(g,m.gun,[x,84,s*24],14.8,1.6,'y',24);
+  }
+  for(const s of sides) {
+    for(const x of [-42,0,42]) {
+      box(g,m.gun,[x,40,s*46.6],[33,48,3.4],1.4);
+      box(g,m.edging,[x,49,s*48.4],[24,17,2.4],.9);
+      box(g,m.recess,[x,28,s*48.6],[24,6,2],.6);
+    }
+    for(const x of [-21,21])box(g,m.metal,[x,41,s*48],[5,62,5],1);
+  }
+}
+
+// Rally beacon. It stands on three legs at Y=0, a lit cage over a pale
+// column. Folded, the legs close around the column for the ride on a pack.
+export function beacon(g,m,folded=false) {
+  const lift=folded?0:81.6;
+  cylinder(g,m.gun,[0,lift+12,0],19,24,'y',22,28);
+  cylinder(g,m.armor,[0,lift+72,0],17,98,'y',17,28);
+  for(const y of [32,92,112])ring(g,m.gasket,[0,lift+y,0],17,1,'y',28);
+  box(g,m.gun,[0,lift+66,16],[17,46,9],2);
+  box(g,m.aqua,[0,lift+76,21],[11,13,1.6],.5);
+  for(let i=0;i<3;i++)cylinder(g,m.bolt,[0,lift+50+i*7,21],2,2,'z',2,8);
+  for(let i=0;i<3;i++) {
+    const hub=group(g,'Beacon leg',[0,lift+14,0],[0,i*tau/3,0]);
+    box(hub,m.gun,[0,0,22],[15,17,12],2);
+    cylinder(hub,m.alloy,[0,0,27],5.4,18,'x',5.4,14);
+    const leg=group(hub,'Beacon strut',[0,0,27],[folded?.03:2.28,0,0]);
+    box(leg,m.armor,[0,56,0],[11,96,9],2.4);
+    box(leg,m.gun,[0,112,0],[7,34,6],1.4);
+    cylinder(leg,m.stock,[0,133,0],9,9,'x',9,16);
+  }
+  // The mast slides out of the column when the beacon is set.
+  const mast=folded?0:150;
+  if(mast) {
+    cylinder(g,m.metal,[0,lift+121+mast*.25,0],12,mast*.5,'y',12,22);
+    cylinder(g,m.alloy,[0,lift+121+mast*.75,0],8.6,mast*.5,'y',8.6,20);
+    cylinder(g,m.gun,[0,lift+121+mast*.5,0],14,9,'y',13,22);
+  }
+  const head=group(g,'Beacon lamp',[0,lift+121+mast,0]);
+  cylinder(head,m.gun,[0,4,0],22,8,'y',24,28);
+  cylinder(head,bacta(m),[0,34,0],14,54,'y',14,24);
+  for(let i=0;i<6;i++)box(head,m.armor,[Math.sin(i*tau/6)*19,34,Math.cos(i*tau/6)*19],[6,56,5],1.2,[0,i*tau/6,0]);
+  ring(head,m.gun,[0,34,0],20,2.2,'y',28);
+  loft(head,m.armor,[[61,24,24],[64,26,26],[70,26,26],[76,19,19],[78,9,9]],null,28);
+  cylinder(head,m.metal,[0,88,0],2.4,22,'y',1.6,10);
+}
+
+// Held level at the eyes: lenses look along +Z, both palms on the drums.
+function binoculars(g,m) {
+  loft(g,m.stock,[[-46,16,13],[-43,21,19],[-14,23,21],[34,23,21],[40,20,18]].map(([z,w,h])=>[z,w*2.6,h,0,0,.52]),null,48).rotation.x=Math.PI/2;
+  for(let i=-3;i<=3;i++)box(g,m.graphite,[i*13,21,-4],[6,3,50],1);
+  const visor=group(g,'Lens hood',[0,0,40]);
+  box(visor,m.armor,[0,2,5],[126,44,19],6);
+  box(visor,m.recess,[0,-1,14],[94,27,4],2);
+  for(const s of sides) {
+    cylinder(visor,m.gun,[s*25,-1,16],14,7,'z',14,26);
+    cylinder(visor,m.lens,[s*25,-1,19.6],11.4,2,'z',11.4,24);
+    ring(visor,m.alloy,[s*25,-1,19.8],12.4,1.2,'z',26);
+    cylinder(g,m.gun,[s*22,-2,-54],13,20,'z',11,24);
+    cylinder(g,m.gasket,[s*22,-2,-65],14.4,6,'z',14.4,24);
+    cylinder(g,m.gun,[s*61,0,-2],14,52,'z',14,24);
+    for(let i=0;i<4;i++)cylinder(g,m.graphite,[s*61,0,-20+i*12],15,4,'z',15,24);
+    insetScrew(visor,m,[s*55,14,15],'z',3);
+  }
+  box(g,m.gun,[0,25,12],[34,8,27],2);
+  cylinder(g,m.bolt,[-8,30,12],3.6,4,'y',3,12);
+  cylinder(g,m.metal,[7,31,12],6,7,'y',5.4,16);
+}
+
+function thermal(g,m) {
+  const ball=[],r=24;
+  for(let i=0;i<=16;i++) {
+    const a=-Math.PI/2+i*Math.PI/16,q=Math.max(.6,Math.cos(a)*r);
+    ball.push([Math.sin(a)*r,q,q]);
+  }
+  loft(g,m.alloy,ball,null,36);
+  ring(g,m.gun,[0,0,0],r-.6,2,'y',40);
+  for(let i=0;i<4;i++) {
+    const a=i*tau/4;
+    tube(g,m.gasket,Array.from({length:12},(_,k)=>{
+      const b=.12+k*.115;
+      return [Math.sin(a)*Math.cos(b)*(r+.2),Math.sin(b)*(r+.2),Math.cos(a)*Math.cos(b)*(r+.2)];
+    }),.7,false,5,1);
+  }
+  for(let i=-1;i<=1;i++)cylinder(g,m.light,[i*6,0,r],2,2.4,'z',2,10);
+  tube(g,m.metal,[[0,22,-13],[0,29,-8],[0,30.5,2],[0,26,13]],4,false,8).userData.relief=null;
+  cylinder(g,m.red,[0,19,16],4.2,3,'y',3.6,14);
+}
+
+const builders={ammoPack,beacon,binoculars,thermal,cutter,detpack,injector,slicer,smoke:(g,m)=>canister(g,m),emp:(g,m)=>canister(g,m,true)};
 export const kitItems=Object.keys(builders);
 export function kitItem(parent,m,key,position,rotation) {
   const g=group(parent,'Kit item • '+key,position,rotation);

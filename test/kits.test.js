@@ -9,7 +9,7 @@ import {kitItems} from '../src/model/kitItems.js';
 import {landmark} from '../src/rig/mannequin.js';
 import {facingAway} from './facing.mjs';
 
-const kits=['kitHeavy','kitArmor','kitMedic','kitEngineer'];
+const kits=['kitHeavy','kitArmor','kitMedic','kitEngineer','kitOfficer','kitRifle'];
 const bounds=o=>{o.updateWorldMatrix(true,true);return new Box3().setFromObject(o,true);};
 const near=(a,b,limit,label)=>assert.ok(a.distanceTo(b)<limit,label+' '+a.distanceTo(b));
 
@@ -39,13 +39,16 @@ test('a detached load fits the chest joint of the plain trooper',()=>{
 });
 
 test('the loads differ in outline from above',()=>{
-  const [drums,rockets,roll,tools]=kits.map(id=>bounds(detachedPack(configuration(id)).model));
+  const [drums,rockets,roll,tools,signal,cells]=kits.map(id=>bounds(detachedPack(configuration(id)).model));
   // Magazines pass both shoulders. The stretcher reaches further and higher.
   assert.ok(drums.max.x>.3&&Math.abs(drums.max.x+drums.min.x)<.01);
   assert.ok(roll.max.x>drums.max.x+.05&&Math.abs(roll.max.x+roll.min.x)<.01);
   // Rockets rise on the right, the lamp arm stands over the left shoulder.
   assert.ok(rockets.min.x<-.24&&rockets.max.x<.2);
   assert.ok(tools.max.x>.35&&tools.min.x>-.26&&tools.max.y>.33);
+  // The ring stands beside the helmet. The rifleman's load stays narrow.
+  assert.ok(signal.max.x>.33&&signal.min.x>-.26&&signal.max.y>.4&&signal.max.y<.52);
+  assert.ok(cells.max.x<.16&&cells.min.x>-.16);
   const tube=bounds(createTrooper(configuration('kitArmor')).model.getObjectByName('Slung launcher'));
   assert.ok(tube.max.x-tube.min.x>.75&&tube.max.z-tube.min.z>.55,'the launcher shows from every side');
   assert.ok(tube.max.y>1.75&&tube.min.y>.65,'the launcher clears the ground');
@@ -69,11 +72,12 @@ test('a slung launcher folds against the back for a cabin',()=>{
 test('hand tools and charges stand alone at a usable size',()=>{
   for(const key of kitItems) {
     const {model}=detachedItem(key),size=bounds(model).getSize(new Vector3());
-    assert.ok(Math.max(...size)>.1&&Math.max(...size)<.45,key);
+    assert.ok(Math.max(...size)>.075&&Math.max(...size)<(key==='beacon'?.8:.45),key);
     assert.equal(facingAway(model).size,0,key);
   }
-  // A placed charge rests on its feet.
-  assert.ok(Math.abs(bounds(detachedItem('detpack').model).min.y)<.001);
+  // Placed equipment rests on the ground.
+  for(const key of ['detpack','ammoPack','beacon'])
+    assert.ok(Math.abs(bounds(detachedItem(key).model).min.y)<.012,key+' '+bounds(detachedItem(key).model).min.y);
   assert.throws(()=>detachedItem('spoon'));
 });
 

@@ -7,10 +7,10 @@ import {Matrix4,Quaternion} from 'three';
 import {group,box,panel,cylinder,ring,tube,loft,sides,tau,insetScrew,hose,V} from './geometry.js';
 import {bar} from '../machines/hardware.js';
 import {raised,groove,studs,latch,over} from './plates.js';
-import {bacta,kitItem} from './kitItems.js';
+import {bacta,beacon,kitItem} from './kitItems.js';
 import {rps6} from './specialWeapons.js';
 
-export const kitLoads=['cells','rockets','stretcher','tools'];
+export const kitLoads=['cells','rockets','stretcher','tools','signal','ammunition'];
 
 // The plate that meets the vented backplate every trooper already wears, with a pad behind it and two hooks over
 // the shoulder line.
@@ -295,6 +295,117 @@ export function engineerPack(p,m) {
   kitItem(p,m,'cutter',[-14,-124,34],[0,0,Math.PI/2]);
   for(const x of [-44,20])box(p,m.gun,[x,-118,18],[13,28,34],2.2);
   workArm(p,m);
+}
+
+// Squad leader: a ring antenna stands behind the left shoulder, taller than
+// the helmet, with a whip aerial on the other side.
+export function signalPack(p,m) {
+  p.position.set(0,800,-139);
+  carrier(p,m,150,206);
+  const radio=group(p,'Field radio',[0,12,38]);
+  const rows=[[-62,62,26,0,0,.24],[-56,69,35,0,0,.2],[62,69,37,0,0,.2],[72,64,32,0,-2,.22],[77,54,22,0,-5,.26]];
+  const shell=loft(radio,m.armor,rows,null,72),skin=over(shell,72);
+  for(const row of [1.14,1.86])groove(radio,m,skin,t=>[(t*2-1)*1.55,row],28,.95);
+  studs(radio,m,skin,[[-.98,1.24],[.98,1.24],[-.98,1.78],[.98,1.78]],2.4,[.04,.1]);
+  for(const s of sides)latch(radio,m,skin,s*1.54,1.5,{w:18,h:10,options:[.04,.1]});
+  // Control panel: screen, keys, three tuning heads and a handset.
+  box(radio,m.gun,[-12,4,36],[84,70,6],2.4);
+  box(radio,m.recess,[-24,20,39.4],[48,26,2],1);
+  box(radio,m.aqua,[-24,20,40.2],[42,20,1.4],.5);
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++)box(radio,m.edging,[-42+i*12,-2-j*9,39.6],[8.6,6,2.6],.9);
+  for(let j=0;j<3;j++) {
+    cylinder(radio,m.stock,[17,24-j*20,41],7.4,8,'z',6.6,18);
+    ring(radio,m.alloy,[17,24-j*20,39.4],8.6,1,'z',20);
+  }
+  const handset=group(radio,'Handset',[51,-2,44]);
+  box(handset,m.stock,[0,0,0],[17,66,12],3.4);
+  for(const y of sides)cylinder(handset,m.stock,[0,y*30,5],12,12,'z',12,20);
+  for(const y of sides)cylinder(handset,m.graphite,[0,y*30,11.6],9,2,'z',9,18);
+  hose(radio,m.stock,[[51,-38,44],[52,-58,50],[38,-70,48],[16,-60,43],[8,-42,41]],3.6,4.4,8).userData.relief=null;
+  for(let i=0;i<5;i++)box(radio,m.recess,[-34+i*17,-49,34.6],[11,8,4],1);
+  tube(radio,m.gun,[[-26,74,2],[-26,90,2],[-19,97,2],[19,97,2],[26,90,2],[26,74,2]],4.6,false,8).userData.relief=null;
+  // The ring stands on a stout mast so that it stays visible from afar.
+  const mast=group(p,'Ring antenna',[-126,-60,36]);
+  cylinder(mast,m.gun,[0,8,0],19,60,'y',19,26);
+  for(const y of [-14,30])ring(mast,m.alloy,[0,y,0],19,1.6,'y',28);
+  for(const [low,high,r,mat] of [[34,150,13,m.armor],[150,262,10,m.metal],[262,352,7.6,m.alloy]]) {
+    cylinder(mast,mat,[0,(low+high)/2,0],r,high-low,'y',r,22);
+    cylinder(mast,m.gun,[0,high,0],r+3.4,11,'y',r+1.6,22);
+  }
+  for(const y of [-10,44]) {
+    box(mast,m.gun,[42,y,-14],[74,15,17],2);
+    ring(mast,m.gun,[0,y,0],17,4.2,'y',28);
+  }
+  const halo=group(mast,'Split ring',[0,366,0],[.22,0,.1]);
+  const arc=(a,b,r)=>Array.from({length:25},(_,i)=>{
+    const t=a+(b-a)*i/24;
+    return [Math.sin(t)*r,0,Math.cos(t)*r];
+  });
+  for(let i=0;i<3;i++) {
+    const a=i*tau/3+.13,b=a+tau/3-.26;
+    tube(halo,m.armor,arc(a,b,96),9.6,false,10,1).userData.relief=null;
+    tube(halo,m.gun,arc(a+.05,b-.05,84),4,false,8,1).userData.relief=null;
+    for(const t of [a,b]) {
+      const end=group(halo,'Ring clamp',[Math.sin(t)*95,0,Math.cos(t)*95],[0,t,0]);
+      box(end,m.gun,[0,0,-3],[15,23,27],2.4);
+    }
+    const t=(a+b)/2;
+    bar(halo,m.gun,[Math.sin(t)*10,-5,Math.cos(t)*10],[Math.sin(t)*88,0,Math.cos(t)*88],8,9,1.6);
+  }
+  cylinder(halo,m.gun,[0,-4,0],17,18,'y',15,24);
+  loft(halo,m.armor,[[4,17,17],[8,17,17],[16,11,11],[19,4,4]],null,24);
+  cylinder(halo,m.light,[0,21,0],4,6,'y',3,14);
+  tube(p,m.stock,[[-40,66,20],[-72,96,40],[-104,66,50],[-118,20,52]],4,false,9).userData.relief=null;
+  // Whip aerial on a sprung foot.
+  const whip=group(p,'Whip aerial',[66,96,20],[0,0,-.13]);
+  cylinder(whip,m.gun,[0,0,0],11,22,'y',9,20);
+  for(let i=0;i<5;i++)ring(whip,m.alloy,[0,15+i*5,0],6,2,'y',18);
+  tube(whip,m.stock,[[0,36,0],[1,100,0],[4,165,-2],[11,226,-6]],4.4,false,8).userData.relief=null;
+  cylinder(whip,m.bolt,[11,229,-6],6,9,'y',5,14);
+  // The beacon rides upright at the right, ready to be planted.
+  const stowed=group(p,'Stowed beacon',[104,-112,28]);
+  beacon(stowed,m,true);
+  for(const y of [48,138]) {
+    box(p,m.gun,[80,-112+y,14],[30,14,20],2);
+    ring(p,m.duck,[104,-112+y,28],27,3,'y',32);
+  }
+  const pouch=group(p,'Optics case',[-10,-88,34]);
+  box(pouch,m.duck,[0,0,0],[104,54,54],8);
+  box(pouch,m.duck,[0,18,3],[108,24,56],6);
+  for(const x of [-28,28]) {
+    box(pouch,m.canvas,[x,2,30],[10,40,4],1);
+    box(pouch,m.gun,[x,2,33],[14,10,4],1.2);
+  }
+}
+
+// Rifleman: two square ammunition packs, close to the body. The long rifle
+// makes the rest of the outline.
+export function ammunitionPack(p,m) {
+  p.position.set(0,800,-139);
+  carrier(p,m,150,206);
+  for(const y of [-104,4]) {
+    kitItem(p,m,'ammoPack',[0,y,60]);
+    const tray=group(p,'Pack tray',[0,y-4,58]);
+    box(tray,m.gun,[0,0,-2],[150,8,98],2);
+    panel(tray,m.gun,[[0,0],[48,0],[0,-26]],8,1.4,[-52,-4,-52],[0,-Math.PI/2,0]);
+    panel(tray,m.gun,[[0,0],[48,0],[0,-26]],8,1.4,[52,-4,-52],[0,-Math.PI/2,0]);
+    for(const s of sides) {
+      box(tray,m.duck,[s*42,50,51],[11,94,3],1);
+      box(tray,m.alloy,[s*42,36,53.4],[17,12,4],1.3);
+    }
+  }
+  for(const s of sides) {
+    box(p,m.armor,[s*70,-2,16],[13,196,17],3);
+    for(const y of [-80,-10,62])cylinder(p,m.graphite,[s*70,y,25],2.8,2,'z',2.4,8);
+  }
+  // A bedroll under the frame, no wider than the belt.
+  const roll=group(p,'Ground sheet',[0,-134,34]);
+  loft(roll,m.duck,[[-76,17,17],[-73,22,22],[-40,24,24],[0,23,23],[40,24,24],[73,22,22],[76,17,17]],null,30).rotation.z=-Math.PI/2;
+  for(const s of sides) {
+    ring(roll,m.canvas,[s*42,0,0],23.4,2.4,'x',30);
+    box(roll,m.gun,[s*42,3,24.6],[13,14,4],1.2);
+    for(const q of [15,8])ring(roll,m.canvas,[s*76.4,0,0],q,1.2,'x',24);
+  }
 }
 
 function rocket(parent,m) {
