@@ -67,7 +67,7 @@ export function liftFittings(e,m,s) {
     const a=s*Math.PI/2+(i-4)*.38;
     for(const [y,r] of [[.52,.458],[1.76,.466]])C(e,m.gun,[r*Math.sin(a),y,r*Math.cos(a)],.017,.03,Math.abs(Math.sin(a))>.7?'x':'z',6);
   }
-  for(const d of sides)T(e,m.muzzle,[[s*.24,.6,d*.2],[s*.3,.95,d*.23],[s*.3,1.3,d*.23],[s*.24,1.66,d*.2]],.026,7,4);
+  for(const d of sides)T(e,m.muzzle,[[s*.24,.6,d*.2],[s*.3,.95,d*.23],[s*.3,1.3,d*.23],[s*.24,1.66,d*.2]],.026,6,2);
   B(e,m.steel,[s*.27,1.1,0],[.1,.24,.16],.02);
 }
 
