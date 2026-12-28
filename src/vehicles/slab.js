@@ -30,9 +30,18 @@ export function shrink({p,center,normal},d) {
   })};
 }
 
+const convex=(p,normal)=>p.every((a,i)=>{
+  const b=p[(i+1)%p.length],c=p[(i+2)%p.length];
+  return b.clone().sub(a).cross(c.clone().sub(b)).dot(normal)>=-1e-6;
+});
 export function slab(g,mat,shape,{depth,bevel=depth*.5,lift=0,back=false,float=0,holes=[]}) {
   const {p,center,normal}=shape,n=p.length;
   const inner=shrink(shape,bevel).p;
+  // An opening that cuts through the rim would tear the face open.
+  for(const q of holes.flat())inner.forEach((a,i)=>{
+    const side=inner[(i+1)%n].clone().sub(a).cross(q.clone().sub(a)).dot(normal);
+    if(convex(inner,normal)&&side<=0)throw Error('Opening crosses the edge of its plate');
+  });
   const at=(q,h)=>q.clone().addScaledVector(normal,lift+h);
   const rows=[p.map(q=>at(q,0)),p.map(q=>at(q,depth-bevel)),inner.map(q=>at(q,depth))];
   const position=[];
@@ -68,9 +77,9 @@ export function slab(g,mat,shape,{depth,bevel=depth*.5,lift=0,back=false,float=0
 }
 
 // One armor plate in the units of the model, with a seam all around it.
-export function armor(g,mat,points,behind,{seam=1.6,depth=9,bevel=2,lift=0,back=false}={}) {
+export function armor(g,mat,points,behind,{seam=1.6,depth=9,bevel=2,lift=0,back=false,holes=[]}={}) {
   const shape=outlineOf(points,behind);
-  slab(g,mat,shrink(shape,seam),{depth,bevel,lift,back,float:.25});
+  slab(g,mat,shrink(shape,seam),{depth,bevel,lift,back,float:.25,holes:holes.map(ring=>onPlane(shape,ring))});
   return shape;
 }
 
@@ -89,3 +98,10 @@ export function flat(o) {
   o.traverse(q=>{if(q.isMesh)q.userData.flat=true;});
   return o;
 }
+
+// Lay the corners of an opening on a plate, in the order of its outline.
+export const onPlane=({p,center,normal},ring)=>{
+  const q=ring.map(v=>{const w=new Vector3(...v);return w.addScaledVector(normal,-w.clone().sub(center).dot(normal));});
+  const turn=q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])).dot(normal);
+  return turn<0?q.reverse():q;
+};

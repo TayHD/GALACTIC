@@ -78,14 +78,14 @@ const toward=(from,to)=>{
 const blend=(f,k)=>f.map(v=>1+(v-1)*k);
 
 // Bone paint: broad cloudy stains, finer dirt inside them, and a dark hem.
-export function soiled(base,stain) {
+export function soiled(base,stain,strength=1) {
   const f=toward(base,stain);
   return ([x,y,z],low,tall)=>{
     const wide=cloud(x*.62+31,y*.8+7,z*.62+13),fine=cloud(x*1.9+3,y*1.5,z*1.9+41);
     const spots=ramp(.43,.66,wide*.62+fine*.38);
     const hem=tall>.4?ramp(.42,0,low)*(.25+.55*fine):0;
     const ground=ramp(4.6,2.6,y)*.3;
-    return blend(f,Math.min(.9,spots*.86+hem+ground));
+    return blend(f,Math.min(.9,spots*.86+hem+ground)*strength);
   };
 }
 // Thin red paint: rubbed lighter in broad patches, dirty in others.

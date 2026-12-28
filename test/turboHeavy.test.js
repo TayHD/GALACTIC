@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Vector3} from 'three';
+import {Group,MeshStandardMaterial,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {createMachine} from '../src/machines/index.js';
 import {compareProportions} from '../src/references/measure.js';
 import {riggedSubject} from '../src/rig/index.js';
 import {poseBatch} from '../src/rig/pose.js';
+import {armor} from '../src/vehicles/slab.js';
 import {UNIT} from '../src/model/materials.js';
 
 const rigged=id=>riggedSubject(configuration(id));
@@ -43,4 +44,11 @@ test('steered and sprung wheels clear the castings above them',()=>{
     assert.ok(top<360,side+i+' top '+top);
     assert.ok(near>196,side+i+' inner face '+near);
   }
+});
+
+test('an opening cannot cut through the rim of its plate',()=>{
+  const outline=[[0,0,0],[100,0,0],[100,60,0],[0,60,0]],ring=x=>[[x,20,0],[x+30,20,0],[x+30,40,0],[x,40,0]];
+  const cut=x=>armor(new Group(),new MeshStandardMaterial(),outline,[50,30,-20],{holes:[ring(x)]});
+  assert.doesNotThrow(()=>cut(30));
+  assert.throws(()=>cut(80),/crosses the edge/);
 });

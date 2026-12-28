@@ -1,7 +1,7 @@
 import {Vector3} from 'three';
 import {group,box,cylinder,sides,mix} from '../model/geometry.js';
 import {facets} from '../machines/sheet.js';
-import {outlineOf,shrink,slab} from './slab.js';
+import {onPlane,outlineOf,shrink,slab} from './slab.js';
 import {at,axle,u,waist} from './atteFrame.js';
 import {cellOf,frontHatch,rearHatches,sideFace,bowFittings,bulkhead,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
 
@@ -46,12 +46,6 @@ function plate(g,mat,points,behind,o={}) {
     holes:(o.holes??[]).map(ring=>onPlane(shape,ring))});
   return shape;
 }
-const onPlane=({p,center,normal},ring)=>{
-  const q=ring.map(v=>{const w=new Vector3(...v);return w.addScaledVector(normal,-w.clone().sub(center).dot(normal));});
-  const turn=q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])).dot(normal);
-  return turn<0?q.reverse():q;
-};
-
 // A tall hatch set back into its plate. The leaf hinges along its foot.
 function recessed(g,m,shape,ring,name) {
   const opening={...shape,p:onPlane(shape,ring)},low=[...opening.p].sort((a,b)=>a.y-b.y);

@@ -37,9 +37,11 @@ export function heavyPaint(m) {
   m.bolt=m.edge;
 }
 
-export function heavyWeather(root,meters,m) {
+// `strength` is lower on hulls with very large plates, where a few stained
+// corners would look like folds in cloth.
+export function heavyWeather(root,meters,m,strength=1) {
   weather(root,meters,new Map([
-    [m.skin,soiled(bone,0x7d6b5e)],[m.low,soiled(bone,0x7d6b5e)],
-    [m.edge,soiled(plate,0x6b5b50)],[m.band,rubbed(red,0x97594b,0x4a261f)]
+    [m.skin,soiled(bone,0x7d6b5e,strength)],[m.low,soiled(bone,0x7d6b5e,strength)],
+    [m.edge,soiled(plate,0x6b5b50,strength)],[m.band,rubbed(red,0x97594b,0x4a261f)]
   ]));
 }

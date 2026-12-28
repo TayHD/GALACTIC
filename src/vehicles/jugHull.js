@@ -2,6 +2,8 @@ import {group,box,cylinder,sides} from '../model/geometry.js';
 import {bar} from '../machines/hardware.js';
 import {facets} from '../machines/sheet.js';
 import {turned} from '../props/fabrication.js';
+import {grille,lamps,leaf,serviceBay,studs} from './jugFit.js';
+import {wheelbase} from './turboGear.js';
 import {along,armor,flat,outlineOf,shrink,slab} from './slab.js';
 
 // Lines of the hull on the port side, [x, y, z], listed along Z. The sill is
@@ -28,6 +30,17 @@ export function wall(L,y,z) {
   const [a,b]=y>=s[1]?[s,f]:[h,s],t=(y-a[1])/(b[1]-a[1]);
   return [a[0]+(b[0]-a[0])*t,y,z];
 }
+
+// Heavy lower strake. It rises in an arch over each wheel and hangs lower
+// between them, so the hull has no straight bottom edge.
+function strakeLow(g,m,L,a,b,back) {
+  const p=(z,y)=>wall(L,y,z),low=z=>wheelbase.some(w=>Math.abs(z-w)<=92)?430:399;
+  const cuts=wheelbase.flatMap(w=>[w-112,w-92,w+92,w+112]).filter(z=>z>a+6&&z<b-6).sort((x,y)=>y-x);
+  armor(g,m.skin,[along(L.sill,a),along(L.sill,b),p(b,low(b)),...cuts.map(z=>p(z,low(z))),p(a,low(a))],back,{depth:13,bevel:3,back:true});
+  const n=Math.round((b-a)/44),y=486;
+  studs(g,m,[p(a+16,y)[0]+15,y,a+16],[p(b-16,y)[0]+15,y,b-16],n);
+}
+const cell=(L,z0,z1,y0,y1)=>[wall(L,y0,z0),wall(L,y0,z1),wall(L,y1,z1),wall(L,y1,z0)];
 
 function core(g,m,name,L,stations,half=999) {
   facets(g,m.under,stations.map(z=>{
@@ -67,14 +80,22 @@ function sight(g,m,shape,rim=9) {
 export function forward(g,m) {
   const h=group(g,'Forward cabin');
   core(h,m,'Bow shell',M,[404,640,846]);
-  roofs(h,m.skin,M,[392,640,848]);
+  roofs(h,m.skin,M,[392,640]);
+  // Two intakes for the cab are cut into the long slope ahead of the dome.
+  const on=(x,z)=>[x,along(M.roof,z)[1],z],wells=sides.map(s=>[on(s*34,704),on(s*116,704),on(s*106,790),on(s*34,790)]);
+  const [fore]=roofs(h,m.skin,M,[640,848],{holes:wells});
+  for(const w of wells)grille(h,m,fore,w,6);
   for(const s of sides) {
     const w=group(h,'Bow plate');w.scale.x=s;
     strake(w,m.skin,M,392,640,'roof','fold');
     strake(w,m.skin,M,640,856,'roof','fold');
-    strake(w,m.skin,M,404,640,'fold','sill',{depth:11});
+    // The wall breaks along one falling line. The part below it is thicker.
+    const p=(y,z)=>wall(M,y,z),back=[0,560,520],bay=cell(M,566,624,520,570);
+    armor(w,m.skin,[along(M.fold,404),along(M.fold,640),along(M.sill,404)],back,{depth:9});
+    const lower=armor(w,m.skin,[along(M.fold,640),along(M.sill,640),along(M.sill,404)],back,{depth:14,bevel:3,holes:[bay]});
+    grille(w,m,lower,bay,6);
     strake(w,m.skin,M,640,860,'fold','sill',{depth:11});
-    strake(w,m.skin,M,640,860,'sill','hem',{depth:11});
+    strakeLow(w,m,M,640,856,[0,560,740]);
     // The sight of the bow runs on around the corner of the cheek.
     sight(w,m,strip(M,704,846,[30,66],[22,50]),7);
     // Repeater in a cast socket at the corner of the bow.
@@ -94,7 +115,8 @@ export function forward(g,m) {
   brow(nose,m,599,852,346,72,.43);
   // Armored intake, the one large feature of the blunt face.
   armor(nose,m.panel,[[92,406,872],[62,480,882],[-62,480,882],[-92,406,872]],[0,450,700],{depth:7});
-  for(const s of sides)box(nose,m.under,[s*142,462,884],[56,20,9],2);
+  for(const s of sides)lamps(nose,m,s,[s*132,460,884]);
+  studs(nose,m,[-160,414,874],[-108,414,874],3,'z');studs(nose,m,[108,414,874],[160,414,874],3,'z');
   return h;
 }
 
@@ -103,7 +125,9 @@ export function middle(g,m) {
   core(h,m,'Aft shell',M,[-313,-72,-66]);
   core(h,m,'Rack bay',M,[216,392,406],146);
   roofs(group(h,'Compartment roof'),m.skin,M,[-72,150,392],{depth:11});
-  roofs(h,m.skin,M,[-315,-72]);
+  const slope=(x,z)=>[x,along(M.roof,z)[1],z],tall=sides.map(s=>[slope(s*32,-268),slope(s*150,-268),slope(s*150,-128),slope(s*32,-128)]);
+  const [stern]=roofs(h,m.skin,M,[-315,-72],{holes:tall});
+  for(const w of tall)grille(h,m,stern,w,9);
   end(h,m.edge,M,-315,-1);
   for(const s of sides) {
     const w=group(h,'Port armor');w.scale.x=s;
@@ -112,9 +136,14 @@ export function middle(g,m) {
     strake(w,m.skin,M,-72,150,'roof','fold');
     strake(w,m.skin,M,150,392,'roof','fold');
     // Heavy lower strake, one plate on each side of the door.
-    strake(w,m.skin,M,door.z1,640,'sill','hem',{depth:14,bevel:3});
-    strake(w,m.skin,M,-315,door.z0,'sill','hem',{depth:14,bevel:3});
-    armor(w,m.skin,[along(M.fold,-112),p(door.top,-112),p(door.top,door.z0),along(M.sill,door.z0),along(M.sill,-315),along(M.fold,-315)],back,{depth:11});
+    strakeLow(w,m,M,door.z1,640,back);
+    strakeLow(w,m,M,-315,door.z0,back);
+    // The same falling break behind the door, with a bay cut into it.
+    const hatch=cell(M,-262,-198,572,634),bay=cell(M,-146,-72,514,560);
+    const upper=armor(w,m.skin,[along(M.fold,-112),p(door.top,-112),along(M.sill,-315),along(M.fold,-315)],back,{depth:9,holes:[hatch]});
+    leaf(w,m,upper,hatch);
+    const lower=armor(w,m.skin,[p(door.top,-112),p(door.top,door.z0),along(M.sill,door.z0),along(M.sill,-315)],back,{depth:14,bevel:3,holes:[bay]});
+    serviceBay(w,m,lower,bay);
     armor(w,m.skin,[along(M.fold,door.z1+6),along(M.fold,-112),p(door.top,-112),p(door.top,door.z1+6)],back,{depth:11});
     armor(w,m.skin,[p(578,door.z1),p(578,404),along(M.sill,404),along(M.sill,door.z1)],back,{depth:11});
     armor(w,m.edge,[along(M.fold,door.z1+6),along(M.fold,404),p(722,404),p(722,door.z1+6)],back,{depth:11,seam:1});
@@ -135,14 +164,17 @@ export function middle(g,m) {
 export function reverse(g,m) {
   const h=group(g,'Reverse cabin');
   core(h,m,'Stern shell',S,[-518,-700,-842]);
-  roofs(h,m.skin,S,[-842,-516],{depth:11});
+  roofs(h,m.skin,S,[-842,-600,-516],{depth:11});
   end(h,m.edge,S,-516,1);
   for(const s of sides) {
     const w=group(h,'Stern plate');w.scale.x=s;
     strake(w,m.skin,S,-848,-516,'roof','fold');
-    strake(w,m.skin,S,-700,-516,'fold','sill',{depth:11});
+    const bay=cell(S,-690,-636,514,566),back=[0,560,-608];
+    armor(w,m.skin,[along(S.fold,-516),along(S.fold,-700),along(S.sill,-516)],back,{depth:9});
+    const lower=armor(w,m.skin,[along(S.fold,-700),along(S.sill,-700),along(S.sill,-516)],back,{depth:14,bevel:3,holes:[bay]});
+    leaf(w,m,lower,bay);
     strake(w,m.skin,S,-862,-700,'fold','sill',{depth:11});
-    strake(w,m.skin,S,-864,-516,'sill','hem',{depth:14,bevel:3});
+    strakeLow(w,m,S,-862,-516,back);
     sight(w,m,strip(S,-846,-724,[62,100],[62,100]),7);
   }
   const at=k=>S[k].at(-1),rear=group(h,'Stern plate');

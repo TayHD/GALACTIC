@@ -3,10 +3,11 @@ import {metal} from '../machines/hardware.js';
 import {flat} from './slab.js';
 import {displayScale} from '../model/vehicleScale.js';
 import {working} from './chassis.js';
-import {heavyPaint} from './heavyPaint.js';
+import {heavyPaint,heavyWeather} from './heavyPaint.js';
 import {forward,middle,reverse,shelf,sponson} from './jugHull.js';
 import {station} from './jugGear.js';
 import {cupola,flankGun,mainTurret} from './jugGuns.js';
+import {doorFace,podFace,roofFittings} from './jugFit.js';
 import {steering} from './turboGear.js';
 import {waistline} from './turboHull.js';
 import {keel,rampDoor,sideDoor,troopDeck} from './turboBay.js';
@@ -19,6 +20,8 @@ export function turboHeavy(g,m,c) {
   materials(m,c.condition);
   heavyPaint(m);
   m.tread=metal('Dusted rubber tread',0x40392f,.93,.02,1.05);
+  // Everything below the hull is bare grey steel.
+  m.keel=m.shin;m.rib=m.frame;m.scuffed=m.rubbed;m.panel=m.band;m.oxide=m.band;
   displayScale(g,turboMeters,display);
   const root=group(g,'Juggernaut');
   root.scale.setScalar(display);
@@ -37,11 +40,12 @@ export function turboHeavy(g,m,c) {
     const side=group(h,s>0?'Left station':'Right station');
     side.scale.x=s;
     for(let i=0;i<5;i++)station(side,m,i,{steer:turn*s*steering[i],spin:.6*i});
-    sideDoor(side,m,open,open);
+    sideDoor(side,m,open,open,doorFace);
     sponson(side,m);
     flankGun(side,m,c);
-    missilePod(side,m,c.pods==='deploy','ready');
+    missilePod(side,m,c.pods==='deploy','ready',podFace);
   }
+  roofFittings(h,m);
   // The broad roof plates have few corners. Shade baked under a gun ring
   // would spread over a whole plate in the far version.
   const top=group(h,'Roof stations'),weapon=mainTurret(top,m,c);
@@ -49,6 +53,7 @@ export function turboHeavy(g,m,c) {
   cupola(top,m,[0,696,-694],c,true);
   mast(top,m,c);
   flat(top);
+  heavyWeather(h,turboMeters,m,.3);
   working(h,'Recessed port','Aerial','Relay dish');
   return {head,weapon};
 }

@@ -25,7 +25,7 @@ export function wheel(h,m) {
   // Deep steel dish, pale domed cap and one broad raised bar.
   const face=group(h,'Hub cap',[0,0,0],[0,0,-Math.PI/2]);
   turned(face,m.bearing,[[93,60],[97,74],[92,80],[87,76],[83,50],[70,46]],44);
-  turned(face,m.skin,[[74,44],[74,56],[69,61],[50,67],[48,64],[.1,64]],40);
+  turned(face,m.foot,[[74,44],[74,56],[69,61],[50,67],[48,64],[.1,64]],40);
   box(h,m.under,[66,0,0],[6,34,98],2);
   box(h,m.bearing,[71,0,0],[9,20,84],3);
   for(let i=0;i<10;i++) {

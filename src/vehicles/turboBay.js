@@ -131,17 +131,21 @@ export function rampDoor(g,m,open){
   return h;
 }
 
-export function sideDoor(side,m,open,ladderOut=open){
-  const {z0,z1,y0,y1}=doorway,zc=(z0+z1)/2,w=z1-z0-6,tall=y1-y0-6;
-  const h=group(side,'Side door',[238,y0-3,zc],[0,0,sideAngle(open)]);
-  const face=group(h,'Leaf',[0,0,0],[0,Math.PI/2,0]);
+function doorFace(face,m,w,tall){
   sheet(face,m.skin,[[-w/2,5],[w/2,5],[w/2,tall-15],[w/2-15,tall],[-w/2+15,tall],[-w/2,tall-15]],[],8,1.3);
-  box(face,m.under,[0,tall/2,-6],[w-9,tall-11,5],1);
   panel(face,m.panel,rect(-w/2+4,w/2-4,34,56),3,.8,[0,0,5]);
   panel(face,m.edge,[[-w/2+16,72],[21,72],[37,88],[37,tall-13],[-w/2+16,tall-13]],4,1.2,[0,0,6]);
   box(face,m.window,[-41,120,9],[82,17,4],1);
   box(face,m.trim,[-41,132,9],[90,4,8],1);
   for(const x of [-93,12])for(const y of [79,tall-20])rivet(face,m,[x,y,9],2.8);
+}
+
+export function sideDoor(side,m,open,ladderOut=open,outside=doorFace){
+  const {z0,z1,y0,y1}=doorway,zc=(z0+z1)/2,w=z1-z0-6,tall=y1-y0-6;
+  const h=group(side,'Side door',[238,y0-3,zc],[0,0,sideAngle(open)]);
+  const face=group(h,'Leaf',[0,0,0],[0,Math.PI/2,0]);
+  outside(face,m,w,tall);
+  box(face,m.under,[0,tall/2,-6],[w-9,tall-11,5],1);
   // Folded out, this face is the boarding step.
   box(h,m.deck,[-9.5,tall/2,0],[2,tall-20,w-22]);
   for(let i=0;i<7;i++)box(h,m.scuffed,[-11,24+i*21,0],[3,4,w-38]);
