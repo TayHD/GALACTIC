@@ -50,25 +50,22 @@ test('the low hull shows no face from behind',()=>{
     assert.deepEqual([...facingAway(createTrooper(low(more)).model).keys()],[]);
 });
 
-test('the low hull leaves room for detail and stays in the near budget',()=>{
+test('the low hull stays in the near budget and drops its fittings far away',()=>{
   const count=spec=>batchModel(createMachine(spec).model).children.reduce((n,o)=>n+o.geometry.index.count/3,0);
-  assert.ok(count(low({detail:'light'}))<=25000);
-  assert.ok(count(low())<=60000);
+  const near=count(low()),far=count(low({detail:'light'}));
+  assert.ok(near<=60000,near);
+  assert.ok(far<near*.9,far);
 });
 
-test('the paint keeps the hull cool, darker than sand and the openings black',()=>{
+test('the hull wears one yellow paint, with dark openings and bare steel guns',()=>{
   const seen={};
   createMachine(low()).model.traverse(o=>{if(o.isMesh)seen[o.material.name]=o.material;});
   const light=n=>{const {r,g,b}=response(seen[n]).color;return r*.2126+g*.7152+b*.0722;};
-  // Sunlit sand in the viewer has a linear luminance near .36.
-  for(const n of ['Hull paint','Upper hull paint','Second hull course']) {
-    assert.ok(light(n)<.12,n);
-    // Warm light weakens the blue. Keep a wide margin so the hull stays cool.
-    const {r,b}=response(seen[n]).color;
-    assert.ok(b*.64>r*1.1,n);
-  }
+  const {r,g,b}=response(seen['Hull paint']).color;
+  assert.ok(r>g*1.4&&g>b*2);
+  for(const n of ['Second hull course','Pale cap','Marking paint'])assert.ok(!seen[n],n);
   for(const n of ['Dark opening','Tarred underside'])assert.ok(light(n)<.012,n);
-  assert.ok(light('Marking paint')>light('Hull paint')*3);
+  assert.equal(response(seen['Gun steel']).type,'steel');
 });
 
 test('the turret turns the full circle clear of the hull, and the gun dips clear beside the roof',()=>{

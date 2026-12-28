@@ -1,11 +1,10 @@
-import {box,cylinder,ellipsoid,group,loft,mix,panel,sides,surface,V} from '../model/geometry.js';
+import {box,cylinder,ellipsoid,group,loft,mix,panel,sides,surface,tau,tube,V} from '../model/geometry.js';
 import {axial} from '../machines/hardware.js';
-import {armFittings,deckFittings,flankFittings,gunFittings,keelFittings,liftFittings,roofFittings,tailFittings,turretFittings} from './aatLowDetail.js';
-import {deckPaint,flankPaint,lowFinish,turretPaint} from './aatLowPaint.js';
-import {plating} from './panels.js';
+import {deckSeams,flankFittings,keelFittings,liftFittings} from './aatLowDetail.js';
+import {lowFinish} from './aatLowPaint.js';
 import {tankAngles} from './tankJoints.js';
 
-// Low AAT hull. Every size below is in metres, measured up from the lower
+// Low AAT hull: smooth swollen bodies on a wide dish. Every size below is in metres, measured up from the lower
 // lip of the skirt and forward from the vehicle origin. The turret pin, the
 // trunnion and the muzzle keep their stations along the hull.
 const K=1669.05/9.19,hover=.569;
@@ -25,327 +24,271 @@ export const layout={
   arm:[1.02,2.32,-.42],tip:[2.5,2.1,-.5]
 };
 
+const T=(g,mat,pts,r,n=8,sub=4,closed=false)=>tube(g,mat,closed?[...pts,pts[0]].map(m3):pts.map(m3),r*K,false,n,sub);
+const pow=(n,e)=>Math.sign(n)*Math.abs(n)**e;
+
+// Values between rows of a table, without overshoot. Column 0 falls.
+function between(list,z) {
+  const j=Math.min(list.length-1,Math.max(1,list.findIndex(f=>f[0]<=z))),at=i=>list[Math.min(list.length-1,Math.max(0,i))];
+  const [a,b]=[at(j-1),at(j)],w=b[0]-a[0],t=Math.min(1,Math.max(0,(z-a[0])/w));
+  return a.map((n,i)=>{
+    const d=(p,q)=>p===q?0:(q[i]-p[i])/(q[0]-p[0]),s=d(a,b),l=d(at(j-2),a)||s,r=d(b,at(j+1))||s;
+    const m0=l*s>0?2*l*s/(l+s):0,m1=r*s>0?2*r*s/(r+s):0;
+    return (1+2*t)*(1-t)**2*n+t*(1-t)**2*w*m0+t*t*(3-2*t)*b[i]+t*t*(t-1)*w*m1;
+  });
+}
+// A rounded body along Z. Rows are [z, half width, bottom, top]. E below one
+// swells the section toward a box, HALF keeps only the part above the bottom.
+const swell=(list,e,half)=>(u,z)=>{
+  const [,w,b,t]=between(list,z);
+  if(half){const q=u*Math.PI;return [w*pow(Math.cos(q),e),b+(t-b)*Math.abs(Math.sin(q))**e,z];}
+  const q=u*tau;return [w*pow(Math.cos(q),e),(b+t)/2+(t-b)/2*pow(Math.sin(q),e),z];
+};
+// Stations crowd toward both ends, where the body closes quickly.
+const ease=v=>{const q=(1-Math.cos(v*Math.PI))/2;return mix(v,q,.8);};
+function body(g,mat,list,{e=.75,half=false,nu=28,nv=24,x=0}={}) {
+  const at=swell(list,e,half),[z0,z1]=[list[0][0],list.at(-1)[0]];
+  return S(g,mat,nu,nv,(u,v)=>{const p=at(u,mix(z1,z0,ease(v)));p[0]+=x;return p;},{wrap:!half,caps:!half});
+}
+
 // --- Skirt -----------------------------------------------------------------
-// One flat shovel. A runs from the bow (0) to the rear corner (1), and V from
-// the thin lip to the foot of the hull. The back is cut straight across.
-const back=.3;
+// One smooth dish. A runs from the bow (0) to the rear corner (1), and V from
+// the rolled edge to the foot of the hull. The back is cut straight across.
+const back=.3,roll=.62;
 const lip=a=>{
   const s=Math.sin(a*Math.PI/2),c=Math.cos(a*Math.PI/2);
-  return [3.7*s**.9,back+4.37*c**.84];
+  return [3.68*s**.94,back+4.34*c**.86];
 };
 const foot=a=>{
   const s=Math.sin(a*Math.PI/2),c=Math.cos(a*Math.PI/2);
-  return [1.2*s,back+3.05*c**.9];
+  return [1.1*s,back+2.95*c**.9];
 };
 const deck=(a,v)=>{
-  const q=Math.abs(a),[x,z]=lip(q),[u,w]=foot(q);
-  return [Math.sign(a)*mix(x,u,v),.27+.65*(1-(1-v)**2.3),mix(z,w,v)];
+  const q=Math.abs(a),[x,z]=lip(q),[u,w]=foot(q),D=Math.hypot(x-u,z-w);
+  // A quarter round rolls up from the edge, then the dish climbs gently.
+  const f=Math.min(1,v/.42)*Math.PI/2,k=Math.max(0,(v-.42)/.58);
+  const d=roll*(1-Math.cos(f)**.92)+(D-roll)*k,y=.1+.4*Math.sin(f)**.92+.44*(1-(1-d/D)**1.7);
+  return [Math.sign(a)*mix(x,u,d/D),y,mix(z,w,d/D)];
 };
 // The lowest line stays above the 0.43 m of ground error a drive accepts.
-// Below the lip: a short undercut, an upright blade and a sloping belly.
-const keelRows=[[0,.215],[.03,.17],[.034,-.05],[.2,-.13]];
+const keelRows=[[0,.1],[.012,.07],[.05,-.03],[.2,-.13]];
 const under=(a,j)=>{
   const q=Math.abs(a),[x,z]=lip(q),[u,w]=foot(q),[t,y]=keelRows[j];
   return [Math.sign(a)*mix(x,u,t),y,Math.max(back,mix(z,w,t))];
 };
-const ports=[.27,.41,.56];
+// Patches of the dish share the normals of the whole, so no cut shows in the
+// light where they meet.
+function dish(g,mat,nu,nv,param,o={}) {
+  const at=[],mesh=S(g,mat,nu,nv,(u,v)=>{const p=param(u,v);at.push(p);return deck(...p);},o),n=mesh.geometry.attributes.normal;
+  const h=.003;
+  at.forEach(([a,v],i)=>{
+    const a0=Math.max(-1,a-h),a1=Math.min(1,a+h),v0=Math.max(0,v-h),v1=Math.min(1,v+h);
+    const q=V(...deck(a1,v)).sub(V(...deck(a0,v))).cross(V(...deck(a,v1)).sub(V(...deck(a,v0)))).normalize();
+    n.setXYZ(i,q.x,q.y,q.z);
+  });
+  return mesh;
+}
+const ports=[.235,.425,.61],reach=.07,low=.045,high=.42;
+const mouth=t=>[Math.sin(t*tau)*.76,.5-Math.cos(t*tau)*.31];
 
-function scoop(h,m,a0,s) {
-  // A long wedge cut back into the top of the lip. It is widest at the mouth.
-  const half=.052,v0=.012,v1=.36,n=24;
-  const edge=t=>{
-    const q=t*2*Math.PI,d=(1-Math.cos(q))/2;
-    const wide=Math.sign(Math.sin(q))*Math.abs(Math.sin(q))**.55*mix(.86,.2,d**1.3);
-    return [wide,mix(.05,.93,d)];
-  };
-  const at=(x,y)=>deck(s*(a0+x*half),mix(v0,v1,y));
-  // The deck around the cut, from the outline to the corners of its cell.
-  S(h,m.top,n,3,(t,f)=>{
-    // The cell corners fall on whole steps, so its rim has no open notches.
-    const [x,y]=edge(t),q=8*t;
+function port(h,m,a0,s) {
+  // A large oval mouth in the rolled edge. It is dark a hand inside the rim.
+  const n=32,at=([x,y])=>[s*(a0+x*reach),mix(low,high,y)];
+  dish(h,m.skin,n,3,(t,f)=>{
+    const [x,y]=mouth(t),q=8*t;
     const [ex,ey]=q<1?[q,0]:q<3?[1,(q-1)/2]:q<5?[4-q,1]:q<7?[-1,(7-q)/2]:[q-8,0];
-    return at(mix(x,ex,f),mix(y,ey,f));
+    return at([mix(x,ex,f),mix(y,ey,f)]);
   },{wrap:true,reverse:s>0});
-  const mid=V(...at(0,.4)),back=V(...at(0,1)).sub(V(...at(0,0))).setY(0).normalize();
-  const wall=(t,f)=>{
-    const p=V(...at(...edge(t))),q=p.clone().sub(mid).multiplyScalar(.62).add(mid).addScaledVector(back,.16);
-    q.y=mid.y-.2+.05*edge(t)[1];
-    return p.lerp(q,f).toArray();
-  };
-  S(h,m.edge,n,1,(t,f)=>wall(t,f*.12),{wrap:true,reverse:s<0});
-  S(h,m.black,n,2,(t,f)=>wall(t,mix(.12,1,f)),{wrap:true,reverse:s<0,caps:[false,true]});
-  const dir=back.clone().negate();
-  const tube=G(h,'Launch chamber',mid.clone().addScaledVector(back,.03).add(V(0,-.09,0)).toArray(),[0,Math.atan2(dir.x,dir.z),0]);
-  turned(tube,m.gun,[[-.2,.085,.085],[.02,.085,.085],[.02,.062,.062],[-.06,.058,.058]],12,null,[true,false]);
-  turned(tube,m.bearing,[[-.1,.05,.05],[0,.045,.045],[.05,.018,.018]],10);
+  const rim=[...Array(n)].map((_,i)=>V(...deck(...at(mouth(i/n)))));
+  const mid=rim.reduce((p,q)=>p.add(q),V()).divideScalar(n),out=V(...deck(...at([0,.5]))).sub(V(...deck(...at([0,1])))).setY(.12).normalize();
+  const wall=(t,d,k)=>rim[Math.round(t*n)%n].clone().sub(mid).multiplyScalar(k).add(mid).addScaledVector(out,-d).toArray();
+  T(h,m.skin,rim.filter((_,i)=>i%2===0).map(p=>p.toArray()),.02,6,2,true);
+  S(h,m.steel,n,1,(t,f)=>wall(t,f*.05,1),{wrap:true,reverse:s<0});
+  S(h,m.black,n,2,(t,f)=>wall(t,mix(.05,.5,f),mix(.97,.8,f)),{wrap:true,reverse:s<0,caps:[false,true]});
+  const tubeAt=mid.clone().addScaledVector(out,-.4).add(V(0,-.05,0));
+  const tubes=G(h,'Launch chamber',tubeAt.toArray(),[0,Math.atan2(out.x,out.z),0]);
+  turned(tubes,m.gun,[[-.08,.1,.1],[.05,.1,.1],[.05,.075,.075],[-.04,.07,.07]],14,null,[true,false]);
 }
 
 function skirt(g,m,fine) {
   const h=G(g,'Armored bow');
-  const cell=.052;
   for(const s of sides) {
-    // Cells with a scoop leave their hole open. The rest is one clean sheet.
-    const cuts=[0,...ports.flatMap(a=>[a-cell,a+cell]),1];
-    const patch=(a,b,v0,v1,nu,nv)=>S(h,m.top,nu,nv,(u,v)=>deck(s*mix(a,b,u),mix(v0,v1,v)),{reverse:s<0});
+    const cuts=[0,...ports.flatMap(a=>[a-reach,a+reach]),1];
+    const patch=(a,b,v0,v1,nu,nv)=>dish(h,m.skin,nu,nv,(u,v)=>[s*mix(a,b,u),mix(v0,v1,v)],{reverse:s<0});
     for(let i=0;i<cuts.length-1;i++) {
-      const [a,b]=[cuts[i],cuts[i+1]],open=i%2===1,nu=Math.max(2,Math.round((b-a)*24));
-      if(open) {patch(a,b,.36,1,nu,4);patch(a,b,0,.012,nu,1);scoop(h,m,ports[(i-1)/2],s);}
-      else patch(a,b,0,1,nu,7);
+      const [a,b]=[cuts[i],cuts[i+1]],open=i%2===1,nu=Math.max(2,Math.round((b-a)*44));
+      patch(a,b,high,1,nu,7);
+      if(open){patch(a,b,0,low,nu,1);port(h,m,ports[(i-1)/2],s);}
+      else patch(a,b,0,high,nu,9);
     }
-    const N=32,band=(mat,f)=>S(h,mat,N,1,f,{reverse:s<0});
-    band(m.edge,(u,v)=>{const a=s*u,p=deck(a,0),q=under(a,0);return p.map((n,i)=>mix(q[i],n,v));});
-    band(m.black,(u,v)=>under(s*u,v?0:1));
-    band(m.under,(u,v)=>under(s*u,v?1:2));
-    band(m.under,(u,v)=>under(s*u,v?2:3));
-    // Flat rear face, cut square at the corner.
-    const [x,w]=[lip(1)[0],foot(1)[0]],at=t=>mix(x,w,t);
-    S(h,m.under,8,1,(u,v)=>[s*at(u),v?deck(1,u)[1]:-.13+Math.max(0,1-u/.2)*.08,back],{reverse:s<0});
-    S(h,m.edge,1,1,(u,v)=>[s*mix(x,at(.034),1-v),mix(.215,-.05,u),back],{reverse:s<0});
+    const N=44,band=(mat,j)=>S(h,mat,N,1,(u,v)=>under(s*u,v?j:j+1),{reverse:s<0});
+    band(m.edge,0);band(m.under,1);band(m.under,2);
+    // Flat rear face that follows the section of the dish.
+    const list=[...Array(15)].map((_,i)=>deck(1,(i/14)**1.3));
+    S(h,m.under,14,1,(u,v,i)=>{const [x,y]=list[i];return [s*x,v?y:-.13+Math.max(0,1-i/3)*.2,back];},{reverse:s<0});
+    T(h,m.edge,list.map(([x,y])=>[s*x,y-.01,back]),.022,6,1);
   }
-  // Bulkhead behind the hull's foot, between the two rear faces.
-  B(h,m.under,[0,.33,back-.01],[2.42,.92,.04]);
-  // Flat belly between the lower edges.
+  // Thin rolled edge.
+  T(h,m.skin,[...Array(61)].map((_,i)=>{const a=(i-30)/30,[x,z]=lip(Math.abs(a));return [Math.sign(a)*x,.1,z];}),.026,8,1);
+  B(h,m.under,[0,.38,back-.01],[2.3,1.02,.04]);
   S(h,m.under,64,1,(u,v)=>{const p=under(2*u-1,3);return v?[p[0]*.5,-.13,back]:p;},{reverse:true});
-  // Two rings of thin armor, broken unevenly so that no spokes appear.
-  const p=plating(h,(a,v)=>m3(deck(a,v)));
-  const tile=(s,mat,a,b,v0,v1,l)=>{
-    const [u0,u1]=s>0?[a,b]:[-b,-a];
-    return p.tile(mat,u0,u1,v0,v1,l*K,Math.max(3,Math.round((b-a)*28)),4,(l+.012)*K);
-  };
-  for(const s of sides)for(const [ring,v0,v1] of [[outer,.03,.4],[inner,.418,.94]])
-    for(const [a,b,l,mat] of ring)tile(s,m[mat],a,b,v0,v1,l);
-  if(fine)deckFittings(h,m,deck);
-  deckPaint(h,m,deck,fine);
+  deckSeams(h,m,deck,fine);
   return h;
 }
-// Bearing from, bearing to, lift and finish of each plate.
-const outer=[[.012,.2,.016,'top'],[.625,.8,.016,'top'],[.808,.994,.024,'top']];
-const inner=[[.012,.3,.026,'plate'],[.308,.52,.016,'plate'],[.528,.79,.026,'plate'],[.8,.994,.016,'plate']];
 
 // --- Hull ------------------------------------------------------------------
-// Sections from the prow to the tail. Each row holds five corners: keel, waist,
-// shoulder, roof edge and crest. Every strip is its own sheet, so the corners
-// stay hard while the long lines run smooth.
-const frames=[
-  [3.28,[.44,.84],[.5,.93],[.38,1.02],[.2,1.05],[0,1.05]],
-  [2.75,[.92,.84],[1.02,1.1],[.72,1.64],[.3,1.82],[0,1.84]],
-  [2.0,[1.12,.84],[1.22,1.24],[.9,2.04],[.46,2.24],[0,2.27]],
-  [1.0,[1.2,.8],[1.29,1.42],[1.0,2.3],[.58,2.49],[0,2.52]],
-  [.1,[1.22,.42],[1.31,1.62],[1.05,2.45],[.66,2.62],[0,2.65]],
-  [-.9,[1.1,1.02],[1.25,1.84],[1.02,2.52],[.66,2.68],[0,2.7]],
-  [-1.75,[1.0,1.56],[1.14,2.0],[.98,2.46],[.62,2.58],[0,2.6]],
-  [-2.2,[.97,1.72],[1.08,2.06],[.95,2.4],[.6,2.46],[0,2.47]],
-  [-2.75,[.92,1.78],[1.0,2.08],[.9,2.36],[.6,2.42],[0,2.43]]
+const shell=[
+  [3.36,.03,.84,.9],[3.3,.34,.8,1.1],[3.18,.6,.8,1.36],[2.95,.84,.8,1.7],[2.6,1.03,.8,2.0],[2.1,1.16,.8,2.26],
+  [1.2,1.25,.78,2.45],[.2,1.27,.62,2.54],[-.8,1.22,1.05,2.57],[-1.7,1.13,1.52,2.53],[-2.3,1.05,1.7,2.47],[-2.78,.98,1.76,2.42]
 ];
-const section=(z,k)=>{
-  const j=Math.min(frames.length-1,Math.max(1,frames.findIndex(f=>f[0]<=z)));
-  const at=i=>frames[Math.min(frames.length-1,Math.max(0,i))],[a,b]=[at(j-1),at(j)],t=(z-a[0])/(b[0]-a[0]);
-  return [0,1].map(i=>{
-    const d=(p,q)=>p[0]===q[0]?0:(q[k][i]-p[k][i])/(q[0]-p[0]);
-    const s=d(a,b),l=d(at(j-2),a)||s,r=d(b,at(j+1))||s,w=b[0]-a[0];
-    const m0=l*s>0?2*l*s/(l+s):0,m1=r*s>0?2*r*s/(r+s):0;
-    return (1+2*t)*(1-t)**2*a[k][i]+t*(1-t)**2*w*m0+t*t*(3-2*t)*b[k][i]+t*t*(t-1)*w*m1;
-  });
-};
-const Z0=frames[0][0],Z1=frames.at(-1)[0];
-const shellAt=(k,u,z,d=0)=>{const a=section(z,k),b=section(z,k+1);return [mix(a[0],b[0],u)+d*.9,mix(a[1],b[1],u)+d*.3,z];};
+const cap=[
+  [1.18,.03,2.3,2.44],[1.12,.24,2.25,2.52],[.95,.45,2.2,2.65],[.65,.63,2.2,2.79],[.2,.77,2.2,2.89],[-.5,.84,2.2,2.94],
+  [-1.2,.83,2.2,2.91],[-1.65,.74,2.2,2.8],[-1.98,.55,2.2,2.65],[-2.16,.3,2.25,2.54],[-2.26,.03,2.3,2.46]
+];
+const HE=.74,CE=.68;
+const heightOn=(x,z)=>{const [,w,b,t]=between(shell,z);return b+(t-b)*Math.max(0,1-Math.min(1,Math.abs(x)/w)**(2/HE))**(HE/2);};
 
 function hull(g,m,fine) {
-  const h=G(g,'Sloped casemate'),nv=16;
-  for(const s of sides) {
-    const side=G(h,s>0?'Port hull':'Starboard hull');side.scale.x=s;
-    for(let k=1;k<5;k++)S(side,k>2?m.top:m.skin,k===2?2:1,nv,(u,v)=>shellAt(k,u,mix(Z1,Z0,v)));
-    S(side,m.under,1,nv,(u,v)=>{const z=mix(Z1,Z0,v),[x,y]=section(z,1);return [x*u,y,z];});
-    S(side,m.edge,4,4,(u,v)=>{const k=1+v*3.999,i=Math.floor(k),a=section(Z1,i),b=section(Z1,i+1);const q=k-i;return [mix(a[0],b[0],q)*(1-u),mix(a[1],b[1],q),Z1];});
-    // Slab armor on the flank: two thick plates with a raked open joint.
-    const slab=(mat,z0,z1,u0,u1,l,rake=0)=>plating(side,(a,b)=>{
-      const u=mix(u0,u1,a),z=mix(z0,z1,b)-rake*(u-.5);return m3(shellAt(2,u,z));
-    }).tile(mat,0,1,0,1,l*K,3,Math.max(3,Math.round((z1-z0)*5)),(l+.02)*K);
-    slab(m.skin,-.42,2.42,.06,.94,.055,.55);
-    slab(m.plate,-1.68,-.5,.1,.92,.04,.35);
-    slab(m.skin,-2.5,-1.76,.1,.9,.03,.2);
-    // Nose cheek, in front of the raked joint.
-    slab(m.plate,2.62,3.2,.1,.86,.045,.3);
-    flankPaint(side,m,(u,z)=>shellAt(2,u,z),[Z1,Z0],fine);
-    if(fine)flankFittings(side,m,(u,z)=>shellAt(2,u,z),[Z1,Z0]);
-    const gun=G(side,'Hull blaster',[.98,1.02,2.7]);
-    turned(gun,m.edge,[[-.5,.12,.1],[-.1,.12,.1],[.02,.09,.08]],10);
-    lightBarrel(gun,m,m.gun,.36,.042);
-  }
-  // Raised keel from the foot of the prow to the pilot's dome.
-  const ridge=[[3.66,.93,.56,.02],[3.4,1.03,.44,.06],[3.18,1.2,.22,.1],[2.72,1.88,.21,.12],[2.5,2.1,.2,.1]];
-  const line=(i,x,up)=>{const [z,y,w,t]=ridge[i];return [x*w,y+(up?t:-.12),z+(up?t*.55:0)];};
-  for(let i=1;i<ridge.length;i++) {
-    S(h,m.edge,2,1,(u,v)=>{const a=line(i-1,1-2*u,true),b=line(i,1-2*u,true);return a.map((n,j)=>mix(n,b[j],v));},{reverse:true});
-    for(const s of sides)S(h,m.edge,1,1,(u,v)=>{const a=line(i-1,s,!!u),b=line(i,s,!!u);return a.map((n,j)=>mix(n,b[j],v));},{reverse:s>0});
-  }
-  const dome=G(h,'Pilot dome',[0,2.18,2.12],[-.98,0,0]);
-  ellipsoid(dome,m.under,[0,0,0],m3([.385,.52,.13]),undefined,20);
-  ellipsoid(dome,m.trim,[0,0,.03*K],m3([.35,.485,.2]),undefined,28);
-  // A long hood grows out of the slope behind the dome. Its nose and its flanks
-  // run down to the hull itself, so no box edge stands on the roof.
-  const rest=(x,z)=>{
-    for(let k=2;k<5;k++){const a=section(z,k),b=section(z,k+1);if(x<=a[0]&&x>=b[0])return mix(a[1],b[1],(a[0]-x)/(a[0]-b[0]||1));}
-    return section(z,2)[1];
+  const h=G(g,'Sloped casemate'),at=swell(shell,HE,true),capAt=swell(cap,CE,true);
+  body(h,m.skin,shell,{e:HE,half:true,nu:36,nv:34});
+  // Underside behind the skirt, and the closed stern.
+  const z1=shell.at(-1)[0];
+  S(h,m.under,2,16,(u,v)=>{const z=mix(z1,2,v),[,w,b]=between(shell,z);return [w*(1-2*u),b,z];},{reverse:true});
+  S(h,m.under,18,1,(u,v)=>{const p=at(u,z1);return v?p:[p[0],1.76,z1];},{reverse:true});
+  // The hood is its own rounded cap with a pressed seam and a bead at its foot.
+  body(h,m.skin,cap,{e:CE,half:true,nu:32,nv:24});
+  const bead=s=>[...Array(23)].map((_,i)=>{
+    const z=mix(1.15,-2.22,ease(i/22));let lo=0,hi=.5;
+    for(let j=0;j<14;j++){const u=(lo+hi)/2,[x,y]=capAt(u,z);if(y<heightOn(x,z))lo=u;else hi=u;}
+    const [x,y]=capAt((lo+hi)/2,z);return [s*x,y+.004,z];
+  });
+  T(h,m.skin,[...bead(1),...bead(-1).reverse()],.022,6,1,true);
+  for(const z of [.28,-1.42])T(h,m.groove,[...Array(17)].map((_,i)=>capAt(mix(.14,.86,i/16),z)),.009,6,1);
+  // Pilot's dome, let into the nose.
+  const dome=G(h,'Pilot dome',[0,2.1,2.08],[-1.1,0,0]);
+  turned(dome,m.edge,[[0,.46,.63],[.13,.46,.63],[.15,.43,.6],[.1,.41,.58]],32,null,false);
+  ellipsoid(dome,m.skin,[0,0,.08*K],m3([.42,.59,.24]),undefined,36);
+  // A flat plate strut runs from the dome to the skirt and ends in a fork.
+  const line=[[2.56,.2],[2.75,.19],[2.95,.18],[3.12,.18],[3.25,.2],[3.35,.23]].map(([z,w])=>[z,heightOn(0,z)+.05,w]);
+  const strut=[...line.slice(0,-1),[3.42,1.0,.24]];
+  const slab=(rows,mat,t=.09)=>{
+    const n=rows.length-1,p=(i,x,d)=>{const [z,y,w,c=0]=rows[i];return [c+x*w,y-d,z-d*.45];};
+    S(h,mat,1,n,(u,v,i,j)=>p(j,1-2*u,0));
+    for(const s of sides)S(h,m.edge,1,n,(u,v,i,j)=>p(j,s,u?0:t),{reverse:s<0});
+    S(h,m.edge,1,1,(u,v)=>p(n,1-2*u,v?t:0));
   };
-  const top=[[1.62,null,.06,.12],[.5,2.84,.4,.86],[.12,2.93,.46,.94],[-1.35,2.93,.46,.94],[-1.95,2.7,.44,.9],[-2.5,null,.36,.8]];
-  for(let i=1;i<top.length;i++) {
-    const [a,b]=[top[i-1],top[i]].map(([z,y,q,o])=>[z,y??rest(q,z)-.004,q,o]);
-    const row=v=>a.map((n,j)=>mix(n,b[j],v)),n=Math.max(1,Math.round((a[0]-b[0])*3));
-    S(h,i===3?m.plate:m.top,2,n,(u,v)=>{const [z,y,q]=row(v);return [(1-2*u)*q,y,z];},{reverse:true});
-    for(const s of sides)S(h,i%2?m.top:m.plate,1,n,(u,v)=>{const [z,y,q,o]=row(v);return u?[s*o,rest(o,z)-.012,z]:[s*q,y,z];},{reverse:s<0});
+  slab(strut,m.skin);
+  const floor=(x,z)=>deck(x/3.2,1-Math.min(1,Math.max(0,(z-3.25)/1.42))*.58)[1];
+  for(const s of sides)slab([[3.34,1.03,.13,s*.1],[3.5,floor(.2,3.5)+.055,.12,s*.2],[3.72,floor(.36,3.72)+.045,.1,s*.36]],m.skin,.07);
+  for(const s of sides) {
+    // Short guns in teardrop fairings low on the nose.
+    const gun=G(h,'Hull blaster',[s*.86,1.06,2.92],[0,s*.06,0]);
+    turned(gun,m.skin,[[-.75,.01,.01],[-.6,.05,.05],[-.35,.11,.11],[-.08,.145,.145],[.08,.135,.135],[.16,.1,.1],[.17,.07,.07]],16);
+    lightBarrel(gun,m,m.gun,.5,.045);
   }
-  if(fine)roofFittings(h,m,dome);
+  flankFittings(h,m,(u,z)=>at(u,z),strut,fine);
   return h;
 }
 
-// Inclined keel with the two lift cylinders, and the tail box.
+// Inclined keel with the two ducts, and the tail.
 function chassis(g,m,fine) {
   const h=G(g,'Repulsorlift chassis');
-  plate(h,m.under,[[.75,.09],[.55,.05],[-.35,.62],[-2.35,1.98],[-2.2,2.3],[.6,.95]],1.72,.03,[0,0,0],[0,-Math.PI/2,0],(z,y,x)=>[z,y,x]);
+  plate(h,m.under,[[.75,.09],[.55,.05],[-.35,.62],[-2.35,1.98],[-2.2,2.12],[.6,.95]],1.72,.03,[0,0,0],[0,-Math.PI/2,0],(z,y,x)=>[z,y,x]);
   const dir=V(0,1.78,-2.02).normalize(),tilt=Math.atan2(dir.z,dir.y);
   for(const s of sides) {
-    const e=G(h,'Lift cylinder',[s*1.26,.5,.42],[tilt,0,0]);
-    const ringOf=(mat,list)=>loft(e,mat,rows(list.map(([y,r])=>[y,r,r])),null,20,[true,true]);
-    ringOf(m.skin,[[-.08,.37],[0,.41],[.62,.41],[.68,.37],[.72,.37]]);
-    ringOf(m.plate,[[1.66,.37],[1.7,.43],[2.36,.45],[2.42,.4],[2.42,.3],[2.3,.3]]);
-    C(e,m.black,[0,2.32,0],.3,.03,'y',.3,16);
-    C(e,m.edge,[0,2.42,0],.2,.26,'y',.2,16);
-    C(e,m.alloy,[0,1.2,0],.24,1.1,'y',.24,16);
-    // The saddle covers the piston on the inboard side and leaves two rails.
-    S(e,m.skin,12,1,(u,v)=>{const a=-s*Math.PI/2+mix(-1.95,1.95,u);return [.385*Math.sin(a),mix(.66,1.72,v),.385*Math.cos(a)];});
-    S(e,m.under,12,1,(u,v)=>{const a=-s*Math.PI/2+mix(-1.95,1.95,u);return [.335*Math.sin(a),mix(.66,1.72,v),.335*Math.cos(a)];},{reverse:true});
+    // A fat round duct leans back. Its open side shows the machinery.
+    const e=G(h,'Lift cylinder',[s*1.24,.5,.42],[tilt,0,0]);
+    const ringOf=(mat,list,caps=[true,true])=>loft(e,mat,rows(list.map(([y,r])=>[y,r,r])),null,28,caps);
+    ringOf(m.skin,[[-.1,.36],[-.04,.42],[.06,.45],[.5,.46],[.6,.45],[.66,.42],[.67,.37]]);
+    ringOf(m.skin,[[1.6,.37],[1.61,.42],[1.67,.455],[1.8,.47],[2.2,.48],[2.36,.47],[2.44,.44],[2.46,.4],[2.44,.36],[2.28,.33]],[true,false]);
+    C(e,m.black,[0,2.29,0],.34,.03,'y',.34,20);
+    C(e,m.gun,[0,2.38,0],.2,.26,'y',.18,18);
+    C(e,m.alloy,[0,1.14,0],.24,1.1,'y',.24,20);
+    S(e,m.skin,16,1,(u,v)=>{const a=-s*Math.PI/2+mix(-1.95,1.95,u);return [.43*Math.sin(a),mix(.62,1.66,v),.43*Math.cos(a)];});
+    S(e,m.under,12,1,(u,v)=>{const a=-s*Math.PI/2+mix(-1.95,1.95,u);return [.37*Math.sin(a),mix(.62,1.66,v),.37*Math.cos(a)];},{reverse:true});
+    for(const d of [-1,1]){const a=-s*Math.PI/2+d*1.95;B(e,m.edge,[.4*Math.sin(a),1.14,.4*Math.cos(a)],[.07,1.04,.06],.015,[0,a,0]);}
     if(fine)liftFittings(e,m,s);
-    for(const d of [-1,1]){const a=-s*Math.PI/2+d*1.95;B(e,m.edge,[.36*Math.sin(a),1.19,.36*Math.cos(a)],[.05,1.06,.05],.01,[0,a,0]);}
   }
   const rear=G(h,'Aft plate');
-  // The spine of the hull runs into a block with a chamfered stern. A smaller
-  // tray hangs below it, and a proud sill runs along the top.
-  const side=[0,-Math.PI/2,0],mid=[0,0,0];
-  plate(rear,m.skin,[[-2.56,2.44],[-2.56,2.04],[-2.86,1.76],[-3.7,1.76],[-4.24,2.12],[-4.24,2.36],[-4.16,2.44]],1.9,.035,mid,side);
-  plate(rear,m.under,[[-2.8,1.8],[-2.94,1.56],[-3.5,1.56],[-3.78,1.8]],1.26,.03,mid,side);
-  plate(rear,m.plate,[[-2.72,2.41],[-2.72,2.5],[-4.0,2.5],[-4.1,2.41]],1.66,.015,mid,side);
-  B(rear,m.black,[0,2.24,-4.275],[1.3,.13,.03]);
-  for(const s of sides) {
-    plate(rear,m.plate,[[-2.68,2.34],[-2.68,2.12],[-2.94,1.88],[-3.3,1.88],[-3.3,2.34]],.06,.016,[s*.985,0,0],side);
-    plate(rear,m.plate,[[-3.38,2.34],[-3.38,1.88],[-3.66,1.88],[-4.06,2.14],[-4.06,2.34]],.06,.016,[s*.985,0,0],side);
-  }
+  body(rear,m.skin,[[-2.45,.9,1.82,2.4],[-2.62,.97,1.7,2.47],[-3.0,1.0,1.62,2.5],[-3.7,.98,1.68,2.5],[-4.05,.9,1.84,2.46],[-4.22,.76,1.98,2.4],[-4.27,.6,2.06,2.34]],{e:.46,nu:40,nv:14});
+  body(rear,m.under,[[-2.75,.55,1.6,1.8],[-2.9,.62,1.5,1.8],[-3.5,.62,1.5,1.8],[-3.75,.5,1.6,1.8]],{e:.4,nu:24,nv:6});
   // Narrow neck in shadow. The turret floats over a real gap.
-  C(h,m.black,[0,2.5,-3.12],.66,.36,'y',.62,24);
-  C(h,m.under,[0,2.5,-3.12],.78,.05,'y',.76,28);
-  if(fine){tailFittings(rear,m);keelFittings(h,m);}
+  C(h,m.black,[0,2.5,-3.12],.66,.36,'y',.62,28);
+  C(h,m.under,[0,2.49,-3.12],.78,.06,'y',.74,32);
+  if(fine)keelFittings(h,m);
 }
 
 // A slim barrel with an open bore, a collar and a muzzle sleeve.
-function lightBarrel(g,m,mat,len,r,n=10) {
-  turned(g,mat,[[0,r*1.25,r*1.25],[len*.16,r*1.25,r*1.25],[len*.16,r,r],[len*.8,r*.8,r*.8],[len*.8,r*1.1,r*1.1],[len,r*1.1,r*1.1],[len,r*.7,r*.7],[len*.95,r*.65,r*.65]],n);
+function lightBarrel(g,m,mat,len,r,n=12) {
+  turned(g,mat,[[0,r*1.25,r*1.25],[len*.16,r*1.25,r*1.25],[len*.17,r,r],[len*.8,r*.8,r*.8],[len*.81,r*1.1,r*1.1],[len,r*1.1,r*1.1],[len,r*.7,r*.7],[len*.95,r*.65,r*.65]],n);
   C(g,m.black,[0,0,len*.957],r*.66,len*.012,'z',r*.66,n);
 }
 
 // --- Side guns -------------------------------------------------------------
-function sideGun(g,m,s,fine) {
+function sideGun(g,m,s) {
   const yoke=G(g,s<0?'Starboard repeater':'Port repeater',[s*layout.arm[0],layout.arm[1],layout.arm[2]]);
   const [ax,ay,az]=layout.arm,[tx,ty,tz]=layout.tip,L=tx-ax;
   const fixed=G(yoke,'Fixed axle');fixed.scale.x=s;
-  // A flat swept arm of six hard faces, thick at the hull and thin at the gun.
-  const ringAt=t=>{
-    const x=mix(-.12,L-.04,t),y=mix(0,ty-ay,t),z=mix(0,tz-az,t)-.1*(1-t);
-    const hh=mix(.27,.125,t),c=mix(.48,.16,t);
-    return [[c,0],[c*.62,hh],[-c*.6,hh*.9],[-c,0],[-c*.6,-hh],[c*.62,-hh]].map(([dz,dy])=>[x,y+dy,z+dz]);
-  };
-  for(let i=0;i<6;i++)S(fixed,i===1?m.plate:m.skin,1,1,(u,v)=>{const r=ringAt(v),a=r[i],b=r[(i+1)%6];return a.map((n,j)=>mix(n,b[j],u));},{reverse:true});
-  S(fixed,m.edge,3,3,(u,v)=>{const r=ringAt(1),a=r[Math.round(u*3)],b=r[(6-Math.round(u*3))%6];return a.map((n,j)=>mix(n,b[j],v));},{reverse:true});
-  C(fixed,m.bearing,[L-.01,ty-ay,tz-az],.1,.12,'x',.1,14);
-  const spin=G(yoke,'Sponson',[s*L,ty-ay,tz-az]);
-  const box0=G(spin,'Repeater housing',[s*.17,0,0]);
-  // Angular gun box in two stacked parts with a step between them.
-  plate(box0,m.skin,[[.4,-.02],[.4,.16],[.26,.21],[-.42,.21],[-.5,.13],[-.5,-.02]],.24,.018,[0,0,0],[0,-Math.PI/2,0]);
-  plate(box0,m.plate,[[.32,-.05],[-.46,-.05],[-.4,-.23],[.24,-.23]],.2,.018,[0,0,0],[0,-Math.PI/2,0]);
-  B(box0,m.black,[0,-.035,-.04],[.2,.05,.7]);
-  if(fine)armFittings(fixed,box0,m,ringAt);
-  for(const [x,y,r,len,z] of [[0,.09,.036,1.45,.36],[.06,-.13,.024,.85,.26],[-.06,-.13,.024,.85,.26]]) {
-    const gun=G(box0,'Light blaster',[x,y,z]);
-    C(gun,m.edge,[0,0,.1],r*1.7,.26,'z',r*1.5,10);
-    C(gun,m.bearing,[0,0,.32],r*1.3,.22,'z',r*1.2,10);
+  // A thick round tube that tapers to the pod.
+  const reachOf=[[0,.3,.42],[.25,.3,.38],[.6,.24,.27],[.85,.185,.2],[.96,.165,.175],[1,.14,.15]];
+  S(fixed,m.skin,24,10,(u,v)=>{
+    const [,hy,hz]=between(reachOf.map(([t,...q])=>[-t,...q]),-v),q=u*tau;
+    return [mix(-.55,L-.05,v),mix(-.02,ty-ay,v)+hy*Math.sin(q),mix(-.08,tz-az,v)+hz*Math.cos(q)];
+  },{wrap:true,caps:[false,true],reverse:true});
+  C(fixed,m.gun,[L-.02,ty-ay,tz-az],.11,.1,'x',.11,18);
+  const spin=G(yoke,'Sponson',[s*L,ty-ay,tz-az]),pod=G(spin,'Repeater housing',[s*.17,0,0]);
+  // Rounded pod with bare steel ends.
+  body(pod,m.skin,[[.36,.115,-.2,.19],[.3,.135,-.22,.21],[-.4,.135,-.22,.21],[-.46,.115,-.2,.19]],{e:.5,nu:28,nv:8});
+  for(const [a,b] of [[.44,.35],[-.45,-.54]])body(pod,m.steel,[[a,.1,-.18,.17],[a-.02,.122,-.205,.195],[b+.02,.122,-.205,.195],[b,.105,-.19,.18]],{e:.5,nu:24,nv:5});
+  for(const [x,y,r,len,z] of [[0,.09,.036,1.4,.41],[.055,-.11,.024,.8,.31],[-.055,-.11,.024,.8,.31]]) {
+    const gun=G(pod,'Light blaster',[x,y,z]);
+    C(gun,m.gun,[0,0,.1],r*1.7,.24,'z',r*1.45,12);
     lightBarrel(gun,m,m.alloy,len,r);
   }
 }
 
-// A shallow sight in a proud bezel.
-function lens(g,m,p,rot,r) {
-  const h=G(g,'Hull port',p,rot);
-  turned(h,m.edge,[[-.03,r,r],[.025,r,r],[.035,r*.9,r*.9],[.035,r*.68,r*.68],[.005,r*.62,r*.62]],14);
-  C(h,m.black,[0,0,.012],r*.6,.01,'z',r*.6,14);
-}
-function whip(g,m,p,len) {
-  const h=G(g,'Aerial',p,[-.07,0,0]);
-  loft(h,m.edge,rows([[0,.032,.032],[.09,.028,.028],[.12,.014,.014],[.2,.012,.012],[len,.006,.006]]),null,6,[true,true]);
-  C(h,m.edge,[0,len,0],.012,.05,'y',.012,6);
-}
-
 // --- Turret ----------------------------------------------------------------
+const egg=q=>[1.2*pow(Math.sin(q),.92),-.3+(Math.cos(q)>0?1.2*Math.cos(q)**.62:1.25*Math.cos(q))];
+const rise=[[-.28,.58],[-.2,.72],[-.1,.86],[0,.955],[.1,.995],[.2,1],[.3,.985],[.39,.935],[.46,.85],[.51,.73],[.54,.56],[.555,.3],[.56,.03]];
+
 function turret(g,m,c,station) {
   const fine=c.detail!=='light';
   const {yaw,pitch}=tankAngles(c);
   const h=G(g,'Rotating gun platform',layout.pivot,[0,yaw,0]);
-  // The plan is longer than wide: a flat cut front, straight flanks and a drawn
-  // out stern. Each run is a separate sheet, so its corners stay hard.
-  const w=1.2,front=.92,flank=.3,tail=1.58,runs=[];
+  // A flat rounded egg, longer than wide, over a dark belly.
+  const ringAt=(u,[y,k])=>{const [x,z]=egg(u*tau);return [x*k,y,-.3+(z+.3)*k];};
+  S(h,m.skin,56,rise.length-3,(u,v,i,j)=>ringAt(u,rise[j+2]),{wrap:true,caps:[false,true]});
+  S(h,m.under,56,2,(u,v,i,j)=>ringAt(u,rise[j]),{wrap:true,caps:[true,false]});
   for(const s of sides) {
-    const arc=[...Array(9)].map((_,i)=>{const a=i*Math.PI/16;return [s*w*Math.cos(a)**.86,flank-.5-(tail-.2)*Math.sin(a)**1.08];});
-    runs.push(...[[[0,front],[s*w*.8,front]],[[s*w*.8,front],[s*w,front-.24]],[[s*w,front-.24],[s*w,flank-.5]],arc].map(q=>s>0?q:q.reverse()));
+    // Rounded cheeks carry a ball at each trunnion.
+    body(h,m.skin,[[2.0,.1,.2,.5],[1.92,.14,.12,.55],[1.6,.155,.04,.585],[1.1,.16,-.06,.59],[.6,.16,-.12,.57],[.2,.15,-.12,.5]],{e:.62,nu:24,nv:12,x:s*.545});
+    ellipsoid(h,m.gun,m3([s*.69,layout.trunnion[1],layout.trunnion[2]]),m3([.13,.17,.17]),undefined,20);
+    whip(h,m,[s*.2,.5,-1.36],s<0?.62:.78);
   }
-  const center=-.3;
-  const wall=(mat,y0,k0,y1,k1)=>{
-    for(const run of runs)S(h,mat,run.length-1,1,(u,v,i,j)=>{const [x,z]=run[i],k=j?k1:k0;return [x*k,j?y1:y0,center+(z-center)*k];});
-  };
-  const lid=(mat,y,k,up)=>{
-    for(const run of runs)S(h,mat,run.length-1,1,(u,v,i)=>{const [x,z]=run[i],q=v?0:k;return [x*q,y,center+(z-center)*q];},{reverse:!up});
-  };
-  lid(m.black,-.28,.6,false);
-  wall(m.under,-.28,.6,-.02,.97);
-  wall(m.edge,-.02,.97,.02,.975);
-  wall(m.skin,.02,1,.42,1);
-  lid(m.under,.02,1,false);
-  wall(m.top,.42,1,.53,.87);
-  wall(m.edge,.53,.84,.555,.84);
-  lid(m.top,.53,.87,true);
-  lid(m.top,.555,.84,true);
-  for(const s of sides) {
-    // Heavy cheeks reach forward to the trunnion on both sides of the gun.
-    plate(h,m.skin,[[.3,-.14],[.3,.53],[1.05,.58],[1.74,.55],[1.95,.43],[1.88,.2],[1.3,-.03],[.9,-.14]],.25,.03,[s*.555,0,0],[0,-Math.PI/2,0]);
-    plate(h,m.plate,[[.98,.08],[.98,.42],[1.4,.46],[1.52,.24],[1.3,.08]],.03,.012,[s*.72,0,0],[0,-Math.PI/2,0]);
-    C(h,m.edge,[s*.735,layout.trunnion[1],layout.trunnion[2]],.13,.08,'x',.13,20);
-    for(const z of [.12,-.36,-.82]) {
-      const q=z>flank-.5?0:Math.asin(Math.min(1,((flank-.5-z)/(tail-.2))**(1/1.08)));
-      lens(h,m,[s*(w*Math.cos(q)**.86+.005),.22,z],[0,s*(Math.PI/2+q*.42),0],.085);
-    }
-    whip(h,m,[-.745,.54,-.84+s*.08],s<0?.56:.7);
+  // Five blisters around the stern.
+  for(const d of [-2,-1,0,1,2]) {
+    const q=Math.PI+d*.5,[x,z]=egg(q);
+    ellipsoid(h,m.skin,m3([x*.985,.2,-.3+(z+.3)*.985]),m3([.1,.1,.1]),undefined,16);
   }
-  lens(h,m,[0,.22,flank-.5-(tail-.2)-.005],[0,Math.PI,0],.1);
-  if(fine)turretFittings(h,m,w);
-  turretPaint(h,m,w,fine);
-  station(group(h,'Command hatch',m3([0,.63,-.58])),m,c,28);
+  if(fine)T(h,m.groove,[...Array(41)].map((_,i)=>{const [x,,z]=ringAt(mix(.17,.83,i/40),rise[7]);return [x,rise[7][0]+.004,z];}),.008,6,1);
+  station(group(h,'Command hatch',m3([0,.62,-.56])),m,c,fine?40:24);
   const gun=G(h,'Main cannon',layout.trunnion,[pitch,0,0]);
-  // Breech housing: a long flat wedge with a raised armored hood.
-  const wedge=[[-.8,.34,-.2,.17],[.1,.36,-.24,.2],[.55,.31,-.2,.17],[1.05,.15,-.13,.12],[1.2,.12,-.1,.1]];
-  for(let i=1;i<wedge.length;i++) {
-    const [a,b]=[wedge[i-1],wedge[i]],r=v=>a.map((n,j)=>mix(n,b[j],v));
-    const corner=(v,k)=>{const [z,w,lo,hi]=r(v),q=.62;return [[w,lo*q],[w,hi*q],[w*q,hi],[-w*q,hi],[-w,hi*q],[-w,lo*q],[-w*q,lo],[w*q,lo]][k%8].concat(z);};
-    for(let k=0;k<8;k++)S(gun,k===2?m.plate:m.skin,1,2,(u,v)=>{const p=corner(v,k),q=corner(v,k+1);return p.map((n,j)=>mix(n,q[j],u));});
-  }
-  for(const e of [0,1]) {
-    const [z,w,lo,hi]=wedge.at(-e);
-    B(gun,m.edge,[0,(lo+hi)/2,z+(e?-.02:.02)],[w*1.3,(hi-lo)*.7,.03]);
-  }
-  plate(gun,m.plate,[[-.62,.18],[-.5,.27],[.34,.27],[.62,.17],[.42,.02],[-.1,.06],[-.3,.16]],.62,.03,[0,0,0],[0,-Math.PI/2,0]);
-  C(gun,m.bearing,[0,0,0],.12,1.0,'x',.12,16);
-  if(fine)gunFittings(gun,m);
-  const tube=G(gun,'Long cannon'),end=layout.bore;
-  turned(tube,m.gun,[[1.15,.1,.1],[1.5,.085,.085],[1.52,.1,.1],[1.66,.1,.1],[1.68,.075,.075],[3.3,.072,.072],[3.32,.085,.085],[3.42,.085,.085],[3.44,.06,.06],
-    [4.62,.056,.056],[4.64,.08,.08],[4.96,.08,.08],[4.98,.062,.062],[5.12,.062,.062],[5.2,.085,.085],[end-.05,.072,.072],[end,.068,.068],[end,.05,.05],[end-.25,.045,.045]],16);
-  C(tube,m.black,[0,0,end-.24],.047,.02,'z',.047,14);
+  // Rounded shroud, yellow sleeve, bare tube, brown collar and dark muzzle.
+  body(gun,m.skin,[[1.32,.1,-.09,.09],[1.22,.15,-.13,.13],[1.0,.21,-.16,.17],[.6,.29,-.2,.22],[.1,.34,-.23,.25],[-.4,.345,-.22,.24],[-.75,.3,-.19,.18],[-.85,.2,-.12,.1]],{e:.7,nu:32,nv:18});
+  C(gun,m.gun,[0,0,0],.13,1.0,'x',.13,20);
+  const barrel=G(gun,'Long cannon'),end=layout.bore;
+  turned(barrel,m.skin,[[1.25,.1,.1],[1.34,.118,.118],[1.42,.112,.112],[2.55,.1,.1],[2.62,.092,.092],[2.62,.06,.06]],20,null,[true,false]);
+  turned(barrel,m.gun,[[2.5,.074,.074],[4.5,.062,.062]],18);
+  turned(barrel,m.rust,[[4.46,.066,.066],[4.48,.086,.086],[4.8,.086,.086],[4.82,.066,.066]],18);
+  turned(barrel,m.muzzle,[[4.8,.064,.064],[5.16,.064,.064],[5.2,.086,.086],[end-.05,.076,.076],[end,.07,.07],[end,.05,.05],[end-.25,.045,.045]],18);
+  C(barrel,m.black,[0,0,end-.24],.047,.02,'z',.047,14);
   return {head:h,weapon:gun};
+}
+
+function whip(g,m,p,len) {
+  const h=G(g,'Aerial',p,[-.09,0,0]);
+  loft(h,m.gun,rows([[0,.03,.03],[.09,.026,.026],[.12,.013,.013],[.2,.011,.011],[len,.006,.006]]),null,8,[true,true]);
+  C(h,m.gun,[0,len,0],.012,.05,'y',.012,8);
 }
 
 export function lowAat(g,m,c,station) {
@@ -354,7 +297,7 @@ export function lowAat(g,m,c,station) {
   skirt(g,m,fine);
   hull(g,m,fine);
   chassis(g,m,fine);
-  for(const s of sides)sideGun(g,m,s,fine);
+  for(const s of sides)sideGun(g,m,s);
   const parts=turret(g,m,c,station);
   // The joints hang directly from the vehicle, so each part carries the hover.
   for(const part of g.children.slice(first))part.position.y+=hover*K;
