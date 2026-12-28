@@ -141,6 +141,11 @@ Only the front render of `hmpFront` could be opened again, so the hull stays
 from that angle. Ours is flatter near the rim, its fan collar is level where the
 study sinks it into a bowl, and the study's dish shows no joints from there.
 
+Second pass: the cheeks now carry dark slots over one long red slit, upright
+ribs fill the opening on both sides of the nose, and a red receiver sits between
+the barrels of each cheek ball. The study shows the slit, slots and ribs. The
+red receivers follow the Clone Wars picture of the Databank.
+
 
 ## Vulture droid
 
@@ -192,3 +197,8 @@ blade depth, and Boitte's legs meet near the top with the feet closer together
 (27 % of the height along the body, 50 % across it). Boitte's head hangs nose
 down, while ours is held almost level. A308 Digital has a narrower head (27 % of body width). The collar
 rings stand at 22 % of the blade, between two studies (18 % and 25 %).
+
+Later pass, against the renders of `vultureWing`, `vultureSpar` and
+`vultureStand`: the weapon spars are bare metal instead of hull blue, the eyes
+are twice as wide, and the two guns that lay on the body are now launch tubes
+sunk in its slots. The head stays one long capsule, as on all three studies.

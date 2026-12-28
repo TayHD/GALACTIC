@@ -203,6 +203,8 @@ export function cab(front,m,c={}) {
   const rake=(x,y)=>units([x,y,6.3+(6.26-y)*.1122]),glass=outlineOf([rake(.31,5.98),rake(.33,4.62),rake(-.33,4.62),rake(-.31,5.98)],units([0,5,5]));
   slab(h,m.under,shrink(glass,-u(.045)),{depth:u(.03),bevel:u(.01),lift:u(.085)});
   slab(h,m.window,glass,{depth:u(.012),bevel:u(.004),lift:u(.116)});
+  // Three guard bars cross the tall pane.
+  for(const y of [4.95,5.3,5.65]){const w=.33-(y-4.62)*.0147,z=6.3+(6.26-y)*.1122+.135;box(h,m.rubbed,units([0,y,z]),units([w*2+.06,.045,.035]),u(.01));}
   slab(h,m.skin,pane([6.3,5.3],[6.26,6.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
   slab(h,m.skin,pane([5.72,3.4],[6.3,5.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
   slab(h,m.edge,pane([4.28,6.52],[3.62,6.32],.5,[0,5,5]),{depth:u(.12),bevel:u(.02)});
