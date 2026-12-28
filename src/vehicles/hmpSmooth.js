@@ -11,7 +11,8 @@ const pow=(n,e)=>Math.sign(n)*Math.abs(n)**e;
 const R=750,notch=96,well={half:122,from:560};
 // Height of the skin over its distance from the hub.
 const section=[[180,112],[196,121],[250,128],[330,133],[400,132],[480,124],[560,108],[640,83],[700,56],[735,32],[R,14]];
-const H=r=>{
+/** Height of the deck over the flat belly, at a distance from the hub. */
+export const H=r=>{
   const j=Math.max(1,Math.min(section.length-1,section.findIndex(p=>p[0]>=r))),at=i=>section[Math.max(0,Math.min(section.length-1,i))];
   const [a,b,c,d]=[at(j-2),at(j-1),at(j),at(j+1)],t=(r-b[0])/(c[0]-b[0]),w=c[0]-b[0];
   const m0=(c[1]-a[1])/(c[0]-a[0]||1),m1=(d[1]-b[1])/(d[0]-b[0]||1);

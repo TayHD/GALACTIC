@@ -4,6 +4,7 @@ import {bar,shaft,vent} from '../machines/hardware.js';
 import {chine,fasteners,rivet} from './chassis.js';
 import {shell,seam,skin,panelLine} from './aero.js';
 import {flightFinish,cockpit} from './flight.js';
+import {torrentLight} from './torrentLight.js';
 import {torrentBank,torrentFin} from './torrentWing.js';
 
 export const flightLift=694;
@@ -148,6 +149,9 @@ function stand(g,m,c) {
 }
 export function torrent(root,m,c) {
   flightFinish(m);
+  // Service craft are kept clean. More wear than this covers a wing in rust.
+  for(const k of ['skin','trim','panel'])m[k].userData.wear=.35;
+  root.userData.finish={undercoat:'#b4b0a4',cloud:.35,satin:.25};
   m.hood.opacity=.77;
   m.hood.color.setHex(0x353537);
   const display=1.302;
@@ -156,6 +160,7 @@ export function torrent(root,m,c) {
   frame.scale.setScalar(display);
   displayScale(root,.01,display,frame.position.toArray());
   const body=group(frame,'Torrent hull',[0,90,223]);
+  if(c.detail==='light')return {head:torrentLight(body,m,c),weapon:body.getObjectByName('Tip blaster')};
   const head=saddle(body,m,c);
   for(const s of sides)torrentBank(body,m,c,s);
   torrentFin(body,m,c);

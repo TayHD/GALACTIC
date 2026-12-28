@@ -137,3 +137,16 @@ test('A walking droid stands on four spar tips and a racked one hides its spars'
   assert.ok(front('Weapon spar')<front('Blade shell'));
   assert.ok(travel.gap.rack<travel.gap.flight);
 });
+
+test('A hit droid keeps its joints and a crashed one lies in the sand',()=>{
+  const joints=id=>riggedSubject(configuration(id)).rig.bones.map(b=>b.name+b.position.toArray().map(v=>v.toFixed(4)));
+  assert.deepEqual(joints('vultureDamaged'),joints('vultureWalk'));
+  const boxes=['studio','light'].map(detail=>{
+    const s=createMachine({...configuration('vultureWreck'),detail}),unit=named(s,'Vulture')[0].matrixWorld.getMaxScaleOnAxis();
+    const b=new Box3().setFromObject(s.model,true);
+    // It reaches a little below the ground and stops there.
+    assert.ok(Math.abs(b.min.y/unit+120)<2,detail+' '+b.min.y/unit);
+    return {b,unit};
+  });
+  for(const end of ['min','max'])assert.ok(boxes[0].b[end].distanceTo(boxes[1].b[end])/boxes[0].unit<120,end);
+});

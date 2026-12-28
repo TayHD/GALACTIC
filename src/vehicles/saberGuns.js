@@ -21,18 +21,16 @@ function breech(g,m) {
   const carrier=group(g,'Heavy breech');
   chine(carrier,m.edge,[[-125,0,-31,41,39,6,7],[-97,0,-32,46,42,5,6],
     [-29,0,-34,46,42,5,4],[21,0,-54,46,42,4,9],[52,0,-51,46,41,6,8]]);
-  box(carrier,m.skin,[0,46,-36],[74,7,164],2.3);
-  box(carrier,m.trim,[0,50,-31],[64,3,134],1.47);
-  fasteners(carrier,m,[-28,51,5],[28,51,5],4,2.19,'y');
+  box(carrier,m.skin,[0,46,-36],[74,7,164],1.2);
   const cheek=group(carrier,'Breech plate',[42,0,0],[0,Math.PI/2,0]);
   panel(cheek,m.trim,[[-51,44],[121,44],[121,-32],[55,-33],[31,-57],
     [-34,-57],[-51,-42]],5,2);
-  box(cheek,m.panel,[34,21,5],[168,44,4],1.49);
-  box(cheek,m.oxide,[34,1,7],[163,5,2],.81);
+  box(cheek,m.line,[34,21,5],[168,44,4],1.49);
+  box(cheek,m.line,[34,1,7],[163,5,2],.81);
   fasteners(cheek,m,[-41,36,8],[109,36,8],5,2.6);
   fasteners(cheek,m,[-22,-39,5],[19,-39,5],3,2.35);
   const ends=group(carrier,'Breech service panel',[0,5,-128],[0,Math.PI,0]);
-  box(ends,m.panel,[0,0,0],[69,62,6],2.15);
+  box(ends,m.skin,[0,0,0],[69,62,6],2.15);
   vent(ends,m,[0,0,3.14],57,51,9,undefined,m.bearing);
   for(const d of sides)fasteners(ends,m,[d*29,-21,6],[d*29,19,6],3,2.33);
   box(carrier,m.under,[0,-1,52],[72,73,16],3.49);
@@ -74,10 +72,10 @@ function lid(g,m,open) {
   const hatch=group(g,'Lid hinge',[0,19,-105],[open?-1.661:0,0,0]);
   pivot(hatch,m,[0,0,0],10.4,83,m.edge,1);
   const cap=group(hatch,'Cupola lid',[0,0,105]);
-  loft(cap,m.panel,[[-2,99],[3,104],[6,104],[13,94],[23,69],[28,27]],null,56);
+  loft(cap,m.line,[[-2,99],[3,104],[6,104],[13,94],[23,69],[28,27]],null,56);
   cylinder(cap,m.under,[0,-4,0],87,7);
   ring(cap,m.edge,[0,3,0],102,2.03);
-  ring(cap,m.oxide,[0,21,0],67,3.87);
+  ring(cap,m.line,[0,21,0],67,3.87);
   cylinder(cap,m.edge,[0,-8,0],77,6);
   cylinder(cap,m.under,[0,-11,0],64,5);
   ring(cap,m.bearing,[0,-13,0],49,3.7);

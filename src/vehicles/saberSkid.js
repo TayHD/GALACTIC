@@ -1,7 +1,8 @@
 import {box,cylinder,group,mix,ring,sides,surface,tube} from '../model/geometry.js';
 import {bar,port,vent} from '../machines/hardware.js';
 import {formed} from '../machines/sheet.js';
-import {facet,inset,rect,sheet} from './turboPlate.js';
+import {facet,sheet} from './turboPlate.js';
+import {armorPlate,cell,hingeLine,rubbedEdge} from './saberFit.js';
 import {runnerDress} from './saberDress.js';
 import {fasteners,flange,rivet} from './chassis.js';
 
@@ -26,27 +27,29 @@ function core(g,mat,rows,inset=8) {
   body.geometry.computeVertexNormals();
   return body;
 }
-function plated(g,m,name,rows,{crown=m.skin,slope=m.skin,skirt=m.panel,lip=true,thick=6,ends=[true,true]}={}) {
+// `cuts` lists openings for each stretch as {crown, slope, skirt}, given as
+// [kind, [u0, u1, v0, v1], n]. U runs outward and V along the runner.
+function plated(g,m,name,rows,{crown=m.skin,slope=m.skin,skirt=m.line,rail=m.low,lip=true,thick=6,ends=[true,true],cuts=[]}={}) {
   const h=group(g,name);
   core(h,m.under,rows);
-  const plate=(corners,out,mat,gap=1.6)=>{
-    const {h:face,points}=facet(h,'Plate',corners,out);
-    const outline=points.map(([x,y])=>{const r=Math.hypot(x,y);return [x-x/r*gap*1.4,y-y/r*gap*1.4];});
-    sheet(face,mat,outline,[],thick,1.1,[0,0,-thick/2],undefined,false);
-    return face;
-  };
   for(let i=0;i<rows.length-1;i++) {
-    const [p,q]=[rows[i],rows[i+1]];
-    const [z,a,c,d,t,y,f]=p,[Z,A,C,D,T,Y,F]=q;
-    plate([[a,t,z],[c,t,z],[C,T,Z],[A,T,Z]],[0,1,0],crown);
-    plate([[c,t,z],[d,y,z],[D,Y,Z],[C,T,Z]],[1,1,0],slope);
+    const [p,q]=[rows[i],rows[i+1]],open=cuts[i]??{};
+    const [z,a,c,d,t,y,f]=p,[Z,A,C,D,T,Y,F]=q,mid=[(a+d)/2,(t+f)/2,(z+Z)/2];
+    // Red skirts lose their paint along the upper edge and the corners.
+    const worn=(corners,out,w,k)=>rubbedEdge(h,m,corners,out,{w,seed:i*7+k+Math.round(Math.abs(z))%23});
+    if(skirt===m.line){worn([[D,Y,Z],[d,y,z],[d,f,z],[D,F,Z]],[1,0,0],6,1);worn([[a,t,z],[A,T,Z],[A,F,Z],[a,f,z]],[-1,0,0],5,2);}
+    if(slope===m.line){worn([[d,y,z],[D,Y,Z],[C,T,Z],[c,t,z]],[1,1,0],5,3);worn([[C,T,Z],[c,t,z],[d,y,z],[D,Y,Z]],[1,1,0],4,4);}
+    if(crown===m.line)worn([[A,T,Z],[C,T,Z],[c,t,z],[a,t,z]],[0,1,0],5,5);
+    const plate=(corners,mat,list=[])=>armorPlate(group(h,'Plate'),m,mat,corners,mid,{depth:thick,face:1,cuts:list.map(([kind,at,n])=>[kind,cell(corners,at),n])});
+    plate([[a,t,z],[c,t,z],[C,T,Z],[A,T,Z]],crown,open.crown);
+    plate([[c,t,z],[d,y,z],[D,Y,Z],[C,T,Z]],slope,open.slope);
     // The impact skirt is a stack of two rails with a shadow between them.
-    const s=mix(f,y,.47),S=mix(F,Y,.47);
+    const s=mix(f,y,.34),S=mix(F,Y,.34);
     if(lip) {
-      plate([[d,s+1.5,z],[D,S+1.5,Z],[D,Y,Z],[d,y,z]],[1,0,0],skirt,1);
-      plate([[d-4,f,z],[D-4,F,Z],[D-4,S-1.5,Z],[d-4,s-1.5,z]],[1,0,0],skirt===m.panel?m.oxide:m.edge,1);
-    } else plate([[d,f,z],[D,F,Z],[D,Y,Z],[d,y,z]],[1,0,0],skirt,1);
-    plate([[a,f,z],[A,F,Z],[A,T,Z],[a,t,z]],[-1,0,0],skirt);
+      plate([[d,s+1,z],[D,S+1,Z],[D,Y,Z],[d,y,z]],skirt,open.skirt);
+      plate([[d-4,f,z],[D-4,F,Z],[D-4,S-1.5,Z],[d-4,s-1.5,z]],rail);
+    } else plate([[d,f,z],[D,F,Z],[D,Y,Z],[d,y,z]],skirt,open.skirt);
+    plate([[a,f,z],[A,F,Z],[A,T,Z],[a,t,z]],skirt);
   }
   for(const [k,row,s] of [[0,rows[0],rows[0][0]>rows.at(-1)[0]?1:-1],[1,rows.at(-1),rows[0][0]>rows.at(-1)[0]?-1:1]]) {
     if(!ends[k])continue;
@@ -62,17 +65,10 @@ function forefoot(g,m) {
   // The outside edge runs straight, turns once and tapers to a blunt toe.
   const at=z=>{const u=(z-398)/(834.5-398);return [z,mix(256,298,u),mix(467,408,u),mix(627,437,u),mix(114,53,u),mix(70,33,u),mix(2,5,u)];};
   const foot=group(bow,'Runner prow');
-  plated(foot,m,'Wedge shoulder',[[313,253,467,627,115,70,2],at(398),at(602)]);
-  plated(foot,m,'Wedge toe',[at(609),at(778)]);
-  plated(foot,m,'Toe cap',[at(782),at(834.5)],{crown:m.panel,slope:m.panel});
-  const y=z=>mix(114,53,(z-398)/436.5),tilt=Math.atan2(61,436.5);
-  // Towing loops lie in shallow pans, one aft of the seam, one ahead.
-  for(const z of [452,742]) {
-    const mount=group(bow,'Runner latch',[z>600?352:392,y(z)+1,z],[tilt,0,0]);
-    box(mount,m.under,[0,0,0],[54,4,43],1.4);
-    box(mount,m.edge,[0,2,0],[45,3,34],1.3);
-    for(const x of [-10,10])tube(mount,m.bearing,[[x,2,-13],[x,13,-9],[x,14,5],[x,2,11]],3.1);
-  }
+  plated(foot,m,'Wedge shoulder',[[313,253,467,627,115,70,2],at(398),at(602)],{cuts:[
+    {},{crown:[['tow',[.50,.80,.14,.36]],['hatch',[.16,.84,.5,.88]]],slope:[['doors',[.2,.8,.16,.62]]]}]});
+  plated(foot,m,'Wedge toe',[at(609),at(778)],{slope:m.line,cuts:[{crown:[['tow',[.34,.70,.60,.86]]]}]});
+  plated(foot,m,'Toe cap',[at(782),at(834.5)],{crown:m.line,slope:m.line});
   runnerDress(g,m,at);
   return bow;
 }
@@ -80,10 +76,11 @@ function forefoot(g,m) {
 function channel(g,m) {
   const bay=group(g,'Runner channel');
   // The roof overhangs an open bay. A sill carries the wedge and the pod.
-  plated(bay,m,'Channel roof',[[309,251,466,540,115,95,83],[-126,246,452,540,115,95,83]],{lip:false,ends:[false,false],skirt:m.panel,slope:m.panel});
+  plated(bay,m,'Channel roof',[[309,251,466,540,115,95,83],[-126,246,452,540,115,95,83]],{lip:false,ends:[false,false],skirt:m.line,slope:m.line,
+    cuts:[{crown:[['hatch',[.3,.86,.08,.34]],['vent',[.3,.86,.62,.84],8]]}]});
   box(bay,m.under,[366,43,92],[236,82,437],2);
   box(bay,m.under,[430,8,92],[236,13,437],2);
-  box(bay,m.panel,[549,8,92],[9,15,432],1.6);
+  box(bay,m.low,[549,8,92],[9,15,432],1.6);
   const face=group(bay,'Bay radiator',[486,49,92],[0,Math.PI/2,0]);
   box(face,m.black,[0,0,-3],[424,66,6]);
   for(let i=0;i<25;i++)box(face,m.bearing,[-198+i*16.5,0,4],[5,59,11],.8);
@@ -105,12 +102,6 @@ function channel(g,m) {
     box(h,m.under,[-55,-6,z],[29,50,25],2);
   }
   tube(bay,m.black,[[505,24,-118],[549,24,-70],[552,22,80],[507,24,301]],6,false,8);
-  // Deck details follow the seams instead of filling the plate.
-  const deck=(x0,x1,z0,z1,mat,y=116)=>inset(bay,mat,rect(x0,x1,-z1,-z0),2.4,.8,[0,y,0],[-Math.PI/2,0,0]);
-  deck(318,430,-86,38,m.edge);
-  deck(326,422,-78,30,m.skin,117.6);
-  fasteners(bay,m,[341,119.5,-65],[407,119.5,-65],3,3.2,'y');
-  fasteners(bay,m,[341,119.5,18],[407,119.5,18],3,3.2,'y');
 }
 
 // The lift drive is a five sided housing on the runner. Air enters under
@@ -118,7 +109,9 @@ function channel(g,m) {
 function drivePod(tail,m) {
   const pod=group(tail,'Drive cowl');
   const row=(z,t=166)=>[z,342,552,629,t,98,32];
-  plated(pod,m,'Pod housing',[row(-196),row(-588)],{thick:8,skirt:m.panel,lip:false,ends:[false,true]});
+  plated(pod,m,'Pod housing',[row(-196),row(-588)],{thick:7,skirt:m.line,lip:false,ends:[false,true],cuts:[{
+    crown:[['vent',[.16,.84,.08,.3],9],['hatch',[.16,.84,.42,.86]]],slope:[['vent',[.2,.8,.12,.3],5],['vent',[.2,.8,.4,.58],5],['vent',[.2,.8,.68,.86],5]],
+    skirt:[['vent',[.28,.72,.24,.78],4]]}]});
   // Hood cheeks close the wedge between the louvers and the first plate.
   const front=[[346,113,-148],[622,72,-148],[622,97,-168],[551,164,-196],[346,164,-196]];
   const mouth=group(pod,'Drive intake');
@@ -142,28 +135,10 @@ function drivePod(tail,m) {
   cheek([[629,33,-141],[629,33,-197],[629,98,-197],[629,98,-169]],[1,0,0],m.panel);
   cheek([[629,98,-169],[629,98,-197],[553,165,-197],[554,164,-195]],[1,1,0],m.skin);
   cheek([[342,33,-141],[342,33,-197],[342,166,-197],[342,112,-147]],[-1,0,0],m.panel);
-  // Six pressure slots in the slope and one framed side plate.
-  const {h:slope}=facet(pod,'Slope vents',[[552,166,-214],[629,98,-214],[629,98,-570],[552,166,-570]],[1,1,0]);
-  for(let i=0;i<6;i++){
-    const slot=group(slope,'Pressure slot',[0,-147+i*59,0]);
-    box(slot,m.under,[0,0,1],[67,17,5],1.6);
-    box(slot,m.black,[0,0,3],[55,8,3],.8);
-    box(slot,m.edge,[0,-6,4],[59,4,5],1);
-  }
-  const plate=group(pod,'Skirt plate',[630,65,-392],[0,Math.PI/2,0]);
-  inset(plate,m.oxide,[[-172,-25],[172,-25],[172,14],[158,26],[-158,26],[-172,14]],4,1.2);
-  for(const x of [-95,95])box(plate,m.edge,[x,0,4],[62,27,4],1.4);
-  vent(plate,m,[0,0,4],94,31,5,undefined,m.bearing);
-
+  // Grips and a hinge line for the long service cover.
   const service=group(tail,'Side access panel',[477,43,-365]);
-  inset(service,m.edge,rect(-98,58,-128,128),4,1.2,[0,124,0],[-Math.PI/2,0,0]);
-  inset(service,m.skin,rect(-91,51,-121,121),4,1.2,[0,126.5,0],[-Math.PI/2,0,0]);
-  box(service,m.under,[-20,129,60],[117,3,79],1.2);
-  for(let i=0;i<6;i++)box(service,m.bearing,[-20,130,29+i*12.5],[107,5,6],1,[.35,0,0]);
-  for(const z of [-88,-40]) {
-    box(service,m.under,[-20,129,z],[69,2.5,17],1);
-    tube(service,m.bearing,[[-41,129,z],[-36,134,z],[-4,134,z],[1,129,z]],2.7);
-  }
+  hingeLine(service,m,[-116,124.6,-196],[-116,124.6,190],14,2.4);
+  for(const z of [-150,-20,110])tube(service,m.rubbed,[[60,123.5,z-12],[60,129,z-8],[60,129,z+8],[60,123.5,z+12]],1.8,false,7,3);
 }
 
 function exhaust(tail,m) {
@@ -174,13 +149,7 @@ function exhaust(tail,m) {
   }
   const cap=group(tail,'Stern cap');
   plated(cap,m,'Exhaust block',[[-614,252,497,628,147,82,3],[-690,254,490,625,142,79,4],[-834.5,309,452,524,77,43,15]],
-    {thick:7,crown:m.panel,slope:m.panel,skirt:m.panel});
-  const {h:side}=facet(tail,'Exhaust vents',[[497,147,-620],[628,82,-620],[625,79,-690],[490,142,-690]],[1,1,0]);
-  for(const x of [-34,31]) {
-    inset(side,m.edge,rect(x-23,x+23,-24,24),4,1.2,[0,0,2]);
-    box(side,m.black,[x,0,4],[35,37,4],1);
-    for(let i=0;i<3;i++)box(side,m.bearing,[x,-11+i*11,5],[34,4,5],.8,[.5,0,0]);
-  }
+    {thick:7,crown:m.skin,slope:m.line,skirt:m.line,cuts:[{crown:[['hatch',[.1,.46,.14,.86]],['vent',[.56,.9,.14,.86],7]],slope:[['vent',[.12,.88,.2,.8],3]]},{}]});
   const aft=group(tail,'Exhaust slots',[391,47,-834],[0,Math.PI,0]);
   box(aft,m.black,[0,-3,-3],[127,43,9],1.6);
   for(let i=0;i<5;i++)box(aft,m.scorch??m.bearing,[0,-18+i*8,1],[121,3,8],.7,[-.4,0,0]);
@@ -196,7 +165,7 @@ function exhaust(tail,m) {
 function stern(g,m) {
   const tail=group(g,'Aft skid');
   // A dark sled ties the open joints together below the armor.
-  plated(tail,m,'Pod sill',[[-120,246,451,629,116,68,0],[-590,246,470,629,118,68,0]],{crown:m.edge,slope:m.panel,lip:true});
+  plated(tail,m,'Pod sill',[[-120,246,451,629,116,68,0],[-590,246,470,629,118,68,0]],{crown:m.edge,slope:m.line,lip:true});
   box(tail,m.under,[437,40,-603],[352,72,38],3);
   drivePod(tail,m);
   exhaust(tail,m);

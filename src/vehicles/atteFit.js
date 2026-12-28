@@ -103,7 +103,7 @@ export function bowFittings(w,m,{roof,fold,sill},torn) {
   access(g,m,top,[.14,.86,.14,.86],m.skin);
 }
 
-export function sternFittings(w,m,{roof,fold,sill},torn,open) {
+export function sternFittings(w,m,{roof,fold,sill},torn,open,lid) {
   const g=group(w,'Stern fittings');
   // u runs aft on this half.
   const side=wall(sill[0],sill[1],fold[1],fold[0],[1,.4,0],.022);
@@ -115,7 +115,7 @@ export function sternFittings(w,m,{roof,fold,sill},torn,open) {
   red(g,m,aft,[[.1,.58,1],[.86,.66],[.86,.88,1],[.1,.76]],{seed:7,ragged:2.6,wear:-1,thin:true});
   const upper=wall(fold[0],fold[1],roof[1],roof[0],[.6,1,0],.022);
   // Red follows the front edge of the block, then runs back along the top.
-  red(g,m,upper,[[0,0],[.16,0,1],[.12,.8,1],[.6,.86,1],[.62,1],[0,1]],{seed:6,ragged:9,thin:true});
+  red(lid??g,m,upper,[[0,0],[.16,0,1],[.12,.8,1],[.6,.86,1],[.62,1],[0,1]],{seed:6,ragged:9,thin:true});
   // Paired roof hatches on the flat of the block.
   const top=wall([1.3,6.56,-2.3],[1.28,6.53,-3.5],[.16,6.53,-3.5],[.16,6.56,-2.3],[0,1,0],.022);
   if(!open)access(g,m,top,[.08,.92,.1,.9],m.skin);

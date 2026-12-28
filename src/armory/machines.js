@@ -243,11 +243,14 @@ define('saber',armor,'TX-130',['Saber','tank'],['Overview','Turret','Cannons'],{
   turret:option('Top turret',['twin','Twin laser turret'],['beam','Beam cannon']),
   crew:option('Gunner',['sealed','Sealed hatch'],['empty','Open hatch'],...openGunner),
   aim:option('Elevation',['level','Level'],['rise','Elevated'],['traverse','Turret angled']),
-  ramp:option('Rear hatch',['shut','Raised'],['lower','Lowered'])
+  ramp:option('Rear hatch',['shut','Raised'],['lower','Lowered']),
+  condition:option('Condition',['ready','Operational'],['damaged','Battle damage'],['wreck','Burnt out'])
 },(s,i)=>[[-.71,.34,0,.526,0,3.22,1.87,.219],
   [.61,.264,0,.773,-.698,1.282,.954,.149],
   [-1.029,.168,-.563,.558,-.192,1.83,1.185,.169]][i],{...republic,keywords:'sabre class fighter tank TX-130 TX130 Republic'});
 unit('saber','TX-130 Saber tank');
+unit('saberDamaged','TX-130 · battle damage','saber',{condition:'damaged'});
+unit('saberWreck','TX-130 · wreck','saber',{condition:'wreck',crew:'empty'});
 unit('saberBeam','TX-130 · beam turret','saber',{turret:'beam',crew:'gunner',aim:'traverse'});
 
 define('persuader',armor,'NR-N99',['Persuader','tank droid'],['Overview','Sensors','Cannons'],{
@@ -495,7 +498,8 @@ unit('arc170','ARC-170 starfighter');
 
 define('torrent','Aircraft','V-19',['Torrent','starfighter'],['Overview','Flight deck','Engines'],{
   wings:option('Wings',['down','Deployed'],['up','Folded']),
-  crew:option('Pilot',['pilot','Seated'],['empty','Empty station']),drive:ionDrive
+  crew:option('Pilot',['pilot','Seated'],['empty','Empty station']),drive:ionDrive,
+  detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>{
   const y=s.wings==='up'?0:1.141;
   return [[-.59,.266,0,s.wings==='up'?.68:.906,0,3.041,1.74,.218],
@@ -597,7 +601,8 @@ unit('geoCannon','Geonosian sonic cannon');
 
 define('vulture',walkers,'Droid starfighter',['Vulture','droid'],['Overview','Sensors','Wing root'],{
   stance:option('Stance',['flight','Flight'],['walk','Walking'],['rack','Racked']),
-  detail:option('Detail',['studio','Studio'],['light','Distant'])
+  detail:option('Detail',['studio','Studio'],['light','Distant']),
+  condition:option('Condition',['ready','Operational'],['damaged','Battle damage'],['wreck','Crashed'])
 },(s,i)=>{
   const walk=s.stance==='walk',y=walk?1.18:s.stance==='rack'?.52:.61;
   return [
@@ -608,6 +613,8 @@ define('vulture',walkers,'Droid starfighter',['Vulture','droid'],['Overview','Se
 },{vehicle:true,keywords:'Variable Geometry Self Propelled Battle Droid flight walking hangar rack Trade Federation vulture starfighter'});
 unit('vulture','Vulture droid');
 unit('vultureWalk','Vulture droid · walking','vulture',{stance:'walk'});
+unit('vultureDamaged','Vulture droid · battle damage','vulture',{stance:'walk',condition:'damaged'});
+unit('vultureWreck','Vulture droid · crashed','vulture',{condition:'wreck'});
 unit('vultureRack','Vulture droid · racked','vulture',{stance:'rack'});
 
 define('hmp','Air support','HMP',['Droid','gunship'],['Overview','Sensors','Payload'],{
@@ -616,6 +623,7 @@ define('hmp','Air support','HMP',['Droid','gunship'],['Overview','Sensors','Payl
   aim:option('Battery',['level','Forward'],['down','Depressed'],['spread','Split arcs']),
   wings:option('Outriggers',['swept','Swept'],['level','Extended']),
   hull:option('Hull',['ribbed','Current'],['smooth','New smooth hull']),
+  condition:option('Condition',['ready','Operational'],['wreck','Shot down']),
   detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>[
   s.bay==='none'?[-.643,.464,0,.648,.031,3.29,2.2,.31]:
