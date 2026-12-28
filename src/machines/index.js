@@ -13,6 +13,7 @@ import {vulture} from './vulture.js';
 import {geoCannon} from '../vehicles/geoCannon.js';
 import {geonosian} from './geonosian.js';
 import {j1} from '../vehicles/j1.js';
+import {fieldGun} from '../vehicles/fieldGun.js';
 import {utat} from '../vehicles/utat.js';
 import {speeder} from '../vehicles/speeder.js';
 import {freeco} from '../vehicles/freeco.js';
@@ -57,7 +58,7 @@ import {chassisScale} from '../model/exportScale.js';
 import {tooling} from './hardware.js';
 import {b1} from './b1.js';
 
-const builders={...fieldBuilders,hmp,laat,laatc,arc170,torrent,btlb,viper,ev,pk,vulture,geoCannon,geonosian,j1,utat,speeder,freeco,atot,isp,turbo,carrier,mtt,superTank,rx200,spha,ddt:aat,av7,atap,atte,stap,barc,atrt,hailfire,persuader,saber,aat,retail,tri,crab,homing,dwarf,aqua,tactical,superTac:tactical,b1,b2,bx,magna,droideka,ddkSniper:droideka};
+const builders={...fieldBuilders,hmp,laat,laatc,arc170,torrent,btlb,viper,ev,pk,vulture,geoCannon,geonosian,j1,fieldGun,utat,speeder,freeco,atot,isp,turbo,carrier,mtt,superTank,rx200,spha,ddt:aat,av7,atap,atte,stap,barc,atrt,hailfire,persuader,saber,aat,retail,tri,crab,homing,dwarf,aqua,tactical,superTac:tactical,b1,b2,bx,magna,droideka,ddkSniper:droideka};
 Object.assign(builders,{supplyCrate:crate,cargoBox:crate,barricade,powerCell,ammoBox,drum,pallet,fluidTank,charger});
 export function createMachine(config) {
   const def=chassis[config.machine];
