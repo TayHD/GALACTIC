@@ -34,7 +34,7 @@ export function lowFinish(m) {
   m.bare=as(metal('Chipped bright metal',0xb4b1ab,.36,.8,.5),'steel');
 }
 
-const noise=n=>{const x=Math.sin(n*91.7+4.3)*31871.13;return x-Math.floor(x);};
+export const noise=n=>{const x=Math.sin(n*91.7+4.3)*31871.13;return x-Math.floor(x);};
 const quad=(g,mat,p,[u,v],[w,l],lift,seed)=>{
   const q=[0,1,2,3].map(i=>noise(seed+i*.37)*.45);
   surface(g,mat,1,1,(x,y)=>p.sample(u+(x?w*(1-q[y]):w*q[2+y]*.6),v+(y?l*(1-q[x+1]):0),lift*K));
@@ -202,8 +202,8 @@ export function hullWear(h,m,shell,strut) {
 }
 
 // Chips and rust on the round bodies. AT gives a point and an outward normal
-// for a pair of parameters. EDGE keeps U near one line, for a seam or a rim.
-export function scatter(g,m,at,{n,seed,u:[u0,u1],v:[v0,v1],size=.05,bare=.5,lift=.004}) {
+// for a pair of parameters, in metres. UNIT is the length of a metre. EDGE keeps U near one line, for a seam or a rim.
+export function scatter(g,m,at,{n,seed,u:[u0,u1],v:[v0,v1],size=.05,bare=.5,lift=.004,unit=K}) {
   for(let j=0;j<n;j++) {
     const u=mix(u0,u1,noise(seed+j*3)),v=mix(v0,v1,noise(seed+j*7)),big=size*(.3+noise(seed+j*11)**2);
     const p=at(u,v),q=at(u+.004,v),r=at(u,v+.004),du=q.map((n,k)=>n-p[k]),dv=r.map((n,k)=>n-p[k]);
@@ -212,7 +212,7 @@ export function scatter(g,m,at,{n,seed,u:[u0,u1],v:[v0,v1],size=.05,bare=.5,lift
     const cut=[0,1,2,3].map(i=>noise(seed+j*5+i)*.4);
     surface(g,noise(seed+j*13)<bare?m.bare:m.rusty[1],1,1,(a,b)=>{
       const e=(a?1-cut[b?0:1]:cut[b?2:3])*w-w/2,f=(b?1-cut[a?0:2]:cut[a?1:3])*h-h/2;
-      return m3(p.map((n,i)=>n+x[i]*e+y[i]*f+z[i]*lift));
+      return p.map((n,i)=>(n+x[i]*e+y[i]*f+z[i]*lift)*unit);
     });
   }
 }

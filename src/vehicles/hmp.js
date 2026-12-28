@@ -8,9 +8,17 @@ import {hmpOutrigger,hmpPod} from './hmpArms.js';
 import {hmpRack} from './hmpRack.js';
 import {hmpSmooth} from './hmpSmooth.js';
 
-// One coat of cool steel grey, dark below, with bare steel weapons.
+// Cool steel grey with navy and charcoal panels, dark below, and bare steel
+// weapons.
 function baseCoat(m) {
   const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
+  m.navy=as(metal('Navy panel',0x33445a,.38,.12,.9),'paint');
+  m.charcoal=as(metal('Charcoal panel',0x363a3f,.46,.12,.9),'paint');
+  m.belly=as(metal('Belly plating',0x565d65,.7,.08,.7),'paint');
+  m.sand=as(metal('Settled sand',0x85715a,.95,0,.6),'paint');
+  m.bare=as(metal('Chipped bright metal',0xb3b8bd,.34,.8,.5),'steel');
+  m.rusty=[.2,.5].map((t,i)=>as(metal('Worn primer '+(i+1),i?0x4d3328:0x5c5552,.75,.05,.6),'paint'));
+  m.soot=as(metal('Rocket soot',0x17181a,.9,0,.3),'paint');
   m.skin=as(metal('Hull paint',0x6d7a86,.36,.12,.9),'paint');
   m.plate=m.blue=m.indigo=m.trim=m.skin;
   m.edge=as(metal('Worn hull edge',0x3b4957,.5,.16,.9),'paint');
@@ -45,7 +53,7 @@ export function hmp(g,m,c) {
   const h=group(g,'HMP airframe',[0,478,-208.46]);
   // The new smooth hull. The earlier one stays the default until it is approved.
   const smooth=c.hull==='smooth';
-  if(smooth)baseCoat(m);
+  if(smooth) {baseCoat(m);g.userData.finish={undercoat:'#a4aab0',cloud:0,satin:.75};}
   else hmpHull(h,m,fine);
   const parts=smooth?hmpSmooth(h,m,c,fine):hmpProw(h,m,c,fine);
   for(const s of sides) {
