@@ -31,7 +31,7 @@ function access(g,m,s,cell,mat) {
 const red=(g,m,s,corners,o)=>patch(g,o.thin?m.line:m.band,m.skin,s,corners,{wear:o.thin?.4:1,...o});
 // A hand painted frame, thin and broken, around a panel.
 function outline(g,m,s,[u0,u1,v0,v1],w,seed) {
-  const a=w/s.wide,b=w/s.tall,o={ragged:3.4,step:7,chips:.35,thin:true};
+  const a=w/s.wide,b=w/s.tall,o={ragged:1.6,step:9,chips:.08,thin:true};
   red(g,m,s,[[u0,v0,1],[u1,v0],[u1,v0+b,1],[u0,v0+b]],{...o,seed});
   red(g,m,s,[[u0,v1-b,1],[u1,v1-b],[u1,v1,1],[u0,v1]],{...o,seed:seed+1});
   red(g,m,s,[[u0,v0+b],[u0+a,v0+b,1],[u0+a,v1-b],[u0,v1-b,1]],{...o,seed:seed+2});
@@ -112,7 +112,7 @@ export function sternFittings(w,m,{roof,fold,sill},torn,open,lid) {
   if(!torn)joints(g,m,side,[[[.8,.04],[.8,.97]]]);
   const aft=wall(sill[1],sill[2],fold[2],fold[1],[1,.4,-.2],.022);
   joints(g,m,aft,[[[.0,.3],[.97,.55]]]);
-  red(g,m,aft,[[.1,.58,1],[.86,.66],[.86,.88,1],[.1,.76]],{seed:7,ragged:2.6,wear:-1,thin:true});
+  red(g,m,aft,[[.05,.5,1],[.9,.6],[.9,.88,1],[.05,.8]],{seed:7,ragged:3.2,chips:.12,wear:.2});
   const upper=wall(fold[0],fold[1],roof[1],roof[0],[.6,1,0],.022);
   // Red follows the front edge of the block, then runs back along the top.
   red(lid??g,m,upper,[[0,0],[.16,0,1],[.12,.8,1],[.6,.86,1],[.62,1],[0,1]],{seed:6,ragged:9,thin:true});
@@ -121,12 +121,32 @@ export function sternFittings(w,m,{roof,fold,sill},torn,open,lid) {
   if(!open)access(g,m,top,[.08,.92,.1,.9],m.skin);
   const back=wall([1.26,6.44,-4.85],[1.14,5.5,-6.75],[.12,5.5,-6.75],[.12,6.44,-4.85],[0,1,-.5],.022);
   louvers(g,m,back,[.06,.4,.1,.6],8);
+  // Red closes the tail on both sides of the grille.
+  const rear=wall([1.4,6.52,-4.7],[1.06,4.86,-8.02],[.47,4.86,-8.02],[.62,6.52,-4.7],[0,1,-.5],.022);
+  red(g,m,rear,[[.62,0,1],[.97,0],[.97,1],[.7,1,1]],{seed:26,ragged:15,chips:.4});
   const stack=group(g,'Exhaust stack',at(1.02,6.57,-4.1));
+  // The stacks blow back over the slope.
+  stack.userData.cause={soot:1,drag:[0,-.45,-1],reach:3.1,width:.34};
   for(const z of [-.2,.2]) {
     cylinder(stack,m.heat,at(0,.08,z),u(.13),u(.3),'y',u(.12),20);
     cylinder(stack,m.recess,at(0,.232,z),u(.09),u(.01),'y',u(.09),16);
     ring(stack,m.rubbed,at(0,.22,z),u(.12),u(.02),'y',20);
   }
+}
+
+// Slats over the engine, sunk into the middle of the sloping back.
+export function engineGrille(h,m,roof) {
+  const g=group(h,'Engine grille'),[,top,low]=roof,p=(x,t,d)=>{
+    const [,y,z]=lerp(top,low,t),n=[0,.894,-.447];return at(x,y+n[1]*d,z+n[2]*d);
+  };
+  const field=(a,b,w,v,lift,mat,depth)=>slab(g,mat,outlineOf([p(w,a,0),p(v,b,0),p(-v,b,0),p(-w,a,0)],at(0,4,-6)),{depth:u(depth),bevel:u(.01),lift:u(lift)});
+  field(.1,.74,.5,.42,.034,m.black,.012);
+  for(let i=0;i<15;i++) {
+    const t=.125+i*.0415,w=mix(.49,.42,t);
+    bar(g,m.bearing,p(-w,t,.06),p(w,t,.06),u(.075),u(.05),2,[0,.6,-.8]);
+  }
+  for(const s of sides)bar(g,m.edge,p(s*.5,.09,.07),p(s*.43,.75,.07),u(.07),u(.09),2,[0,.9,-.45]);
+  for(const [t,w] of [[.09,.5],[.75,.43]])bar(g,m.edge,p(-w,t,.07),p(w,t,.07),u(.07),u(.09),2,[0,.9,-.45]);
 }
 
 // Troop ramp in the tail. Hinges below, two locking arms and lamps.
@@ -210,6 +230,6 @@ export function cabFittings(h,m,torn=false) {
 // Dark collar and one bright ring around a ball gun, in the seat's own frame.
 export function ballCollar(seat,m,r) {
   const g=group(seat,'Ball collar');
-  ring(g,m.under,[0,0,-u(.03)],u(r*1.05),u(.075),'z',40);
-  ring(g,m.rubbed,[0,0,u(.07)],u(r*1.005),u(.02),'z',40);
+  ring(g,m.edge,[0,0,-u(.03)],u(r*1.07),u(.07),'z',40);
+  ring(g,m.black,[0,0,u(.03)],u(r*1.005),u(.02),'z',40);
 }

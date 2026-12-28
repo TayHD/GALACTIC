@@ -86,14 +86,14 @@ function streak(g,m,p,deck,{a,v,s,long,off,width,soot}) {
 function streaks(g,m,p,deck,{ports,cell,s,fine}) {
   let k=0;
   const add=(a,v,seed,far)=>{
-    const r=noise(seed+1),long=mix(.4,far,fine?r**2:.35+.6*r),faint=k%3===1;
+    const r=noise(seed+1),long=mix(.3,far*.72,fine?r**2.2:.35+.5*r),faint=k%3===1;
     streak(g,m,p,deck,{a,v,s,long,off:.16*(noise(seed+2)-.5),
-      width:fine?.05+.075*noise(seed+3)+.015*long:.26+.1*noise(seed+3),
-      soot:faint?.3+.14*noise(seed+4):.7+.3*noise(seed+4)});
+      width:fine?.15+.16*noise(seed+3)+.03*long:.26+.1*noise(seed+3),
+      soot:faint?.16+.1*noise(seed+4):.34+.24*noise(seed+4)});
     k++;
   };
   ports.forEach((a,i)=>{
-    const n=fine?12:3;
+    const n=fine?7:3;
     for(let j=0;j<n;j++) {
       // Round the mouth from the forward side over the top to the aft side.
       const seed=400*s+i*61+j*7.3,t=.5+(j+.15+.7*noise(seed))/n*.62-.31,[x,y]=cell(t),c=cell.mid;
@@ -199,11 +199,11 @@ function oldPanel(deck,p) {
 }
 export function weather(g,m,deck) {
   const rust=toward(new Color(paint),new Color(0x80451f));
-  const from=new Color(paint),dust=toward(from,new Color(0xd6b487)),dirt=toward(from,new Color(0x6b3f1c));
+  const from=new Color(paint),dust=toward(from,new Color(0xd0c4a8)),dirt=toward(from,new Color(0x4a3420));
   paintAll(g,[m.skin],K,(p,n)=>{
     const broad=cloud(p.x*.8+9,p.y*.8,p.z*.8),mid=cloud(p.x*2.3,p.y*2.3+4,p.z*2.3),fine=cloud(p.x*6,p.y*6,p.z*6+3);
     const lies=step(.42,.96,n.y)*(.3+.7*step(.3,.66,broad*.45+mid*.4+fine*.15));
-    const low=step(.15,-.7,n.y)*.5;
+    const low=step(.42,-.5,n.y)*.62;
     const old=oldPanel(deck,p),worn=.88+.12*mid;
     return blend(blend(blend([1,1,1],rust,old*worn),dirt,low*(1-lies)),dust,.92*lies*(1-.82*old));
   });
@@ -215,9 +215,9 @@ export function hullWear(h,m,shell) {
     // U runs down the flank from the shoulder and Z along it.
     const p=plating(h,(u,z)=>m3(shell(s>0?.3-u:.7+u,z)));
     const run=(u,z,L,w,seed,amount)=>drip(h,m,(t,d)=>p.sample(Math.min(.297,u+t*L),z+d*(s>0?-1:1),(s>0?-.008:.008)*K),w,seed,amount);
-    [.62,.3,-.02].forEach((z,j)=>[-.02,.015].forEach((d,i)=>run(.135,z+d,.1+.06*noise(j*3+i+s),.075,j*7+i*3+s*5,.85)));
+    [.62,.3,-.02].forEach((z,j)=>[-.02,.015].forEach((d,i)=>run(.135,z+d,.1+.06*noise(j*3+i+s),.075,j*7+i*3+s*5,.4)));
     // Below the shoulder seam and the joint behind the nose.
-    for(let j=0;j<9;j++)run(.006,mix(-1.1,1.5,(j+.8*noise(j*3+s))/9),.05+.13*noise(j*5+s)**1.4,.05+.07*noise(j+s*2),j*9+s*11,.6);
+    for(let j=0;j<3;j++)run(.006,mix(-1.1,1.5,(j+.8*noise(j*3+s))/3),.05+.13*noise(j*5+s)**1.4,.05+.07*noise(j+s*2),j*9+s*11,.4);
     for(let j=0;j<5;j++)run(.02+.05*j,1.75+.18*noise(j+s*3),.05+.06*noise(j*3+s),.06+.05*noise(j*2),j*5+s*17,.5);
     // The shoulder itself is rubbed to the metal.
     rub(h,m,(u,v)=>shell(s>0?.315+v*.3:.685-v*.3,mix(2.3,-1.2,u)),3.6,{clusters:13,seed:s*60,spread:.13,flip:s<0});

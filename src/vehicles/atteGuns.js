@@ -12,15 +12,21 @@ function ball(wall,m,label,p,yaw,pitch,r,snapped=false) {
   const seat=group(wall,label,at(...p));
   const gimbal=group(seat,'Gimbal',[0,0,0],[0,yaw,0]);
   gimbal.rotation.set(pitch,yaw,0,'YXZ');
-  ellipsoid(gimbal,m.ball,[0,0,0],[u(r),u(r),u(r)],undefined,28);
+  // Painted like the hull. Bare metal here mirrors the sky like a bowl.
+  ellipsoid(gimbal,m.edge,[0,0,0],[u(r),u(r),u(r)],undefined,28);
   ballCollar(gimbal,m,r);
   box(gimbal,m.under,[0,0,u(r*.8)],at(r*.34,r*.9,r*.5),u(.03));
   if(snapped) {
     axial(gimbal,m.char,[[u(r*.9),u(.09)],[u(r+.22),u(.09)],[u(r+.24),u(.05)],[u(r+.52),u(.055)]],14);
     return seat;
   }
-  axial(gimbal,m.gun,[[u(r*.9),u(.09)],[u(r+.22),u(.09)],[u(r+.24),u(.05)],[u(r+1.2),u(.04)],[u(r+1.22),u(.055)]],18);
-  axial(gimbal,m.heat,[[u(r+1.2),u(.056)],[u(r+1.42),u(.056)]],18);
+  // A thick jacket, a stout tube and a flash cup. A thinner gun is a hair at
+  // the distance of play.
+  axial(gimbal,m.under,[[u(r*.86),u(.17)],[u(r+.08),u(.17)],[u(r+.12),u(.125)]],18);
+  axial(gimbal,m.barrel,[[u(r+.08),u(.12)],[u(r+.62),u(.112)],[u(r+.65),u(.075)],[u(r+1.16),u(.068)]],18);
+  for(let i=0;i<3;i++)cylinder(gimbal,m.under,[0,0,u(r+.2+i*.16)],u(.132),u(.05),'z',u(.132),18);
+  axial(gimbal,m.heat,[[u(r+1.14),u(.07)],[u(r+1.18),u(.1)],[u(r+1.42),u(.106)]],18);
+  cylinder(gimbal,m.recess,[0,0,u(r+1.42)+.3],u(.07),1,'z',u(.07),14);
   return seat;
 }
 export function casemates(front,rear,m,c) {
@@ -111,6 +117,10 @@ export function battery(front,m,c) {
   const seat=group(h,'Gunner seat',[0,-12,-175]);
   box(seat,m.under,[0,1,0],[65,11,73],2.21);
   box(seat,m.gun,[0,33,-36],[68,76,15],4.02,[-.073,0,0]);
-  const {helmet}=controls(h,m,c,{position:[0,11,-171],scale:.20,lean:.274,grip:[149,185,331],knee:[124,-47,225],foot:[143,-322,187],toe:.085},[0,48,-80])||{};
+  const {helmet}=controls(h,m,c,{position:[0,11,-171],scale:.20,lean:.47,look:0,grip:[149,185,331],knee:[124,-47,225],foot:[143,-322,187],toe:.085},[0,48,-80])||{};
+  // Hours in the open: his plates carry the dust of the walker, or he stands
+  // out from it as a white doll.
+  const seen=new Set();
+  h.getObjectByName('Seated clone')?.traverse(o=>{if(o.isMesh&&!seen.has(o.material)){seen.add(o.material);const {color:q}=o.material;if(q.r+q.g+q.b>1.2)q.setRGB(q.r*.72,q.g*.64,q.b*.54);}});
   return {weapon:gun,head:helmet||h};
 }
