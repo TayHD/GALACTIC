@@ -4,6 +4,7 @@ import {facing,formed} from '../machines/sheet.js';
 import {chine,fasteners,rivet} from './chassis.js';
 import {cloneCrew} from './cloneCrew.js';
 import {riderScale} from './barcFrame.js';
+import {platedShell,wornBand} from './barcPanels.js';
 
 // The bike and the right-hand pod meet on a single longitudinal pin.
 // The rear crossbar runs underneath the pilot's folding foot support.
@@ -55,9 +56,11 @@ function tub(g,m,closed) {
   hull.name='Sidecar sill';
   // Its corners are measured by number, so no pass may divide it.
   hull.userData.whole=true;
+  const over=m.plain?0:1.5;
+  platedShell(group(g,'Tub plates'),m,hull,36,[-8,-5,-3,3,5,8],[0,2,6,9,13],{dense:6});
   for(const d of sides) {
-    facing(g,m.bearing,hull,36,0,13,u=>d*u*3.5,1,6);
-    facing(g,m.panel,hull,36,2,12,(u,v)=>d*(5.2+.42*u-.67*v),1,4);
+    facing(g,m.bearing,hull,36,0,13,u=>d*u*3.5,1+over,6);
+    facing(g,m.panel,hull,36,2,12,(u,v)=>d*(5.2+.42*u-.67*v),1+over,4);
     facing(g,m.trim,hull,36,1,12,u=>d*(8+u*3),.88,6);
     facing(g,m.under,hull,36,1,12,u=>d*(12+u*5),.72,10);
     for(const z of [-171,-88,-21,103]){
@@ -77,8 +80,9 @@ function tub(g,m,closed) {
     [-352,54,95,0,297,.842],[-315,69,122,0,286,.81],[-273,83,139,0,274,.71],
     [-247,89,146,0,264,.726],[-225,84,135,0,257,.684]],64,
     ([x,z,y],{j,c})=>[x,z-(j>3?Math.max(-c,0)*41:0),y]);
-  const accent=facing(rear,m.panel,shroud,64,4,5,u=>14+u*36,1.03,36);
-  accent.rotateX(Math.PI/2);
+  const lines=[2,14,26,38,50,62],at=platedShell(group(rear,'Shroud plates'),m,shroud,64,lines,[2,3.9,5.98],{hatches:closed?[]:[[1,0],[3,0]]});
+  if(m.plain)facing(rear,m.panel,shroud,64,4,5,u=>14+u*36,1.03,36).rotateX(Math.PI/2);
+  else for(let i=1;i<4;i++)wornBand(rear,m.panel,at,[lines[i],lines[i+1],4.05,4.95],{seed:i+21});
   facing(rear,m.under,shroud,64,0,2,u=>u*64,1.16,64).rotateX(Math.PI/2);
   vent(rear,m,[0,294,-412],48,56,8,[0,Math.PI,0]);
   for(const d of sides) {
@@ -114,9 +118,11 @@ function nose(g,m) {
   const shell=axial(cab,m.skin,[[24,63,13,0,252,.832],[41,81,19,0,251,.748],
     [87,89,34,0,237,.658],[126,82,55,0,207,.679],[144,72,58,0,190,.76],
     [162,57,47,0,185,.821],[178,32,31,0,180,.863],[187,6,11,0,178]],64);
-  facing(cab,m.trim,shell,64,3,4,u=>16+32*u,1.33,32).rotateX(Math.PI/2);
+  const over=m.plain?0:1.3;
+  platedShell(group(cab,'Footwell plates'),m,shell,64,[2,16,32,48,62],[0,1.6,4,6.9]);
+  facing(cab,m.trim,shell,64,3,4,u=>16+32*u,1.33+over,32).rotateX(Math.PI/2);
   for(const d of sides){
-    facing(cab,m.panel,shell,64,3,7,(u,v)=>d*(13+u*1.62+1.52*v),1.2,4).rotateX(Math.PI/2);
+    facing(cab,m.panel,shell,64,3,7,(u,v)=>d*(13+u*1.62+1.52*v),1.2+over,4).rotateX(Math.PI/2);
     bar(cab,m.under,[d*76,219,46],[d*71,201,129],10,22,3);
     box(cab,m.under,[d*66,249,73],[14,16,91],4.2);
     fasteners(cab,m,[d*66,257,39],[d*66,257,106],5,2,'y');
@@ -181,7 +187,9 @@ function cargo(h,m) {
     [-323,53,79,0,384,.948],[-301,57,85,0,389,.978],[-284,63,89,0,388,.936],
     [-260,74,84,0,376,.735],[-243,81,76,0,356,.701],[-224,82,62,0,332,.623]],
     64,([x,z,y],{c,j})=>[x,z-(j>3?0:Math.max(0,-c)*19),y]);
-  facing(hoodBack,m.under,crown,64,2,5,u=>28.8+6.4*u,1.24,10).rotateX(Math.PI/2);
+  const over=m.plain?0:1.3;
+  platedShell(group(hoodBack,'Cowl plates'),m,crown,64,[2,16,32,48,62],[0,2,4.5,7]);
+  facing(hoodBack,m.under,crown,64,2,5,u=>28.8+6.4*u,1.24+over,10).rotateX(Math.PI/2);
   vent(hoodBack,m,[0,477,-296],24,28,5,[-1.412,0,0]);
   const bins=group(h,'Cargo rack');
   box(bins,m.under,[0,183,-48],[143,101,301],9.3);
@@ -241,9 +249,10 @@ function cargo(h,m) {
     panel(hood,m.under,shape,3.8,.51,[0,0,rows[j][0]]);
   }
   // Surface has 33 samples per station, including both end points.
-  facing(hood,m.panel,edge,33,1,3,u=>u*32,1,32);
+  platedShell(group(hood,'Cover plates'),m,edge,33,[0,10,22,32],[0,4,8,11,14],{hatches:[[0,1],[2,1]]});
+  facing(hood,m.panel,edge,33,1,3,u=>u*32,1+over,32);
   for(const d of sides)facing(hood,m.panel,edge,33,3,12,
-    (u,v)=>16+d*(1+u*(4.2-1.4*v)),1.18,10);
+    (u,v)=>16+d*(1+u*(4.2-1.4*v)),1.18+over,10);
   port(hood,m,[0,421,-83],16,m.under,'y',m.edge);
   for(const z of [-156,21]) {
     box(hood,m.bearing,[90,270,z],[11,33,22],2.36);

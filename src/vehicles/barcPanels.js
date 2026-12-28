@@ -22,9 +22,9 @@ export function skinOver(shell,count=64) {
   at.reverse=a.sub(o).cross(b.sub(o)).dot(blend(normal,20,1.5).transformDirection(shell.matrix))<0;
   return at;
 }
-const fine=([u0,u1,v0,v1])=>({n:Math.max(2,Math.ceil((u1-u0)/1.5)),m:Math.max(3,Math.ceil((v1-v0)*4))});
-export function skinPlate(g,mat,at,cell,{lift=2,gap=.45}={}) {
-  lap(g,mat,at,cell,{lift,gap,...fine(cell),reverse:at.reverse});
+const fine=([u0,u1,v0,v1],dense=1)=>({n:Math.max(2,Math.ceil((u1-u0)*dense/1.5)),m:Math.max(3,Math.ceil((v1-v0)*4))});
+export function skinPlate(g,mat,at,cell,{lift=2,gap=.45,dense=1}={}) {
+  lap(g,mat,at,cell,{lift,gap,...fine(cell,dense),reverse:at.reverse});
 }
 // A band of paint on one plate. It ends short of the seams and both long
 // edges are worn back unevenly. `rough` is given in rows.
@@ -58,4 +58,21 @@ export function beamCover(g,m,points,behind,n=5) {
     const t=mix(.14,.86,(i+.5)/n),w=.3/n;
     slab(g,m.bearing,outlineOf([spot(t-w*.8,.26),spot(t+w*.5,.26),spot(t+w*.8,.74),spot(t-w*.5,.74)],behind),{depth:2.2,bevel:.4,lift:.5});
   }
+}
+
+// Plates over a shell that keeps its own paint. A dark liner a hair above it
+// shows in the seams. `cols` and `rows` are the lines between plates and
+// `hatches` lists the cells that carry one, as [column, row].
+export function platedShell(g,m,shell,count,cols,rows,{hatches=[],dense=1}={}) {
+  const at=skinOver(shell,count);
+  if(m.plain)return at;
+  const [u0,u1]=[cols[0],cols.at(-1)],[v0,v1]=[rows[0],rows.at(-1)],n=Math.ceil(u1-u0),k=Math.ceil(v1-v0);
+  const snap=(a,b,i,l)=>i===l?b:Math.min(b,i?Math.floor(a)+i:a);
+  surface(g,m.under,n,k,(a,b,i,j)=>at(snap(u0,u1,i,n),snap(v0,v1,j,k),.35),{reverse:at.reverse});
+  for(let i=0;i<cols.length-1;i++)for(let j=0;j<rows.length-1;j++) {
+    const cell=[cols[i],cols[i+1],rows[j],rows[j+1]],[a,b,c,d]=cell;
+    if(hatches.some(h=>h[0]===i&&h[1]===j))hatchPlate(g,m,at,cell,[mix(a,b,.24),mix(a,b,.76),mix(c,d,.24),mix(c,d,.76)]);
+    else skinPlate(g,m.skin,at,cell,{dense});
+  }
+  return at;
 }
