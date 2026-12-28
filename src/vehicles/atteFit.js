@@ -88,6 +88,16 @@ export function bowFittings(w,m,{roof,fold,sill},torn) {
   joints(g,m,side,[torn?[[.44,.33],[.02,.1]]:[[.99,.62],[.02,.1]],[[.3,.25],[.27,.98]],...(torn?[]:[[[.68,.45],[.66,.98]]])]);
   red(g,m,side,[[0,.14,1],[.16,.36,1],[.25,.62,1],[.24,1],[0,1]],{seed:2,ragged:18});
   if(!torn)crest(g,m,side,.56,.72,36);
+  // Low on the plate, right behind the ball gun: a dark sloped window in a
+  // steel frame.
+  const pane=(k,mat,lift)=>{
+    const mid=[.735,.3],ring=[[.64,.12],[.86,.12],[.8,.47],[.64,.47]].map(([a,b])=>side.at(mix(mid[0],a,k),mix(mid[1],b,k),0));
+    slab(g,mat,outlineOf(ring,at(0,4.4,2.6)),{depth:u(.03),bevel:u(.008),lift:u(lift),float:.25});
+  };
+  pane(1.12,m.under,.012);pane(1,m.black,.03);
+  // Short dark slots hang in the apron under the front edge.
+  const apron=wall([1.86,3.52,5.62],[2.24,3.52,3.6],[2.36,4.2,3.6],[2.0,4.2,5.72],[1,0,0],.125);
+  for(let i=0;i<6;i++)plate(g,m.black,apron,[.06+i*.07,.095+i*.07,.32,.8],3,{gap:.05,n:1,m:1});
   const upper=wall(fold[0],fold[1],roof[1],roof[0],[.6,1,0],.022);
   red(g,m,upper,[[0,0],[.5,0,1],[.4,1],[0,1]],{seed:3,ragged:15});
   red(g,m,upper,[[.4,.88,1],[1,.86],[1,1],[.4,1]],{seed:4,ragged:6,thin:true});

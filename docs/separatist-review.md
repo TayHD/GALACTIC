@@ -93,6 +93,18 @@ Simplified from the full build, each vent and hatch becomes a dark hole.
 
 Open: the plate divisions follow perspective views and are not measured.
 
+### Low hull: outline against the studies
+
+Opened again: the preview renders of `aatClay`, `aatCourses` and `aatShells`.
+
+- **Corrected.** The nose is a steep slope to a large dome instead of a round
+  balloon. A straight pale brace with an arrowhead foot stands clear of it. The
+  hull is taller and the gun line rises by 0.40 m, toward the 42.8 % of the hull
+  length that `aatPair` gives. A dark ring closes the gap below the turret. The
+  arms are thicker and sit higher.
+- **Still different.** The turret stands on the tail. The studies let it sit
+  deeper behind the hood, which the free full turn of the gun does not allow.
+
 ## HMP
 
 Study opened for this pass: `hmpFront`. The other listed studies are on

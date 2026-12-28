@@ -8,11 +8,12 @@ import {blend,cloud,paintAll,stain,step,toward} from './vertexPaint.js';
 // guns and pods. No second paint and no markings.
 const K=1669.05/9.19,m3=p=>p.map(n=>n*K);
 // Yellower than it looks: the low sun of the game turns it toward orange.
-const paint=0xcca63d,carbon=0x2b110a,oxide=0x7a2f14,grime=0x43190b;
+const paint=0xc89c3f,carbon=0x2b110a,oxide=0x7a2f14,grime=0x43190b;
 const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
 
 export function lowFinish(m) {
   m.skin=as(metal('Hull paint',paint,.86,.05,1.05),'paint');
+  m.brace=as(metal('Brace paint',0xe0c284,.84,.05,1),'paint');
   // Shared parts of the cupola draw on the same paint.
   m.plate=m.top=m.trim=m.skin;
   m.edge=as(metal('Worn hull edge',0x81491d,.5,.16,1),'paint');
@@ -86,14 +87,14 @@ function streak(g,m,p,deck,{a,v,s,long,off,width,soot}) {
 function streaks(g,m,p,deck,{ports,cell,s,fine}) {
   let k=0;
   const add=(a,v,seed,far)=>{
-    const r=noise(seed+1),long=mix(.3,far*.72,fine?r**2.2:.35+.5*r),faint=k%3===1;
+    const r=noise(seed+1),long=mix(.55,far*.95,fine?r**1.7:.35+.6*r),faint=k%3===1;
     streak(g,m,p,deck,{a,v,s,long,off:.16*(noise(seed+2)-.5),
-      width:fine?.15+.16*noise(seed+3)+.03*long:.26+.1*noise(seed+3),
-      soot:faint?.16+.1*noise(seed+4):.34+.24*noise(seed+4)});
+      width:fine?.13+.13*noise(seed+3)+.03*long:.28+.1*noise(seed+3),
+      soot:faint?.42+.16*noise(seed+4):.8+.2*noise(seed+4)});
     k++;
   };
   ports.forEach((a,i)=>{
-    const n=fine?7:3;
+    const n=fine?9:3;
     for(let j=0;j<n;j++) {
       // Round the mouth from the forward side over the top to the aft side.
       const seed=400*s+i*61+j*7.3,t=.5+(j+.15+.7*noise(seed))/n*.62-.31,[x,y]=cell(t),c=cell.mid;
