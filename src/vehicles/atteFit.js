@@ -13,6 +13,8 @@ const lerp=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 export const sideFace=(...p)=>wall(...p,[1,.4,0],0);
 export const cellOf=(s,[u0,u1,v0,v1])=>[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([a,b])=>s.at(a,b,0));
 // Tall hatches, as parts of the side of each half.
+// Corners as [z, y]: rear top, front top, tip.
+export const cabWindow=[[5.22,5.97],[6.07,5.97],[6.24,4.5]];
 export const frontHatch=[.36,.47,.42,.9],rearHatches=[[.1,.36,.18,.88],[.42,.68,.18,.88]];
 const wall=(low0,low1,high1,high0,out,lift)=>faceOf([low0,low1,high1,high0].map(p=>at(...p)),out,u(lift));
 // Bolted hatch with a low handle. Baked shade draws the joint around it. A
@@ -87,6 +89,11 @@ export function bowFittings(w,m,{roof,fold,sill}) {
   red(g,m,upper,[[.4,.88,1],[1,.86],[1,1],[.4,1]],{seed:4,ragged:6,thin:true});
   const fore=wall(fold[1],fold[2],roof[2],roof[1],[.6,1,.2],.112);
   red(g,m,fore,[[0,.86,1],[1,.8],[1,1],[0,1]],{seed:5,ragged:6,thin:true});
+  // Four slots in one brown panel right behind the ball.
+  const vents=group(g,'Louver panel');
+  plate(vents,m.brown,fore,[.44,.68,.14,.7],1.6,{gap:.1,n:2,m:2});
+  for(let i=0;i<4;i++)plate(vents,m.black,fore,[.47+i*.052,.5+i*.052,.22,.62],2.4,{gap:.05,n:1,m:1});
+  flat(vents);
   // Roof hatch beside the gun collar.
   const top=wall(roof[0],lerp(roof[0],roof[1],.4),[.3,6.12,.9],[.3,6.26,.12],[0,1,0],.112);
   access(g,m,top,[.14,.86,.14,.86],m.skin);
@@ -165,17 +172,21 @@ export function sleeveFittings(h,m,y) {
 // Window bars, sill step with a low rail, roof periscope and side vents.
 export function cabFittings(h,m,face) {
   const g=group(h,'Cab fittings');
-  // Oxblood drops from the front corner of the roof in a long wedge.
   for(const x of sides) {
-    const s=faceOf([[x*.58,3.62,4.3],[x*.58,3.62,6.5],[x*.58,6.3,6.5],[x*.58,6.3,4.3]].map(p=>at(...p)),[x,0,0],u(.004));
-    red(g,m,s,[[.34,.84,1],[.6,.56,1],[.95,.4],[.98,.55],[.87,.94],[.48,.94]],{seed:8+x,ragged:12});
-    // The same red turns the corner onto the front and the roof.
+    const s=faceOf([[x*.54,3.62,3.4],[x*.54,3.62,6.5],[x*.54,6.3,6.5],[x*.54,6.3,3.4]].map(p=>at(...p)),[x,0,0],u(.004));
+    const on=([z,y],rough)=>[(z-3.4)/3.1,(y-3.62)/2.68,rough];
+    // A broad worn band follows all three sides of the window. Then comes
+    // bare bone, and a second patch that fades toward the back of the roof.
+    const [A,B,C]=cabWindow,[a,b,c]=[[4.8,6.13],[6.25,6.2],[6.45,4.2]];
+    for(const [p,q,r,t,seed] of [[a,b,B,A,40],[b,c,C,B,43],[c,a,A,C,46]])
+      patch(g,m.worn,m.skin,s,[on(p,1),on(q),on(r),on(t)],{seed:seed+x,ragged:5,step:6,chips:.5,wear:.5,lift:1.2});
+    red(g,m,s,[on([4.62,6.06]),on([4.5,5.62],1),on([3.85,5.5],1),on([3.7,5.78])],{seed:8+x,ragged:7,wear:.8,thin:true});
+    // Red corners on the front, and a roof that is red only at the front.
     const f=faceOf([[x*.49,4.3,6.52],[x*.02,4.3,6.52],[x*.02,6.26,6.3],[x*.49,6.26,6.3]].map(p=>at(...p)),[0,0,1],u(.092));
-    red(g,m,f,[[0,.42],[.13,.5,1],[.5,.985],[0,.985]],{seed:21+x,ragged:4,step:6,chips:.6});
-    const r=faceOf([[x*.5,6.3,5.3],[x*.5,6.26,6.3],[x*.02,6.26,6.3],[x*.02,6.3,5.3]].map(p=>at(...p)),[0,1,0],u(.082));
-    red(g,m,r,[[.1,0],[.98,0],[.98,.74,1],[.6,.4,1]],{seed:31+x,ragged:6,step:6,chips:.6});
+    red(g,m,f,[[0,.45],[.13,.55,1],[.25,.985],[0,.985]],{seed:21+x,ragged:2.5,step:6,chips:.5,thin:true});
+    const r=faceOf([[x*.5,6.3,5.3],[x*.5,6.26,6.3],[x*0,6.26,6.3],[x*0,6.3,5.3]].map(p=>at(...p)),[0,1,0],u(.082));
+    red(g,m,r,[[.14,0],[.99,0],[.99,1],[.24,1,1]],{seed:31+x,ragged:9,step:6,chips:.6});
   }
-  const s=faceOf([[-.35,4.46,6.51],[.35,4.46,6.51],[.35,6.1,6.32],[-.35,6.1,6.32]].map(p=>at(...p)),[0,0,1],u(.1));
   const step=group(g,'Entry step',at(0,4.12,6.62));
   box(step,m.under,[0,0,0],at(1.06,.08,.4),u(.02));
   for(let i=-3;i<=3;i++)box(step,m.rubbed,at(i*.14,.05,0),at(.05,.03,.34),u(.006));
@@ -183,8 +194,6 @@ export function cabFittings(h,m,face) {
     const post=at(x*.5,.0,.16);
     tube(step,m.rubbed,[post,at(x*.5,.3,.18),at(x*.46,.5,.18),at(x*.2,.42,.2),at(0,.36,.2)],u(.022),false,8);
     bar(step,m.bearing,at(x*.24,.03,.18),at(x*.24,.42,.19),u(.03),u(.03),1);
-    const vent=faceOf([[x*.54,4.4,5.2],[x*.54,4.4,6.1],[x*.54,5.2,6.0],[x*.54,5.2,5.0]].map(p=>at(...p)),[x,0,0],u(.05));
-    louvers(g,m,vent,[.1,.9,.1,.8],6);
     cylinder(g,m.gun,at(x*.34,6.5,5.4),u(.016),u(.4),'y',u(.01),8);
   }
   cylinder(g,m.bearing,at(0,6.42,5.72),u(.13),u(.16),'y',u(.12),20);
@@ -192,12 +201,9 @@ export function cabFittings(h,m,face) {
   box(g,m.window,at(0,6.54,5.845),at(.16,.06,.02),u(.004));
 }
 
-// Collar of clamps around a ball gun seat, in the seat's own frame.
+// Dark collar and one bright ring around a ball gun, in the seat's own frame.
 export function ballCollar(seat,m,r) {
-  const g=group(seat,'Clamp collar');
-  ring(g,m.edge,[0,0,0],u(r*1.02),u(.045),'z',36);
-  for(let i=0;i<8;i++) {
-    const a=Math.PI*2*(i+.5)/8,h=group(g,'Clamp',[0,0,0],[0,0,a]);
-    box(h,m.under,[0,u(r*1.05),0],at(.12,.12,.12),u(.015));
-  }
+  const g=group(seat,'Ball collar');
+  ring(g,m.under,[0,0,-u(.03)],u(r*1.05),u(.075),'z',40);
+  ring(g,m.rubbed,[0,0,u(.07)],u(r*1.005),u(.02),'z',40);
 }

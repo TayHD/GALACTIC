@@ -25,6 +25,9 @@ export function heavyPaint(m) {
   m.band=paint('Oxblood paint',oxblood,1.1);
   m.band.userData.matter='coat';
   m.line=paint('Oxblood line',oxblood,1.1);
+  m.worn=paint('Worn oxblood',0x96554c,1.2);
+  m.brown=paint('Brown vent panel',0x68392f,1);
+  m.rim=paint('Light window line',0xf0e4d6,.6);
   m.patch=m.edge;
   m.trim=m.skin;
   m.sleeve=metal('Oxblood gun jacket',0x523033,.5,.25,1.1);
@@ -47,6 +50,6 @@ export function heavyWeather(model,root,meters,m) {
   const red=rubbed(oxblood,0x97594b,0x4a261f);
   weather(root,meters,new Map([
     [m.skin,soiled(bone,0x7d6b5e)],[m.low,soiled(bone,0x7d6b5e)],
-    [m.edge,soiled(plate,0x6b5b50)],[m.band,red],[m.line,red]
+    [m.edge,soiled(plate,0x6b5b50)],[m.band,red],[m.line,red],[m.worn,rubbed(0x96554c,0xb5796c,0x6b352d)]
   ]));
 }

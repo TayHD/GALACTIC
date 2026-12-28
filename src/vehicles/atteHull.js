@@ -3,7 +3,7 @@ import {group,box,cylinder,sides,mix} from '../model/geometry.js';
 import {facets} from '../machines/sheet.js';
 import {onPlane,outlineOf,shrink,slab} from './slab.js';
 import {at,axle,u,waist} from './atteFrame.js';
-import {cellOf,frontHatch,rearHatches,sideFace,bowFittings,bulkhead,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
+import {cabWindow,cellOf,frontHatch,rearHatches,sideFace,bowFittings,bulkhead,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
 
 // Lines of the hull on the port side, [x, y, z] in metres, listed along Z.
 // The sill is the widest line and lies about 40 percent up. Plates run on
@@ -169,16 +169,16 @@ export function cab(front,m) {
     const w=group(h,'Cab wall');w.scale.x=s;
     const wall=outlineOf(side.map(([z,y])=>units([.44,y,z])),units([0,5,5.3]));
     slab(w,m.skin,wall,{depth:u(.1),bevel:u(.02)});
-    slab(w,m.skin,shrink(wall,u(.17)),{depth:u(.04),bevel:u(.015),lift:u(.1)});
-    const pane=outlineOf([[5.2,5.62],[6.05,5.86],[6.16,5.16],[5.72,5.1]].map(([z,y])=>units([.44,y,z])),units([0,5,5.3]));
-    slab(w,m.under,shrink(pane,-u(.05)),{depth:u(.03),bevel:u(.01),lift:u(.145)});
-    slab(w,m.window,pane,{depth:u(.012),bevel:u(.004),lift:u(.176)});
+    // Side window: a triangle on its tip, upright along the front corner.
+    const pane=outlineOf(cabWindow.map(([z,y])=>units([.44,y,z])),units([0,5,5.3]));
+    slab(w,m.rim,shrink(pane,-u(.03)),{depth:u(.016),bevel:u(.006),lift:u(.1)});
+    slab(w,m.window,pane,{depth:u(.012),bevel:u(.004),lift:u(.118)});
   }
   const pane=(a,b,w,behind)=>outlineOf([[w,...a],[w,...b],[-w,...b],[-w,...a]].map(([x,y,z])=>units([x,y,z])),units(behind));
-  // Bone front with one tall window that narrows toward the roof.
+  // Bone front with one tall upright pane.
   const face=pane([6.26,6.3],[4.3,6.52],.48,[0,5,5]);
   slab(h,m.skin,face,{depth:u(.09),bevel:u(.02)});
-  const rake=(x,y)=>units([x,y,6.3+(6.26-y)*.1122]),glass=outlineOf([rake(.13,6.02),rake(.4,4.62),rake(-.4,4.62),rake(-.13,6.02)],units([0,5,5]));
+  const rake=(x,y)=>units([x,y,6.3+(6.26-y)*.1122]),glass=outlineOf([rake(.31,5.98),rake(.33,4.62),rake(-.33,4.62),rake(-.31,5.98)],units([0,5,5]));
   slab(h,m.under,shrink(glass,-u(.045)),{depth:u(.03),bevel:u(.01),lift:u(.085)});
   slab(h,m.window,glass,{depth:u(.012),bevel:u(.004),lift:u(.116)});
   slab(h,m.skin,pane([6.3,5.3],[6.26,6.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
