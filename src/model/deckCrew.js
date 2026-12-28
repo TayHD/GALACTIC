@@ -66,7 +66,7 @@ const body=formOf(chest),hip=formOf(hips);
 const low=686;
 // Half the front opening, and the top edge with its armhole.
 const front=y=>(8+22*ease(y,785,893))*deg;
-const rise=a=>768+126*ease(a>91*deg?(a/deg-91)*.76:91-a/deg,12,41)-9*ease(a/deg,150,180);
+const rise=a=>768+126*ease(a>91*deg?(a/deg-91)*.76:(91-a/deg)*.85,12,41)-9*ease(a/deg,150,180);
 const fold=(a,y)=>ease(y,830,700)*(1.7*Math.sin(a*13+y*.021)+1.2*Math.sin(a*5.2+y*.09))+1.1*Math.sin(a*7-y*.05);
 const hem=a=>low+3*Math.cos(3*a);
 const vestAt=(a,y,offset=0)=>body(a,y,offset+fold(a,y));

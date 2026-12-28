@@ -982,6 +982,13 @@ one kit in `src/field/fob`. Two settings apply to all of them.
   pass their own cover. The plates still protect the crew.
 - The wrecks stand 0.7 to 1.0 m high. Keep some collision or use them as cover.
 
+`gnkDroid` is the droid of `gnkStation` alone, 1.1 m tall, facing +Z. `gonk_body`
+rises and falls, `gonk_hull` rolls about Z, and each leg has a hip
+(`gonk_leg_l`), a ram that slides along the leg (`gonk_lift_l`) and an ankle
+(`gonk_foot_l`). `gait(phase)` in `src/field/fob/gnkDroid.js` gives all of them.
+The droid has to move `stride` (0.25 m) along +Z per cycle, or the feet slide.
+A slow walk takes 1.1 to 1.4 s per cycle.
+
 `astromech` uses the same kit and `detail` levels (near 8.3k, mid 3.6k, far
 2.0k) but has no condition. `stance` is `roll`, on three legs, or `stand`.
 `livery` is `ochre` or `green`. The

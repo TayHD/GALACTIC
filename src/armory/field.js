@@ -280,4 +280,14 @@ export function fieldEquipment(define,unit,option) {
     [1.1,.1,0,.3,.05,1.3,.95,.45]
   ][i],{...prop,keywords:'Republic astromech R2 R-series droid hangar maintenance dome ochre green'});
   unit('astromech','R-series astromech');
+
+  define('gnkDroid',category,'Power',['GNK','droid'],['Overview','Face','Feet'],{
+    pose:option('Stance',['stand','Standing'],['step','Left foot ahead'],['pass','Right foot raised'],['other','Right foot ahead']),
+    detail:option('Detail',...detailRows)
+  },(s,i)=>[
+    [.55,.2,0,.62,0,2.1,1.5,.5],
+    [.3,.15,0,.9,.1,1.1,.8,.3],
+    [.7,.1,0,.2,.05,1.2,.7,.35]
+  ][i],{...prop,keywords:'Republic GNK gonk power droid walking battery hangar base'});
+  unit('gnkDroid','GNK power droid');
 }
