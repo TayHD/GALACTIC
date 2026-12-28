@@ -5,7 +5,7 @@ import {createMachine} from '../src/machines/index.js';
 import {response} from '../src/model/matter.js';
 import {createTrooper} from '../src/model/index.js';
 import {batchModel} from '../src/model/batch.js';
-import {extent} from '../src/references/measure.js';
+import {compareProportions,extent} from '../src/references/measure.js';
 import {riggedSubject,profileFor} from '../src/rig/index.js';
 import {facingAway} from './facing.mjs';
 import {inspectPose} from './rigChecks.mjs';
@@ -43,6 +43,14 @@ test('the low hull stays in its footprint and keeps the muzzle station',()=>{
   assert.ok(at('Main cannon').min.y>at('Sloped casemate').max.y);
   for(const [name,n] of [['Launch chamber',6],['Light blaster',6],['Hull blaster',2],['Aerial',2]])
     assert.equal(s.model.getObjectsByProperty('name',name).length,n,name);
+});
+
+test('the low hull agrees with the ratios of its own approved view',()=>{
+  const {rows}=compareProportions(createMachine(low()));
+  assert.equal(rows.length,11);
+  for(const r of rows)assert.ok(r.within&&r.study==='approvedView',r.label+' '+r.value);
+  // The tall hull keeps its older studies.
+  assert.ok(compareProportions(createMachine(configuration('aat'))).rows.every(r=>r.study==='aatPair'));
 });
 
 test('the low hull shows no face from behind',()=>{

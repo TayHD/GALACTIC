@@ -1022,3 +1022,31 @@ stores 497,000 source triangles instead of 1,147,000.
 
 A shared part keeps the intact paint. Darken a wreck when it is drawn, not in
 the file.
+
+## Low AAT hull
+
+`aat` with `hull: 'low'` has measures of its own in
+`src/references/aatLowMeasures.js`. They come from one approved perspective
+view, read by eye, and count as provisional. The tall hull keeps the measures
+in `tankMeasures.js`.
+
+| Ratio, in % of the skirt as seen | Read | Model | How sure |
+| --- | ---: | ---: | --- |
+| Muzzle from the left end | 77.5 | 79.2 | good |
+| Yellow sleeve to muzzle | 18.9 | 19.3 | good, all on one line |
+| Brown collar to muzzle | 6.4 | 6.5 | good, all on one line |
+| First to second port | 15.3 | 15.7 | good |
+| Second to third port | 19.0 | 19.8 | good |
+| First port from the left end | 61.0 | 61.6 | good |
+| Cupola ring width | 13.7 | 13.8 | fair |
+| Nose dome width | 12.3 | 12.5 | fair |
+| Turret height | 9.6 | 9.6 | fair |
+| Side block height | 5.9 | 6.3 | fair |
+| Side block width | 6.9 | 6.1 | poor, it stands at a slant |
+
+Two sizes still differ from the view. The turret reaches further back there,
+but the hull must stay inside its 9.34 m footprint. The two small nose guns
+stand closer together there. Here they keep the muzzle stations of the rig.
+
+The roof of the turret is 8 cm lower than before and the hatch 6 cm. All
+joints and the main muzzle are where they were.

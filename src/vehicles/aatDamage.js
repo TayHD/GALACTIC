@@ -35,7 +35,7 @@ export function hurt(g,m,c,children,parts,{K,hover,deck,roofOn,rise,egg}) {
   m.char=as(metal('Charred steel',0x14100e,.93,.1,1.2),'recess');
   m.scorch=as(metal('Heat scorched steel',0x3a2a22,.7,.45,1.1),'cast');
   m.copper=metal('Oxidised line',0x5a4234,.5,.48,1.1);
-  if(wreck)for(const key of ['gun','alloy','steel','muzzle','rust','bare','edge'])m[key].color.multiplyScalar(.4);
+  if(wreck)for(const key of ['gun','alloy','steel','pale','muzzle','rust','bare','edge'])m[key].color.multiplyScalar(.4);
   const find=name=>children.find(o=>o.name===name),turret=parts.head;
   // Distance below the skin of each body.
   const depth={

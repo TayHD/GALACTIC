@@ -24,6 +24,8 @@ export function lowFinish(m) {
   m.gun=as(metal('Gun steel',0x8f8d95,.34,.8,.7),'steel');
   m.alloy=as(metal('Bright gun steel',0xa09ea5,.3,.8,.5),'steel');
   m.steel=as(metal('Worn fitting',0x8f8d95,.36,.8,.7),'steel');
+  // The blocks of the side guns are pale. Bare metal would mirror the ground.
+  m.pale=as(metal('Pale steel block',0xaaa8a6,.5,.25,.8),'paint');
   m.bearing=m.gun;
   // Stains are the same paint, darkened in steps toward soot or rust.
   const stain=(name,to,t,rough)=>as(metal(name,new Color(paint).lerp(new Color(to),t).getHex(),rough,.05,.6),'paint');
@@ -148,7 +150,7 @@ export function deckWear(h,m,deck,{ports,cell},fine) {
   // Paint is gone along the rolled edge, with fine scratches just above it.
   for(const s of sides) {
     for(let j=0;j<18;j++) {
-      const a=noise(j*3+s*9)*.98,b=Math.min(.998,a+.008+.055*noise(j+s*5+60)**2),run=[0,.5,1].map(t=>{const [x,,z]=deck(mix(a,b,t),0);return m3([s*x,.1,z]);});
+      const a=noise(j*3+s*9)*.98,b=Math.min(.998,a+.008+.055*noise(j+s*5+60)**2),run=[0,.5,1].map(t=>{const [x,y,z]=deck(mix(a,b,t),0);return m3([s*x,y,z]);});
       tube(h,m.bare,run,.0295*K,false,6,1);
     }
     rub(h,m,(u,v)=>{const q=u*.98+.01;return ports.some(a=>Math.abs(a-q)<.075)?null:deck(s>0?q:-q,.02+v);},6,{clusters:20,seed:s*200,spread:.12,lift:.009,flip:s<0});
