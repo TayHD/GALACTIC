@@ -80,6 +80,19 @@ test('hand tools and charges stand alone at a usable size',()=>{
   assert.throws(()=>detachedItem('spoon'));
 });
 
+test('the officer folds his antenna and empties his holsters',()=>{
+  const config=configuration('kitOfficer');
+  const up=bounds(detachedPack(config).model),down=bounds(detachedPack({...config,antenna:'folded'}).model);
+  // Folded, everything ends below the helmet, 1.41 + .3 m from the ground.
+  assert.ok(up.max.y>.4&&down.max.y<.2);
+  assert.ok(down.max.x<.26&&down.min.z>-.47);
+  const body=sidearms=>riggedSubject({...config,pack:'none',sidearms}).model;
+  const count=o=>{let n=0;o.traverse(x=>{if(x.name==='DC-17 sidearm')n++;});return n;};
+  assert.equal(count(body()),2);
+  assert.equal(count(body('drawn')),0);
+  for(const model of [detachedPack({...config,antenna:'folded'}).model,body(),body('drawn')])assert.equal(facingAway(model).size,0);
+});
+
 test('support points lie on the weapon they belong to',()=>{
   const a=new Vector3(),b=new Vector3(),c=new Vector3(),near=new Vector3(),face=new Triangle();
   for(const [weapon,hold] of Object.entries(weaponHolds)) {

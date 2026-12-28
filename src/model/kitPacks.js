@@ -299,7 +299,9 @@ export function engineerPack(p,m) {
 
 // Squad leader: a ring antenna stands behind the left shoulder, taller than
 // the helmet, with a whip aerial on the other side.
-export function signalPack(p,m) {
+// `folded` lays the ring over the radio and bends the whip down, for a cabin
+// seat and the jump out. Everything then stays below the helmet's crown.
+export function signalPack(p,m,folded=false) {
   p.position.set(0,800,-139);
   carrier(p,m,150,206);
   const radio=group(p,'Field radio',[0,12,38]);
@@ -328,7 +330,8 @@ export function signalPack(p,m) {
   const mast=group(p,'Ring antenna',[-126,-60,36]);
   cylinder(mast,m.gun,[0,8,0],19,60,'y',19,26);
   for(const y of [-14,30])ring(mast,m.alloy,[0,y,0],19,1.6,'y',28);
-  for(const [low,high,r,mat] of [[34,150,13,m.armor],[150,262,10,m.metal],[262,352,7.6,m.alloy]]) {
+  const stages=folded?[[34,142,13,m.armor],[142,160,10,m.metal]]:[[34,150,13,m.armor],[150,262,10,m.metal],[262,352,7.6,m.alloy]];
+  for(const [low,high,r,mat] of stages) {
     cylinder(mast,mat,[0,(low+high)/2,0],r,high-low,'y',r,22);
     cylinder(mast,m.gun,[0,high,0],r+3.4,11,'y',r+1.6,22);
   }
@@ -336,7 +339,14 @@ export function signalPack(p,m) {
     box(mast,m.gun,[42,y,-14],[74,15,17],2);
     ring(mast,m.gun,[0,y,0],17,4.2,'y',28);
   }
-  const halo=group(mast,'Split ring',[0,366,0],[.22,0,.1]);
+  const halo=folded?group(mast,'Split ring',[108,74,82],[Math.PI/2,0,0]):group(mast,'Split ring',[0,366,0],[.22,0,.1]);
+  if(folded) {
+    // The top stage swings back on an elbow and carries the ring flat.
+    cylinder(mast,m.gun,[0,160,0],14,30,'x',14,20);
+    bar(mast,m.metal,[0,160,0],[24,150,64],13,15,2);
+    bar(mast,m.metal,[24,150,64],[100,82,72],11,13,2);
+    cylinder(mast,m.gun,[24,150,64],10,18,'z',10,16);
+  }
   const arc=(a,b,r)=>Array.from({length:25},(_,i)=>{
     const t=a+(b-a)*i/24;
     return [Math.sin(t)*r,0,Math.cos(t)*r];
@@ -360,8 +370,10 @@ export function signalPack(p,m) {
   const whip=group(p,'Whip aerial',[66,96,20],[0,0,-.13]);
   cylinder(whip,m.gun,[0,0,0],11,22,'y',9,20);
   for(let i=0;i<5;i++)ring(whip,m.alloy,[0,15+i*5,0],6,2,'y',18);
-  tube(whip,m.stock,[[0,36,0],[1,100,0],[4,165,-2],[11,226,-6]],4.4,false,8).userData.relief=null;
-  cylinder(whip,m.bolt,[11,229,-6],6,9,'y',5,14);
+  const bend=folded?[[0,36,0],[-8,56,0],[-34,64,-2],[-84,50,-6],[-150,34,-8]]:[[0,36,0],[1,100,0],[4,165,-2],[11,226,-6]];
+  tube(whip,m.stock,bend,4.4,false,8).userData.relief=null;
+  const end=bend.at(-1);
+  cylinder(whip,m.bolt,[end[0]-(folded?3:0),end[1]+(folded?0:3),end[2]],6,9,folded?'x':'y',5,14);
   // The beacon rides upright at the right, ready to be planted.
   const stowed=group(p,'Stowed beacon',[104,-112,28]);
   beacon(stowed,m,true);

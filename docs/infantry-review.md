@@ -238,8 +238,13 @@ thermal detonator, optics, ammunition pack and standing beacon on their own.
 A rocket and a cell magazine are there for the reloading hand. The officer
 alone wears a white pauldron and a plain cloth kama, so he needs a trooper
 mesh of his own. `detachedWeapon(config,'spin')` gives the turning barrels of
-the Z-6. The DC-17 holsters of other troopers hang on the thighs and are not part of
-any load. `detachedWeapon(...).hold` gives the support point, shoulder rest
+the Z-6. His open holsters
+hang on the thighs outside the kama and belong to that mesh. The option
+`sidearms:'drawn'` leaves them empty, and `antenna:'folded'` lays the ring of
+his pack flat over the radio for a cabin seat and the jump out.
+
+`node tools/kit-row.mjs out.png` draws all six in a row from three sides at
+both distances, in the viewer's light. `detachedWeapon(...).hold` gives the support point, shoulder rest
 and muzzle of each weapon. All loads bolt to the vented backplate that every
 trooper wears and leave room for the helmet to turn.
 
@@ -252,8 +257,8 @@ magazines, cradle, rockets, lamp arm and charges are our design and stay **provi
 
 Checked on the game's skeleton through idle, aim, fire, run, turn and both
 reloads: every load clears the upper arms by at least 18 mm and the helmet by
-at least 89 mm. The ring antenna grazes the door frame by a few centimeters on
-the jump out. In the gunship cabin the packs clear the hull. The slung
+at least 89 mm. The raised ring grazes the
+door frame on the jump out. The folded one clears it. In the gunship cabin the packs clear the hull. The slung
 launcher meets the side wall, so it takes `slung.cabin` there. Two men with
 magazines or tools in neighboring places brush arms by up to 21 mm.
 

@@ -60,7 +60,7 @@ export const equipment = {
     ['ports','Four vents','p2'],['disc','Disc and bars','arf'],['slots','Slotted vents','arf2']
   ],
   extras:[
-    ['holsters','Thigh holsters','arc1'],['pouches','Ammo pouches','arcPhase'],
+    ['holsters','Thigh holsters','arc1'],['sidearms','Open holsters','kitOfficer'],['pouches','Ammo pouches','arcPhase'],
     ['fieldCases','Hip and arm cases','special'],
     ['strap','Cross-body harness','airborne'],['bag','Satchel','airborne'],
     ['hoses','Life support','pilot1'],['beacon','Shoulder antenna','officer2'],
@@ -125,7 +125,7 @@ add('rps','Rocket trooper','Infantry',{weapon:'rps6',backplate:'disc'});
 add('kitHeavy','Heavy · squad kit','Infantry',{pack:'cells',weapon:'rotary'});
 add('kitArmor','Anti-armor · squad kit','Infantry',{pack:'rockets',weapon:'carbine'});
 add('kitMedic','Medic · squad kit','Infantry',{pack:'stretcher',weapon:'carbine'});
-add('kitOfficer','Officer · squad kit','Infantry',{pack:'signal',weapon:'carbine',shoulder:'white',waist:'kama',color:ivory});
+add('kitOfficer','Officer · squad kit','Infantry',{pack:'signal',weapon:'carbine',shoulder:'white',waist:'kama',extras:'sidearms',color:ivory});
 add('kitRifle','Rifleman · squad kit','Infantry',{pack:'ammunition',weapon:'rifle'});
 add('kitEngineer','Engineer · squad kit','Infantry',{pack:'tools',weapon:'carbine'});
 add('eod','Bomb disposal','Specialists',{color:orange,pack:'bomb',weapon:'carbine'});
