@@ -1083,12 +1083,17 @@ ground level under the center, +Z is the front. Each has `detail`: `studio`,
 | `baseDomes` | `set: 'three'` | 26 x 10 m | 3.9 m | 8,304 / 2,304 / 1,080 |
 | `baseBarracks` | `set: 'fifteen'` | 40 x 24 m | 7.1 m, roofs 6.1 m | 28,960 / 12,960 / 5,680 |
 | `baseBarracks` | `set: 'four'` | 16 x 16 m | 7.1 m, roofs 6.1 m | 10,600 / 5,404 / 2,036 |
-| `baseArch` | | 21 x 4.4 m | 10.2 m | 6,952 / 1,940 / 580 |
+| `baseArch` | `span: 'one'` | 21 x 4.4 m | 10.2 m | 6,952 / 1,940 / 580 |
+| `baseArch` | `span: 'wide'` | 26.3 x 4.4 m | 10.7 m | 6,952 / 1,940 / 580 |
 | `baseLamp` | | 0.9 m round | 6.2 m | 1,020 / 444 / 242 |
 | `baseWall` | `part: 'run'` | 6 x 1.9 m | 2.1 m | 1,316 / 452 / 60 |
 | `baseWall` | `part: 'end'` | 2.3 x 2.3 m | 2.6 m | 476 / 276 / 60 |
 | `baseLightFrame` | `set: 'wide'` | opening 26 x 8 m | 9.5 m | 3,524 / 1,176 / 300 |
 | `baseLightFrame` | `set: 'narrow'` | opening 14 x 8 m | 9.5 m | 2,996 / 1,176 / 300 |
+| `basePad` | `size: 'gunship'` | 21 m round, ramp to 11.7 m | deck 0.3 m | 8,750 / 3,590 / 1,694 |
+| `basePad` | `size: 'fighter'` | 9 m round, ramp to 5.7 m | deck 0.3 m | 5,962 / 2,458 / 1,318 |
+| `baseHut` | `arm: 'closed'` or `'open'` | 4.1 x 4.8 m, arm to X 9.2 m | 4.3 m | 3,052 / 1,684 / 776 |
+| `baseBowser` | | 2.4 x 7.1 m | 2.9 m | 7,964 / 3,928 / 2,416 |
 
 `src/field/base/boxes.js` has the collision boxes in metres:
 `[x, y, z, w, h, d, yaw]`, the middle, the full sizes and a turn in degrees.
@@ -1099,6 +1104,12 @@ eats the thin bands first.
 - The passage of the barracks is 3 m wide and 3 m high. It runs along Z at
   X = 0 in the large block and at X = -4 in the small one. Its side doors are
   closed. The boxes leave it free.
-- The hangar arch leaves 13.9 m between its sills and 8.8 m under the crown.
+- The first hangar arch leaves 13.9 m between its sills and 8.8 m under the
+  crown. The wide one leaves 19 m and 9.1 m, and clears a hull of 17.4 by 6 m.
+- The pad is a floor 0.3 m above the ground in two steps of 0.15 m, with a
+  ramp to +Z. Its only box is the service post outside the rim.
+- The barrier arm of the hut has a joint of its own, `hut_arm`, at
+  (2.6, 1.0, 0.6). It turns 84 degrees about Z to open. The hut has no room
+  inside; its door is closed.
 - Runs of the gate wall tile every 6 m along X. The end pier closes a row.
 - The light-wall frame has no field. Hang a sheet in the plane Z = 0.

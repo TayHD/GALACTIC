@@ -15,7 +15,10 @@ const pieces={
   baseTower:{key:'size',full:[8800,3500,1400],small:[8800,3500,1400]},
   baseDomes:{key:'set',ten:[24500,7000,3200],three:[8400,2400,1100]},
   baseBarracks:{key:'set',fifteen:[29500,13200,5900],four:[11000,5600,2200]},
-  baseArch:{key:'part',one:[7200,2100,700]},
+  baseArch:{key:'span',one:[7200,2100,700],wide:[7200,2100,700]},
+  basePad:{key:'size',gunship:[8800,3700,1800],fighter:[6200,2600,1400]},
+  baseHut:{key:'arm',closed:[3300,1800,900],open:[3300,1800,900]},
+  baseBowser:{key:'part',one:[8300,4200,2600]},
   baseLamp:{key:'part',one:[1100,500,260]},
   baseWall:{key:'part',run:[1400,500,100],end:[520,300,100]},
   baseLightFrame:{key:'set',wide:[3700,1300,350],narrow:[3200,1300,350]}
@@ -78,6 +81,14 @@ test('A squad can walk through the barracks and under the hangar arch',()=>{
   for(const [set,x] of [['fifteen',0],['four',-4]])for(let z=-14;z<=14;z+=.5)
     assert.ok(free(baseBoxes.baseBarracks[set],x,z)&&!free(baseBoxes.baseBarracks[set],x+3,0),set+' '+z);
   for(let x=-6;x<=6;x+=.5)assert.ok(free(baseBoxes.baseArch.one,x,0),'arch '+x);
+  // A gunship of 17.4 by 6 m clears the wide arch, 19 m lie between the sills.
+  const wide=baseBoxes.baseArch.wide;
+  for(const [x,y,,w,h] of wide)assert.ok(Math.abs(x)-w/2>8.75||y-h/2>6.04,'wide '+x+' '+y);
+  for(const p of points({...configuration('baseArch'),span:'wide',detail:'near'})) {
+    if(p.y>.1)assert.ok(Math.abs(p.x)>8.75||p.y>6.05,'wide hull '+p.toArray());
+    if(p.y>.1&&p.y<1.05)assert.ok(Math.abs(p.x)>9.35,'wide sill '+p.toArray());
+    if(Math.abs(p.x)<2&&p.y>.1)assert.ok(p.y>9,'wide crown '+p.y);
+  }
   // Nothing in the model fills the passage above the sill either.
   for(const [set,x] of [['fifteen',0],['four',-4]])for(const detail of ['near','far'])
     for(const p of points({...configuration('baseBarracks'),set,detail}))
