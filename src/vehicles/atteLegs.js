@@ -45,7 +45,7 @@ function arc(h,m,r,x) {
   const rows=[];
   for(let i=0;i<=22;i++) {
     const a=(i/22-.5)*2.3,b=(cloud(i*.9,3,7)-.5)*r*.11;
-    rows.push([[x,Math.cos(a)*(r*.79+b),Math.sin(a)*(r*.79+b)],[x,Math.cos(a)*r*.925,Math.sin(a)*r*.925]]);
+    rows.push([[x,Math.cos(a)*(r*.7+b),Math.sin(a)*(r*.7+b)],[x,Math.cos(a)*r*.925,Math.sin(a)*r*.925]]);
   }
   surface(h,m.line,1,22,(u,v,i,j)=>rows[j][i]);
   surface(h,m.line,1,22,(u,v,i,j)=>{const a=(j/22-.5)*2.3,q=r;return [x-r*.05-i*r*(.13+.07*cloud(j*.8,1,2)),Math.cos(a)*(q+.8),Math.sin(a)*(q+.8)];});
