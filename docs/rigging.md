@@ -1125,3 +1125,23 @@ eats the thin bands first.
   from Z -3 to 2.6, with a step of 0.15 m around it and a ramp 3.2 m wide. Its
   back goes against a wall at Z = -3. A pallet fits between the stores.
 - The hover pallet stands on its feet. Lift it 0.3 m when it moves.
+
+## Separatist base buildings
+
+`src/field/separatist` follows the Republic set: +Z is the front, the foot is
+at Y = 0, and `detail` picks `studio`, `near`, `mid` or `far`. The collision
+boxes are in `boxes.js` there.
+
+| Piece | Option | Footprint | Height | near / mid / far triangles |
+| --- | --- | --- | ---: | --- |
+| `sepTower` | | 13.9 x 13.9 m | 14.2 m | 14,772 / 8,288 / 2,868 |
+| `sepHall` | `doors: 'open'` or `'closed'` | 26 x 6.1 m | 8.0 m | 10,704 / 4,024 / 1,268 |
+| `sepPerch` | | 21.2 x 6.5 m | 11.3 m with aerials | 11,176 / 5,440 / 1,896 |
+| `sepShield` | | 8.5 x 7.1 m | 8 m, ray to 13 m | 14,316 / 5,400 / 2,652 |
+
+- `control_tower_bowl` turns the bowl about Y at (0, 5.05, 0).
+- `hall_door_l` (at +X) and `hall_door_r` slide along X. Each leaf travels
+  2.72 m from the middle to open. The gate is 5.4 m wide with a round head.
+- The Vultures stand on the plates at X = 7.6 and X = -7.6 and look to +Z.
+- The hall is a front only. Its room is 3 m deep and ends in a dark wall.
+- The ray of the shield generator is 5 m long. A game may carry it on.

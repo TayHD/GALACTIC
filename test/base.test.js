@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import {Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {references} from '../src/armory/sources.js';
-import {baseBoxes} from '../src/field/base/boxes.js';
+import {baseBoxes as republic} from '../src/field/base/boxes.js';
+import {droidBoxes} from '../src/field/separatist/boxes.js';
 import {createMachine} from '../src/machines/index.js';
 import {batchModel} from '../src/model/batch.js';
 import {createTrooper} from '../src/model/index.js';
 import {UNIT} from '../src/model/materials.js';
 import {facingAway} from './facing.mjs';
 
+const baseBoxes={...republic,...droidBoxes};
 // Triangles of the near, mid and far level for each size of each building.
 const pieces={
   baseTower:{key:'size',full:[8800,3500,1400],small:[8800,3500,1400]},
@@ -22,6 +24,10 @@ const pieces={
   baseGenerator:{key:'part',one:[6000,2700,1400]},
   baseDock:{key:'part',one:[3900,2800,600]},
   basePallet:{key:'load',full:[1900,850,400],empty:[750,550,350]},
+  sepTower:{key:'part',one:[15500,8300,2900]},
+  sepHall:{key:'doors',open:[11300,4200,1400],closed:[11300,4200,1400]},
+  sepPerch:{key:'part',one:[11800,5700,2000]},
+  sepShield:{key:'part',one:[15000,5700,2800]},
   baseBowser:{key:'part',one:[8300,4200,2600]},
   baseLamp:{key:'part',one:[1100,500,260]},
   baseWall:{key:'part',run:[1400,500,100],end:[520,300,100]},
@@ -97,4 +103,17 @@ test('A squad can walk through the barracks and under the hangar arch',()=>{
   for(const [set,x] of [['fifteen',0],['four',-4]])for(const detail of ['near','far'])
     for(const p of points({...configuration('baseBarracks'),set,detail}))
       assert.ok(!(Math.abs(p.x-x)<1.3&&p.y>.15&&p.y<2.8),set+' '+p.toArray());
+});
+
+test('Droids march through the open hall, and two Vultures fit the perch',()=>{
+  const {sepHall,sepPerch}=droidBoxes,hit=(boxes,x,y,z,r)=>boxes.some(b=>!b[6]&&Math.abs(x-b[0])<b[3]/2+r&&Math.abs(y-b[1])<b[4]/2&&Math.abs(z-b[2])<b[5]/2+r);
+  for(const x of [-1.8,-.6,.6,1.8])for(let z=-2;z<4;z+=.25) assert.ok(!hit(sepHall.open,x,1,z,.35),'open '+x+' '+z);
+  assert.ok(hit(sepHall.closed,0,1,0,.35));
+  for(const p of points({...configuration('sepHall'),detail:'near'}))assert.ok(!(Math.abs(p.x)<2.4&&p.y>.3&&p.y<3.6&&p.z>-1.9),'gate '+p.toArray());
+  // A walking Vulture is 6.1 m wide, 3.1 m deep and 6.5 m high.
+  const near=points({...configuration('sepPerch'),detail:'near'});
+  for(const x of [7.6,-7.6]) {
+    assert.ok(!sepPerch.one.some(b=>Math.abs(b[0]-x)<b[3]/2+3&&b[1]-b[4]/2<6.5&&Math.abs(b[0])>1),'perch box');
+    for(const p of near)assert.ok(!(Math.abs(p.x-x)<3&&Math.abs(p.z)<1.5&&p.y>.25&&p.y<6.45),'perch '+p.toArray());
+  }
 });

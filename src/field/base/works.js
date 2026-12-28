@@ -11,7 +11,7 @@ export function baseComms(g,m,c) {
   baseFinish(m);
   // The bowl looks away from the sun, so it is hard enamel in a warm white.
   m.bowl=m.ivory.clone();m.bowl.name='Dish enamel';m.bowl.color.set(0xfcf4e4);m.bowl.userData={...m.ivory.userData,matter:'armor'};
-  const {lod,fine,n,S,box,cyl,turned,casing,line}=parts(m,c),X=2.6,Z=2.1;
+  const {fine,n,box,cyl,turned,casing,line,sheet}=parts(m,c),X=2.6,Z=2.1;
   box(g,m.dark,[0,.12,0],[5.8,.24,4.8],.06);
   casing(g,m.shell,[[.2,X,Z,.4],[2.0,X,Z,.4],[2.2,X-.16,Z-.16,.36],[2.2,X-.5,Z-.5,.3]]);
   casing(g,m.ivory,[[2.18,X-.46,Z-.46,.3],[2.3,X-.5,Z-.5,.28],[2.3,X-.72,Z-.72,.22],[2.22,X-.74,Z-.74,.22]]);
@@ -41,15 +41,14 @@ export function baseComms(g,m,c) {
   const R=dish.radius,y0=.36,f=r=>y0+.135*r*r,rows=n([.4,.8,1.2,1.6,2,2.3],[.4,1.0,1.6,2.1],[.4,1.4],[.4,1.4]),N=n(96,48,28,18);
   cyl(tilt,m.frame,[0,0,0],.26,.82,'x',.26,30);
   turned(tilt,m.frame,[[-.42,.2],[-.42,.42],[.1,.46],[.34,.4]],n(48,24,14,10));
-  // Open sheets: a lathe would close them with a lid.
-  const sheet=(mat,list)=>S(tilt,mat,N,list.length-1,(u,v,i,j)=>{const [y,r]=list[j];return [r*Math.sin(u*tau),y,r*Math.cos(u*tau)];},{wrap:true});
-  sheet(m.shell,[[y0-.1,.02],...rows.map(r=>[f(r)-.1,r]),[f(R)-.07,R],[f(R)+.02,R+.03]]);
-  sheet(m.bowl,[[f(R)+.02,R+.03],[f(R)+.05,R-.02],[f(R)-.01,R-.07],...[...rows].reverse().map(r=>[f(r),r]),[y0,.02]]);
+  const bowl=(mat,list)=>sheet(tilt,mat,list,N);
+  bowl(m.shell,[[y0-.1,.02],...rows.map(r=>[f(r)-.1,r]),[f(R)-.07,R],[f(R)+.02,R+.03]]);
+  bowl(m.bowl,[[f(R)+.02,R+.03],[f(R)+.05,R-.02],[f(R)-.01,R-.07],...[...rows].reverse().map(r=>[f(r),r]),[y0,.02]]);
   // Ribs hold the back. Rings and joints divide the bowl.
   fine(2,()=>turn(n(16,12,8),(i,a)=>{const s=group(tilt,'Dish rib',undefined,[0,a,0]);line(s,m.frame,[.42,1.1,1.8,2.4].map(r=>[0,f(r)-.15,r]),.045,6,2);}));
   fine(1,()=>{
     turn(12,(i,a)=>{const s=group(tilt,'Bowl joint',undefined,[0,a+tau/24,0]);line(s,m.frame,[.5,1.2,1.8,2.4].map(r=>[0,f(r)+.004,r]),.014,4,2);});
-    for(const r of [1.25,2.0])sheet(m.frame,[[f(r)+.012,r+.02],[f(r)+.022,r],[f(r)+.008,r-.02]]);
+    for(const r of [1.25,2.0])bowl(m.frame,[[f(r)+.012,r+.02],[f(r)+.022,r],[f(r)+.008,r-.02]]);
   });
   // The feed hangs on three legs above the bowl.
   turn(3,(i,a)=>line(group(tilt,'Feed leg',undefined,[0,a,0]),m.dark,[[0,f(1.75),1.75],[0,2.15,.16]],.035,7,1));
