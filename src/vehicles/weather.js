@@ -98,7 +98,7 @@ export function rubbed(base,worn,dirt) {
 // A patch of paint on a face `s` with at(u,v,lift). Corners are [u, v, rough]
 // and `rough` breaks up the edge that starts there. Loose chips lie outside
 // a rough edge, and the plate shows through where paint is gone.
-export function patch(g,mat,bare,s,corners,{seed=1,lift=1.3,ragged=16,step=8,chips=1}={}) {
+export function patch(g,mat,bare,s,corners,{seed=1,lift=1.3,ragged=16,step=8,chips=1,wear=1}={}) {
   const h=group(g,'Worn paint'),W=s.wide,T=s.tall,line=[],loose=[];
   const rnd=(i,k)=>hash(i*1.7+seed*13.1,k*3.3,seed);
   corners.forEach(([u,v,rough],i)=>{
@@ -137,6 +137,12 @@ export function patch(g,mat,bare,s,corners,{seed=1,lift=1.3,ragged=16,step=8,chi
     mesh(h,geo,m);
   };
   sheet(line,mat,lift);
+  // Paint is thin in the middle too. Bare spots gather in a few worn areas.
+  for(let gx=12;gx<W;gx+=17)for(let gy=9;gy<T;gy+=14) {
+    const x=gx+(rnd(gx,gy)-.5)*15,y=gy+(rnd(gy,gx+3)-.5)*12,k=cloud(x/62+seed*3.1,y/48,seed*1.7)*.75+rnd(gx+5,gy)*.25;
+    const bar=.58+(1-wear)*.12;
+    if(k>bar)loose.push([x,y,2.2+(k-bar)*34*(.5+rnd(gx,gy+9)),bare,lift+.7]);
+  }
   loose.forEach(([x,y,r,m,up],i)=>{
     const home=inside([x,y],line);
     if(home!==(m===bare)||x<r||y<r||x>W-r||y>T-r)return;

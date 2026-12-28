@@ -9,20 +9,21 @@ import {cellOf,frontHatch,rearHatches,sideFace,bowFittings,bulkhead,cabFittings,
 // The sill is the widest line and lies about 40 percent up. Plates run on
 // below it to the hem, and blunt teeth hang over the leg roots. The bow is
 // a falling wedge with a deep jaw. The stern is a tall flat block with one
-// long sloped back, so the two halves do not mirror each other.
+// long sloped back, so the two halves do not mirror each other. From fold to
+// sill each side is one true plane, and so carries one long clean plate.
 const F={
   roof:[[1.16,6.26,.12],[1.0,5.98,2.1],[.62,5.34,4.5]],
-  fold:[[2.0,5.46,.2],[1.86,5.22,3.0],[1.52,4.82,5.12]],
-  sill:[[2.7,4.28,.72],[2.66,4.28,3.42],[1.98,4.28,5.86]],
-  hem:[[2.56,3.54,.98],[2.54,3.54,3.5],[1.9,3.46,5.72]],
+  fold:[[2.0,5.46,.2],[1.844,5.096,3.0],[1.73,4.82,5.12]],
+  sill:[[2.7,4.28,.72],[2.322,4.28,3.42],[1.98,4.28,5.86]],
+  hem:[[2.54,3.54,.98],[2.19,3.52,3.5],[1.87,3.46,5.72]],
   nose:[.62,4.38,6.18],lip:[.62,3.34,6.08],jawSide:[1.66,2.98,5.42],jaw:[.56,2.92,5.82],
   jawBack:[1.42,2.98,4.3],jawIn:[.56,2.92,4.3],brow:[.6,4.86,5.42]
 };
 const R={
   roof:[[1.46,6.58,-2.06],[1.4,6.52,-4.7],[1.06,4.86,-8.02]],
-  fold:[[2.18,5.74,-1.96],[2.12,5.66,-4.95],[1.72,4.72,-7.86]],
-  sill:[[2.7,4.28,-2.66],[2.68,4.28,-5.45],[2.2,4.28,-8.0]],
-  hem:[[2.56,3.5,-2.92],[2.54,3.5,-5.55],[2.08,3.58,-7.9]],
+  fold:[[2.18,5.74,-1.96],[1.93,5.66,-4.95],[2.036,4.72,-7.86]],
+  sill:[[2.7,4.28,-2.66],[2.439,4.28,-5.45],[2.2,4.28,-8.0]],
+  hem:[[2.535,3.5,-2.92],[2.29,3.52,-5.55],[2.07,3.58,-7.9]],
   foot:[1.02,3.66,-8.16]
 };
 const units=p=>at(...p);
@@ -87,17 +88,10 @@ export function frontHull(g,m) {
     const back=[-2,4.4,2.6];
     plate(w,m.skin,[roof[0],fold[0],fold[1],roof[1]],back);
     plate(w,m.skin,[roof[1],fold[1],fold[2],roof[2]],back);
-    // One seam falls from the cab to the lower rear corner. Everything below
-    // it is a thicker strake that hangs down in two pointed aprons.
-    const bend=fold[1].map((v,k)=>mix(v,sill[1][k],.52));
-    const face=sideFace(sill[0],sill[1],fold[1],fold[0]),hatch=cellOf(face,frontHatch);
-    const wall=plate(w,m.skin,[fold[0],fold[1],bend,sill[0]],back,{depth:.11,tight:[1],holes:[hatch]});
+    const face=sideFace(sill[0],sill[2],fold[2],fold[0]),hatch=cellOf(face,frontHatch);
+    const wall=plate(w,m.skin,[fold[0],fold[2],sill[2],sill[0]],back,{depth:.16,bevel:.03,holes:[hatch]});
     recessed(w,m,wall,hatch,'Fore side door');
-    plate(w,m.skin,[fold[1],fold[2],bend],back,{depth:.11,tight:[2]});
-    plate(w,m.skin,[sill[0],bend,sill[1]],back,{depth:.2,bevel:.035,tight:[1]});
-    plate(w,m.skin,[bend,fold[2],sill[2],sill[1]],back,{depth:.2,bevel:.035,tight:[3]});
-    skirt(w,m,F,.76,3.42,[[.95,2.95,2.6,.47]],back);
-    skirt(w,m,F,3.42,5.8,[[3.55,5.0,2.98,.47]],back);
+    skirt(w,m,F,.76,5.8,[[.95,2.95,2.6,.47],[3.55,5.0,2.98,.47]],back);
     // Glacis beside the cab carries the upper ball gun.
     plate(w,m.skin,[roof[2],fold[2],sill[2],F.nose,F.brow],[0,4.2,4.2],{depth:.12});
     // Blunt front block. The lower gun sits in its face, above the jaw.
@@ -128,11 +122,9 @@ export function rearHull(g,m) {
     plate(w,m.skin,[roof[0],fold[0],fold[1],roof[1]],back);
     plate(w,m.skin,[roof[1],fold[1],fold[2],roof[2]],back);
     const face=sideFace(sill[0],sill[1],fold[1],fold[0]),cells=rearHatches.map(c=>cellOf(face,c));
-    const wall=plate(w,m.skin,[fold[0],sill[0],sill[1],fold[1]],back,{depth:.14,holes:cells});
+    const wall=plate(w,m.skin,[fold[0],sill[0],sill[2],fold[2],fold[1]],back,{depth:.16,bevel:.03,holes:cells});
     cells.forEach((ring,i)=>recessed(w,m,wall,ring,i?'Tall hatch':'Aft side door'));
-    plate(w,m.skin,[fold[1],sill[1],sill[2],fold[2]],back,{depth:.14});
-    skirt(w,m,R,-5.45,-2.72,[[-4.9,-2.95,2.6,.47]],back);
-    skirt(w,m,R,-7.95,-5.45,[[-7.1,-5.6,2.95,.47]],back);
+    skirt(w,m,R,-7.95,-2.72,[[-7.1,-5.6,2.95,.47],[-4.9,-2.95,2.6,.47]],back);
     plate(w,m.edge,[fold[2],sill[2],hem[2],foot,roof[2]],[0,4.4,-6],{depth:.12});
     sternFittings(w,m,{roof,fold,sill,hem});
   }
@@ -183,12 +175,14 @@ export function cab(front,m) {
     slab(w,m.window,pane,{depth:u(.012),bevel:u(.004),lift:u(.176)});
   }
   const pane=(a,b,w,behind)=>outlineOf([[w,...a],[w,...b],[-w,...b],[-w,...a]].map(([x,y,z])=>units([x,y,z])),units(behind));
+  // Bone front with one tall window that narrows toward the roof.
   const face=pane([6.26,6.3],[4.3,6.52],.48,[0,5,5]);
-  slab(h,m.edge,face,{depth:u(.09),bevel:u(.02)});
-  slab(h,m.under,shrink(face,[.09,.11,.09,.11].map(u)),{depth:u(.02),bevel:u(.006),lift:u(.09)});
-  slab(h,m.window,shrink(face,[.13,.16,.13,.16].map(u)),{depth:u(.02),bevel:u(.006),lift:u(.105)});
-  slab(h,m.band,pane([6.3,5.3],[6.26,6.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
-  slab(h,m.band,pane([5.72,3.4],[6.3,5.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
+  slab(h,m.skin,face,{depth:u(.09),bevel:u(.02)});
+  const rake=(x,y)=>units([x,y,6.3+(6.26-y)*.1122]),glass=outlineOf([rake(.13,6.02),rake(.4,4.62),rake(-.4,4.62),rake(-.13,6.02)],units([0,5,5]));
+  slab(h,m.under,shrink(glass,-u(.045)),{depth:u(.03),bevel:u(.01),lift:u(.085)});
+  slab(h,m.window,glass,{depth:u(.012),bevel:u(.004),lift:u(.116)});
+  slab(h,m.skin,pane([6.3,5.3],[6.26,6.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
+  slab(h,m.skin,pane([5.72,3.4],[6.3,5.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
   slab(h,m.edge,pane([4.28,6.52],[3.62,6.32],.5,[0,5,5]),{depth:u(.12),bevel:u(.02)});
   cabFittings(h,m,face);
   return h;

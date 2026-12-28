@@ -20,6 +20,9 @@ function drum(g,m,p,r,w,name='Joint drum',tilt=0) {
   const h=group(g,name,p,[0,0,tilt]),k=w/2,d=u(.03),n=r>u(.8)?44:32;
   const lathe=group(h,'Cast drum',[0,0,0],[0,0,-Math.PI/2]);
   turned(lathe,m.bearing,[[r*.74,-k],[r*.94,-k],[r,-k+d],[r,-k*.34],[r*.88,-k*.34],[r*.88,k*.34],[r,k*.34],[r,k-d],[r*.94,k],[r*.74,k]],n);
+  // Bright worn rims on both faces.
+  turned(lathe,m.rubbed,[[r*1.004,k-d*2.2],[r*1.004,k-d*.9],[r*.945,k+.5],[r*.915,k+.5]],n);
+  turned(lathe,m.rubbed,[[r*.915,-k-.5],[r*.945,-k-.5],[r*1.004,-k+d*.9],[r*1.004,-k+d*2.2]],n);
   for(let i=0;i<6;i++)box(h,m.under,[0,r*.9*Math.cos(tau*i/6),r*.9*Math.sin(tau*i/6)],[k*.5,r*.12,r*.2],u(.012),[tau*i/6,0,0]);
   for(const s of sides) {
     const cap=group(h,'Drum cap',[s*k,0,0]);cap.scale.x=s;

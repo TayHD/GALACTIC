@@ -1,7 +1,7 @@
 import {metal} from '../machines/hardware.js';
 import {rubbed,soiled,weather} from './weather.js';
 
-const bone=0xdccdbe,plate=0xc2b1a1,oxblood=0x723931;
+const bone=0xead8c4,plate=0xcfbca7,oxblood=0x723931;
 
 // Bone white over grey steel. The hull is stained in soft clouds, oxblood
 // lies on it in thin worn patches, and everything that moves is unpainted.
@@ -30,13 +30,13 @@ export function heavyPaint(m) {
   m.sleeve=metal('Oxblood gun jacket',0x523033,.5,.25,1.1);
   m.crest=metal('Dark crest',0x2c2a2c,.6,.1,.7);
   m.bearing=cast('Worn grey casting',0x86807a);
-  m.shin=cast('Grey leg casting',0x928b83);
-  m.foot=cast('Grey foot casting',0x958e85,.56);
+  m.shin=cast('Grey leg casting',0x9c958b);
+  m.foot=cast('Grey foot casting',0xada599,.56);
   m.ball=cast('Grey ball casting',0x7f7c82,.44);
   m.barrel=cast('Dark gun casting',0x47444a,.4);
   m.frame=cast('Primed bulkhead',0x4b4238,.66);
   m.heat=cast('Heat stained steel',0x29262a,.7);
-  m.rubbed=metal('Rubbed steel',0xb0aaa1,.34,.8,.7);
+  m.rubbed=metal('Rubbed steel',0xc8c1b6,.34,.8,.7);
   m.copper=metal('Oxidised line',0x5a4234,.5,.48,1.1);
   m.bolt=m.edge;
 }
