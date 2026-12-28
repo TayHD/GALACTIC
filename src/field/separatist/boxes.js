@@ -1,5 +1,6 @@
 import {gate,hangar} from './hall.js';
 import {crateSizes,crateStack} from './stores.js';
+import {half,shuttle} from './shuttle.js';
 import {lander} from './lander.js';
 import {stands} from './perch.js';
 import {round} from './solid.js';
@@ -37,7 +38,26 @@ const ship=()=>{
   list.push([0,27,3,46,18,66],[0,45,0,46,19,190],[0,45,87.7,60,20,35.4],[0,55,62,36,10,52]);
   return list;
 };
+// Three boxes make the hexagon of the deck, with a body on every corner post.
+const landed=deck=>{
+  const list=[],up=deck?shuttle.top-.02:0,rad=Math.PI/180,[long,wide]=shuttle.deck;
+  if(deck) {
+    for(const yaw of [30,-30])list.push([0,shuttle.top/2,0,long/2,shuttle.top,wide,yaw]);
+    list.push([0,shuttle.top/2,0,wide,shuttle.top,long/2]);
+    for(let i=0;i<6;i++)list.push([11.55*Math.sin(i*60*rad),.74,11.55*Math.cos(i*60*rad),.8,1.48,.8,i*60]);
+  }
+  for(const [x,y,z,w,h,d,yaw=0] of [
+    [0,1.6,-2.7,3.9,1.8,8.1],[0,2.85,-2.7,5.8,1.5,8.1],[0,2.6,2.9,5.2,1.9,3.4],[0,3.75,-2.4,8.4,1.2,9.5],[0,3.75,4.3,6.2,1.2,3.9],
+    [0,5,2.8,4.4,1.3,3.4],[0,4.8,-.2,2.2,1,3.4],[0,8,-4.2,.9,7,4.2],[0,.8,4.6,2.1,1.5,2.4]
+  ])list.push([x,y+up,z,w,h,d,yaw]);
+  for(const e of [1,-1])for(const [z,turn] of [[2.9,.42],[-5.1,-.3]]) {
+    const a=e*(Math.PI/2-turn),r=2.05;
+    list.push([e*(half(z)-.5)+r*Math.sin(a),1.7+up,z+r*Math.cos(a),.5,3.4,.9,a/rad]);
+  }
+  return list;
+};
 export const droidBoxes={
+  sepShuttle:{tiled:landed(true),none:landed(false)},
   sepLander:{one:ship()},
   // The projector is knee-high. A body walks round it, a shot passes over.
   sepHologram:{one:[[0,.24,0,1.1,.48,1.1]]},

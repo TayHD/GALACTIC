@@ -26,6 +26,7 @@ const pieces={
   baseDock:{key:'part',one:[3900,2800,600]},
   basePallet:{key:'load',full:[1900,850,400],empty:[750,550,350]},
   sepLander:{key:'part',one:[60000,20000,5000]},
+  sepShuttle:{key:'deck',tiled:[24500,5300,2200],none:[21700,3900,1800]},
   sepCrate:{key:'form',stack:[7000,1850,1700],cube:[1200,300,260],long:[1250,350,310],flat:[1300,400,360]},
   sepHologram:{key:'part',one:[2200,800,400]},
   sepTower:{key:'part',one:[26500,9000,2900]},

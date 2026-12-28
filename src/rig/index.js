@@ -105,6 +105,7 @@ const mechanical={
   sepCrate:fieldRig('Braced crates',[],'One joint at ground level under the crate, or under the middle of the stack.'),
   sepHologram:fieldRig('Hologram post',[],'Joint hologram on the floor and an empty joint hologram_emblem 1.75 m above it. A game hangs its own picture there.'),
   sepLander:fieldRig('Landing craft',[],'One joint at ground level under the middle of the ship. The way out is +Z. The ramp foot is at Z = 78 m, the deck 0.9 m high.'),
+  sepShuttle:fieldRig('Shuttle',[],'One joint at ground level under the middle. The bow and its ramp face +Z.'),
   sepShield:fieldRig('Shield generator',[],'One joint at ground level under the spire. The door faces +Z.'),
   rayShield:fieldRig('Ray-shield generator',[['fold','Folded'],['half','Half open'],['deploy','Open'],['run','Rotor']],
     'Five petals hinge on the base drum. One collar on the cage drives all five stays. Use umbrella() in rayShield.js for in-between angles.'),

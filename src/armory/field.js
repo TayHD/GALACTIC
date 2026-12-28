@@ -252,6 +252,11 @@ export function fieldEquipment(define,unit,option) {
     (s,i)=>[[.6,.4,0,.25,0,4.6,2.8,1.6],[.4,.9,0,.45,.2,2.2,1.4,.8],[.3,.06,0,.14,.45,1.1,.8,.4]][i],{...metal,keywords:'Separatist Trade Federation C-9979 landing craft droid ship transport ramp MTT'});
   unit('sepLander','C-9979 landing craft');
 
+  define('sepShuttle',droids,'Ship',['Command','shuttle'],['Overview','Head','Stern'],{
+    deck:option('Deck',['tiled','Tiled deck'],['none','Without']),...levels
+  },(s,i)=>[[.6,.35,0,.75,0,5.0,3.0,1.6],[.3,.4,0,.55,.2,2.4,1.5,.8],[2.6,.3,0,.7,-.2,3.6,2.2,1.2]][i],{...metal,keywords:'Separatist Sheathipede Neimoidian shuttle ship landing deck'});
+  unit('sepShuttle','Sheathipede shuttle');
+
   define('spawnBeacon',base,'Command',['Spawn','beacon'],['Overview','Halo','Console'],{
     mast:option('Mast',['raise','Raised'],['half','Half raised'],['stow','Stowed']),
     signal:option('Projection',['on','On'],['off','Off']),...condition

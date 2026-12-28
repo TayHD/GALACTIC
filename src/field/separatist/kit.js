@@ -30,7 +30,7 @@ export function droidParts(m,c) {
   return {...p,bolts,
     // Paint rubbed off along an edge from A to B, in uneven short pieces.
     // It lies on the face that looks to +Z, or up with UP.
-    worn(g,a,b,seed=1,up=false) {
+    worn(g,a,b,seed=1,up=false,mat=m.bare) {
       fine(1,()=>{
         const d=b.map((v,k)=>v-a[k]),L=Math.hypot(...d),q=[],hash=i=>{const s=Math.sin(i*12.99+seed*78.23)*43758.5;return s-Math.floor(s);};
         const side=Math.abs(d[1])>Math.abs(d[0])?[1,0,0]:up?[0,0,-1]:[0,1,0];
@@ -38,7 +38,7 @@ export function droidParts(m,c) {
           const w=.08+hash(i*3+1)*.34,h=.018+hash(i*3+2)*.04,e=Math.min(L,t+w),at=(s,k)=>a.map((v,n)=>v+d[n]*s/L+side[n]*k);
           q.push(side[0]?[at(t,0),at(t,h),at(e,0),at(e,h*.5)]:[at(t,0),at(e,0),at(t,h),at(e,h*.5)]);t=e+.12+hash(i*3+3)*.7;
         }
-        plates(g,m.bare,q);
+        plates(g,mat,q);
       });
     },
     // A beam between two points, in metres.

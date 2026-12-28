@@ -1,11 +1,12 @@
 import {group,sides,tau} from '../../model/geometry.js';
+import {metal} from '../../machines/hardware.js';
 import {hinge} from '../hardware.js';
 import {turn} from '../base/kit.js';
 import {droidFinish,droidParts,weathered} from './kit.js';
 
 // Small pieces that stand about in a Separatist base.
 
-/** Crates with crossed braces, as they stand in the Cyber Center on Anaxes.
+/** Metal crates with pressed cross ribs, as they stand in the Cyber Center on Anaxes.
  * Sizes are [width, height, depth]. The stack is a ready heap of six. */
 export const crateSizes={cube:[1.2,1.2,1.2],long:[2.4,.9,1.1],flat:[2.4,.6,.9]};
 export const crateStack=[
@@ -16,11 +17,30 @@ export const crateStack=[
 const half=[1.2,.9,1.0];
 export function sepCrate(g,m,c) {
   droidFinish(m);
-  const {lod,fine,n,box,beam,bolts}=droidParts(m,c);
+  const as=(name,color,matter='paint')=>{const mat=metal(name,color,.66,.3,.8);mat.userData.matter=matter;return mat;};
+  // Metal only: dull blue grey or dark grey. Brown shows as rust on edges.
+  m.dull=as('Dull blue-grey sheet',0x6b8db3);m.dullFrame=as('Blue-grey frame',0x88a8ca);
+  m.slate=as('Dark grey sheet',0x566b82);m.slateFrame=as('Dark grey frame',0x6d859f);
+  m.rusty=as('Rusted edge',0x7a4a30);
+  const {fine,n,box,plates,bolts,worn}=droidParts(m,c);
+  // A rib pressed out of the sheet from A to B. OUT is the way it stands up.
+  const rib=(s,mat,a,b,w,out,high)=>{
+    const d=b.map((v,k)=>v-a[k]),L=Math.hypot(...d),o=[0,1,2].map(k=>out===k?1:0);
+    const sgn=high<0?-1:1,sd=[o[1]*d[2]-o[2]*d[1],o[2]*d[0]-o[0]*d[2],o[0]*d[1]-o[1]*d[0]].map(v=>v/L*sgn);
+    const at=(p,k,h)=>p.map((v,i)=>v+sd[i]*k*w/2+o[i]*h),q=[[1,0,.55,1],[.55,1,-.55,1],[-.55,1,-1,0]].map(([k,h,k2,h2])=>[at(a,-k,h*high),at(b,-k,h*high),at(a,-k2,h2*high),at(b,-k2,h2*high)]);
+    plates(s,mat,q);
+  };
   const crate=(form,x,y,z,turnBy,tone)=>{
     const [w,h,d]=crateSizes[form]??half,s=group(g,'Braced crate',[x*1000,y*1000,z*1000],[0,turnBy,0]),t=.1;
-    const wall=tone?m.umber:m.plate,frame=tone?m.brown:m.steel;
-    box(s,wall,[0,h/2,0],[w-.07,h-.07,d-.07]);
+    const wall=tone?m.slate:m.dull,frame=tone?m.slateFrame:m.dullFrame,seed=Math.round(Math.abs(x*7+y*13+z*5)*10)+1;
+    // Each sheet has corners well clear of frame and ribs. Baked shade sits on
+    // corners, and a sheet with none in the open would turn black.
+    const W=w/2-.035,D=d/2-.035,lo=.035,hi=h-.035,in0=t+.05;
+    const sheet=(u,v,at,open=.35)=>{const o=[[-u,-v],[u,-v],[u,v],[-u,v]],k=o.map(([a,b])=>[Math.sign(a)*(u-in0),Math.sign(b)*(v-in0)*open]);
+      plates(s,wall,[[k[0],k[1],k[3],k[2]],...o.map((a,i)=>[a,o[(i+1)%4],k[i],k[(i+1)%4]])].map(q=>q.map(at)));};
+    const mid=(lo+hi)/2,V=(hi-lo)/2;
+    for(const e of sides){sheet(W,V,([a,b])=>[e*a,mid+b,e*D]);sheet(D,V,([a,b])=>[e*W,mid+b,-e*a]);}
+    sheet(W,D,([a,b])=>[a,hi,-b],1);plates(s,wall,[[[-W,lo,-D],[W,lo,-D],[-W,lo,D],[W,lo,D]]]);
     // Twelve frame bars, kept at every level: they are the look of the crate.
     const b=n(.016,.016,0,0);
     for(const a of sides)for(const e of sides) {
@@ -32,10 +52,12 @@ export function sepCrate(g,m,c) {
     const k=Math.max(1,Math.round(w/h/(form==='flat'?1.35:1.15))),u=(w-2*t)/k,v=h/2-t*.9;
     for(const e of sides) {
       for(let i=0;i<k;i++)for(const q of sides) {
-        const x0=-w/2+t+(i+.5)*u,z0=e*(d/2-.03);
-        beam(s,frame,[x0-u*.47,h/2-q*v,z0-e*(q>0?.012:0)],[x0+u*.47,h/2+q*v,z0-e*(q>0?.012:0)],.075,.04);
+        const x0=-w/2+t+(i+.5)*u,z0=e*(d/2-.036),up=e*(q>0?.03:.026);
+        rib(s,wall,[x0-u*.47,h/2-q*v,z0],[x0+u*.47,h/2+q*v,z0],.13,2,up);
       }
-      for(const q of sides){const x0=e*(w/2-.03),r=d/2-t;beam(s,frame,[x0-e*(q>0?.012:0),h/2-q*v,-r],[x0-e*(q>0?.012:0),h/2+q*v,r],.04,.075);}
+      for(const q of sides){const x0=e*(w/2-.036),r=d/2-t;rib(s,wall,[x0,h/2-q*v,-r],[x0,h/2+q*v,r],.13,0,e*(q>0?.03:.026));}
+      // Rust creeps along the lower and upper bars.
+      for(const y of [.012,h-.045]){const r=group(s,'Rust',undefined,[0,e>0?0:Math.PI,0]);worn(r,[-w/2+.06,y,d/2+.003],[w/2-.06,y,d/2+.003],seed+e+y*3,false,m.rusty);}
     }
     // Lid with two straps, a plate of lamps and corner bolts.
     fine(2,()=>{for(const e of sides)box(s,m.iron,[e*w*.27,h-.02,0],[.1,.05,d-.1],.01);});
@@ -47,7 +69,7 @@ export function sepCrate(g,m,c) {
   };
   if(c.form&&c.form!=='stack')crate(c.form,0,0,0,0,c.form==='long'?0:1);
   else for(const row of crateStack)crate(...row);
-  weathered(g,[m.plate,m.umber,m.steel,m.brown],{foot:.35,runs:.1});
+  weathered(g,[m.dull,m.slate,m.dullFrame,m.slateFrame],{foot:.35,runs:.12,lies:.12});
 }
 
 /** Hologram post: a six-sided floor projector. It shows nothing itself. The

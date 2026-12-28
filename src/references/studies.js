@@ -45,6 +45,8 @@ export const studies={
   gateLean: model("1c54abb1c6824f26a0a087d2bd7a635a","aclarke064","Star Wars Endor Bunker","Corner view. Leaning ribbed walls round a deep gate. Imperial bunker, form only."),
   gateRound: model("eaa8d2ca88b143cc959ffd016743d415","DeepDown","Retro-futuristic sci-fi building modular kit","High view. Round frames set flush in flat wall panels."),
   sepRound: model("0d829115bb4d472da5d05cdf529b6694","ThrillDaWill","Star Wars Separatist Core Ship","Front view. Separatist round hull in plates, with legs folded against it."),
+  sheathHull: model("7721f3fb27fd41a7ad7862989f1645b8","Digital Shipyard - Kim Murzin","Phantom II - Star Wars","High corner view. The same class of shuttle: mantle that sweeps up into the fin, open gap with pipes, glazed head on a sharp brim. Later paint, shorter fin and no legs, so form only."),
+  padStage: model("006566c8eee04b2f8fce7e2528e061c7","tegnemaskin","Star Wars Landing Platform","Corner view. Landing deck with fine joint lines, an edge of its own and a lamp on every corner. Raised high and square, unlike ours."),
   sepRacks: model("7e886194ea944964bc7df5b0dfe78ca8","bruhepic925","droid gun ship","Front view. Droids held in a row under the arms of a Separatist craft."),
   geoSpire: model("e603a0d6a62b4577b354fd699c6a57ed","HammerWorks","Star Wars: Geonosis Build Prop.","Front view. Pointed Geonosian spire over a round foot. Table prop."),
   geoBronze: model("385bf152f3f74535aa484baaf969faf9","Robear","Star Wars Nantex-class Geonosian Fighter","Side view. Brown Geonosian metal with long tapering points."),

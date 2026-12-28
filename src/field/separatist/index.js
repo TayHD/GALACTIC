@@ -2,6 +2,7 @@ import {sepHall} from './hall.js';
 import {sepLander} from './lander.js';
 import {sepPerch} from './perch.js';
 import {sepShield} from './shield.js';
+import {sepShuttle} from './shuttle.js';
 import {sepCrate,sepHologram} from './stores.js';
 import {sepTower} from './tower.js';
 
@@ -13,5 +14,6 @@ export const droidBuildings={
   sepShield:[sepShield,.11],
   sepCrate:[sepCrate,.32],
   sepHologram:[sepHologram,.95],
-  sepLander:[sepLander,.0055]
+  sepLander:[sepLander,.0055],
+  sepShuttle:[sepShuttle,.082]
 };

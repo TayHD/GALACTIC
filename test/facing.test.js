@@ -13,7 +13,7 @@ const shipped=['p1','b1','b2','droideka','laat','atte','saber','saberDamaged','s
   'baseBarracks','baseArch','baseLamp','baseWall','baseLightFrame',
   'basePad','baseHut','baseBowser',
   'baseComms','baseGenerator','baseDock','basePallet',
-  'sepTower','sepHall','sepPerch','sepShield','sepCrate','sepHologram','sepLander'];
+  'sepTower','sepHall','sepPerch','sepShield','sepCrate','sepHologram','sepLander','sepShuttle'];
 
 // There are no exceptions. Wind a reported part outward where it is built.
 test('the facing check tells an inside-out box from a sound one',()=>{
