@@ -71,37 +71,48 @@ export function shieldField(g,m,c) {
     return mat;
   };
   const tired=state==='hurt';
-  const pane=film('Ray field glass',0x2d7fd0,tired?.1:.13,0x1160b4,.55);
-  const web=film('Ray field lattice',0x58b4f2,.52,0x2090ec,1.25);
-  const burn=film('Failing lattice',0xe89a4a,.62,0xe06a14,1.3);
+  // The charge rises from the ground: the foot is bright and dense, the
+  // crown is thin enough to look through from above.
+  const films={
+    pane:film('Ray field glass',0x2d7fd0,tired?.08:.1,0x1160b4,.4),
+    live:film('Charged ray field',0x3f93dc,tired?.13:.2,0x1a70c4,.6),
+    foot:film('Ray field foot',0x8fd2fb,.78,0x3aa6f4,1.5),
+    web:film('Ray field lattice',0x58b4f2,.5,0x2090ec,1.1),
+    crown:film('Ray field crown',0x4a9fe0,.3,0x1a78cc,.75),
+    glow:film('Ground glow',0x3f93dc,.24,0x1a70c4,.7),
+    burn:film('Failing lattice',0xe89a4a,.62,0xe06a14,1.3)
+  };
   const R=dome?domeRadius:1;
   const cells=(dome?domeCells(5):wallCells()).map((cell,i)=>({...cell,i}));
   const top=dome?1:wallSize[1];
   const strike=dome?new Vector3(.52,.62,.59).normalize():new Vector3(1150,1500,-90);
   const carrier=group(g,dome?'Shield dome':'Shield wall');
-  const lists={pane:[[],[]],web:[[],[]],burn:[[],[]]};
+  const lists=Object.fromEntries(Object.keys(films).map(k=>[k,[[],[]]]));
+  const drawn=new Set();
   const push=(list,v,n)=>{list[0].push(v.x,v.y,v.z);list[1].push(n.x,n.y,n.z);};
   const noise=i=>{const v=Math.sin(i*91.7+13.1)*4375.5;return v-Math.floor(v);};
   for(const cell of cells){
     const {center,normal,corners,i}=cell,h=center.y/top;
-    let scale=.985,edge=web,shift=null;
+    let scale=1,edge=h<.24?'foot':h<.66?'web':'crown',shift=null;
+    // Half of a line. The neighbour draws the other half.
+    let half=[.042,.03,.022][h<.24?0:h<.66?1:2]*(lod===3?1.5:lod===2?1.15:1);
     if(state==='build'){
       // The field closes from the ground up.
       if(h>.72)continue;
-      if(h>.36){if(noise(i)<(h-.36)*2)continue;scale=.985-(h-.36)*1.4;}
+      if(h>.36){if(noise(i)<(h-.36)*2)continue;scale=1-(h-.36)*1.4;half=.06;}
     }
     if(state==='hurt'){
       const d=dome?center.angleTo(strike)*domeRadius:center.distanceTo(strike);
       if(d<(dome?1700:640))continue;
-      if(d<(dome?2700:1250)){edge=burn;scale=.9;}
-      else if(noise(i)>.93)scale=.7;
+      if(d<(dome?2700:1250)){edge='burn';scale=.93;half=.06;}
+      else if(noise(i)>.93){scale=.7;half=.06;}
     }
     if(state==='wreck'){
       // Collapsed field. A few fading cells drop to the ground.
       if(noise(i)>(dome?.17:.4))continue;
       scale=.35+.4*noise(i+7);
       const low=(.05+.34*noise(i+3)**2)*(dome?domeRadius:1600);
-      shift=low-center.y*R;edge=burn;
+      shift=low-center.y*R;edge='burn';half=.07;
     }
     const at=(v,s,lift=0)=>{
       const p=center.clone().lerp(v,s);
@@ -117,8 +128,8 @@ export function shieldField(g,m,c) {
       const q=[at(a,s,lift),at(b,s,lift),at(a,t,lift),at(b,t,lift)];
       face(list,q[0],q[2],q[1]);face(list,q[1],q[2],q[3]);
     };
-    const list=edge===burn?lists.burn:lists.web;
-    const inner=scale-(lod===3?.12:.075);
+    const list=lists[edge],inner=scale-half;
+    const sheetOf=lists[state!=='wreck'&&(h<.12||noise(i+31)>.8)?'live':'pane'];
     for(let j=0;j<corners.length;j++){
       const a=corners[j],b=corners[(j+1)%corners.length];
       if(a.distanceTo(b)<1e-5*(dome?1:1e4))continue;
@@ -126,29 +137,38 @@ export function shieldField(g,m,c) {
       const steps=[6,1,1,1][lod];
       for(let s=0;s<steps;s++){
         const lo=inner*s/steps,hi=inner*(s+1)/steps;
-        if(lod>1){if(j&&j<corners.length-1)face(lists.pane,at(corners[0],hi),at(a,hi),at(b,hi));}
-        else if(s===0)face(lists.pane,at(a,0),at(a,hi),at(b,hi));
-        else strip(lists.pane,a,b,lo,hi,0);
+        if(lod>1){if(j&&j<corners.length-1)face(sheetOf,at(corners[0],hi),at(a,hi),at(b,hi));}
+        else if(s===0)face(sheetOf,at(a,0),at(a,hi),at(b,hi));
+        else strip(sheetOf,a,b,lo,hi,0);
       }
-      if(lod<3||j%2===0)strip(list,a,b,inner,scale,lod<2?9:0);
-      if(lod===0){strip(list,a,b,inner,scale,-9);}
+      if(lod<2||scale<1){if(lod<3||state!=='wreck'||j%2===0)strip(list,a,b,inner,scale,lod<2?9:0);}
+      else {
+        // Farther away one cell draws the whole line of each shared edge.
+        const id=a.clone().add(b).toArray().map(v=>Math.round(v*(dome?1e3:1))).join();
+        if(!drawn.has(id)&&!(lod===3&&dome&&h>.55)){drawn.add(id);strip(list,a,b,scale-half*2,scale,0);}
+      }
+      if(lod===0)strip(list,a,b,inner,scale,-9);
     }
   }
-  sheet(carrier,pane,'Ray field',...lists.pane);
-  sheet(carrier,web,'Hexagon lattice',...lists.web);
-  sheet(carrier,burn,'Failing lattice',...lists.burn);
   // The bright line where the field meets the ground.
   if(state!=='wreck'){
-    const count=[96,56,40,28][lod],list=[[],[]],up=new Vector3(0,1,0);
+    const count=[96,56,40,28][lod],up=new Vector3(0,1,0);
     const line=(t,r)=>{
       if(dome)return new Vector3(Math.sin(t*tau)*(domeRadius+r),7,Math.cos(t*tau)*(domeRadius+r));
       const a=(t-.5)*wallSize[0]/7000;
       return new Vector3(Math.sin(a)*(7000+r),7,Math.cos(a)*(7000+r)-7000);
     };
-    for(let i=0;i<count;i++){
-      const [a,b,p,q]=[line(i/count,-45),line((i+1)/count,-45),line(i/count,45),line((i+1)/count,45)];
-      for(const v of [a,p,b,b,p,q])push(list,v,up);
-    }
-    sheet(carrier,web,'Ground line',...list);
+    const ring=(list,r0,r1)=>{
+      for(let i=0;i<count;i++){
+        const [a,b,p,q]=[line(i/count,r0),line((i+1)/count,r0),line(i/count,r1),line((i+1)/count,r1)];
+        for(const v of [a,p,b,b,p,q])push(list,v,up);
+      }
+    };
+    ring(lists.foot,-30,45);
+    // A soft spill of light on the soil, inside the field only.
+    if(lod<3){ring(lists.glow,-210,-30);ring(lists.glow,-420,-30);}
   }
+  const names={pane:'Ray field',live:'Charged cells',foot:'Ground line',web:'Hexagon lattice',
+    crown:'Crown lattice',glow:'Ground glow',burn:'Failing lattice'};
+  for(const k of Object.keys(films))sheet(carrier,films[k],names[k],...lists[k]);
 }

@@ -1,6 +1,6 @@
-import {group,sides} from '../../model/geometry.js';
+import {group,sides,tau} from '../../model/geometry.js';
 import {hinge,slide} from '../hardware.js';
-import {around,buildSite,debris,fobFinish,kit,rest,weather} from './kit.js';
+import {around,buildSite,burst,debris,flake,fobFinish,kit,rest,weather} from './kit.js';
 
 // Portable squad generator, after the Battlefront II canister. Five petals
 // fold up around the core as its shell and open into the feet. One collar on
@@ -62,17 +62,22 @@ function petal(g,k,{torn=false,bare=false}={}) {
     k.fine(2,()=>k.box(leaf,torn?m.char:m.brick,[-92,430,38],[64,470,9],2));
     k.fine(1,()=>k.box(leaf,m.cover,[96,430,37],[128,430,8],k.lod?0:3));
     // The inner tray is the face seen from above once the petal is down.
-    k.slab(leaf,torn?m.ash:m.paint,inset(.93,40,reach-16),12,2,[0,0,-19]);
-    k.fine(2,()=>k.slab(leaf,torn?m.char:m.cover,inset(.66,330,reach-120),8,2,[0,0,-29]));
+    k.slab(leaf,m.paint,inset(.93,40,reach-16),12,2,[0,0,-19]);
+    k.fine(2,()=>k.slab(leaf,m.cover,inset(.66,330,reach-120),8,2,[0,0,-29]));
     // A maroon band near the tip marks the army from above.
-    k.box(leaf,torn?m.char:m.brick,[0,reach-72,-28],[258,42,8],2);
+    k.box(leaf,m.brick,[0,reach-72,-28],[258,42,8],2);
     k.fine(2,()=>{for(const s of sides)k.box(leaf,m.edge,[s*198,390,-29],[22,600,24],4,[0,0,s*-.035]);});
+    if(torn){
+      burst(leaf,k,[60,240,-27],[0,tau/2,0],230);
+      burst(leaf,k,[-96,690,-54],[0,tau/2,0],210,{seed:4});
+      if(k.state==='wreck')burst(leaf,k,[-40,470,-36],[0,tau/2,0],220,{hole:0});
+    }
     // The emitter is a slim line in a dark channel, under four steel guards.
     k.box(leaf,m.dark,[0,570,-37],[124,420,14],k.lod?0:4);
     k.box(leaf,torn?m.dead:m.beam,[0,570,-45],[22,360,6]);
     k.fine(1,()=>{for(let i=0;i<(k.lod?2:4);i++)k.box(leaf,m.edge,[0,435+i*(k.lod?270:90),-50],[150,22,16]);});
     // Raised side armor thickens the plate and catches the light.
-    k.fine(1,()=>{for(const s of sides)k.box(leaf,torn?m.char:m.paint,[s*132,640,-40],[70,300,26],k.lod?0:7,[0,0,s*.05]);});
+    k.fine(1,()=>{for(const s of sides)k.box(leaf,m.paint,[s*132,640,-40],[70,300,26],k.lod?0:7,[0,0,s*.05]);});
     k.fine(0,()=>{
       for(const s of sides)for(const y of [90,310,560,790])k.screw(leaf,[s*(y>700?142:176),y,37],9,y);
       for(const s of sides)for(let i=0;i<5;i++)k.box(leaf,m.frame,[s*96,130+i*34,-30],[86,16,10],3);
@@ -116,6 +121,11 @@ function crown(g,k,bare=false,pose='deploy') {
   const shell=k.state==='wreck'?m.char:bare?m.primer:m.paint;
   k.facet(c,m.frame,[[0,120],[0,292],[34,330],[104,358],[116,358],[116,320]]);
   k.facet(c,shell,[[112,336],[122,350],[176,338],[216,276],[216,180]]);
+  if(k.state!=='work'&&!(bare&&k.state==='build'))around(5,(i,a)=>{
+    if(i%2)return;
+    const at=group(c,'Crown hit',undefined,[0,a,0]);
+    if(k.state==='wreck')flake(at,k,[0,196,293],[-.975,0,0],90);else burst(at,k,[10,196,293],[-.975,0,0],i?80:110,{seed:i});
+  });
   around(5,(i,a)=>{
     // Cast claws on every second face, over the cage rods.
     if(bare&&i%2)return;
@@ -203,5 +213,5 @@ function ruin(g,k) {
   });
   debris(g,k,[[-420,820,170,110,.7],[180,960,120,90,.2],[-900,-240,140,150,1.3],[380,-820,190,80,.5],
     [-260,-1010,90,110,.9],[980,-180,120,120,.1],[-760,560,80,80,.4]]);
-  weather(g,m,.45);
+  weather(g,m,.25);
 }

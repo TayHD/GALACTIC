@@ -1,6 +1,6 @@
 import {group,sides,tau} from '../../model/geometry.js';
 import {hinge,inventoryTag,slide} from '../hardware.js';
-import {around,buildSite,debris,fobFinish,kit,rest,weather} from './kit.js';
+import {around,buildSite,burst,debris,flake,fobFinish,kit,rest,weather} from './kit.js';
 
 // A GNK walks onto the charging plate and feeds the cabinet behind it.
 // Power cells stand in the bay on its right hand, ammunition in the other.
@@ -48,7 +48,9 @@ function gonk(g,k) {
     k.fine(1,()=>k.box(flank,m.dark,[s*4,0,-20],[12,400,16]));
     k.cyl(flank,m.edge,[s*14,56,-150],58,44,'x',58,18);
     k.fine(2,()=>k.cyl(flank,m.dark,[s*38,56,-150],38,10,'x',38,16));
-    k.fine(1,()=>k.box(flank,hurt&&s>0?m.char:m.cover,[s*8,20,130],[14,210,150],k.lod?0:4));
+    if(hurt&&s>0)burst(flank,k,[s*22,30,90],[0,s*tau/4,0],230);
+    if(!bare&&k.state==='wreck')flake(flank,k,[s*4,-60,60],[0,s*tau/4,0],170);
+    k.fine(1,()=>k.box(flank,m.cover,[s*8,20,130],[14,210,150],k.lod?0:4));
     k.fine(0,()=>{for(const y of [-60,100])k.screw(group(flank,'Droid bolt',[s*16,y,130],[0,s*tau/4,0]),[0,0,0],10,y);});
   }
   // Status lamp and whip aerial.
@@ -101,7 +103,7 @@ function cabinet(g,k,pose) {
   // Open-topped bays leave the stock visible from the play camera.
   for(const s of sides){
     const bay=group(c,'Supply bay',[s*600,0,0]);
-    const panel=bare?m.primer:state==='hurt'&&s>0?m.char:m.paint,body=panel===m.paint?m.frame:panel;
+    const panel=bare?m.primer:m.paint,body=panel===m.paint?m.frame:panel;
     k.box(bay,m.dark,[0,330,-10],[560,520,400],0).name='Bay core';
     for(const x of sides)k.box(bay,body,[x*290,430,0],[36,700,460],8);
     k.box(bay,body,[0,430,-216],[560,700,28],7);
@@ -120,6 +122,8 @@ function cabinet(g,k,pose) {
     if(!bare)k.box(bay,m.frame,[0,756,228],[640,44,62],12);
     k.box(bay,m.frame,[0,124,206],[590,74,70],12);
     if(!bare)k.box(bay,panel,[0,660,214],[560,150,30],7);
+    if(state==='hurt'&&s>0)burst(bay,k,[90,640,230],[0,0,0],210);
+    if(wreck)burst(bay,k,[-80*s,655,230],[0,0,0],130,{seed:s});
     k.fine(2,()=>k.box(bay,m.brick,[0,706,231],[470,30,6]));
     k.fine(1,()=>{for(const x of sides)k.box(bay,m.edge,[x*290,784,0],[44,16,470],k.lod?0:4);});
     for(let i=0;i<4;i++)for(let j=0;j<2;j++){
@@ -141,6 +145,10 @@ function cabinet(g,k,pose) {
       k.box(lid,m.paint,[0,30,226],[430,26,290],8);
       k.fine(2,()=>{for(const x of [-150,0,150])k.box(lid,m.edge,[x,-4,226],[34,18,380]);});
       k.fine(1,()=>k.box(lid,m.seal,[0,-18,404],[180,26,24]));
+      if(state==='hurt'&&s>0){
+        burst(lid,k,[60,44,250],[-tau/4,0,0],170);
+        burst(lid,k,[60,0,250],[tau/4,0,0],210,{on:m.frame});
+      }
       k.fine(2,()=>k.box(lid,m.brick,[0,44,436],[210,8,24]));
       k.fine(1,()=>{for(const x of sides)k.cyl(lid,m.edge,[x*210,0,0],22,90,'x',22,14);});
       k.fine(0,()=>{for(const x of [-90,0,90])k.box(lid,m.frame,[x,45,226],[50,8,220],2);});
@@ -247,14 +255,16 @@ export function gnkStation(g,m,c) {
     for(const s of sides){
       const lid=group(g,'Torn lid',[s*(s<0?1230:640),s<0?270:893,s<0?-80:-300],[s<0?.1:-.05,.24,s<0?1.2:.03]);
       k.box(lid,s<0?m.paint:m.char,[0,0,0],[612,34,456],8);
+      if(s<0)burst(lid,k,[40,18,0],[-tau/4,0,0],210);else flake(lid,k,[-60,18,40],[-tau/4,0,0],190);
       if(s<0)rest(lid);
     }
     debris(g,k,[[-880,860,180,120,.5],[300,960,120,120,1.2],[880,620,120,90,.2],[-120,1000,90,130,.7]]);
-    weather(g,m,.45);
+    weather(g,m,.25);
     return;
   }
   const droid=group(g,'GNK droid',[0,84,250]);
   gonk(droid,k);
+  if(state==='hurt'){burst(droid,k,[60,440,276],[.16,0,0],210,{seed:2});burst(droid,k,[-120,1106,-150],[-tau/4,0,0],170,{on:m.frame});}
   for(const s of sides)gonkLeg(droid,k,s);
   if(state!=='build'){leads(droid,k);stores(g,k);}
   if(state==='build')buildSite(g,k,1230,900);
