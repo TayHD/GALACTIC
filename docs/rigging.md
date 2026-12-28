@@ -1095,10 +1095,10 @@ ground level under the center, +Z is the front. Each has `detail`: `studio`,
 | `baseHut` | `arm: 'closed'` or `'open'` | 4.1 x 4.8 m, arm to X 9.2 m | 4.3 m | 3,052 / 1,684 / 776 |
 | `baseBowser` | | 2.4 x 7.1 m | 2.9 m | 7,964 / 3,928 / 2,416 |
 | `baseComms` | | 5.8 x 5.3 m, dish 5 m | 7.7 m | 6,248 / 2,598 / 1,192 |
-| `baseGenerator` | | 6 x 4 m, cables to Z 4.1 m | 3.4 m | 5,700 / 2,556 / 1,276 |
+| `baseGenerator` | | 6 x 4 m, cables to Z 4.1 m | 3.4 m | 5,700 / 2,700 / 1,372 |
 | `baseDock` | | 10 x 6 m, ramp to Z 4.1 m | 4.5 m, floor 0.3 m | 3,642 / 2,622 / 462 |
-| `basePallet` | `load: 'full'` | 3.0 x 1.7 m | 1.8 m | 1,738 / 752 / 342 |
-| `basePallet` | `load: 'empty'` | 3.0 x 1.7 m | 1.2 m | 650 / 480 / 294 |
+| `basePallet` | `load: 'full'` | 3.0 x 1.7 m | 1.8 m | 1,668 / 752 / 390 |
+| `basePallet` | `load: 'empty'` | 3.0 x 1.7 m | 1.2 m | 580 / 494 / 308 |
 
 `src/field/base/boxes.js` has the collision boxes in metres:
 `[x, y, z, w, h, d, yaw]`, the middle, the full sizes and a turn in degrees.

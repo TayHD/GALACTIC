@@ -76,9 +76,10 @@ export function baseGenerator(g,m,c) {
   for(const z of sides)for(const x of [-.88,.88]) {
     const s=group(g,'Warm vent',[x*1000,0,z*Z*1000],[0,z>0?0:Math.PI,0]);
     box(s,m.dark,[0,1.35,.03],[1.5,1.7,.16],.04);
-    const count=n(6,6,6,3);
+    const count=n(6,6,4,2);
     for(let q=0;q<count;q++)box(s,m.heat,[0,.68+(q+.5)*1.36/count,.115],[1.24,.09,.03]);
-    fine(1,()=>{for(let q=0;q<7;q++)box(s,m.frame,[0,.68+q*1.36/6,.15],[1.34,.07,.12],.01,[.5,0,0]);});
+    // The blades stay until far, or the vents would flare up at a swap.
+    for(let q=0;q<=count;q++)box(s,m.frame,[0,.68+q*1.36/count,.15],[1.34,n(.07,.07,.12,.24),.12],lod<2?.01:0,[.5,0,0]);
   }
   // Roof: two extractor fans, a pair of stacks and a duct between them.
   for(const x of [-.86,.86]) {
@@ -168,18 +169,20 @@ export function baseDock(g,m,c) {
 /** Hover pallet. It rests on four short feet. A game lifts it 0.3 m. */
 export function basePallet(g,m,c) {
   baseFinish(m);
-  const {fine,n,box,cyl,casing,line}=parts(m,c),full=c.load!=='empty';
+  const {lod,fine,n,box,casing,line,plates}=parts(m,c),full=c.load!=='empty';
   casing(g,m.dark,[[.16,1.2,.7,.2],[.3,1.34,.84,.24],[.4,1.34,.84,.24],[.42,1.26,.76,.22],[.42,.02,.02,.004]]);
   casing(g,m.ivory,[[.28,1.36,.86,.245],[.38,1.36,.86,.245]]);
   for(const x of sides)for(const z of sides){box(g,m.frame,[x*.95,.08,z*.5],[.2,.18,.2],.02);box(g,m.blue,[x*.45,.15,z*.42],[.5,.04,.2]);}
-  fine(1,()=>{for(let i=0;i<7;i++)box(g,m.frame,[-1.02+i*.34,.43,0],[.2,.03,1.36],.01);for(const x of sides)for(const z of sides)box(g,m.amber,[x*1.16,.43,z*.68],[.1,.04,.1]);});
+  // Pale slats, one flat plate each. They hold the deck together from afar.
+  for(let i=0;i<7;i++)if(full&&lod>1)break;else plates(g,m.frame,[[[-1.12+i*.34,.446,.68],[-.92+i*.34,.446,.68],[-1.12+i*.34,.446,-.68],[-.92+i*.34,.446,-.68]]]);
+  fine(1,()=>{for(const x of sides)for(const z of sides)box(g,m.amber,[x*1.16,.43,z*.68],[.1,.04,.1]);});
   // Handle bar with a control box at the back, -X.
   for(const z of sides)line(g,m.dark,[[-1.28,.36,z*.45],[-1.5,.8,z*.45],[-1.6,1.12,z*.4]],.03,7,3);
   line(g,m.dark,[[-1.6,1.12,-.42],[-1.6,1.12,.42]],.035,8,1);
   box(g,m.shell,[-1.53,1.0,0],[.12,.26,.36],.03);
   fine(1,()=>box(g,m.teal,[-1.595,1.05,0],[.02,.1,.2]));
   if(full) {
-    const crate=(p,d,mat)=>{box(g,mat,p,d,.05);fine(2,()=>{for(const q of sides)box(g,m.dark,[p[0]+q*d[0]*.3,p[1],p[2]],[.08,d[1]+.03,d[2]+.03],.01);});fine(1,()=>{for(const e of sides)box(g,m.frame,[p[0],p[1]+d[1]*.12,p[2]+e*(d[2]/2+.015)],[d[0]*.3,.1,.04],.01);box(g,m.stripe,[p[0],p[1]+d[1]/2+.01,p[2]],[d[0]*.36,.02,d[2]*.4]);});};
+    const crate=(p,d,mat)=>{box(g,mat,p,d,.05);fine(3,()=>{for(const q of lod>2?[1]:sides)box(g,m.dark,[p[0]+q*d[0]*.3,p[1],p[2]],[.08,d[1]+.03,d[2]+.03],.01);});fine(1,()=>{for(const e of sides)box(g,m.frame,[p[0],p[1]+d[1]*.12,p[2]+e*(d[2]/2+.015)],[d[0]*.3,.1,.04],.01);box(g,m.stripe,[p[0],p[1]+d[1]/2+.01,p[2]],[d[0]*.36,.02,d[2]*.4]);});};
     crate([-.5,.81,0],[1.25,.76,1.2],m.ivory);crate([.66,.71,-.28],[.9,.56,.66],m.frame);crate([.66,.67,.4],[.8,.48,.56],m.shell);
     crate([-.55,1.42,.05],[.9,.44,.8],m.frame);
     fine(1,()=>{for(const x of [-.85,-.2])line(g,m.stripe,[[x,.45,.72],[x,1.2,.66],[x,1.67,.42],[x,1.67,-.36],[x,1.2,-.64],[x,.45,-.72]],.02,5,2);});
