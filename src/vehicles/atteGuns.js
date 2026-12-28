@@ -36,7 +36,7 @@ const half=[-.68,.68];
 // It is open behind the ridge, where the gunner sits between two rails.
 function house(h,m) {
   const g=group(h,'Cannon hood');
-  const nose=[.2,.44,1.86],ridge=[.13,1.0,.42],back=[.15,.74,-.5];
+  const nose=[.29,.43,1.84],ridge=[.25,.98,.42],back=[.27,.73,-.5];
   const cheek=[.42,.3,1.66],eave=[.68,.5,.3],tail=[.6,.5,-.78];
   const hem=[[.46,.1,1.4],[.74,.06,.34],[.64,.16,-1.05]];
   const sheet=(w,points,o={})=>slab(w,o.mat??m.skin,shrink(outlineOf(points.map(p=>at(...p)),at(o.x??-.4,-.6,.3)),u(.008)),{depth:u(o.k??.055),bevel:u(.02),back:true});
@@ -63,7 +63,7 @@ export function battery(front,m,c) {
   const saddle=group(front,'Cannon ring',at(0,base,cannon.pivot));
   // Low armored collar on the roof, then the bearing and a short wide neck.
   const eight=(y,r,k=.72)=>[[r*k*.6,-r],[r,-r*.45],[r,r*.45],[r*k*.6,r],[-r*k*.6,r],[-r,r*.45],[-r,-r*.45],[-r*k*.6,-r]].map(([x,z])=>at(x,y,z));
-  facets(saddle,m.edge,[eight(-1.0,1.16),eight(-.64,1.0),eight(-.58,.92)]);
+  facets(saddle,m.skin,[eight(-1.0,1.16),eight(-.64,1.0),eight(-.58,.92)]);
   cylinder(saddle,m.bearing,[0,u(-.5),0],u(.82),u(.16),'y',u(.82),48);
   cylinder(saddle,m.under,[0,u(-.35),0],u(.68),u(.18),'y',u(.62),40);
   const h=group(saddle,'Projectile cannon',[0,0,0],[0,c.turret==='turn'?-.59:0,0]);
@@ -85,10 +85,11 @@ export function battery(front,m,c) {
   // Bare metal nearly all the way: jacket, thin tube, slotted muzzle.
   box(gun,m.under,at(0,0,-.1),at(.42,.42,1.0),u(.05));
   axial(gun,m.barrel,[[u(.3),u(.18)],[u(1.0),u(.18)],[u(1.04),u(.22)],[u(1.7),u(.2)],[u(1.74),u(.135)],[u(3.6),u(.115)],[u(3.63),u(.1)],[u(5.45),u(.088)],[u(5.48),u(.118)],[u(5.95),u(.118)],[u(5.98),u(.14)],[u(cannon.bore),u(.13)]],36);
-  for(let i=0;i<5;i++)cylinder(gun,m.sleeve,[0,0,u(.42+i*.125)],u(.235),u(.075),'z',u(.235),32);
+  for(let i=0;i<5;i++)cylinder(gun,m.line,[0,0,u(.42+i*.125)],u(.235),u(.075),'z',u(.235),32);
+  // Worn red sleeve on the root of the barrel.
+  axial(gun,m.line,[[u(.98),u(.226)],[u(1.0),u(.236)],[u(2.18),u(.216)],[u(2.2),u(.2)]],32);
   // The last stretch and the jacket vents are burnt black.
   axial(gun,m.heat,[[u(6.02),u(.142)],[u(6.16),u(.143)],[u(cannon.bore)-1,u(.134)]],32);
-  for(let i=0;i<3;i++)cylinder(gun,m.heat,[0,0,u(1.2+i*.17)],u(.222),u(.05),'z',u(.222),32);
   cylinder(gun,m.recess,[0,0,u(cannon.bore)+.4],u(.08),1,'z',u(.08),20);
   for(let i=0;i<4;i++)box(group(gun,'Muzzle slot',[0,0,0],[0,0,(i+.5)*tau/4]),m.black,[0,u(.112),u(5.71)],at(.05,.03,.4),u(.008));
   // Recoil cylinders below the jacket, a sight above and a loop of cable.
@@ -102,7 +103,7 @@ export function battery(front,m,c) {
   cylinder(gun,m.edge,at(.24,.27,1.47),u(.085),u(.12),'z',u(.085),16);
   cylinder(gun,m.lens,at(.24,.27,1.535),u(.06),1,'z',u(.06),16);
   tube(gun,m.gun,[at(-.2,.02,.5),at(-.34,-.24,.8),at(-.3,-.34,1.2),at(-.16,-.2,1.5)],u(.035),false,8);
-  for(const z of [2.4,3.6])cylinder(gun,m.bearing,[0,0,u(z)],u(.142),u(.05),'z',u(.142),28);
+  for(const z of [2.5,3.6])cylinder(gun,m.bearing,[0,0,u(z)],u(.142),u(.05),'z',u(.142),28);
   const seat=group(h,'Gunner seat',[0,-12,-175]);
   box(seat,m.under,[0,1,0],[65,11,73],2.21);
   box(seat,m.gun,[0,33,-36],[68,76,15],4.02,[-.073,0,0]);
