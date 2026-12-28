@@ -282,8 +282,8 @@ skeleton, hands and proportions are those of `p1`.
 
 | Preset | Worn | In the hands |
 | --- | --- | --- |
-| Mechanic, `deckMechanic` | Grey vest with pockets, radio and hand tools, belt with an open tool pouch, coil and case, headset, work gloves | Empty, or the tool case |
-| Marshaller, `deckMarshal` | The same vest with pale light tape, belt with two empty wand loops, headset, work gloves | Two amber signal wands, extra `wands` |
+| Mechanic, `deckMechanic` | Plain grey vest with two pockets, belt with an open tool pouch and a case, headset, work gloves | Empty, or the tool case |
+| Marshaller, `deckMarshal` | The same vest with pale light tape, belt with one case, headset, work gloves | Two amber signal wands, extra `wands` |
 
 `src/model/deckCrew.js` builds the vest, belt, headset, gloves, wand and case.
 The vest hangs from the chest joint and eases to the lower spine at its hem.

@@ -87,7 +87,7 @@ const gnkStation=shape(gray,'M4 45H52V50H4Z')+shape(steel,'M5 24H17V44H5ZM39 24H
   shape(pale,'M20 9H36L39 23H17ZM18 26H38L35 39H21Z')+line(ink,2.4,'M16 24.5H40M24 40V45M32 40V45')+shape(ink,'M23 12H33V19H23Z');
 const ewebNest=line(steel,4.6,'M4 17 16 20')+shape(pale,'M16 13H35L42 11V25L35 23H16Z')+line(gray,3,'M27 23V31M27 30 16 38M27 30 38 38')+
   shape(steel,'M4 36 18 33 20 48 7 50ZM21 33H35L36 48H20ZM38 33 52 36 49 50 36 48Z');
-const astromech=shape(gray,'M8 22H15V44H18V50H5V44H8ZM41 22H48V44H51V50H38V44H41Z')+shape(pale,'M16 20H40V42L36 46H20L16 42Z')+shape(steel,'M16 18A12 11 0 0 1 40 18Z')+line('#2b57bd',3,'M16 16.5H40M19 25H37M28 30V39')+shape(ink,'M25 9H31V14H25Z');
+const astromech=shape(gray,'M8 22H15V44H18V50H5V44H8ZM41 22H48V44H51V50H38V44H41Z')+shape(pale,'M16 20H40V42L36 46H20L16 42Z')+shape(steel,'M16 18A12 11 0 0 1 40 18Z')+line('#a67a34',3,'M16 16.5H40M19 25H37M28 30V39')+shape(ink,'M25 9H31V14H25Z');
 const badges={astromech,rayShield,shieldField,spawnBeacon,gnkStation,ewebNest,garPallet:pallet,garDrum:drum,reel,holo,pallet,power,screen,medcase,water,drum,cargo,ammo,wall,cube,laat,b1,b2,droideka:dd,ddkSniper:dd,bx,magna,tactical,superTac,aqua,dwarf,homing,tri,crab};
 export function machineBadge(spec,vehicle) {
   return '<svg class="badge" aria-hidden="true" viewBox="0 0 56 56">'+(badges[spec.machine]||(vehicle?tank:droid))+'</svg>';
