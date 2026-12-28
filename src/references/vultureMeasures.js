@@ -12,6 +12,8 @@ import {Vector3} from 'three';
 // depth y=232..335, rings x=105, root plate x=160..270, head x=148..280.
 // DrEgguin's droid is only used for shape. Its blades run parallel.
 export function vultureChecks(model,config,extent) {
+  // A crashed droid lies in pieces, so no view matches a study.
+  if(config.condition==='wreck')return {unit:'% of blade length',rows:[]};
   const rows=[],named=name=>model.getObjectsByProperty('name',name);
   const one=name=>named(name)[0];
   const factor=one('Airframe').matrixWorld.getMaxScaleOnAxis();

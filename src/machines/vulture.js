@@ -7,6 +7,7 @@ import {rivet} from '../vehicles/chassis.js';
 import {fittings} from '../vehicles/fittings.js';
 import {paintAll} from '../vehicles/vertexPaint.js';
 import {sootOn} from '../vehicles/weather.js';
+import {hurtPaint,hurtVulture} from './vultureDamage.js';
 import {band,chipped,flake,splinter,stroke} from './splinter.js';
 
 // Vulture droid in millimetres, +Z forward. Each side carries a stacked pair
@@ -300,6 +301,13 @@ const plan=x=>{
   const k=Math.min(1,Math.abs(x)/half);
   return [1130-690*k**2.1,-850+560*k**1.15,mix(150,62,k**1.3),mix(105,48,k**1.3)];
 };
+// Depth in metres of a point below the skin of the body.
+function deep([X,Y,Z]) {
+  const x=X*1000,[z0,z1,t,b]=plan(x),k=2*(Z*1000-z1)/(z0-z1)-1;
+  if(Math.abs(k)>=1||Math.abs(x)>=half)return -.05;
+  const swell=(1-Math.abs(k)**2.1)**.85,mid=120*(1-(x/half)**2);
+  return (Math.min(mid+t*swell-Y*1000,Y*1000-mid+b*swell,half-Math.abs(x),z0-Z*1000,Z*1000-z1)-14)/1000;
+}
 const disc=[bodyWidth,1500];
 function discPaint(m,light) {
   // X runs from the right hip to the left, Y from the tail to the nose.
@@ -479,6 +487,8 @@ export function vulture(g,m,c) {
   // The drives are only lit in the air.
   m.exhaust=metal('Drive glow',c.stance==='flight'?0xff7d86:0x2a1719,.3,.1,.05,c.stance==='flight'?0xff3b52:0);
   if(c.stance==='flight')m.exhaust.emissiveIntensity=1.7;
+  const hurt=c.condition&&c.condition!=='ready';
+  if(hurt)hurtPaint(m,c.condition==='wreck');
   const display=.21,root=group(g,'Vulture');
   root.userData.fieldId='vulture';
   root.scale.setScalar(display);
@@ -488,5 +498,7 @@ export function vulture(g,m,c) {
   const light=c.detail==='light';
   hull(frame,m,c,light);
   for(const s of sides)wing(frame,m,s,c,light);
-  return {head:head(frame,m,c,light),weapon:frame};
+  const parts={head:head(frame,m,c,light),weapon:frame};
+  if(hurt)hurtVulture(root,frame,m,c,deep);
+  return parts;
 }
