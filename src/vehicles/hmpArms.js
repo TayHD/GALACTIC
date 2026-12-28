@@ -56,7 +56,7 @@ export function hmpOutrigger(g,m,s,c,fine=true) {
   for(const z of [25,33,41])ring(gun,m.under,[0,0,z],12,2,'z',16);
 }
 
-function store(g,m,point,offset,fine) {
+function store(g,m,point,offset,fine,plain) {
   // Keep the existing launch joints inside the bodies. Only the casing
   // and the clamp move along the bore to follow the swept rail.
   const joint=group(g,'Missile',point);
@@ -71,12 +71,12 @@ function store(g,m,point,offset,fine) {
   if(fine)storeDetail(pod,m);
   for(let i=0;i<4;i++){
     const fin=group(pod,'Fin',[0,0,0],[0,0,(i+.5)*Math.PI/2]);
-    box(fin,m.under,[0,24,70],[4,10,45],.72);
-    box(fin,m.edge,[0,18,102],[3,9,28],.56,[.42,0,0]);
+    box(fin,m.under,[0,24,70],[4,10,45],plain?0:.72);
+    box(fin,m.edge,[0,18,102],[3,9,28],plain?0:.56,[.42,0,0]);
   }
 }
 
-export function hmpPod(g,m,s,c,fine=true) {
+export function hmpPod(g,m,s,c,fine=true,plain=false) {
   const rack=group(g,s<0?'Right hardpoint':'Left hardpoint',[s*466,-61,267]);
   box(rack,m.under,[0,14,0],[291,43,191],8);
   box(rack,m.edge,[0,-8,0],[258,18,142],4);
@@ -102,6 +102,6 @@ export function hmpPod(g,m,s,c,fine=true) {
     box(cradle,m.black,[x,y0+30,z-13],[12,32,44],1.5);
     cylinder(cradle,m.under,[x,y0,z-30],31,24,'z',31,20);
     ring(cradle,m.bearing,[x,y0,z-17],28,3,'z',20);
-    store(cradle,m,[x,y0,pivot],z-pivot,fine);
+    store(cradle,m,[x,y0,pivot],z-pivot,fine,plain);
   }
 }

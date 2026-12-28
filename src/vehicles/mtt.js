@@ -4,6 +4,7 @@ import {group} from '../model/geometry.js';
 import {metal,tooling} from '../machines/hardware.js';
 import {mttBay} from './mttBay.js';
 import {mttRack} from './mttRack.js';
+import {wideCoat,wideHull} from './mttWide.js';
 
 export function mtt(g,m,c) {
   tooling(m,0x623a2b,0x38251e,0x261f1e,.368);
@@ -23,8 +24,11 @@ export function mtt(g,m,c) {
   // Center the entire travel envelope once. Both loadouts keep the same
   // origin when the cassette moves beyond the level muzzles.
   const h=group(g,'MTT',[0,0,-207]);
-  aftHull(h,m,fine);
-  const head=commandHull(h,m,fine);
+  // The new wide hull. The earlier one stays the default until it is approved.
+  const wide=c.hull==='wide';
+  if(wide)wideCoat(m);
+  else aftHull(h,m,fine);
+  const head=wide?wideHull(h,m,fine):commandHull(h,m,fine);
   const weapon=mttBay(h,m,c,fine);
   mttRack(h,m,c);
   return {head,weapon};

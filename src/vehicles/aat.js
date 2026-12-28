@@ -7,6 +7,7 @@ import {loftMap,plating} from './panels.js';
 import {b1Commander} from './droidCrew.js';
 import {bow,repulsors,driver} from './aatHull.js';
 import {defoliator} from './ddt.js';
+import {lowAat} from './aatBody.js';
 import {gunDetail,repeaterDetail,turretDetail} from './aatDetail.js';
 
 // All three barrels on a side elevate together. The tapered axle ends
@@ -116,18 +117,18 @@ function mainGun(g,m,fine) {
 
 // Leave the coaming open around the operator. A blind disk at the
 // rim would cut through both the waist and the arms.
-function station(g,m,c) {
+function station(g,m,c,n=64) {
   const cup=group(g,'Cupola');
   const open=c.hatch==='open',r=94;
-  loft(cup,m.edge,[[-19,110],[-3,112],[6,109],[12,103],[12,88],[5,85],[-19,85]],null,64,false);
-  loft(cup,m.black,[[-18,86],[-58,86],[-66,69]],null,64,[false,true]);
-  ring(cup,m.edge,[0,12,0],96,7);
-  ring(cup,m.bearing,[0,9,0],88,3.4);
+  loft(cup,m.edge,[[-19,110],[-3,112],[6,109],[12,103],[12,88],[5,85],[-19,85]],null,n,false);
+  loft(cup,m.black,[[-18,86],[-58,86],[-66,69]],null,n,[false,true]);
+  ring(cup,m.edge,[0,12,0],96,7,'y',Math.min(n,52));
+  ring(cup,m.bearing,[0,9,0],88,3.4,'y',Math.min(n,52));
   for(let j=0;j<16;j++) {
     const a=j*Math.PI/8;
     rivet(cup,m,[Math.sin(a)*106,9,Math.cos(a)*106],2.67,'y',m.bearing);
   }
-  domeLid(cup,m,r,open);
+  domeLid(cup,m,r,open,n);
   if(open)b1Commander(g,c,chassisScale('b1')/chassisScale('aat'));
 }
 
@@ -161,6 +162,8 @@ export function aat(g,m,c) {
   if(specialist)m.trim=metal('Hatch trim',0xaaa796,.442,.36,1.11);
   // Distant levels come from a build without the small fittings, which would
   // turn into dark holes when the mesh is simplified.
+  // The new low hull. The earlier one stays the default until this is approved.
+  if(c.hull==='low')return lowAat(g,m,c,station);
   const fine=c.detail!=='light';
   bow(g,m,fine);
   repulsors(g,m,fine);
