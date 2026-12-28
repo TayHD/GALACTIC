@@ -23,8 +23,8 @@ function drum(g,m,p,r,w,name='Joint drum',tilt=0) {
   const lathe=group(h,'Cast drum',[0,0,0],[0,0,-Math.PI/2]);
   turned(lathe,m.bearing,[[r*.74,-k],[r*.94,-k],[r,-k+d],[r,-k*.34],[r*.88,-k*.34],[r*.88,k*.34],[r,k*.34],[r,k-d],[r*.94,k],[r*.74,k]],n);
   // Bright worn rims on both faces.
-  turned(lathe,m.rubbed,[[r*1.004,k-d*2.2],[r*1.004,k-d*.9],[r*.945,k+.5],[r*.915,k+.5]],n);
-  turned(lathe,m.rubbed,[[r*.915,-k-.5],[r*.945,-k-.5],[r*1.004,-k+d*.9],[r*1.004,-k+d*2.2]],n);
+  turned(lathe,m.rubbed,[[r*1.004,k-d*2.4],[r*1.03,k-d*1.6],[r*1.03,k+d*.5],[r*.98,k+d*1.3],[r*.88,k+d*1.3],[r*.86,k]],n);
+  turned(lathe,m.rubbed,[[r*.86,-k],[r*.88,-k-d*1.3],[r*.98,-k-d*1.3],[r*1.03,-k-d*.5],[r*1.03,-k+d*1.6],[r*1.004,-k+d*2.4]],n);
   for(let i=0;i<6;i++)box(h,m.under,[0,r*.9*Math.cos(tau*i/6),r*.9*Math.sin(tau*i/6)],[k*.5,r*.12,r*.2],u(.012),[tau*i/6,0,0]);
   for(const s of sides) {
     const cap=group(h,'Drum cap',[s*k,0,0]);cap.scale.x=s;
@@ -57,15 +57,20 @@ function foot(g,m,p,k,name) {
   const h=group(g,name,p),y=v=>v-p[1];
   const sole=group(h,'Sole'),R=u(.94)*k,H=p[1]-u(.42)*k;
   const at=(r,t)=>[R*r,y(H*t)];
-  turned(sole,m.foot,[[.1,y(0)],at(.96,0),at(1,.05),at(1,.17),at(.95,.21),at(.84,.23),at(.8,.3)],44);
-  turned(sole,m.foot,[at(.8,.3),at(.75,.42),at(.7,.46),at(.6,.48),at(.56,.56),at(.52,.68),at(.47,.72),at(.4,.74),at(.38,.86),at(.36,.97),at(.31,1),at(.2,1)],44);
-  for(const [r,t] of [[.905,.225],[.655,.475],[.435,.735]])cylinder(sole,m.under,[0,y(H*t),0],R*(r+.02),u(.02),'y',R*(r+.02),44);
+  // A low broad bell: flange, one long dome and a short neck under the disc.
+  turned(sole,m.foot,[[.1,y(0)],at(1.02,0),at(1.12,.05),at(1.12,.15),at(1.06,.19),at(1.0,.2)],44);
+  // One smooth cast dome, without a step that would read as turned wood.
+  surface(sole,m.foot,44,8,(q,v)=>{const a=v*1.12,r=R*(.44+.57*Math.cos(a)**1.1),f=q*tau;return [r*Math.sin(f),y(H*(.2+.49*Math.sin(a))),r*Math.cos(f)];},{wrap:true});
+  turned(sole,m.foot,[at(.69,.62),at(.6,.66),at(.46,.67),at(.46,.72),at(.4,.75),at(.36,.97),at(.31,1),at(.2,1)],44);
+  turned(sole,m.rubbed,[at(1.06,.187),at(1.045,.215),at(1.0,.215)],44);
+  for(const [r,t] of [[1.03,.2]])cylinder(sole,m.under,[0,y(H*t),0],R*(r+.02),u(.02),'y',R*(r+.02),44);
   for(const s of sides)box(h,m.under,[0,y(H+u(.06)),s*R*.27],[R*.42,u(.42)*k,R*.16],u(.02));
   for(let i=0;i<5;i++) {
-    const claw=group(h,'Claw',[0,0,0],[0,Math.PI/2+tau*(i+.5)/5,0]),w=u(.25)*k;
-    const cut=(z,b,q,f=0)=>[[w*q*.55,y(b),z],[w*q,y(b*.55+f),z],[w*q,y(f),z],[-w*q,y(f),z],[-w*q,y(b*.55+f),z],[-w*q*.55,y(b),z]];
-    facets(claw,m.foot,[cut(R*.7,u(.36)*k,1),cut(R*.98,u(.4)*k,1.06),cut(R*1.2,u(.3)*k,.72),cut(R*1.45,u(.04),.08)]);
-    box(claw,m.rubbed,[0,y(u(.385)*k),R*.92],[w*.5,u(.03),R*.22],u(.008));
+    // Wide flat toes that grow out of the flange.
+    const claw=group(h,'Claw',[0,0,0],[0,Math.PI/2+tau*(i+.5)/5,0]),w=u(.33)*k;
+    const cut=(z,b,q)=>[[w*q*.7,y(b),z],[w*q,y(b*.6),z],[w*q,y(0),z],[-w*q,y(0),z],[-w*q,y(b*.6),z],[-w*q*.7,y(b),z]];
+    facets(claw,m.foot,[cut(R*.92,u(.33)*k,1),cut(R*1.14,u(.28)*k,1),cut(R*1.26,u(.17)*k,.82),cut(R*1.35,u(.05),.5)]);
+    box(claw,m.rubbed,[0,y(u(.05)),R*1.335],[w*.8,u(.05),R*.03],u(.008));
   }
   return h;
 }
@@ -96,7 +101,7 @@ function shortLeg(h,m,label,{hip,knee,ankle},stride,spread) {
   thigh.name=label+' upper arm';
   for(const s of sides)ram(thigh,m,[s*u(.24),u(.1),u(.12)],[s*u(.24),u(1.05),u(.1)],u(.065));
   const hock=group(h,label+' hock',q);
-  drum(hock,m,[0,0,0],u(.6),u(.56));
+  drum(hock,m,[0,0,0],u(.6),u(.7));
   const fork=group(h,label+' fork',q),end=r.map((v,i)=>v-q[i]);
   // Two arms with daylight between them, and the ram in the gap.
   for(const s of sides) {
@@ -108,7 +113,7 @@ function shortLeg(h,m,label,{hip,knee,ankle},stride,spread) {
   ram(fork,m,[0,u(-.02),0],end,u(.1));
   tube(fork,m.gun,[[u(-.02),u(.1),u(.34)],end.map((v,i)=>v*.4+[0,u(.16),u(.2)][i]),end.map((v,i)=>v*.85+[0,u(.12),u(.12)][i])],u(.035),false,8);
   const pad=foot(h,m,r,.86,label+' pad');
-  drum(pad,m,[0,0,0],u(.5),u(.62));
+  drum(pad,m,[0,0,0],u(.52),u(.74));
   return {parts:[hock,fork,pad],knee:q};
 }
 
@@ -163,7 +168,7 @@ export function suspension(g,m,c,hull) {
       }
     }
     const pad=foot(h,m,low,1,'Center pad');
-    drum(pad,m,[0,0,0],u(.66),u(.78));
+    drum(pad,m,[0,0,0],u(.66),u(.92));
     const from=at(...p.ram),to=[low[0]-u(.34),low[1]+u(.05),low[2]];
     const [socket]=linkage(h,'Jack housing',from,to,[0,0,1]),[rod]=linkage(h,'Jack rod',to,from,[0,0,1]);
     cylinder(socket,m.under,[0,u(.72),0],u(.17),u(1.44),'y',u(.17),24);

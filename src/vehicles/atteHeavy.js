@@ -1,9 +1,10 @@
+import {Color} from 'three';
 import {group} from '../model/geometry.js';
 import {tooling} from '../machines/hardware.js';
 import {displayScale} from '../model/vehicleScale.js';
 import {republicFinish} from './chassis.js';
 import {heavyPaint,heavyWeather} from './heavyPaint.js';
-import {cloud,paintAll} from './vertexPaint.js';
+import {blend,cloud,paintAll,step,toward} from './vertexPaint.js';
 import {burns,settle} from './atteDamage.js';
 import {u,walkerMeters} from './atteFrame.js';
 import {cab,frontHull,rearHull,sleeve} from './atteHull.js';
@@ -15,6 +16,10 @@ import {suspension} from './atteLegs.js';
 export function atteHeavy(g,m,c) {
   republicFinish(tooling(m));
   heavyPaint(m,c.condition);
+  // The walker stands on bare, dark, worn steel, clearly not the hull's paint.
+  const burnt=c.condition==='wreck'?.2:1;
+  for(const [key,color] of [['bearing',0x5f6369],['shin',0x666a70],['foot',0x6d7177],['rubbed',0xc6cbd0],['barrel',0x5c5c62]])
+    m[key].color.set(color).multiplyScalar(burnt);
   displayScale(g,walkerMeters);
   const hull=group(g,'AT-TE hull');
   const front=frontHull(hull,m,c),rear=rearHull(hull,m,c);
@@ -22,7 +27,12 @@ export function atteHeavy(g,m,c) {
   cab(front,m,c);
   casemates(front,rear,m,c);
   const gun=battery(front,m,c);
-  heavyWeather(g,hull,walkerMeters,m,{burns:burns(c),char:c.condition==='wreck'?.62:0});
+  // Grey road grime climbs the lower third of the hull in an uneven line.
+  const grimy=(paint,base)=>{const f=toward(paint.color,new Color(base));return ([x,y,z])=>{
+    const n=cloud(x*.9+3,y*.7,z*.9+7)*.6+cloud(x*2.7,y*1.4,z*2.7+5)*.4;
+    return blend([1,1,1],f,Math.min(.85,step(4.75,3.2,y+1.1*(n-.5))*(.45+.6*n)+.22*step(.5,.8,n)));
+  };};
+  heavyWeather(g,hull,walkerMeters,m,{extra:[[m.skin,grimy(m.skin,0x776b61)],[m.low,grimy(m.low,0x6a5f57)]],burns:burns(c),char:c.condition==='wreck'?.62:0});
   if(c.condition==='wreck') {
     // The hull rests on its aprons, bow down and leaning to the lost leg.
     hull.rotation.set(.035,0,-.055);

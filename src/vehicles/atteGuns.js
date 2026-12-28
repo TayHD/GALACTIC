@@ -94,14 +94,14 @@ export function battery(front,m,c) {
   const gun=group(mount,'Mass driver');
   // Bare metal nearly all the way: jacket, thin tube, slotted muzzle.
   box(gun,m.under,at(0,0,-.1),at(.42,.42,1.0),u(.05));
-  axial(gun,m.barrel,[[u(.3),u(.18)],[u(1.0),u(.18)],[u(1.04),u(.22)],[u(1.7),u(.2)],[u(1.74),u(.135)],[u(3.6),u(.115)],[u(3.63),u(.1)],[u(5.45),u(.088)],[u(5.48),u(.118)],[u(5.95),u(.118)],[u(5.98),u(.14)],[u(cannon.bore),u(.13)]],36);
+  axial(gun,m.barrel,[[u(.3),u(.18)],[u(1.0),u(.18)],[u(1.04),u(.22)],[u(1.7),u(.2)],[u(1.74),u(.165)],[u(3.6),u(.145)],[u(3.63),u(.132)],[u(5.3),u(.118)],[u(5.33),u(.152)],[u(5.95),u(.15)],[u(5.98),u(.175)],[u(cannon.bore),u(.165)]],36);
   for(let i=0;i<5;i++)cylinder(gun,m.line,[0,0,u(.42+i*.125)],u(.235),u(.075),'z',u(.235),32);
   // Worn red sleeve on the root of the barrel.
   axial(gun,m.line,[[u(.98),u(.226)],[u(1.0),u(.236)],[u(2.18),u(.216)],[u(2.2),u(.2)]],32);
   // The last stretch and the jacket vents are burnt black.
-  axial(gun,m.heat,[[u(6.02),u(.142)],[u(6.16),u(.143)],[u(cannon.bore)-1,u(.134)]],32);
+  axial(gun,m.heat,[[u(6.02),u(.177)],[u(6.16),u(.178)],[u(cannon.bore)-1,u(.169)]],32);
   cylinder(gun,m.recess,[0,0,u(cannon.bore)+.4],u(.08),1,'z',u(.08),20);
-  for(let i=0;i<4;i++)box(group(gun,'Muzzle slot',[0,0,0],[0,0,(i+.5)*tau/4]),m.black,[0,u(.112),u(5.71)],at(.05,.03,.4),u(.008));
+  for(let i=0;i<4;i++)box(group(gun,'Muzzle slot',[0,0,0],[0,0,(i+.5)*tau/4]),m.black,[0,u(.146),u(5.65)],at(.05,.03,.4),u(.008));
   // Recoil cylinders below the jacket, a sight above and a loop of cable.
   for(const s of sides) {
     cylinder(gun,m.under,at(s*.17,-.24,1.0),u(.075),u(1.5),'z',u(.075),16);
@@ -113,7 +113,7 @@ export function battery(front,m,c) {
   cylinder(gun,m.edge,at(.24,.27,1.47),u(.085),u(.12),'z',u(.085),16);
   cylinder(gun,m.lens,at(.24,.27,1.535),u(.06),1,'z',u(.06),16);
   tube(gun,m.gun,[at(-.2,.02,.5),at(-.34,-.24,.8),at(-.3,-.34,1.2),at(-.16,-.2,1.5)],u(.035),false,8);
-  for(const z of [2.5,3.6])cylinder(gun,m.bearing,[0,0,u(z)],u(.142),u(.05),'z',u(.142),28);
+  for(const z of [2.5,3.6])cylinder(gun,m.bearing,[0,0,u(z)],u(.172),u(.07),'z',u(.172),28);
   const seat=group(h,'Gunner seat',[0,-12,-175]);
   box(seat,m.under,[0,1,0],[65,11,73],2.21);
   box(seat,m.gun,[0,33,-36],[68,76,15],4.02,[-.073,0,0]);
