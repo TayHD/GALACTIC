@@ -384,7 +384,7 @@ export function lowAat(g,m,c,station) {
   chassis(g,m,fine);
   for(const s of sides)sideGun(g,m,s,fine);
   const parts=turret(g,m,c,station);
-  weather(g,m);
+  weather(g,m,deck);
   if(c.condition&&c.condition!=='ready')return hurt(g,m,c,g.children.slice(first),parts,{K,hover,deck,roofOn:(x,z)=>Math.max(heightOn(x,z),hoodOn(x,z)),rise:rise.map(q=>[...q]),egg});
   // The joints hang directly from the vehicle, so each part carries the hover.
   for(const part of g.children.slice(first))part.position.y+=hover*K;
