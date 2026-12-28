@@ -106,6 +106,14 @@ export function dusted(base,dust,radius,from,to) {
 // `spots` are [x, y, z, reach, drag, length] in metres and `char` covers
 // everything. Smoke pulls a spot out along `drag` into uneven streaks.
 export function sooted(tint,spots,char) {
+  const soot=sootOn(spots,char);
+  return (p,low,tall)=>{
+    const k=soot(p);
+    return tint(p,low,tall).map((v,i)=>v*k*[1,.97,.93][i]);
+  };
+}
+// What the soot leaves of the light at a point.
+export function sootOn(spots,char) {
   const pulled=spots.map(([,,,,drag])=>drag&&new Vector3(...drag).normalize().toArray());
   const far=([a,b,c,r,,length],w,[x,y,z])=>{
     const d=[x-a,y-b,z-c];
@@ -115,12 +123,11 @@ export function sooted(tint,spots,char) {
     const streak=cloud(p+a*3,q+b,s+c*2)-.5;
     return Math.hypot(t>0?k:t/(r*.6),Math.hypot(...side)/(r*(.85+.5*k)))+streak*(.35+1.1*Math.min(1,k));
   };
-  return (p,low,tall)=>{
+  return p=>{
     const [x,y,z]=p,n=cloud(x*1.4+5,y*1.4,z*1.4+9)*.6+cloud(x*3.3,y*3.3+2,z*3.3)*.4;
     let dark=char*(.55+.9*n);
     spots.forEach((s,i)=>{dark=Math.max(dark,ramp(1.05,.3,far(s,pulled[i],p)+(n-.5)*(pulled[i]?.5:.9)));});
-    const k=1-Math.min(.94,dark);
-    return tint(p,low,tall).map((v,i)=>v*k*[1,.97,.93][i]);
+    return 1-Math.min(.94,dark);
   };
 }
 

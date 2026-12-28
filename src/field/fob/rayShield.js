@@ -1,6 +1,6 @@
 import {group,sides} from '../../model/geometry.js';
 import {hinge,slide} from '../hardware.js';
-import {around,buildSite,debris,fobFinish,kit,rest} from './kit.js';
+import {around,buildSite,debris,fobFinish,kit,rest,weather} from './kit.js';
 
 // Portable squad generator, after the Battlefront II canister. Five petals
 // fold up around the core as its shell and open into the feet. One collar on
@@ -29,7 +29,7 @@ function base(g,k) {
   k.turned(b,m.frame,[[66,300],[74,344],[150,344],[164,330],[164,280]],40);
   }
   k.facet(b,m.cover,[[160,336],[172,350],[236,350],[270,306],[330,290],[346,262],[346,90]],10,0);
-  k.fine(2,()=>around(k.lod>0?10:20,(i,a)=>{
+  k.fine(1,()=>around(k.lod>0?10:20,(i,a)=>{
     const vent=group(b,'Base vent',undefined,[0,a,0]);
     k.box(vent,m.edge,[0,112,342],[k.lod>0?96:52,50,14],k.lod?0:4);
   }));
@@ -67,9 +67,13 @@ function petal(g,k,{torn=false,bare=false}={}) {
     // A maroon band near the tip marks the army from above.
     k.box(leaf,torn?m.char:m.brick,[0,reach-72,-28],[258,42,8],2);
     k.fine(2,()=>{for(const s of sides)k.box(leaf,m.edge,[s*198,390,-29],[22,600,24],4,[0,0,s*-.035]);});
-    k.box(leaf,torn?m.dead:m.beam,[0,570,-37],[92,360,12],4);
+    // The emitter is a slim line in a dark channel, under four steel guards.
+    k.box(leaf,m.dark,[0,570,-37],[124,420,14],k.lod?0:4);
+    k.box(leaf,torn?m.dead:m.beam,[0,570,-45],[22,360,6]);
+    k.fine(1,()=>{for(let i=0;i<(k.lod?2:4);i++)k.box(leaf,m.edge,[0,435+i*(k.lod?270:90),-50],[150,22,16]);});
+    // Raised side armor thickens the plate and catches the light.
+    k.fine(1,()=>{for(const s of sides)k.box(leaf,torn?m.char:m.paint,[s*132,640,-40],[70,300,26],k.lod?0:7,[0,0,s*.05]);});
     k.fine(0,()=>{
-      for(let i=0;i<3;i++)k.box(leaf,m.dark,[0,480+i*90,-44],[116,14,8],2);
       for(const s of sides)for(const y of [90,310,560,790])k.screw(leaf,[s*(y>700?142:176),y,37],9,y);
       for(const s of sides)for(let i=0;i<5;i++)k.box(leaf,m.frame,[s*96,130+i*34,-30],[86,16,10],3);
     });
@@ -96,8 +100,10 @@ function core(g,k) {
   const {m}=k,c=group(g,'Ray core');
   k.turned(c,m.dark,[[336,168],[366,168],[388,142],[470,96],[508,64],[508,20]],32);
   k.fine(2,()=>k.turned(c,m.dark,[[930,20],[930,64],[968,96],[1040,150],[1084,168],[1084,20]],32));
-  k.cyl(c,m.beam,[0,720,0],44,424,'y',44,20).name='Ray column';
-  k.fine(1,()=>{for(let i=0;i<4;i+=k.lod?3:1)k.hoop(c,m.edge,560+i*106,52,15,16,28);});
+  k.cyl(c,m.beam,[0,720,0],26,424,'y',26,14).name='Ray column';
+  // Coils and three bars shroud the column, so that it glows from inside.
+  k.fine(2,()=>{for(let i=0;i<[7,4,2][k.lod];i++)k.hoop(c,m.frame,545+i*[58,116,250][k.lod],44,34,[24,40,54][k.lod],24,k.lod?8:0);});
+  k.fine(1,()=>around(3,(i,a)=>k.box(group(c,'Column bar',undefined,[0,a,0]),m.edge,[0,720,72],[22,420,22]),.5));
   k.fine(0,()=>around(8,(i,a)=>{
     const fin=group(c,'Core fin',undefined,[0,a,0]);
     k.box(fin,m.edge,[0,430,122],[12,80,42],2,[-.42,0,0]);
@@ -126,13 +132,15 @@ function crown(g,k,bare=false,pose='deploy') {
   }));
   k.cyl(c,m.dark,[0,216,0],208,18,'y',196,32);
   const rotor=hinge(c,'Phase rotor',[0,225,0],'rotor','y',0,{fold:0,half:0,deploy:0,run:72});
-  k.hoop(rotor,m.beam,9,128,44,14,36);
+  k.hoop(rotor,m.edge,9,128,44,14,36);
+  around(5,(i,a)=>k.box(group(rotor,'Rotor light',undefined,[0,a,0]),m.beam,[0,18,150],[56,8,14]),.5);
   k.fine(2,()=>around(5,(i,a)=>{
     const blade=group(rotor,'Rotor vane',undefined,[0,a,0]);
     k.box(blade,m.cover,[0,18,150],[44,22,92],k.lod?0:5);
   }));
   k.cyl(rotor,m.edge,[0,16,0],112,32,'y',94,28);
-  k.cyl(rotor,m.lamp,[0,36,0],52,14,'y',44,20);
+  k.cyl(rotor,m.dark,[0,36,0],62,14,'y',54,20);
+  k.box(rotor,m.lamp,[0,45,0],[46,10,46]);
   // The carry bail folds flat around the rotor in service.
   const loop=hinge(c,'Carry bail',[0,222,-214],'bail','x',bail[pose],{...bail,run:84});
   for(const s of sides)k.box(loop,m.dark,[s*168,92,0],[28,184,30],6);
@@ -169,6 +177,7 @@ export function rayShield(g,m,c) {
   });
   if(state==='build')buildSite(g,k,1120,1120);
   if(state==='hurt')debris(g,k,[[760,620,150,90,.4],[-820,300,110,140,1.1],[640,-760,90,120,.2]]);
+  weather(g,m);
 }
 
 function ruin(g,k) {
@@ -194,4 +203,5 @@ function ruin(g,k) {
   });
   debris(g,k,[[-420,820,170,110,.7],[180,960,120,90,.2],[-900,-240,140,150,1.3],[380,-820,190,80,.5],
     [-260,-1010,90,110,.9],[980,-180,120,120,.1],[-760,560,80,80,.4]]);
+  weather(g,m,.45);
 }
