@@ -21,8 +21,8 @@ const rows=list=>list.map(r=>r.map((n,i)=>i===5?n:n*K));
 const turned=(g,mat,list,n,deform=null,caps=true)=>axial(g,mat,rows(list),n,deform,caps);
 
 export const layout={
-  pivot:[0,3.02,-3.039],trunnion:[0,.38,1.723],bore:5.746,
-  arm:[1.02,2.32,-.42],tip:[2.5,2.1,-.5]
+  pivot:[0,3.42,-3.039],trunnion:[0,.38,1.723],bore:5.746,
+  arm:[1.0,2.66,-.42],tip:[2.5,2.46,-.5]
 };
 
 const T=(g,mat,pts,r,n=8,sub=4,closed=false)=>tube(g,mat,closed?[...pts,pts[0]].map(m3):pts.map(m3),r*K,false,n,sub);
@@ -149,13 +149,15 @@ function skirt(g,m,fine) {
 }
 
 // --- Hull ------------------------------------------------------------------
+// The nose is one steep slope that leans back to the dome, narrow in front, and
+// the hull behind it stands tall. The gun line lies at the height of the study.
 const shell=[
-  [3.36,.03,.84,.9],[3.3,.34,.8,1.1],[3.18,.6,.8,1.36],[2.95,.84,.8,1.7],[2.6,1.03,.8,2.0],[2.1,1.16,.8,2.26],
-  [1.2,1.25,.78,2.45],[.2,1.27,.62,2.54],[-.8,1.22,1.05,2.57],[-1.7,1.13,1.52,2.53],[-2.3,1.05,1.7,2.47],[-2.78,.98,1.76,2.42]
+  [3.34,.03,.84,.96],[3.26,.36,.8,1.14],[3.08,.56,.8,1.46],[2.82,.72,.8,1.86],[2.48,.88,.8,2.3],[2.08,1.0,.8,2.62],
+  [1.55,1.1,.8,2.8],[.9,1.18,.78,2.88],[.2,1.21,.62,2.91],[-.8,1.18,1.05,2.92],[-1.7,1.1,1.62,2.89],[-2.3,1.03,1.88,2.84],[-2.78,.97,2.0,2.79]
 ];
 const cap=[
-  [1.18,.03,2.3,2.44],[1.12,.24,2.25,2.52],[.95,.45,2.2,2.65],[.65,.63,2.2,2.79],[.2,.77,2.2,2.89],[-.5,.84,2.2,2.94],
-  [-1.2,.83,2.2,2.91],[-1.65,.74,2.2,2.8],[-1.98,.55,2.2,2.65],[-2.16,.3,2.25,2.54],[-2.26,.03,2.3,2.46]
+  [1.62,.03,2.66,2.79],[1.54,.26,2.6,2.9],[1.32,.48,2.55,2.98],[.95,.66,2.55,3.05],[.4,.79,2.55,3.12],[-.4,.85,2.55,3.2],
+  [-1.15,.83,2.55,3.22],[-1.65,.74,2.55,3.14],[-1.98,.55,2.55,3.03],[-2.16,.3,2.6,2.92],[-2.26,.03,2.66,2.84]
 ];
 const HE=.62,CE=.68;
 const heightOn=(x,z)=>{const [,w,b,t]=between(shell,z);return b+(t-b)*Math.max(0,1-Math.min(1,Math.abs(x)/w)**(2/HE))**(HE/2);};
@@ -172,24 +174,24 @@ function hull(g,m,fine) {
   // Underside behind the skirt, and the closed stern.
   const z1=shell.at(-1)[0];
   S(h,m.under,2,16,(u,v)=>{const z=mix(z1,2,v),[,w,b]=between(shell,z);return [w*(1-2*u),b,z];},{reverse:true});
-  S(h,m.under,18,1,(u,v)=>{const p=at(u,z1);return v?p:[p[0],1.76,z1];},{reverse:true});
+  S(h,m.under,18,1,(u,v)=>{const p=at(u,z1);return v?p:[p[0],2.0,z1];},{reverse:true});
   // The hood is its own rounded cap with a pressed seam and a bead at its foot.
   body(h,m.skin,cap,{e:CE,half:true,nu:32,nv:24});
   const bead=s=>[...Array(23)].map((_,i)=>{
-    const z=mix(1.15,-2.22,ease(i/22));let lo=0,hi=.5;
+    const z=mix(1.58,-2.22,ease(i/22));let lo=0,hi=.5;
     for(let j=0;j<14;j++){const u=(lo+hi)/2,[x,y]=capAt(u,z);if(y<heightOn(x,z))lo=u;else hi=u;}
     const [x,y]=capAt((lo+hi)/2,z);return [s*x,y+.004,z];
   });
   T(h,m.skin,[...bead(1),...bead(-1).reverse()],.022,6,1,true).userData.cause={scuff:1};
   for(const z of [.28,-1.42])T(h,m.groove,[...Array(17)].map((_,i)=>capAt(mix(.14,.86,i/16),z)),.009,6,1);
   // Pilot's dome, let into the nose.
-  const dome=G(h,'Pilot dome',[0,2.1,2.08],[-1.1,0,0]);
-  turned(dome,m.edge,[[0,.46,.63],[.13,.46,.63],[.15,.43,.6],[.1,.41,.58]],32,null,false);
-  ellipsoid(dome,m.skin,[0,0,.08*K],m3([.42,.59,.24]),undefined,28);
-  // A flat plate strut runs from the dome to the skirt and ends in a fork.
-  const line=[[2.6,.25],[2.78,.24],[2.95,.235],[3.12,.24],[3.25,.26],[3.35,.29]].map(([z,w])=>[z,heightOn(0,z)+.07,w]);
-  const strut=[...line.slice(0,-1),[3.42,1.05,.3]];
-  const slab=(rows,mat,t=.12)=>{
+  const dome=G(h,'Pilot dome',[0,2.36,2.24],[-.86,0,0]);
+  turned(dome,m.edge,[[-.1,.47,.7],[.13,.47,.7],[.15,.44,.67],[.1,.42,.65]],32,null,false);
+  ellipsoid(dome,m.skin,[0,0,.08*K],m3([.43,.66,.3]),undefined,28);
+  // The mark of the tank from the front: a flat pale brace drops from the dome
+  // to the skirt. It is straight and stands clear of the nose behind it.
+  const strut=[...Array(6)].map((_,i)=>[mix(2.62,3.5,i/5),mix(2.27,1.06,i/5),mix(.25,.3,(i/5)**2)]);
+  const slab=(rows,mat,t=.3)=>{
     const n=rows.length-1,p=(i,x,d)=>{const [z,y,w,c=0]=rows[i];return [c+x*w,y-d,z-d*.45];};
     S(h,mat,1,n,(u,v,i,j)=>p(j,1-2*u,0));
     for(const s of sides)S(h,mat,1,n,(u,v,i,j)=>p(j,s,u?0:t),{reverse:s<0});
@@ -197,26 +199,26 @@ function hull(g,m,fine) {
     // A raised rim follows both long edges.
     for(const s of sides)T(h,mat,rows.map((r,i)=>p(i,s*.9,-.006)),.02,6,2);
   };
-  slab(strut,m.skin);
+  slab(strut,m.brace);
   // Dark joints let the strut into the hull along its edges and across it.
   const joint=(rows,j,ends)=>T(h,m.groove,ends.map(x=>{const [z,y,w,c=0]=rows[j];return [c+x*w,y+.006,z+.003];}),.011,5,1);
-  if(fine)for(const j of [1,3,4])joint(strut,j,[-.86,.86]);
+  if(fine)for(const j of [2,4])joint(strut,j,[-.86,.86]);
   if(fine)for(const s of sides)T(h,m.groove,strut.map(([z,y,w])=>[s*w*.8,y+.004,z+.002]),.011,5,1);
   const floor=(x,z)=>deck(x/3.2,1-Math.min(1,Math.max(0,(z-3.25)/1.42))*.58)[1];
   // One plate spreads over the dish like an anchor: a shank, two swept flukes
   // and a blunt point between them.
-  const half=[.3,.3,.33,.44,.57,.56],from=[3.34,3.46,3.58,3.68,3.77,3.93];
-  const anchor=(u,j)=>{const x=u*half[j],z=from[j]-(j>2?.2*u*u*(j-2)/3:0);return [x,j?floor(x,z)+[0,.13,.105,.095,.09,.08][j]:1.09,z];};
-  const nu=fine?10:6,drop=([x,y,z])=>[x,y-.13,z-.03];
-  S(h,m.skin,nu,5,(u,v,i,j)=>anchor(1-2*u,j));
-  for(const s of sides)S(h,m.skin,1,5,(u,v,i,j)=>{const q=anchor(s,j);return u?q:drop(q);},{reverse:s<0});
-  S(h,m.skin,nu,1,(u,v)=>{const q=anchor(1-2*u,5);return v?drop(q):q;});
+  const half=[.3,.31,.42,.62,.78,.7],from=[3.42,3.52,3.66,3.78,3.88,4.08];
+  const anchor=(u,j)=>{const x=u*half[j],z=from[j]-(j>2?.2*u*u*(j-2)/3:0);return [x,j?floor(x,z)+[0,.2,.17,.15,.135,.11][j]:1.1,z];};
+  const nu=fine?10:6,drop=([x,y,z])=>[x,y-.22,z-.03];
+  S(h,m.brace,nu,5,(u,v,i,j)=>anchor(1-2*u,j));
+  for(const s of sides)S(h,m.brace,1,5,(u,v,i,j)=>{const q=anchor(s,j);return u?q:drop(q);},{reverse:s<0});
+  S(h,m.brace,nu,1,(u,v)=>{const q=anchor(1-2*u,5);return v?drop(q):q;});
   if(fine)for(const s of sides)T(h,m.groove,[1,2,3,4,5].map(j=>{const [x,y,z]=anchor(s*.8,j);return [x,y+.004,z];}),.011,5,1);
   if(fine)T(h,m.groove,[-.8,-.4,0,.4,.8].map(u=>{const [x,y,z]=anchor(u,2);return [x,y+.005,z];}),.011,5,1);
   for(const s of sides)for(const [u,j] of [[.62,4],[.9,4],[.5,2]]){const [x,y,z]=anchor(s*u,j);C(h,m.gun,[x,y+.006,z],.026,.024,'y',.026,8);}
   for(const s of sides) {
     // Short guns in teardrop fairings low on the nose.
-    const gun=G(h,'Hull blaster',[s*.86,1.06,2.92],[0,s*.06,0]);
+    const gun=G(h,'Hull blaster',[s*.8,1.1,2.86],[0,s*.06,0]);
     turned(gun,m.skin,[[-.75,.01,.01],[-.6,.05,.05],[-.35,.11,.11],[-.08,.145,.145],[.08,.135,.135],[.16,.1,.1],[.17,.07,.07]],16);
     lightBarrel(gun,m,m.gun,.5,.045);
   }
@@ -253,8 +255,8 @@ function hull(g,m,fine) {
 // Inclined keel with the two ducts, and the tail.
 function chassis(g,m,fine) {
   const h=G(g,'Repulsorlift chassis');
-  plate(h,m.under,[[.75,.09],[.55,.05],[-.35,.62],[-2.35,1.98],[-2.2,2.12],[.6,.95]],1.72,.03,[0,0,0],[0,-Math.PI/2,0],(z,y,x)=>[z,y,x]);
-  const dir=V(0,1.78,-2.02).normalize(),tilt=Math.atan2(dir.z,dir.y);
+  plate(h,m.under,[[.75,.09],[.55,.05],[-.35,.7],[-2.35,2.26],[-2.2,2.44],[.6,1.1]],1.72,.03,[0,0,0],[0,-Math.PI/2,0],(z,y,x)=>[z,y,x]);
+  const dir=V(0,2.02,-1.98).normalize(),tilt=Math.atan2(dir.z,dir.y);
   for(const s of sides) {
     // A fat round duct leans back. Its open side shows the machinery.
     const e=G(h,'Lift cylinder',[s*1.24,.5,.42],[tilt,0,0]);
@@ -270,11 +272,11 @@ function chassis(g,m,fine) {
     if(fine)liftFittings(e,m,s);
   }
   const rear=G(h,'Aft plate');
-  body(rear,m.skin,[[-2.45,.9,1.82,2.4],[-2.62,.97,1.7,2.47],[-3.0,1.0,1.62,2.5],[-3.7,.98,1.68,2.5],[-4.05,.9,1.84,2.46],[-4.22,.76,1.98,2.4],[-4.27,.6,2.06,2.34]],{e:.46,nu:40,nv:14});
-  body(rear,m.under,[[-2.75,.55,1.6,1.8],[-2.9,.62,1.5,1.8],[-3.5,.62,1.5,1.8],[-3.75,.5,1.6,1.8]],{e:.4,nu:24,nv:6});
-  // Narrow neck in shadow. The turret floats over a real gap.
-  C(h,m.black,[0,2.42,-3.12],.66,.24,'y',.62,28);
-  C(h,m.under,[0,2.49,-3.12],.78,.06,'y',.74,32);
+  body(rear,m.skin,[[-2.45,.9,2.06,2.8],[-2.62,.97,1.94,2.88],[-3.0,1.0,1.86,2.91],[-3.7,.98,1.92,2.91],[-4.05,.9,2.1,2.86],[-4.22,.76,2.26,2.79],[-4.27,.6,2.36,2.72]],{e:.46,nu:40,nv:14});
+  body(rear,m.under,[[-2.75,.55,1.84,2.05],[-2.9,.62,1.74,2.05],[-3.5,.62,1.74,2.05],[-3.75,.5,1.84,2.05]],{e:.4,nu:24,nv:6});
+  // A broad dark ring fills the gap up to the turret, so no light shows there.
+  C(h,m.black,[0,2.9,-3.12],.97,.1,'y',.97,32);
+  C(h,m.under,[0,2.86,-3.12],1.02,.08,'y',1.0,32);
   if(fine)keelFittings(h,m);
 }
 
@@ -291,7 +293,7 @@ function sideGun(g,m,s,fine) {
   const [ax,ay,az]=layout.arm,[tx,ty,tz]=layout.tip,L=tx-ax;
   const fixed=G(yoke,'Fixed axle');fixed.scale.x=s;
   // A thick round tube that tapers to the pod.
-  const reachOf=[[0,.3,.42],[.25,.3,.38],[.6,.24,.27],[.85,.185,.2],[.96,.165,.175],[1,.14,.15]];
+  const reachOf=[[0,.36,.54],[.25,.35,.48],[.55,.27,.33],[.82,.2,.22],[.96,.18,.19],[1,.15,.16]];
   const arm=(u,v)=>{
     const [,hy,hz]=between(reachOf.map(([t,...q])=>[-t,...q]),-v),q=u*tau;
     return [mix(-.55,L-.05,v),mix(-.02,ty-ay,v)+hy*Math.sin(q),mix(-.08,tz-az,v)+hz*Math.cos(q)];
@@ -392,7 +394,7 @@ function whip(g,m,p,len) {
 export function lowAat(g,m,c,station) {
   const first=g.children.length,fine=c.detail!=='light';
   lowFinish(m);
-  g.userData.finish={undercoat:'#8f8d95',cloud:.3,satin:0};
+  g.userData.finish={undercoat:'#8f8d95',cloud:.3,satin:.3};
   skirt(g,m,fine);
   hull(g,m,fine);
   chassis(g,m,fine);

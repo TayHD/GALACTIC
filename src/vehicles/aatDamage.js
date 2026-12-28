@@ -18,7 +18,7 @@ const list={
     turret:[{at:[.98,.12,-.75],r:[.24,.2,.36],turn:[.1,.5,0],seed:9,out:[1,.2,-.3],peel:[0,-1,.2]}]
   },
   wreck:{
-    casemate:[{at:[-.35,2.62,-.35],r:[.72,.5,.95],turn:[0,.25,0],seed:12,out:[-.1,1,.1],peel:[-1,0,.2]},{at:[1.1,1.6,1.25],r:[.32,.42,.5],turn:[.2,0,0],seed:15,out:[1,.3,.1],peel:[.2,-1,0]}],
+    casemate:[{at:[-.35,3.0,-.35],r:[.72,.5,.95],turn:[0,.25,0],seed:12,out:[-.1,1,.1],peel:[-1,0,.2]},{at:[1.08,1.8,1.25],r:[.32,.42,.5],turn:[.2,0,0],seed:15,out:[1,.3,.1],peel:[.2,-1,0]}],
     skirt:[{at:[2.75,.35,3.15],r:[1.0,.8,.95],seed:21,out:[.7,.2,.7],peel:[0,1,0]},{at:[-3.5,.25,1.2],r:[.6,.6,.8],seed:23,out:[-1,.1,0],peel:[0,1,0]}],
     turret:[{at:[-.72,.42,.1],r:[.42,.3,.5],turn:[0,-.4,.2],seed:27,out:[-.6,1,.2],peel:[-.4,0,-1]}]
   }
@@ -26,7 +26,7 @@ const list={
 // Soot as [x, y, z, reach, drag, length] in the same space.
 const smoke={
   damaged:{hull:[[1.15,1.8,.85,.75,[0,.4,-1],3],[-3.3,.5,1.7,.8,[.35,.1,-1],2.2]],turret:[[.95,.2,-.85,.5,[0,.3,-1],2]]},
-  wreck:{hull:[[-.35,2.6,-.4,1.3,[.1,1,-.6],1.6],[1.1,1.7,1.2,.9,[0,1,-.5],2],[2.6,.5,2.9,1.2,[-.4,.4,-1],1.7],[-3.3,.4,1.1,.9,[.4,.3,-1],1.6]],turret:[[-.7,.45,.1,.9,[0,.4,-1],1.6]]}
+  wreck:{hull:[[-.35,3.0,-.4,1.3,[.1,1,-.6],1.6],[1.1,1.9,1.2,.9,[0,1,-.5],2],[2.6,.5,2.9,1.2,[-.4,.4,-1],1.7],[-3.3,.4,1.1,.9,[.4,.3,-1],1.6]],turret:[[-.7,.45,.1,.9,[0,.4,-1],1.6]]}
 };
 
 export function hurt(g,m,c,children,parts,{K,hover,deck,roofOn,rise,egg}) {
@@ -55,7 +55,7 @@ export function hurt(g,m,c,children,parts,{K,hover,deck,roofOn,rise,egg}) {
   const strike=(frame,roots,key)=>{
     for(const q of plan[key]) {
       const h=hit(q),s=group(frame,'Torn opening'),o={metre:K,fine};
-      const edges=bite(frame,roots,h,{...o,lips:[m.skin]});
+      const edges=bite(frame,roots,h,{...o,lips:[m.skin,m.brace]});
       cavity(s,m.char,h,depth[key],o);
       curl(s,m,h,edges,{...o,peel:q.peel,size:wreck?.24:.18});
       if(fine)innards(s,m,h,{...o,out:q.out,along:key==='skirt'?[0,1,0]:[0,0,1],n:wreck?4:3,depth:depth[key]});
@@ -67,7 +67,7 @@ export function hurt(g,m,c,children,parts,{K,hover,deck,roofOn,rise,egg}) {
 
   // Fire takes the yellow out before it blackens.
   const burnt=f=>{const b=1-f;return [f*(1-.12*b),f*(1+.02*b),f*(1+1.15*b)];};
-  const burn=(root,spots,char)=>{const k=scorchOn(spots,char);paintAll(root,[m.skin,m.edge],K,p=>burnt(k([p.x,p.y,p.z])));};
+  const burn=(root,spots,char)=>{const k=scorchOn(spots,char);paintAll(root,[m.skin,m.brace,m.edge],K,p=>burnt(k([p.x,p.y,p.z])));};
   // The turret and the arms are burnt in their own space.
   const char=wreck?.68:0;
   turret.removeFromParent();
