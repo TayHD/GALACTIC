@@ -3,8 +3,9 @@ import {axial,bar,barrel,strut} from '../machines/hardware.js';
 import {rivet} from './chassis.js';
 import {plating} from './panels.js';
 import {hmpAngles} from './hmpJoints.js';
+import {rackDetail,storeDetail,yokeDetail} from './hmpDetail.js';
 
-export function hmpOutrigger(g,m,s,c) {
+export function hmpOutrigger(g,m,s,c,fine=true) {
   const side=group(g,s<0?'Right outrigger':'Left outrigger',[s*603,22,0]);
   cylinder(side,m.black,[0,0,0],55,328,'z');
   for(const d of sides) {
@@ -41,6 +42,7 @@ export function hmpOutrigger(g,m,s,c) {
   cover.tile(m.under,.42,.62,.3,.7,4.4,4,4,1);
   for(let i=0;i<4;i++)cover.tile(m.plate,.43+i*.048,.455+i*.048,.31,.69,8.5,1,4,5);
   cover.tile(m.plate,.915,.99,.06,.94,5,2,6);
+  if(fine)yokeDetail(hinge,blade,m,cover);
   for(const u of [.228,.907])tube(blade,m.under,Array.from({length:11},(_,j)=>point(u,j/10,0)),1.56);
   for(const v of [.125,.875])tube(blade,m.edge,Array.from({length:14},(_,j)=>point(j/13,v,0)),2.17);
   for(const v of [.18,.82])tube(blade,m.bearing,Array.from({length:15},(_,j)=>point(.03+.065*j,v,-12)),6);
@@ -54,7 +56,7 @@ export function hmpOutrigger(g,m,s,c) {
   for(const z of [25,33,41])ring(gun,m.under,[0,0,z],12,2,'z',16);
 }
 
-function store(g,m,point,offset) {
+function store(g,m,point,offset,fine) {
   // Keep the existing launch joints inside the bodies. Only the casing
   // and the clamp move along the bore to follow the swept rail.
   const joint=group(g,'Missile',point);
@@ -66,6 +68,7 @@ function store(g,m,point,offset) {
   ring(pod,m.edge,[0,0,-111],25,1.65,'z',18);
   cylinder(pod,m.indigo,[0,0,40],25.4,9,'z',25.4,18);
   axial(pod,m.bearing,[[82,21],[92,19],[116,9],[118,6]],12);
+  if(fine)storeDetail(pod,m);
   for(let i=0;i<4;i++){
     const fin=group(pod,'Fin',[0,0,0],[0,0,(i+.5)*Math.PI/2]);
     box(fin,m.under,[0,24,70],[4,10,45],.72);
@@ -73,7 +76,7 @@ function store(g,m,point,offset) {
   }
 }
 
-export function hmpPod(g,m,s,c) {
+export function hmpPod(g,m,s,c,fine=true) {
   const rack=group(g,s<0?'Right hardpoint':'Left hardpoint',[s*466,-61,267]);
   box(rack,m.under,[0,14,0],[291,43,191],8);
   box(rack,m.edge,[0,-8,0],[258,18,142],4);
@@ -82,6 +85,7 @@ export function hmpPod(g,m,s,c) {
     bar(rack,m.black,[-124,-24,z],[124,-24,z],11,15,1.1);
     for(const x of [-82,82])rivet(rack,m,[x,-30,z],4,'y');
   }
+  if(fine)rackDetail(rack,m);
   if(c.payload==='empty')return;
   const cradle=group(rack,'Missile carrier',[0,-23,0]);
   // The reference is swept more sharply. Limit the setback to clear
@@ -98,6 +102,6 @@ export function hmpPod(g,m,s,c) {
     box(cradle,m.black,[x,y0+30,z-13],[12,32,44],1.5);
     cylinder(cradle,m.under,[x,y0,z-30],31,24,'z',31,20);
     ring(cradle,m.bearing,[x,y0,z-17],28,3,'z',20);
-    store(cradle,m,[x,y0,pivot],z-pivot);
+    store(cradle,m,[x,y0,pivot],z-pivot,fine);
   }
 }

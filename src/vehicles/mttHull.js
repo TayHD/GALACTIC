@@ -3,13 +3,14 @@ import {box,cylinder,group,loft,mix,panel,ring,sides,surface,tau,through,tube} f
 import {fasteners,flange,rivet} from './chassis.js';
 import {bowEdge} from './mttBay.js';
 import {plating} from './panels.js';
+import {beltDetail,driveDetail,hoodDetail,sleeveDetail} from './mttDetail.js';
 
 const mid=[
   [87,52],[97,116],[102,148],[103,189],[109,239],[114,274],
   [106,309],[91,349],[76,372],[54,384],[0,386]
 ];
 
-function magazine(g,m) {
+function magazine(g,m,fine) {
   const cheek=(u,v)=>{
     const [x,y,z]=bowEdge(v);
     const [w,h]=through(mid,v);
@@ -22,6 +23,7 @@ function magazine(g,m) {
   for(let i=1;i<cuts.length;i++)for(const [a,b] of [[0,.21],[.216,.467],[.473,.772],[.779,.996]]) {
     side.tile(i===1||a>.216?m.skin:m.edge,cuts[i-1],cuts[i]-.003,a,b,i===1?6.5:2.23,i===1?4:10,8,i===1?9:2.23);
   }
+  if(fine)sleeveDetail(g,m,side);
   // Turn the underside in to meet the floor of the bore.
   surface(g,m.under,36,6,(u,v)=>{
     const [x,y,z]=cheek(u,0);
@@ -35,7 +37,7 @@ function magazine(g,m) {
 
 // Coordinates are measured in profile. The top edge of the bridge is
 // narrower than the waist, and the forward two panels turn in at the nose.
-function belt(g,m) {
+function belt(g,m,fine) {
   const body=group(g,'Command armor');
   const point=(z,y,d)=>[80+(401-y)*.279-Math.max(0,z-136)*.046+d,y,z];
   const plate=(path,mat,d,thick,bevel)=>panel(body,mat,path.map(([z,y])=>[-z,y]),thick,bevel,
@@ -57,6 +59,7 @@ function belt(g,m) {
         [4,6,10][row]+(proud?2:0),7,1.6);
     }
   }
+  if(fine)beltDetail(body,m,top,bottom,point);
   // A deep row of horizontal gills behind the command station.
   const normal=[0,Math.PI/2,0];
   for(let j=0;j<13;j++) {
@@ -83,7 +86,7 @@ function belt(g,m) {
   }
 }
 
-function machinery(g,m) {
+function machinery(g,m,fine) {
   const rail=group(g,'Exposed repulsor');
   // Turned drive casing in bare metal, with the dark hull set well behind.
   box(rail,m.black,[92,118,214],[18,150,290]);
@@ -100,6 +103,7 @@ function machinery(g,m) {
   box(rail,m.under,[125,123,248],[58,99,116],4.2);
   box(rail,m.steel,[132,101,247],[59,58,127],4);
   for(const z of [196,298])box(rail,m.edge,[134,101,z],[66,72,16],3);
+  if(fine)driveDetail(rail,m);
   const cap=group(rail,'Drive cover',[160,99,246],[0,Math.PI/2,0]);
   panel(cap,m.edge,[[-56,-21],[49,-21],[55,-13],[55,20],[-36,20],[-56,8]],7,1.4);
   box(cap,m.under,[4,0,4],[72,25,3],1);
@@ -109,7 +113,7 @@ function machinery(g,m) {
   for(let i=0;i<10;i++)box(rail,m.bearing,[152,151,198+7*i],[8,35,3],.67);
 }
 
-function bridge(h,m) {
+function bridge(h,m,fine) {
   const cap=group(h,'Bridge dome');
   const sections=[[361,90,318,0,200,.472],[383,84,310,0,207,.493],[410,78,287,0,206,.49],
     [440,70,263,0,211,.51],[469,57,247,0,218,.548],[501,48,225,0,223,.613],
@@ -135,6 +139,7 @@ function bridge(h,m) {
     tile(m.skin,.135,.36,.73,.97,5,10,5);
     tile(m.edge,.19,.3,.78,.86,6.5,6,2);
   }
+  if(fine)hoodDetail(cap,m,shell);
   // A brow shades the viewport and gives the head its scowl.
   shell.tile(m.edge,-.115,.115,.43,.52,17,22,3);
   shell.tile(m.skin,-.1,.1,.52,.68,11,18,4);
@@ -165,14 +170,14 @@ function bridge(h,m) {
   ring(aft,m.under,[0,0,5],57,1.5,'z',56).scale.y=68/57;
 }
 
-export function commandHull(g,m) {
+export function commandHull(g,m,fine=true) {
   const h=group(g,'Command tower');
   for(const s of sides){
     const side=group(h,'Bridge fairing');side.scale.x=s;
-    magazine(side,m);
-    belt(side,m);
-    machinery(side,m);
+    magazine(side,m,fine);
+    belt(side,m,fine);
+    machinery(side,m,fine);
   }
-  bridge(h,m);
+  bridge(h,m,fine);
   return h;
 }

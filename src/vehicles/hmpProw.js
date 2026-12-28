@@ -3,8 +3,9 @@ import {bar,pivot,port,axial,strut,barrel} from '../machines/hardware.js';
 import {chine,rivet} from './chassis.js';
 import {plating} from './panels.js';
 import {hmpAngles} from './hmpJoints.js';
+import {ballDetail,boomDetail,chinDetail,hoodDetail,spineDetail} from './hmpDetail.js';
 
-function boom(g,m) {
+function boom(g,m,fine) {
   const boom=group(g,'Neck spar');
   chine(boom,m.under,[
     [96,0,-63,89,68,12,15],[298,0,-128,106,70,16,19],[456,0,-152,77,62,17,14],
@@ -20,6 +21,7 @@ function boom(g,m) {
       [m.plate,[[-411,8],[-522,-6],[-522,-126],[-411,-94]]],[m.blue,[[-533,-10],[-626,-22],[-626,-170],[-533,-132]]]])
       panel(wall,mat,path,10,2,[73,0,0],[0,Math.PI/2,0],(x,y,z)=>[x,y,z+Math.max(-x-468,0)*.146]);
     for(let i=0;i<4;i++)box(wall,m.black,[85,-30-i*14,460],[5,7,62],1);
+    if(fine)boomDetail(wall,m);
     bar(wall,m.blue,[62,-107,295],[92,-193,658],16,21,2);
     bar(wall,m.edge,[46,87,366],[72,14,624],9,17,1.9);
     strut(wall,m,[63,-69,345],[81,-126,606],8,.43,m.black);
@@ -30,7 +32,7 @@ function boom(g,m) {
   for(let i=-2;i<=2;i++)box(hatch,m.edge,[0,-9,i*44],[121,9,39],2);
 }
 
-function hood(g,m) {
+function hood(g,m,fine) {
   const face=group(g,'Sensor hood');
   chine(face,m.indigo,[
     [554,0,-175,23,72,12,14],[652,0,-193,19,125,24,29],
@@ -61,6 +63,7 @@ function hood(g,m) {
       const cap=lining.at('Face bolt',u,v,5);
       rivet(cap,m,[0,0,1],2.67);
     }
+    if(fine)hoodDetail(cheek,m,lining);
     const eye=group(cheek,'Infrared slit');
     const p=V(31,-92,893),q=V(113,-67,840);
     const offset=(v,y,z)=>v.clone().add(V(0,y,z)).toArray();
@@ -85,6 +88,7 @@ function hood(g,m) {
   ];
   chine(spine,m.under,profile);
   chine(spine,m.edge,profile.map(([z,x,b,t,w])=>[z,x,t-8,t+4,w-3,2,3]));
+  if(fine)spineDetail(spine,m,profile);
   box(spine,m.edge,[0,-121,915],[31,75,11],2,[-.31,0,0]);
   for(const s of sides) {
     tube(spine,m.bearing,profile.map(([z,x,b,t,w])=>[s*(w-4),t+1,z]),1.32);
@@ -92,7 +96,7 @@ function hood(g,m) {
   }
 }
 
-function cheekGun(g,m,s,c) {
+function cheekGun(g,m,s,c,fine) {
   const cup=group(g,s<0?'Right turret':'Left turret',[s*183,-151,752],[0,s*.692,0]);
   axial(cup,m.blue,[[-133,58,74],[-84,84,97],[-48,96,108],[-4,106,111],[7,101,104]],52);
   cylinder(cup,m.under,[0,0,7],104,9,'z',103,56);
@@ -117,6 +121,7 @@ function cheekGun(g,m,s,c) {
   shell.tile(m.skin,-.15,.15,.02,.9,6,16,7);
   for(const [a,b] of [[.175,.485],[.515,.825]])shell.tile(m.plate,a,b,.02,.74,5,16,6);
   shell.tile(m.blue,-.045,.045,.02,.6,9,4,4,3);
+  if(fine)ballDetail(cup,aim,m,shell);
   for(const d of sides) {
     tube(aim,m.under,[[d*80,3,54],[d*71,3,65],[d*51,4,81],[d*44,5,84],[d*35,12,87]],1.26);
     const gun=group(aim,'Cheek blaster',[d*21,-13,84]);
@@ -151,7 +156,7 @@ function jaw(g,m,s) {
   strut(h,m,[93,-181,780],[79,-245,838],5,.6,m.edge);
 }
 
-function chin(g,m,c) {
+function chin(g,m,c,fine) {
   const angles=hmpAngles(c);
   const turret=group(g,'Chin turret',[0,-226,766],[0,angles.chinYaw,0]);
   cylinder(turret,m.under,[0,13,0],52,81,'y',57,44);
@@ -171,17 +176,18 @@ function chin(g,m,c) {
   axial(barrel,m.bearing,[[369,10.7],[376,15],[396,14.4],[400,12.8]],28);
   ring(barrel,m.edge,[0,0,399.55],12.4,1.37,'z',28);
   cylinder(barrel,m.recess,[0,0,400],9.8,1,'z');
+  if(fine)chinDetail(gun,barrel,m);
   return gun;
 }
 
-export function hmpProw(g,m,c) {
+export function hmpProw(g,m,c,fine=true) {
   const head=group(g,'Forward pod');
-  boom(head,m);
-  hood(head,m);
+  boom(head,m,fine);
+  hood(head,m,fine);
   for(const s of sides) {
     jaw(head,m,s);
-    cheekGun(head,m,s,c);
+    cheekGun(head,m,s,c,fine);
   }
-  const weapon=chin(head,m,c);
+  const weapon=chin(head,m,c,fine);
   return {head,weapon};
 }
