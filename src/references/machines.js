@@ -252,7 +252,7 @@ export const machines={
     "Provisional. No Clone Wars spawn beacon was found as a game model. This is an original design built from four beacon studies. The folding antenna ring, the radio, the power case and the sandbags have no direct source."],
   gnkStation:["gonkBlue gonkField gonkGrey gonkWars",
     "Matched the band, roof and lower hull heights and widths to two front views. Recessed the instrument window and lengthened the bellows after the soles hovered over the pad.",
-    "The droid follows the studies. The deck, cabinet, bays and leads are an original station with no source. White enamel replaces the painted schemes shown."],
+    "The droid follows the studies. The deck, cabinet, bays, leads and loose stores are an original station with no source. White enamel replaces the painted schemes shown."],
   ewebNest:["ewebGar powerForm ewebLegion barrierPost",
     "Matched the Clone Wars gun in profile: muzzle, flare, yoke, flared receiver, hand bails and four legs. Moved the barrel flare forward after comparison. The slatted case follows two of the studies.",
     "Gun length of 1.9 m is estimated. The horseshoe of armor plates, the sandbags, the canvas and the cans are original. So are the telescope, the feed drum and the slotted jacket. Leg travel, thumb triggers and wing hinges are inferred."],
