@@ -26,6 +26,7 @@ const pieces={
   baseDock:{key:'part',one:[3900,2800,600]},
   basePallet:{key:'load',full:[1900,850,400],empty:[750,550,350]},
   sepLander:{key:'part',one:[60000,20000,5000]},
+  sepStaps:{key:'form',row:[11500,5000,2600],one:[2900,1250,650]},
   sepShuttle:{key:'deck',tiled:[24500,5300,2200],none:[21700,3900,1800]},
   sepCrate:{key:'form',stack:[7000,1850,1700],cube:[1200,300,260],long:[1250,350,310],flat:[1300,400,360]},
   sepHologram:{key:'part',one:[2200,800,400]},
@@ -58,7 +59,8 @@ test('Base buildings stay in budget, keep their outline and stand on the ground'
       const list=points({...config,detail});
       // Ladders, straps and door sills may go at a distance. The walls may not.
       for(const a of ['x','z']){const [p,q]=[range(studio,a),range(list,a)];p.forEach((v,j)=>assert.ok(Math.abs(v-q[j])<.8,why+' '+detail+' '+a+' '+v+' '+q[j]));}
-      const [low,high]=range(list,'y');assert.ok(low>-.12&&low<.05,why+' foot '+low);
+      const [low,high]=range(list,'y');// Parked STAPs hover a hand above the ground. Everything else stands.
+      assert.ok(id==='sepStaps'?low>.05&&low<.15:low>-.12&&low<.05,why+' foot '+low);
       assert.ok(Math.abs(high-range(studio,'y')[1])<.15,why+' top '+high);
     }
   });

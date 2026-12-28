@@ -1138,13 +1138,15 @@ boxes are in `boxes.js` there.
 | `sepHall` | `doors: 'open'` or `'closed'` | 26 x 20.2 m, Z -16.8 to 3.4 | 8.0 m, hangar 6 m | 28,449 / 6,033 / 1,761 |
 | `sepPerch` | | 21.2 x 6.5 m | 11.3 m with aerials | 11,176 / 5,440 / 1,896 |
 | `sepShield` | | 8.5 x 7.1 m | 8 m, ray to 13 m | 14,316 / 5,400 / 2,652 |
-| `sepLander` | | 370 x 205.7 m, foot 34.4 x 70 m | 61 m | 26,534 / 12,060 / 2,782 |
+| `sepLander` | | 370 x 204.8 m, foot 34.4 x 70 m | 61 m | 44,662 / 14,460 / 3,920 |
 | `sepCrate` | `form: 'stack'` | 4.6 x 2.7 m | 2.4 m | 6,944 / 1,680 / 1,536 |
 | `sepCrate` | `form: 'cube'` | 1.2 x 1.2 m | 1.2 m | 1,142 / 268 / 244 |
 | `sepCrate` | `form: 'long'` | 2.4 x 1.1 m | .9 m | 1,178 / 292 / 268 |
 | `sepCrate` | `form: 'flat'` | 2.4 x .9 m | .6 m | 1,206 / 316 / 292 |
-| `sepShuttle` | `deck: 'tiled'` | 21.7 x 25 m, deck .34 m high | 12.2 m | 23,894 / 5,258 / 2,194 |
-| `sepShuttle` | `deck: 'none'` | 12.3 x 14.5 m | 11.9 m | 21,190 / 3,870 / 1,774 |
+| `sepShuttle` | `deck: 'tiled'` | 21.7 x 25 m, deck .34 m high | 12.2 m | 24,090 / 5,258 / 2,194 |
+| `sepShuttle` | `deck: 'none'` | 12.3 x 14.5 m | 11.9 m | 21,386 / 3,870 / 1,774 |
+| `sepStaps` | `form: 'row'` | 5.4 x 1.7 m | 2.2 m | 11,296 / 4,864 / 2,480 |
+| `sepStaps` | `form: 'one'` | .9 x 1.7 m | 2.2 m | 2,824 / 1,216 / 620 |
 | `sepHologram` | | 1.4 m, cable to X 1.1 | .47 m | 1,934 / 750 / 378 |
 
 - `control_tower_bowl` turns the bowl about Y at (0, 5.05, 0).
@@ -1160,6 +1162,8 @@ boxes are in `boxes.js` there.
   as 370 m and as 149 m. The hangar needs the larger one, and the height
   follows the ratio of the smaller set.
 - The shuttle looks to +Z. Its bow ramp ends at Z = 6.9 on the deck.
+- The parked STAPs hover 7 to 15 cm above the ground, without rider or moving
+  part. `stap` is the one to ride.
 - `hologram_emblem` at (0, 1.75, 0) is an empty joint. It carries a picture up
   to 1.9 m wide, upright and facing +Z. None is included here.
 - `node tools/outlines.mjs tools/outlines/droid-base.json scratch/base.png`

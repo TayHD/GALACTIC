@@ -17,11 +17,13 @@ export const crateStack=[
 const half=[1.2,.9,1.0];
 export function sepCrate(g,m,c) {
   droidFinish(m);
-  const as=(name,color,matter='paint')=>{const mat=metal(name,color,.66,.3,.8);mat.userData.matter=matter;return mat;};
-  // Metal only: dull blue grey or dark grey. Brown shows as rust on edges.
-  m.dull=as('Dull blue-grey sheet',0x6b8db3);m.dullFrame=as('Blue-grey frame',0x88a8ca);
-  m.slate=as('Dark grey sheet',0x566b82);m.slateFrame=as('Dark grey frame',0x6d859f);
-  m.rusty=as('Rusted edge',0x7a4a30);
+  const as=(name,color,matter='armor')=>{const mat=metal(name,color,.66,.3,.8);mat.userData.matter=matter;return mat;};
+  // Clean matter: the game draws long streaks on paint, and they look like
+  // wood grain here. A little blue, since the low sun turns grey to brown.
+  // Metal only: dull grey or dark grey. Brown shows as rust on edges.
+  m.dull=as('Dull grey sheet',0x6d8baa);m.dullFrame=as('Grey frame',0x8ca6c0);
+  m.slate=as('Dark grey sheet',0x586b80);m.slateFrame=as('Dark grey frame',0x6e849a);
+  m.rusty=as('Rusted edge',0x7a4a30,'paint');
   const {fine,n,box,plates,bolts,worn}=droidParts(m,c);
   // A rib pressed out of the sheet from A to B. OUT is the way it stands up.
   const rib=(s,mat,a,b,w,out,high)=>{

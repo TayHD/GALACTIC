@@ -28,6 +28,11 @@ export function droidParts(m,c) {
   // Bolt heads in a row from A to B. AXIS is the way they stick out.
   const bolts=(g,a,b,count,axis='z',r=.035)=>fine(1,()=>{for(let i=0;i<count;i++){const t=count>1?i/(count-1):.5,q=a.map((v,k)=>v+(b[k]-v)*t);cyl(g,m.bare,q,r,.04,axis,r*.8,14);}});
   return {...p,bolts,
+    // Flat faces that look the way DIR points, whatever the order of corners.
+    face:(g,mat,quads,dir)=>plates(g,mat,quads.map(q=>{
+      const [a,b,k]=q,u=b.map((v,i)=>v-a[i]),w=k.map((v,i)=>v-a[i]),N=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+      return N[0]*dir[0]+N[1]*dir[1]+N[2]*dir[2]<0?[q[1],q[0],q[3],q[2]]:q;
+    })),
     // Paint rubbed off along an edge from A to B, in uneven short pieces.
     // It lies on the face that looks to +Z, or up with UP.
     worn(g,a,b,seed=1,up=false,mat=m.bare) {

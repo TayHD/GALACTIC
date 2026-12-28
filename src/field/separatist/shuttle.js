@@ -1,6 +1,7 @@
 import {group,sides,tau} from '../../model/geometry.js';
 import {metal} from '../../machines/hardware.js';
-import {turn} from '../base/kit.js';
+import {cloud,paintAll,step} from '../../vehicles/vertexPaint.js';
+import {M,turn} from '../base/kit.js';
 import {droidFinish,droidParts,weathered} from './kit.js';
 
 // Sheathipede-class shuttle, 14.4 m long, on a low deck of square tiles.
@@ -29,7 +30,7 @@ function tiles(R,size,gap) {
       const q=[];p.forEach((a,k)=>{const b=p[(k+1)%p.length],s=a[0]*nx+a[1]*nz-d,t=b[0]*nx+b[1]*nz-d;if(s<=0)q.push(a);if(s*t<0){const f=s/(s-t);q.push([mix(a[0],b[0],f),mix(a[1],b[1],f)]);}});p=q;
     }
     const area=p.reduce((s,a,k)=>{const b=p[(k+1)%p.length];return s+a[1]*b[0]-a[0]*b[1];},0)/2;
-    if(area>.12)out.push({i,j,p});
+    if(area>.12)out.push({p});
   }
   return out;
 }
@@ -38,19 +39,20 @@ export function sepShuttle(g,m,c) {
   droidFinish(m);
   const as=(name,color,matter='paint',rough=.62)=>{const mat=metal(name,color,rough,.12,.7);mat.userData.matter=matter;return mat;};
   m.hull=as('Pale olive hull',0x9ba394);m.hull2=as('Olive hull plate',0x82897a);m.keel=as('Dark olive belly',0x6a7058);
-  m.tile=as('Pale deck tile',0x8d98a5,'cast',.75);m.tile2=as('Worn deck tile',0x7b8794,'cast',.78);m.tile3=as('Brown deck tile',0x82756d,'cast',.78);
-  const {fine,n,S,box,cyl,turned,plates,line,beam,horn,bolts,sheet}=droidParts(m,c),deck=c.deck!=='none';
+  m.tile=as('Deck steel',0x848e99,'cast',.76);
+  m.glass=metal('Dark cockpit glass',0x0e1418,.18,.15,.05,0x4a6068);m.glass.emissiveIntensity=.12;
+  const {fine,n,S,box,cyl,turned,plates,line,beam,horn,bolts,face}=droidParts(m,c),deck=c.deck!=='none';
 
   if(deck) {
     const G=group(g,'Tiled deck'),R=12.5;
     // A low skirt, then a dark bed, then the tiles.
     turned(G,m.iron,[[0,R],[.2,R-.02],[.27,R-.16],[.27,.02]],6);
-    const hash=(a,b)=>{const s=sin(a*127.1+b*311.7)*43758.5;return s-Math.floor(s);},top=shuttle.top;
-    for(const {i,j,p} of tiles(R-.75,n(1.9,1.9,1.9,3.8),.09)) {
-      const h=hash(i,j),mat=h<.1?m.tile3:h<.5?m.tile2:m.tile,q=[];
+    const {top}=shuttle;
+    for(const {p} of tiles(R-.75,n(1.9,1.9,1.9,3.8),.045)) {
+      const q=[];
       for(let k=1;k<p.length-1;k+=2){const e=p[min(k+2,p.length-1)];q.push([[p[0][0],top,p[0][1]],[p[k][0],top,p[k][1]],[e[0],top,e[1]],[p[k+1][0],top,p[k+1][1]]]);}
       fine(1,()=>p.forEach((a,k)=>{const b=p[(k+1)%p.length];q.push([[a[0],.27,a[1]],[b[0],.27,b[1]],[a[0],top,a[1]],[b[0],top,b[1]]]);}));
-      plates(G,mat,q);
+      plates(G,m.tile,q);
     }
     turn(6,(i,a)=>{
       const e=group(G,'Deck edge',undefined,[0,a+tau/12,0]),z=R*cos(PI/6);
@@ -73,7 +75,7 @@ export function sepShuttle(g,m,c) {
   for(const [r,[z0,z1,w]] of pane.entries())for(let k=0;k<4;k++) {
     const u0=mix(w,-w,k/4)-.016,u1=mix(w,-w,(k+1)/4)+.016;
     if(r===0&&(k===1||k===2)&&n(1,1,1,0)){S(q,m.hull2,across,n(6,4,2,1),(a,v)=>head(mix(z0,z1-.3,v),mix(u0,u1,a),.045));continue;}
-    S(q,m.pane,across,n(6,4,2,1),(a,v)=>head(mix(z0,z1,v),mix(u0,u1,a),n(.03,.03,.05,.08)));
+    S(q,m.glass,across,n(6,4,2,1),(a,v)=>head(mix(z0,z1,v),mix(u0,u1,a),n(.03,.03,.05,.08)));
   }
   fine(1,()=>{
     for(const [z0,z1,w] of pane)for(let k=0;k<=4;k++){const u=mix(w,-w,k/4),pts=[0,.33,.67,1].map(v=>head(mix(z0,z1,v),u,.05));line(q,m.hull2,pts,.045,7,5);}
@@ -146,7 +148,7 @@ export function sepShuttle(g,m,c) {
   const wall=Array.from({length:T+1},(_,i)=>belly(-6.75,i/T));
   plates(q,m.iron,wall.slice(1).map((p,i)=>{const a=wall[i];return [[p[0],p[1],-6.75],[-p[0],p[1],-6.75],[a[0],a[1],-6.75],[-a[0],a[1],-6.75]];}));
   plates(q,m.iron,[[[half(-7.2)-.07,under,-7.2],[half(-6.75)-.1,under,-6.75],[-half(-7.2)+.07,under,-7.2],[-half(-6.75)+.1,under,-6.75]]]);
-  for(const e of sides){box(q,m.steel,[e*.86,1.95,-6.8],[1.6,2.0,.16],n(.05,.04,0,0),undefined,[1.0,1]);fine(2,()=>{for(let i=0;i<3;i++)box(q,m.plate,[e*.86,1.25+i*.34,-6.9],[1.35,.2,.08],.02);box(q,m.iron,[e*.86,2.55,-6.9],[1.0,.5,.06],.02);});}
+  for(const e of sides){box(q,m.hull2,[e*.86,1.95,-6.8],[1.6,2.0,.16],n(.05,.04,0,0),undefined,[1.0,1]);fine(2,()=>{for(let i=0;i<3;i++)box(q,m.plate,[e*.86,1.25+i*.34,-6.9],[1.35,.2,.08],.02);box(q,m.iron,[e*.86,2.55,-6.9],[1.0,.5,.06],.02);});}
   fine(1,()=>{box(q,m.ray,[0,3.02,-6.86],[.5,.08,.06]);bolts(q,[-1.75,3.0,-6.78],[1.75,3.0,-6.78],9,'z',.03);});
   // Bow ramp -----------------------------------------------------------------
   const [r0,r1]=shuttle.ramp,ry=floor(r0)+.12;
@@ -169,5 +171,36 @@ export function sepShuttle(g,m,c) {
   // Aerials beside the spine of the head.
   cyl(q,m.steel,[.55,8.6,1.75],.075,6.4,'y',.045,n(24,10,7,4));cyl(q,m.iron,[.3,7.4,1.72],.05,4,'y',.035,n(24,9,6,4));
   fine(2,()=>{box(q,m.iron,[.45,5.65,1.75],[.6,.3,.42],.04);box(q,m.bare,[.55,11.2,1.75],[.24,.12,.24],.02);box(q,m.ray,[.55,11.86,1.75],[.12,.12,.12]);});
-  weathered(g,[m.hull,m.hull2,m.keel,m.tile,m.tile2,m.tile3],{foot:1,lies:.22,runs:.12});
+  // Panel seams on head, mantle and fin.
+  fine(1,()=>{
+    // AT(t, s) follows the seam with T. S is the side, -1 or 1.
+    const seam=(count,dir,at)=>{const r=Array.from({length:count+1},(_,i)=>[at(i/count,-1),at(i/count,1)]);face(q,m.iron,r.slice(1).map((b,i)=>[...r[i],...b]),dir);};
+    const w=.018;
+    for(const e of sides) {
+      for(const z of [2.35,3.6])seam(4,[e*.4,1,0],(t,s)=>head(z+s*w,e*mix(.72,.97,t),.014));
+      seam(6,[e*.4,1,0],(t,s)=>head(mix(1.5,6.3,t),e*(.78+s*w/4),.014));
+      for(const z of [-3.1,-4.7,-6.1])seam(5,[0,1,0],(t,s)=>{const u=mix(.34,.985,t);return [e*u*half(z),sweep(z,u)+.014,z+s*w];});
+      seam(6,[0,1,0],(t,s)=>{const z=mix(-1.7,-7.1,t),u=.68+s*w/4;return [e*u*half(z),sweep(z,u)+.014,z];});
+      const on=(s,h)=>{const p=fin(s,h,e);return [p[0]+e*.014,p[1],p[2]];};
+      for(const h of [.22,.6])seam(5,[e,0,0],(t,s)=>on(mix(.14,.72,t),h+s*w/7));
+      seam(4,[e,0,0],(t,s)=>on(.45+s*w/3.5,mix(.22,.97,t)));
+    }
+  });
+  weathered(g,[m.hull,m.hull2,m.keel,m.tile,m.iron],{foot:1.5,lies:.24,runs:.2});
+  // Soot behind the engine tubes and up the fin, scorch on the deck below the
+  // belly and the stern, and a worn way to the ramp.
+  const up=deck?shuttle.top-.02:0;
+  paintAll(g,[m.hull,m.hull2,m.keel,m.tile],M,(p,normal,o)=>{
+    const rough=.55+.9*cloud(p.x*1.3,p.y,p.z*.8);let f=0;
+    if(o.material===m.tile) {
+      const spot=(x,z,a,b)=>max(0,1-Math.hypot((p.x-x)/a,(p.z-z)/b));
+      f=min(.8,(1.9*spot(0,-7.6,4.8,5)+1.1*spot(0,-1,3.6,5.5))*rough);
+      const worn=.16*max(0,1-abs(p.x)/2)*step(4,8,p.z);return [1-f+worn,1-f+worn,1-f+worn].map((v,i)=>v-(i===2?f*.04:0));
+    }
+    const y=p.y-up,back=step(-1.2,-2,p.z)*step(-6.6,-1.9,p.z);
+    if(y>3.6&&y<5.6)f=back*step(.9,2.2,abs(p.x))*.75*rough;
+    if(y>5&&p.z<-1.5)f=max(f,.35*step(9.5,5,y)*step(-4.6,-2,p.z)*rough);
+    if(y<3.2&&p.z<-4.5)f=max(f,.35*step(-4.5,-6.7,p.z)*rough);
+    f=min(.8,f);return [1-f,1-f*1.02,1-f*1.03];
+  });
 }

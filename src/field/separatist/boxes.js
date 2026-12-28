@@ -1,7 +1,8 @@
 import {gate,hangar} from './hall.js';
+import {stapRow} from './staps.js';
 import {crateSizes,crateStack} from './stores.js';
 import {half,shuttle} from './shuttle.js';
-import {lander} from './lander.js';
+import {lander,wingAt,wings} from './lander.js';
 import {stands} from './perch.js';
 import {round} from './solid.js';
 
@@ -32,10 +33,17 @@ const ship=()=>{
   const list=[],{deck,rampTop,back}=lander;
   for(const e of [-1,1]) {
     list.push([e*17.2,8,-2,17.2,16,70],[e*27.3,5,44,3,10,40,e*15.5]);
-    for(const [z,w,y,h] of [[60,42,38,16],[-61,46,41,16]])list.push([e*55,y+3,z,62,h,w+6],[e*135,y,z,100,h-4,w]);
+    for(const [i,[z,w,y,h]] of [[60,42,43,15.5],[-61,46,46,17]].entries()) {
+      list.push([e*(i?40:45),y+.6,z,i?36:42,h,w]);
+      // The wing in three lengths, since it sinks and thins out.
+      for(const [a,b] of [[.2,.45],[.45,.72],[.72,.985]]) {
+        const p=(v,k,up)=>wingAt(wings[i],1,v,k,up),hi=p(a,0,1)[1],low=p(Math.min(b,.87),0,-1)[1],f=p(a,.5,1)[2],r=p(a,-.5,1)[2];
+        const x0=p(a,0,1)[0],x1=p(b,0,1)[0];list.push([e*(x0+x1)/2,(hi+low)/2,(f+r)/2,x1-x0,hi-low,f-r]);
+      }
+    }
   }
   list.push([0,8,back-6,20,16,11.4],[0,deck/2,(rampTop+back)/2,17.6,deck,rampTop-back]);
-  list.push([0,27,3,46,18,66],[0,45,0,46,19,190],[0,45,87.7,60,20,35.4],[0,55,62,36,10,52]);
+  list.push([0,27,3,46,18,66],[0,45,0,46,19,190],[0,45,87.3,60,20,34.6],[0,55,62,36,10,52]);
   return list;
 };
 // Three boxes make the hexagon of the deck, with a body on every corner post.
@@ -56,7 +64,10 @@ const landed=deck=>{
   }
   return list;
 };
+const parked=row=>row.flatMap(([x,yaw])=>{const a=yaw*180/Math.PI;return [[x,.95,-.1,.8,1.7,.75,a],[x,2,-.05,.55,.55,1.5,a]];});
 export const droidBoxes={
+  // One body per STAP: the keel with the footrests, and the head above it.
+  sepStaps:{one:parked([[0,0,0]]),row:parked(stapRow)},
   sepShuttle:{tiled:landed(true),none:landed(false)},
   sepLander:{one:ship()},
   // The projector is knee-high. A body walks round it, a shot passes over.
