@@ -3,6 +3,7 @@ import {axial,bar} from '../machines/hardware.js';
 import {chine} from './chassis.js';
 import {hmpAngles} from './hmpJoints.js';
 import {chin,jaw} from './hmpProw.js';
+import {collarPlates,dishPlates} from './hmpPlates.js';
 import {ballWear,bellyWear,dishWear,fanWear,noseWear,shieldWear} from './hmpPaint.js';
 
 // Smooth HMP hull: one clean dish, flat below, with a long wedge of a nose
@@ -47,11 +48,11 @@ function shell(g,m,s,fine) {
     [N(6),4,(u,v)=>{const z=mix(well.half,-well.half,v);return [mix(Math.sqrt(mid*mid-z*z),well.from,u),z];}]
   ];
   for(const [nu,nv,fn] of parts) {
-    dish(h,m.skin,nu,nv,fn);
+    dish(h,m.groove,nu,nv,fn);
     surface(h,m.belly,nu,nv,(u,v)=>{const [x,z]=fn(u,v);return [x*.985,0,z*.985];},{reverse:true});
   }
   // Far away the joints between patches may open. Paint shows there, not a hole.
-  if(!fine)dish(h,m.skin,3,20,(u,v)=>{const r=mix(345,548,u);return polar(r,mix(bow(Math.max(330,r))+.05,Math.PI,v));},{},-3);
+  if(!fine)dish(h,m.groove,3,20,(u,v)=>{const r=mix(345,548,u);return polar(r,mix(bow(Math.max(330,r))+.05,Math.PI,v));},{},-3);
   // Rolled rim with a thin dark step below it.
   const rims=[[corner-.004,Math.PI/2-gap(R)],[Math.PI/2+gap(R),Math.PI]];
   const roll=[[R,14],[R+3,8],[R+2,2],[R-4,-4],[R-14,-5],[R-20,0]];
@@ -77,17 +78,8 @@ function shell(g,m,s,fine) {
   const eye=group(h,'Forward sensor',[333,27,652],[.12,.11,0]);
   axial(eye,m.skin,[[-150,1,1],[-126,8,8],[-70,19,19],[-10,25,25],[24,24,24],[40,19,19],[42,14,14]],20);
   cylinder(eye,m.black,[0,0,42],14,4,'z',14,18);
+  dishPlates(h,m,{onTop,polar,R,corner,gap,reach},fine);
   dishWear(h,m,{dish,onTop,polar,well,R,corner,gap},s,fine);
-  if(!fine)return h;
-  // Long seams: one ring, stepped once, and four radial joints.
-  const seam=pts=>tube(h,m.groove,pts.map(([x,z])=>onTop(x,z,.4)),1.3,false,5,1);
-  const arc=(r,a,b,k)=>[...Array(k+1)].map((_,i)=>polar(r,mix(a,b,i/k)));
-  const spoke=(a,r0,r1)=>[...Array(7)].map((_,i)=>polar(mix(r0,r1,i/6),a));
-  seam(arc(545,.19,.78,14));seam(spoke(.78,545,610));seam(arc(610,.78,1.32,12));
-  seam(arc(610,1.82,2.45,14));seam(spoke(2.45,545,610));seam(arc(545,2.45,Math.PI,14));
-  for(const a of [.5,1.06,2.08,2.72])seam(spoke(a,352,a<1||a>2.45?545:610));
-  for(const a of [.36,.92,2.2,2.9])seam(spoke(a,a<.78||a>2.45?545:610,742));
-  seam(arc(340,.3,Math.PI,40));
   // A dark slot with a line of light along the stern.
   const slot=(mat,r0,r1,lift)=>dish(h,mat,1,18,(u,v)=>polar(mix(r0,r1,u),mix(2.42,3.02,v)),{},lift);
   slot(m.black,716,738,.8);slot(m.exhaust,723,731,1.6);
@@ -100,6 +92,7 @@ function crown(g,m,fine) {
   surface(deck,m.charcoal,n,6,(u,v)=>onTop(...polar(mix(200,330,v),u*tau)),{wrap:true,reverse:true});
   ring(group(deck,'Duct lip'),m.skin,[0,126,0],187,11,'y',n);
   ring(deck,m.edge,[0,137,0],184,3,'y',n);
+  collarPlates(deck,m,onTop,polar,fine);
   fanWear(deck,m,(r,a)=>onTop(...polar(r,a)),fine);
   const duct=group(deck,'Lift duct');
   loft(duct,m.black,[[116,182],[70,176],[60,176]],null,n,[false,false]);
@@ -194,8 +187,8 @@ function cheekGun(g,m,s,c,fine) {
   box(aim,m.black,[0,2,84],[30,62,20],5);
   for(const d of sides) {
     const gun=group(aim,'Cheek blaster',[d*21,-13,84]);
-    slim(gun,m,0,199.6,5.6);
-    cylinder(gun,m.gun,[0,0,14],11,34,'z',8.5,16);
+    slim(gun,m,0,199.6,8.4);
+    cylinder(gun,m.gun,[0,0,14],14,44,'z',12,16);
   }
 }
 
@@ -231,7 +224,7 @@ function outrigger(g,m,s,c,fine) {
   cylinder(pin,m.gun,[s*9,0,0],14,48,'x',14,18);
   const gun=group(pin,'Wing gun');
   axial(gun,m.gun,[[-48,11],[-18,19],[24,18],[49,10]],16);
-  slim(gun,m,28,109.6,6);
+  slim(gun,m,28,109.6,8.6);
 }
 
 export function hmpSmooth(g,m,c,fine) {
