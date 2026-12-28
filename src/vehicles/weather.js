@@ -156,6 +156,9 @@ export function patch(g,mat,bare,s,corners,{seed=1,lift=1.3,ragged=16,step=8,chi
     mesh(h,geo,m);
   };
   sheet(line,mat,lift);
+  // A game rubs a coat back softly by itself. Hard flakes on top of it would
+  // stay sharp, so only the outline is broken.
+  if(mat.userData.matter==='coat')return flat(h);
   // Paint is thin in the middle too. Bare spots gather in a few worn areas.
   for(let gx=12;gx<W;gx+=17)for(let gy=9;gy<T;gy+=14) {
     const x=gx+(rnd(gx,gy)-.5)*15,y=gy+(rnd(gy,gx+3)-.5)*12,k=cloud(x/62+seed*3.1,y/48,seed*1.7)*.75+rnd(gx+5,gy)*.25;
