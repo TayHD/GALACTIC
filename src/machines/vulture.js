@@ -89,8 +89,7 @@ function bladePaint(m,light,upper) {
     field(m.dark,[-10,4560+q],[620,4270+q],[910,4900],[910,5200],[-10,5290]),
     field(m.plate,[300,5250],[910,5080],[910,6200],[520,6200])];
   const zig=(y,w)=>stroke([[-20,y+90],[190,y+330],[390,y],[600,y+330],[790,y],[920,y+205]],w,m.pale);
-  const pale=upper?[...zig(1790,86),...zig(2070,86)]:zig(2110,86);
-  if(!light)pale.push(...zig(upper?2330:2380,48));
+  const pale=upper?[...zig(1790,86),...zig(2070,86),...zig(2330,48)]:[...zig(2110,86),...zig(2380,48)];
   if(light)return [...patches,...pale];
   const rows=[835,1340,1715,2770,3420,4100,4660,5360];
   const seams=[...rows.map(y=>band([-10,y],[910,y],10,m.seam)),
@@ -153,21 +152,21 @@ function shell(blade,m,light,upper) {
     return [x-26-150*Math.sin(Math.PI*u)**.7*Math.min(1,(hi-lo)/700),y,z];
   };
   // One closed sheet at every distance. Only the small marks are left out.
-  const n=light?12:48;
-  splinter(g,outer,sheet,light?[4,12]:[12,48],m.blue,bladePaint(m,light,upper));
+  const n=light?18:48;
+  splinter(g,outer,sheet,light?[6,18]:[12,48],m.blue,bladePaint(m,light,upper));
   surface(g,m.lining,light?4:10,light?12:52,inner,{reverse:true});
   for(const i of [0,1]) {
     surface(g,m.edge,n,light?1:2,(u,v)=>outer(i,u).map((a,j)=>mix(a,inner(i,u)[j],v)),{reverse:i===1});
-    surface(g,m.edge,light?4:12,1,(u,v)=>outer(u,i).map((a,j)=>mix(a,inner(u,i)[j],v)),{reverse:i===0});
+    surface(g,m.edge,light?6:12,1,(u,v)=>outer(u,i).map((a,j)=>mix(a,inner(u,i)[j],v)),{reverse:i===0});
   }
+  // Low hoops close the joint behind the shoulder.
   const rings=group(g,'Collar ring'),collar=plating(rings,outer);
+  for(let j=0;j<5;j++)collar.tile(m.dark,.01,.99,.219+j*.0125,.226+j*.0125,11,light?5:10,1,14);
   if(light) {
     const frame=plating(g,(u,v)=>inner(1-u,v));
     for(const v of [.27,.42,.57,.72])frame.tile(m.edge,.07,.93,v-.008,v+.008,40,2,1,30);
     return;
   }
-  // Low hoops close the joint behind the shoulder.
-  for(let j=0;j<5;j++)collar.tile(m.dark,.01,.99,.219+j*.0125,.226+j*.0125,11,10,1,14);
   // Working parts in the hollow of the blade: frames, a stringer and two
   // actuators that lie below the rim.
   const frame=plating(g,(u,v)=>inner(1-u,v));
@@ -323,11 +322,11 @@ function hull(g,m,c,light) {
   };
   const top=side(true),belly=(u,v)=>side(false)(1-u,v);
   const crowd=n=>Array.from({length:n+1},(_,i)=>.5-.5*Math.cos(Math.PI*i/n));
-  splinter(h,(u,v)=>top(1-u,v),disc,[light?8:30,crowd(light?5:16)],m.blue,discPaint(m,light));
-  surface(h,m.under,light?8:40,light?5:18,belly,{reverse:true});
+  splinter(h,(u,v)=>top(1-u,v),disc,[light?12:30,crowd(light?6:16)],m.blue,discPaint(m,light));
+  surface(h,m.under,light?12:40,light?5:18,belly,{reverse:true});
   for(const i of [0,1]){
     // The rim is a thick band with a machined face, not a knife edge.
-    surface(h,m.edge,light?8:60,light?1:2,(u,v)=>{
+    surface(h,m.edge,light?12:60,light?1:2,(u,v)=>{
       const p=top(u,i);return [p[0],p[1]-14*(1-v),p[2]+(i?1:-1)*8*Math.sin(Math.PI*v)];
     },{reverse:i===0});
     surface(h,m.under,light?5:14,light?1:2,(u,v)=>{const a=top(i,u),b=side(false)(i,u);return a.map((n,j)=>mix(b[j],n,v));},{reverse:i===1});
