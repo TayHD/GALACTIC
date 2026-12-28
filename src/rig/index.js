@@ -129,6 +129,8 @@ const mechanical={
     'Both outer feet stay on the floor. The legs turn on the ankles and the body on the shoulders, then the middle leg slides out of the skirt. The dome turns alone.'),
   ewebNest:fieldRig('E-Web nest',[['ready','Ready'],['sweep','Traverse'],['fire','Recoil'],['fold','Fold wings']],
     'Yaw carries pitch, and pitch carries the barrel slide and both grips. Attach palms at grip_l and grip_r: +Y runs up the bar and +Z to the muzzle.'),
+  homing:fieldRig('OG-9 homing spider droid',[['stand','Stand'],['step','Step'],['aim','Aim']],
+    'Seven joints to a leg. og9Motion.js in src/machines walks the droid: it returns the position and the turn of every joint for a way walked, with the feet fixed to the ground.'),
   vulture:fieldRig('Vulture droid',[['flight','Flight'],['walk','Walk'],['rack','Rack']],
     'Shoulder, outrigger, blade carriage, blade hinge and spar slide are separate joints. For the walk, move the hips and outriggers out before the carriages and blade hinges, so that the legs cross without touching.'),
   laat:gunship,laatc:lifter,atte:enforcer,atteHeavy:enforcer,atap:podRig,atrt:reconRig,saber:saberRig,barc:barcRig,turbo:juggernaut,turboHeavy:juggernaut,av7Heavy:howitzer,fieldGun:emplacement,fieldGunHeavy:emplacement,
