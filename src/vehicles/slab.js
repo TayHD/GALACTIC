@@ -30,7 +30,7 @@ export function shrink({p,center,normal},d) {
   })};
 }
 
-export function slab(g,mat,shape,{depth,bevel=depth*.5,lift=0,back=false,float=0}) {
+export function slab(g,mat,shape,{depth,bevel=depth*.5,lift=0,back=false,float=0,holes=[]}) {
   const {p,center,normal}=shape,n=p.length;
   const inner=shrink(shape,bevel).p;
   const at=(q,h)=>q.clone().addScaledVector(normal,lift+h);
@@ -41,10 +41,16 @@ export function slab(g,mat,shape,{depth,bevel=depth*.5,lift=0,back=false,float=0
     const k=(i+1)%n,[a,b,c,d]=[rows[j][i],rows[j][k],rows[j+1][k],rows[j+1][i]];
     face(a,b,c);face(a,c,d);
   }
+  // An opening has upright sides, down to the shell behind the plate.
+  for(const ring of holes)ring.forEach((a,i)=>{
+    const b=ring[(i+1)%ring.length],[q,r,t,v]=[at(a,-depth),at(b,-depth),at(b,depth),at(a,depth)];
+    face(q,t,r);face(q,v,t);
+  });
   // Outlines may be concave, as on a skirt with a tooth.
   const x=p[1].clone().sub(p[0]).normalize(),y=normal.clone().cross(x);
-  const flat=p.map(q=>new Vector2(q.dot(x),q.dot(y)));
-  const triangles=ShapeUtils.triangulateShape(flat,[]);
+  const plane=list=>list.map(q=>new Vector2(q.dot(x),q.dot(y))),cuts=holes.map(ring=>ring.toReversed());
+  const flat=plane([...p,...cuts.flat()]);
+  const triangles=ShapeUtils.triangulateShape(plane(p),cuts.map(plane));
   const turn=([a,b,c])=>flat[b].clone().sub(flat[a]).cross(flat[c].clone().sub(flat[a]))<0;
   const cap=(row,flip)=>triangles.forEach(t=>{
     const [a,b,c]=t.map(i=>row[i]);
@@ -52,8 +58,8 @@ export function slab(g,mat,shape,{depth,bevel=depth*.5,lift=0,back=false,float=0
   });
   // A face that floats a hair over its bevel keeps its own corners, so a far
   // version cannot pull the dark of the seam across the plate.
-  cap(float?inner.map(q=>at(q,depth+float)):rows[2],false);
-  if(back)cap(rows[0],true);
+  cap([...inner,...cuts.flat()].map(q=>at(q,depth+float)),false);
+  if(back)cap([...p,...cuts.flat()].map(q=>at(q,0)),true);
   const geometry=new BufferGeometry();
   geometry.setAttribute('position',new BufferAttribute(new Float32Array(position),3));
   geometry.computeVertexNormals();

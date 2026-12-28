@@ -12,7 +12,7 @@ function ball(wall,m,label,p,yaw,pitch,r) {
   const seat=group(wall,label,at(...p));
   const gimbal=group(seat,'Gimbal',[0,0,0],[0,yaw,0]);
   gimbal.rotation.set(pitch,yaw,0,'YXZ');
-  ellipsoid(gimbal,m.bearing,[0,0,0],[u(r),u(r),u(r)],undefined,28);
+  ellipsoid(gimbal,m.ball,[0,0,0],[u(r),u(r),u(r)],undefined,28);
   ballCollar(gimbal,m,r);
   box(gimbal,m.under,[0,0,u(r*.8)],at(r*.34,r*.9,r*.5),u(.03));
   axial(gimbal,m.gun,[[u(r*.9),u(.09)],[u(r+.22),u(.09)],[u(r+.24),u(.05)],[u(r+1.2),u(.04)],[u(r+1.22),u(.055)]],18);
@@ -84,25 +84,25 @@ export function battery(front,m,c) {
   const gun=group(mount,'Mass driver');
   // Bare metal nearly all the way: jacket, thin tube, slotted muzzle.
   box(gun,m.under,at(0,0,-.1),at(.42,.42,1.0),u(.05));
-  axial(gun,m.bearing,[[u(.3),u(.2)],[u(1.0),u(.2)],[u(1.04),u(.27)],[u(1.95),u(.25)],[u(2.0),u(.17)],[u(5.2),u(.115)],[u(5.24),u(.165)],[u(cannon.bore),u(.15)]],36);
-  for(let i=0;i<5;i++)cylinder(gun,m.edge,[0,0,u(.42+i*.125)],u(.25),u(.055),'z',u(.25),32);
+  axial(gun,m.barrel,[[u(.3),u(.18)],[u(1.0),u(.18)],[u(1.04),u(.22)],[u(1.7),u(.2)],[u(1.74),u(.135)],[u(3.6),u(.115)],[u(3.63),u(.1)],[u(5.45),u(.088)],[u(5.48),u(.118)],[u(5.95),u(.118)],[u(5.98),u(.14)],[u(cannon.bore),u(.13)]],36);
+  for(let i=0;i<5;i++)cylinder(gun,m.sleeve,[0,0,u(.42+i*.125)],u(.235),u(.075),'z',u(.235),32);
   // The last stretch and the jacket vents are burnt black.
-  axial(gun,m.heat,[[u(5.9),u(.166)],[u(6.1),u(.168)],[u(cannon.bore)-1,u(.158)]],32);
-  for(let i=0;i<3;i++)cylinder(gun,m.heat,[0,0,u(1.3+i*.22)],u(.272-i*.004),u(.07),'z',u(.272-i*.004),32);
+  axial(gun,m.heat,[[u(6.02),u(.142)],[u(6.16),u(.143)],[u(cannon.bore)-1,u(.134)]],32);
+  for(let i=0;i<3;i++)cylinder(gun,m.heat,[0,0,u(1.2+i*.17)],u(.222),u(.05),'z',u(.222),32);
   cylinder(gun,m.recess,[0,0,u(cannon.bore)+.4],u(.08),1,'z',u(.08),20);
-  for(let i=0;i<4;i++)box(group(gun,'Muzzle slot',[0,0,0],[0,0,(i+.5)*tau/4]),m.black,[0,u(.15),u(5.8)],at(.06,.03,.62),u(.008));
+  for(let i=0;i<4;i++)box(group(gun,'Muzzle slot',[0,0,0],[0,0,(i+.5)*tau/4]),m.black,[0,u(.112),u(5.71)],at(.05,.03,.4),u(.008));
   // Recoil cylinders below the jacket, a sight above and a loop of cable.
   for(const s of sides) {
     cylinder(gun,m.under,at(s*.17,-.24,1.0),u(.075),u(1.5),'z',u(.075),16);
     cylinder(gun,m.pin,at(s*.17,-.24,1.86),u(.042),u(.5),'z',u(.042),12);
     for(const z of [.4,1.0,1.66])cylinder(gun,m.edge,at(s*.17,-.24,z),u(.095),u(.09),'z',u(.095),16);
   }
-  box(gun,m.edge,at(0,-.2,2.04),at(.5,.2,.1),u(.02));
+  box(gun,m.edge,at(0,-.2,1.9),at(.44,.18,.1),u(.02));
   cylinder(gun,m.under,at(.24,.27,.9),u(.06),u(1.1),'z',u(.06),16);
   cylinder(gun,m.edge,at(.24,.27,1.47),u(.085),u(.12),'z',u(.085),16);
   cylinder(gun,m.lens,at(.24,.27,1.535),u(.06),1,'z',u(.06),16);
   tube(gun,m.gun,[at(-.2,.02,.5),at(-.34,-.24,.8),at(-.3,-.34,1.2),at(-.16,-.2,1.5)],u(.035),false,8);
-  for(const z of [2.6,3.5,4.4])cylinder(gun,m.edge,[0,0,u(z)],u(.185-(z-2)*.018),u(.05),'z',u(.185-(z-2)*.018),28);
+  for(const z of [2.4,3.6])cylinder(gun,m.bearing,[0,0,u(z)],u(.142),u(.05),'z',u(.142),28);
   const seat=group(h,'Gunner seat',[0,-12,-175]);
   box(seat,m.under,[0,1,0],[65,11,73],2.21);
   box(seat,m.gun,[0,33,-36],[68,76,15],4.02,[-.073,0,0]);

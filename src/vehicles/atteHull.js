@@ -1,8 +1,9 @@
+import {Vector3} from 'three';
 import {group,box,cylinder,sides,mix} from '../model/geometry.js';
 import {facets} from '../machines/sheet.js';
-import {flat,outlineOf,shrink,slab} from './slab.js';
+import {outlineOf,shrink,slab} from './slab.js';
 import {at,axle,u,waist} from './atteFrame.js';
-import {bowFittings,bulkhead,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
+import {cellOf,frontHatch,rearHatches,sideFace,bowFittings,bulkhead,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
 
 // Lines of the hull on the port side, [x, y, z] in metres, listed along Z.
 // The sill is the widest line and lies about 40 percent up. Plates run on
@@ -35,19 +36,30 @@ function on(line,z) {
   return a.map((v,k)=>mix(v,b[k],t));
 }
 
+// `tight` lists edges, by their first point, where two plates share a fold.
 function plate(g,mat,points,behind,o={}) {
-  const shape=outlineOf(points.map(units),units(behind));
-  slab(g,mat,shrink(shape,u(o.seam??.014)),{depth:u(o.depth??.11),bevel:u(o.bevel??.02),lift:u(o.lift??0),back:o.back});
+  const list=points.map(units),n=list.length,shape=outlineOf(list,units(behind));
+  const turned=shape.p[0].distanceTo(new Vector3(...list[0]))>1e-6;
+  const gaps=Array(n).fill(u(o.seam??.014));
+  for(const i of o.tight??[])gaps[turned?(2*n-2-i)%n:i]=0;
+  slab(g,mat,shrink(shape,gaps),{depth:u(o.depth??.11),bevel:u(o.bevel??.02),lift:u(o.lift??0),back:o.back,
+    holes:(o.holes??[]).map(ring=>onPlane(shape,ring))});
   return shape;
 }
+const onPlane=({p,center,normal},ring)=>{
+  const q=ring.map(v=>{const w=new Vector3(...v);return w.addScaledVector(normal,-w.clone().sub(center).dot(normal));});
+  const turn=q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])).dot(normal);
+  return turn<0?q.reverse():q;
+};
 
-function door(g,m,shape,name,margin) {
-  const inner=shrink(shape,margin.map(u)),lowest=[...inner.p].sort((a,b)=>a.y-b.y);
-  const h=group(g,name,lowest[0].clone().add(lowest[1]).multiplyScalar(.5).toArray());
-  const local={...inner,p:inner.p.map(q=>q.clone().sub(h.position))};
-  slab(h,m.skin,local,{depth:u(.1),bevel:u(.025),lift:u(.13)});
-  slab(h,m.skin,shrink(local,u(.15)),{depth:u(.06),bevel:u(.016),lift:u(.22)});
-  return flat(h);
+// A tall hatch set back into its plate. The leaf hinges along its foot.
+function recessed(g,m,shape,ring,name) {
+  const opening={...shape,p:onPlane(shape,ring)},low=[...opening.p].sort((a,b)=>a.y-b.y);
+  const h=group(g,name,low[0].clone().add(low[1]).multiplyScalar(.5).toArray());
+  const local={...opening,p:opening.p.map(q=>q.clone().sub(h.position))};
+  slab(h,m.edge,shrink(local,-u(.02)),{depth:u(.05),bevel:u(.014),lift:-u(.045),float:.25});
+  slab(h,m.skin,shrink(local,u(.13)),{depth:u(.035),bevel:u(.014),lift:u(.005),float:.25});
+  return h;
 }
 
 // Dark structure behind the plates, a hand's width inside every line.
@@ -67,7 +79,7 @@ function skirt(w,m,lines,from,to,teeth,back) {
     points.push(low(b),tip(b-cut),tip(a+cut),low(a));
   }
   points.push(low(from));
-  plate(w,m.low,points,back,{depth:.14,back:true});
+  plate(w,m.low,points,back,{depth:.2,back:true});
 }
 
 export function frontHull(g,m) {
@@ -81,11 +93,17 @@ export function frontHull(g,m) {
     const back=[-2,4.4,2.6];
     plate(w,m.skin,[roof[0],fold[0],fold[1],roof[1]],back);
     plate(w,m.skin,[roof[1],fold[1],fold[2],roof[2]],back);
-    const wall=plate(w,m.skin,[fold[0],sill[0],sill[1],fold[1]],back,{depth:.14});
-    door(w,m,wall,'Fore side door',[.42,.2,.62,.2]);
-    const cheek=plate(w,m.skin,[fold[1],sill[1],sill[2],fold[2]],back,{depth:.14});
-    skirt(w,m,F,.76,3.42,[[1.05,2.85,2.7,.26]],back);
-    skirt(w,m,F,3.42,5.8,[[3.6,4.5,3.1,.34]],back);
+    // One seam falls from the cab to the lower rear corner. Everything below
+    // it is a thicker strake that hangs down in two pointed aprons.
+    const bend=fold[1].map((v,k)=>mix(v,sill[1][k],.52));
+    const face=sideFace(sill[0],sill[1],fold[1],fold[0]),hatch=cellOf(face,frontHatch);
+    const wall=plate(w,m.skin,[fold[0],fold[1],bend,sill[0]],back,{depth:.11,tight:[1],holes:[hatch]});
+    recessed(w,m,wall,hatch,'Fore side door');
+    plate(w,m.skin,[fold[1],fold[2],bend],back,{depth:.11,tight:[2]});
+    plate(w,m.skin,[sill[0],bend,sill[1]],back,{depth:.2,bevel:.035,tight:[1]});
+    plate(w,m.skin,[bend,fold[2],sill[2],sill[1]],back,{depth:.2,bevel:.035,tight:[3]});
+    skirt(w,m,F,.76,3.42,[[.95,2.95,2.6,.47]],back);
+    skirt(w,m,F,3.42,5.8,[[3.55,5.0,2.98,.47]],back);
     // Glacis beside the cab carries the upper ball gun.
     plate(w,m.skin,[roof[2],fold[2],sill[2],F.nose,F.brow],[0,4.2,4.2],{depth:.12});
     // Blunt front block. The lower gun sits in its face, above the jaw.
@@ -93,7 +111,7 @@ export function frontHull(g,m) {
     plate(w,m.low,[hem[2],F.lip,F.jaw,F.jawSide],[0,4,4],{depth:.16});
     plate(w,m.under,[F.jawSide,F.jaw,F.jawIn,F.jawBack],[0,5,4.6],{depth:.05});
     plate(w,m.under,[hem[2],F.jawSide,F.jawBack,[1.9,3.46,4.3]],[0,4,4.6],{depth:.05});
-    bowFittings(w,m,{roof,fold,sill,hem,cheek});
+    bowFittings(w,m,{roof,fold,sill,hem});
   }
   facets(h,m.under,[[4.2,.56],[5.7,.56]].map(([z,x])=>[[x,3.9,z],[x,2.95,z],[-x,2.95,z],[-x,3.9,z]].map(units)));
   facets(h,m.under,[[.35,.95,2.72,1.2,3.6],[2.3,.9,2.72,1.15,3.6],[3.0,.7,3.1,1.0,3.6]].map(keelRing));
@@ -115,11 +133,12 @@ export function rearHull(g,m) {
     const back=[-2,4.4,-4.6];
     plate(w,m.skin,[roof[0],fold[0],fold[1],roof[1]],back);
     plate(w,m.skin,[roof[1],fold[1],fold[2],roof[2]],back);
-    const wall=plate(w,m.skin,[fold[0],sill[0],sill[1],fold[1]],back,{depth:.14});
-    door(w,m,wall,'Aft side door',[.42,.22,.75,.24]);
+    const face=sideFace(sill[0],sill[1],fold[1],fold[0]),cells=rearHatches.map(c=>cellOf(face,c));
+    const wall=plate(w,m.skin,[fold[0],sill[0],sill[1],fold[1]],back,{depth:.14,holes:cells});
+    cells.forEach((ring,i)=>recessed(w,m,wall,ring,i?'Tall hatch':'Aft side door'));
     plate(w,m.skin,[fold[1],sill[1],sill[2],fold[2]],back,{depth:.14});
-    skirt(w,m,R,-5.45,-2.72,[[-4.75,-3.0,2.72,.24]],back);
-    skirt(w,m,R,-7.95,-5.45,[[-6.75,-5.7,3.05,.36]],back);
+    skirt(w,m,R,-5.45,-2.72,[[-4.9,-2.95,2.6,.47]],back);
+    skirt(w,m,R,-7.95,-5.45,[[-7.1,-5.6,2.95,.47]],back);
     plate(w,m.edge,[fold[2],sill[2],hem[2],foot,roof[2]],[0,4.4,-6],{depth:.12});
     sternFittings(w,m,{roof,fold,sill,hem});
   }
@@ -165,6 +184,9 @@ export function cab(front,m) {
     const wall=outlineOf(side.map(([z,y])=>units([.44,y,z])),units([0,5,5.3]));
     slab(w,m.skin,wall,{depth:u(.1),bevel:u(.02)});
     slab(w,m.skin,shrink(wall,u(.17)),{depth:u(.04),bevel:u(.015),lift:u(.1)});
+    const pane=outlineOf([[5.2,5.62],[6.05,5.86],[6.16,5.16],[5.72,5.1]].map(([z,y])=>units([.44,y,z])),units([0,5,5.3]));
+    slab(w,m.under,shrink(pane,-u(.05)),{depth:u(.03),bevel:u(.01),lift:u(.145)});
+    slab(w,m.window,pane,{depth:u(.012),bevel:u(.004),lift:u(.176)});
   }
   const pane=(a,b,w,behind)=>outlineOf([[w,...a],[w,...b],[-w,...b],[-w,...a]].map(([x,y,z])=>units([x,y,z])),units(behind));
   const face=pane([6.26,6.3],[4.3,6.52],.48,[0,5,5]);

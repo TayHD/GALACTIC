@@ -1,29 +1,45 @@
 import {metal} from '../machines/hardware.js';
+import {rubbed,soiled,weather} from './weather.js';
 
-// Warm off-white over bare castings. Paint is a little lower in wear than
-// the metal, so the scratches of the shared finish stay faint on it. Dust
-// builds up from the ground: caked feet, coated shins, tinted skirts.
+const bone=0xdccdbe,plate=0xc2b1a1,red=0x723931;
+
+// Bone white over grey steel. The hull is stained in soft clouds, oxblood
+// lies on it in thin worn patches, and everything that moves is unpainted.
 export function heavyPaint(m) {
-  const paint=(name,color,wear)=>metal(name,color,.52,.2,wear);
-  const cast=(name,color,rough=.6)=>{
+  const paint=(name,color,wear)=>{
+    const mat=metal(name,color,.52,.2,wear);
+    mat.vertexColors=true;
+    return mat;
+  };
+  const cast=(name,color,rough=.5)=>{
     const mat=metal(name,color,rough,.5,1.1);
     mat.userData.matter='cast';
     return mat;
   };
-  m.under=metal('Shell underlayer',0x3c3934,.43,.47,.96);
-  m.skin=paint('Hull enamel',0xcbc2ae,.62);
-  m.edge=paint('Weathered enamel',0xa99f8a,.8);
-  m.low=paint('Dust coated enamel',0xb39d7c,.85);
-  m.patch=paint('Grey service panel',0x97917f,.8);
-  m.band=paint('Oxide red band',0x7f2a21,.95);
+  m.under=metal('Shell underlayer',0x2e2926,.43,.47,.96);
+  m.skin=paint('Hull enamel',bone,.8);
+  m.edge=paint('Weathered enamel',plate,.95);
+  m.low=paint('Lower hull enamel',bone,.95);
+  m.band=paint('Oxblood paint',red,1.1);
+  m.patch=m.edge;
   m.trim=m.skin;
-  m.runoff=paint('Runoff stain',0xa5967c,.5);
-  m.bearing=cast('Worn dark casting',0x4a4640);
-  m.shin=cast('Dust coated casting',0x54453a,.7);
-  m.foot=cast('Dust caked casting',0x6a4c37,.85);
-  m.frame=cast('Primed bulkhead',0x5f5a50,.66);
-  m.heat=cast('Heat stained steel',0x26211e,.7);
-  m.rubbed=metal('Rubbed steel',0x857e73,.36,.8,.7);
-  m.copper=metal('Oxidised line',0x6b4a38,.5,.48,1.1);
+  m.sleeve=metal('Oxblood gun jacket',0x523033,.5,.25,1.1);
+  m.crest=metal('Dark crest',0x2c2a2c,.6,.1,.7);
+  m.bearing=cast('Worn grey casting',0x86807a);
+  m.shin=cast('Grey leg casting',0x928b83);
+  m.foot=cast('Grey foot casting',0x958e85,.56);
+  m.ball=cast('Grey ball casting',0x7f7c82,.44);
+  m.barrel=cast('Dark gun casting',0x47444a,.4);
+  m.frame=cast('Primed bulkhead',0x4b4238,.66);
+  m.heat=cast('Heat stained steel',0x29262a,.7);
+  m.rubbed=metal('Rubbed steel',0xb0aaa1,.34,.8,.7);
+  m.copper=metal('Oxidised line',0x5a4234,.5,.48,1.1);
   m.bolt=m.edge;
+}
+
+export function heavyWeather(root,meters,m) {
+  weather(root,meters,new Map([
+    [m.skin,soiled(bone,0x7d6b5e)],[m.low,soiled(bone,0x7d6b5e)],
+    [m.edge,soiled(plate,0x6b5b50)],[m.band,rubbed(red,0x97594b,0x4a261f)]
+  ]));
 }

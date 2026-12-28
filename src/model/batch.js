@@ -32,6 +32,8 @@ export function batchModel(root,byPart=false,binding=null) {
     const coords=new T.BufferAttribute(new Float32Array(nv*4),4);
     const margins=new T.BufferAttribute(new Float32Array(nv*2),2);
     const sides=new T.BufferAttribute(new Float32Array(nv*4),4);
+    // Paint may carry a color factor on its vertices. Others stay at one.
+    const tints=objects[0].material.vertexColors?new T.BufferAttribute(new Float32Array(nv*3).fill(1),3):null;
     const index=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
     const v=new T.Vector3(), matrix=new T.Matrix3();
     const transform=new T.Matrix4();
@@ -47,6 +49,7 @@ export function batchModel(root,byPart=false,binding=null) {
       const region=regions[anchor.name]??(anchor===root?0:1);
       const cut=obj.geometry.attributes.cut;
       const half=obj.geometry.userData.box;
+      if(tints&&obj.geometry.attributes.tint)tints.array.set(obj.geometry.attributes.tint.array,vo*3);
       transform.copy(anchor.matrixWorld).invert().multiply(obj.matrixWorld);
       const idx=obj.geometry.index;
       const flip=obj.matrixWorld.determinant()<0;
@@ -86,6 +89,7 @@ export function batchModel(root,byPart=false,binding=null) {
     }
     const geo=new T.BufferGeometry().setAttribute('position',pos).setAttribute('normal',norm);
     geo.setAttribute('stencil',coords).setAttribute('margin',margins).setAttribute('boxEdge',sides);
+    if(tints)geo.setAttribute('color',tints);
     geo.setIndex(new T.BufferAttribute(index,1));
     if(binding)binding.assign(geo,objects);
     if(byPart) Object.assign(geo.userData,{ranges,parts});

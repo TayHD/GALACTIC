@@ -3,12 +3,17 @@ import {bar,port,strut} from '../machines/hardware.js';
 import {rivet} from './chassis.js';
 import {faceOf,louvers,openBay,plate,rail,screws} from './dress.js';
 import {flat,outlineOf,shrink,slab} from './slab.js';
+import {patch} from './weather.js';
 import {at,u} from './atteFrame.js';
 
 // Fittings of the AT-TE hull. Each large plate gets one group of parts near
 // an edge and stays quiet everywhere else.
 const lerp=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 // Quad face with u along the hull and v from the lower line to the upper.
+export const sideFace=(...p)=>wall(...p,[1,.4,0],0);
+export const cellOf=(s,[u0,u1,v0,v1])=>[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([a,b])=>s.at(a,b,0));
+// Tall hatches, as parts of the side of each half.
+export const frontHatch=[.4,.6,.5,.9],rearHatches=[[.1,.36,.18,.88],[.42,.68,.18,.88]];
 const wall=(low0,low1,high1,high0,out,lift)=>faceOf([low0,low1,high1,high0].map(p=>at(...p)),out,u(lift));
 function seam(g,m,s,a,b,w=.012) {
   // A dark inlaid joint. It ends short of the plate's own edge.
@@ -29,24 +34,23 @@ function bolts(g,m,s,a,b,n,r=2.2) {
   for(let i=0;i<n;i++)rivet(g,m,s.at(mix(a[0],b[0],i/(n-1)),mix(a[1],b[1],i/(n-1)),.6),r,'x');
 }
 
-// A long painted band that lies on a plate, and dirt drawn down by rain.
-function band(g,m,s,cell) {
-  const h=group(g,'Painted band');
-  plate(h,m.band,s,cell,1.1,{gap:.1,n:4,m:2});
+// Paint patch on a face. Corners are [u, v, rough edge].
+const red=(g,m,s,corners,o)=>patch(g,m.band,m.skin,s,corners,o);
+// A hand painted frame, thin and broken, around a panel.
+function outline(g,m,s,[u0,u1,v0,v1],w,seed) {
+  const a=w/s.wide,b=w/s.tall,o={ragged:3.4,step:7,chips:.35};
+  red(g,m,s,[[u0,v0,1],[u1,v0],[u1,v0+b,1],[u0,v0+b]],{...o,seed});
+  red(g,m,s,[[u0,v1-b,1],[u1,v1-b],[u1,v1,1],[u0,v1]],{...o,seed:seed+1});
+  red(g,m,s,[[u0,v0+b],[u0+a,v0+b,1],[u0+a,v1-b],[u0,v1-b,1]],{...o,seed:seed+2});
+  red(g,m,s,[[u1-a,v0+b],[u1,v0+b,1],[u1,v1-b],[u1-a,v1-b,1]],{...o,seed:seed+3});
+}
+// Our own round crest: a dark disc, a pale ring and three rising bars.
+function crest(g,m,s,u,v,r) {
+  const h=group(g,'Unit crest'),lay=(mat,up,points)=>slab(h,mat,outlineOf(points.map(([x,y])=>s.at(u+x*r/s.wide,v+y*r/s.tall,up)),s.at(u,v,-40)),{depth:.5,bevel:.1});
+  const disc=k=>Array.from({length:28},(_,i)=>[Math.cos(i/28*Math.PI*2)*k,Math.sin(i/28*Math.PI*2)*k]);
+  lay(m.crest,1.2,disc(1));lay(m.edge,1.8,disc(.86));lay(m.crest,2.4,disc(.76));
+  for(const [x,y] of [[-.38,.12],[0,.5],[.38,.12]])lay(m.edge,3,[[x-.12,-.5],[x+.12,-.5],[x+.12,y-.12],[x,y],[x-.12,y-.12]]);
   flat(h);
-}
-function streaks(parent,m,s,[u0,u1],v,runs,mat=m.runoff) {
-  const g=group(parent,'Rain streaks');
-  runs.forEach(([t,w,drop],i)=>{
-    const c=mix(u0,u1,t);
-    for(let k=0;k<2;k++)plate(g,mat,s,[c-w*(1-k*.5),c+w*(1-k*.5),v-drop*(k?1:.55),v-(k?drop*.5:0)],.8+i*.05+k*.03,{gap:.05,n:1,m:1});
-  });
-  flat(g);
-}
-// Our own unit mark: a notched square over two short bars.
-function mark(g,m,s,u0,v0,k) {
-  const w=k*s.tall/s.wide,at=(a,b,c,d)=>plate(g,m.band,s,[u0+a*w,u0+b*w,v0+c*k,v0+d*k],1.3,{gap:.05,n:1,m:1});
-  at(0,1,.82,1);at(0,.2,.42,.82);at(.8,1,.42,.82);at(.4,.6,.5,.7);at(0,.44,.18,.32);at(.56,1,.18,.32);
 }
 
 // Ribbed wall that closes an open end of the hull behind the waist.
@@ -72,21 +76,20 @@ export function bulkhead(h,m,edge,end) {
 export function bowFittings(w,m,{roof,fold,sill}) {
   const g=group(w,'Bow fittings');
   const side=wall(sill[0],sill[1],fold[1],fold[0],[1,.4,0],.142);
-  bolts(g,m,side,[.05,.07],[.95,.07],14);
-  // The band runs the whole length of the hull just above the sill.
-  band(g,m,side,[.008,.992,.1,.3]);
-  streaks(g,m,side,[.16,.8],.1,[[.1,.008,.07],[.5,.012,.085],[.86,.007,.06]]);
-  const cheek=wall(sill[1],sill[2],fold[2],fold[1],[1,.4,.2],.142);
-  band(g,m,cheek,[.008,.9,.1,.3]);
-  louvers(g,m,cheek,[.27,.47,.34,.72],6);
-  streaks(g,m,cheek,[.27,.47],.34,[[.2,.012,.16],[.55,.018,.2],[.85,.01,.12]],m.heat);
+  // Oxblood over the rear upper corner. Its lower edge is worn away.
+  red(g,m,side,[[0,.2,1],[.3,.46],[.36,.5],[.36,1],[0,1]],{seed:2,ragged:20});
+  crest(g,m,side,.77,.78,34);
+  const cheek=wall(sill[1],sill[2],fold[2],fold[1],[1,.4,.2],.202);
+  louvers(g,m,cheek,[.3,.5,.16,.44],6);
   bolts(g,m,cheek,[.05,.07],[.95,.07],12);
-  access(g,m,cheek,[.55,.72,.34,.72],m.patch);
+  access(g,m,cheek,[.58,.76,.16,.46],m.patch);
   const upper=wall(fold[0],fold[1],roof[1],roof[0],[.6,1,0],.112);
-  rail(g,{...m,bearing:m.rubbed},upper,[.1,.82],[.42,.82],8);
+  rail(g,m,upper,[.1,.82],[.42,.82],8);
   access(g,m,upper,[.62,.86,.26,.74],m.skin);
-  streaks(g,m,upper,[.62,.86],.26,[[.2,.01,.18],[.7,.014,.22]]);
+  red(g,m,upper,[[0,0],[.67,0,1],[.5,1],[0,1]],{seed:3,ragged:16});
+  red(g,m,upper,[[.5,.88,1],[1,.86],[1,1],[.5,1]],{seed:4,ragged:6});
   const fore=wall(fold[1],fold[2],roof[2],roof[1],[.6,1,.2],.112);
+  red(g,m,fore,[[0,.86,1],[1,.8],[1,1],[0,1]],{seed:5,ragged:6});
   seam(g,m,fore,[.34,.1],[.34,.9]);
   louvers(g,m,fore,[.42,.62,.24,.72],5,false);
   // Roof hatch beside the gun collar.
@@ -99,19 +102,18 @@ export function sternFittings(w,m,{roof,fold,sill}) {
   // u runs aft on this half.
   const side=wall(sill[0],sill[1],fold[1],fold[0],[1,.4,0],.142);
   bolts(g,m,side,[.05,.07],[.95,.07],14);
-  band(g,m,side,[.008,.992,.1,.3]);
-  openBay(g,m,side,[.77,.93,.32,.8]);
-  streaks(g,m,side,[.77,.93],.32,[[.25,.01,.17],[.7,.014,.2]]);
+  openBay(g,m,side,[.78,.93,.36,.8]);
+  outline(g,m,side,[.08,.38,.13,.93],8,11);
+  outline(g,m,side,[.4,.7,.13,.93],8,15);
   const aft=wall(sill[1],sill[2],fold[2],fold[1],[1,.4,-.2],.142);
-  band(g,m,aft,[.008,.8,.1,.3]);
   louvers(g,m,aft,[.3,.62,.34,.66],9);
-  streaks(g,m,aft,[.3,.62],.34,[[.12,.01,.18],[.4,.016,.22],[.78,.012,.15]],m.heat);
-  mark(g,m,aft,.05,.38,.42);
   bolts(g,m,aft,[.05,.07],[.95,.07],12);
   const upper=wall(fold[0],fold[1],roof[1],roof[0],[.6,1,0],.112);
-  rail(g,{...m,bearing:m.rubbed},upper,[.14,.8],[.5,.8],8);
+  rail(g,m,upper,[.14,.8],[.5,.8],8);
   louvers(g,m,upper,[.62,.88,.3,.78],7);
-  streaks(g,m,upper,[.62,.88],.3,[[.2,.01,.2],[.6,.015,.26]],m.heat);
+  // Red follows the front edge of the block, then runs back along the top.
+  red(g,m,upper,[[0,0],[.16,0,1],[.12,.8,1],[.6,.86,1],[.62,1],[0,1]],{seed:6,ragged:9});
+  red(g,m,aft,[[.08,.76,1],[.94,.72],[.94,.88,1],[.08,.92]],{seed:7,ragged:5});
   const slope=wall(fold[1],fold[2],roof[2],roof[1],[.6,1,-.4],.112);
   access(g,m,slope,[.14,.36,.24,.76],m.skin);
   // Paired roof hatches on the flat of the block.
@@ -119,9 +121,6 @@ export function sternFittings(w,m,{roof,fold,sill}) {
   access(g,m,top,[.08,.92,.1,.9],m.skin);
   const back=wall([1.26,6.44,-4.85],[1.14,5.5,-6.75],[.12,5.5,-6.75],[.12,6.44,-4.85],[0,1,-.5],.112);
   louvers(g,m,back,[.06,.4,.1,.6],8);
-  // One band down the middle of the long sloped back.
-  const spine=wall([.44,6.46,-4.82],[.32,5.02,-7.72],[0,5.02,-7.72],[0,6.46,-4.82],[0,1,-.5],.112);
-  band(g,m,spine,[.02,.98,.12,1]);
   const stack=group(g,'Exhaust stack',at(1.02,6.68,-4.1));
   for(const z of [-.2,.2]) {
     cylinder(stack,m.heat,at(0,.08,z),u(.13),u(.3),'y',u(.12),20);
@@ -177,6 +176,11 @@ export function sleeveFittings(h,m,y) {
 // Window bars, sill step with a low rail, roof periscope and side vents.
 export function cabFittings(h,m,face) {
   const g=group(h,'Cab fittings');
+  // Oxblood drops from the front corner of the roof in a long wedge.
+  for(const x of sides) {
+    const s=faceOf([[x*.58,3.62,4.3],[x*.58,3.62,6.5],[x*.58,6.3,6.5],[x*.58,6.3,4.3]].map(p=>at(...p)),[x,0,0],u(.004));
+    red(g,m,s,[[.02,.77,1],[.62,.5,1],[.95,.4],[.98,.55],[.87,.94],[.48,.94]],{seed:8+x,ragged:14});
+  }
   const s=faceOf([[-.35,4.46,6.51],[.35,4.46,6.51],[.35,6.1,6.32],[-.35,6.1,6.32]].map(p=>at(...p)),[0,0,1],u(.1));
   for(const v of [.32,.66])plate(g,m.under,s,[0,1,v-.012,v+.012],5);
   const step=group(g,'Entry step',at(0,4.12,6.62));

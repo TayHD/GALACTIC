@@ -1,9 +1,18 @@
-import {group,box,cylinder,sides,tau,tube} from '../model/geometry.js';
+import {group,box,cylinder,sides,surface,tau,tube} from '../model/geometry.js';
 import {linkage,bar} from '../machines/hardware.js';
 import {turned} from '../props/fabrication.js';
 import {facets} from '../machines/sheet.js';
 import {rivet} from './chassis.js';
+import {cloud} from './weather.js';
 import {at,axle,center,clampFace,corner,u} from './atteFrame.js';
+
+// Two half discs with a deep upright slot between them.
+function halves(g,mat,r,gap,from,to) {
+  for(const s of sides) {
+    const a=Math.acos(gap/r),ring=Array.from({length:15},(_,i)=>{const t=-a+2*a*i/14;return [Math.sin(t)*r,s*Math.cos(t)*r];});
+    facets(g,mat,[[from,1],[to-r*.05,1],[to,.93]].map(([x,k])=>ring.map(([y,z])=>[x,y*k,s*(gap+(Math.abs(z)-gap)*k)])));
+  }
+}
 
 // Solid capped drum with square shoulders. Sections are [radius, station],
 // and every step keeps its own normals so the edges stay hard.
@@ -15,8 +24,9 @@ function drum(g,m,p,r,w,name='Joint drum',tilt=0) {
   for(const s of sides) {
     const cap=group(h,'Drum cap',[s*k,0,0]);cap.scale.x=s;
     const dish=group(cap,'Dish',[0,0,0],[0,0,-Math.PI/2]);
-    turned(dish,m.bearing,[[r*.74,0],[r*.68,-r*.14],[r*.46,-r*.14],[r*.46,r*.02],[r*.4,r*.06],[.1,r*.06]],n);
-    for(const z of [-1,1])box(cap,m.under,[r*.06,0,z*r*.17],[r*.05,r*.56,r*.09],u(.008));
+    turned(dish,m.bearing,[[r*.74,0],[r*.69,-r*.1]],n);
+    cylinder(cap,m.black,[-r*.16,0,0],r*.7,r*.04,'x',r*.7,n);
+    halves(cap,m.bearing,r*.67,r*.1,-r*.14,r*.03);
     for(let i=0;i<8;i++) {
       const a=tau*(i+.5)/8;
       rivet(cap,m,[u(.004),r*.84*Math.cos(a),r*.84*Math.sin(a)],r*.036,'x');
@@ -25,31 +35,32 @@ function drum(g,m,p,r,w,name='Joint drum',tilt=0) {
   return h;
 }
 
-// Slim ankle, long neck and a bell that flares late. Four thick claws reach
-// well beyond the rim, so the foot is a cross from above.
+// Worn red arc on the upper rim of a hip disc.
+function arc(h,m,r,x) {
+  const rows=[];
+  for(let i=0;i<=22;i++) {
+    const a=(i/22-.5)*2.3,b=(cloud(i*.9,3,7)-.5)*r*.11;
+    rows.push([[x,Math.cos(a)*(r*.79+b),Math.sin(a)*(r*.79+b)],[x,Math.cos(a)*r*.925,Math.sin(a)*r*.925]]);
+  }
+  surface(h,m.band,1,22,(u,v,i,j)=>rows[j][i]);
+  surface(h,m.band,1,22,(u,v,i,j)=>{const a=(j/22-.5)*2.3,q=r;return [x-r*.05-i*r*(.13+.07*cloud(j*.8,1,2)),Math.cos(a)*(q+.8),Math.sin(a)*(q+.8)];});
+}
+
+// Smooth bell in three steps with five pointed claws around its rim. No
+// claw points straight out, so the foot stays inside its box.
 function foot(g,m,p,k,name) {
   const h=group(g,name,p),y=v=>v-p[1];
-  const sole=group(h,'Sole');
-  const R=u(.86)*k,H=p[1]-u(.44)*k;
-  turned(sole,m.foot,[[.1,y(0)],[R*.95,y(0)],[R,y(u(.05))],[R,y(u(.24))],[R*.93,y(u(.28))],[R*.7,y(H*.5)]],40);
-  turned(sole,m.shin,[[R*.7,y(H*.5)],[R*.5,y(H*.68)],[R*.44,y(H*.7)],[R*.44,y(H*.94)],[R*.38,y(H)],[R*.26,y(H)],[R*.26,y(p[1])]],40);
-  for(const s of sides)box(h,m.under,[0,y(H+u(.06)),s*R*.3],[R*.46,u(.42)*k,R*.18],u(.02));
-  for(let i=0;i<4;i++) {
-    const claw=group(h,'Claw',[0,0,0],[0,Math.PI/4+i*Math.PI/2,0]),w=u(.24)*k;
-    const cut=(z,b,q)=>[[w*q,y(b),z],[w*q,y(0),z],[-w*q,y(0),z],[-w*q,y(b),z]];
-    // A thick toe on a hinge. Its root wraps the rim of the bell between two
-    // lugs, and a pin runs through all three.
-    facets(claw,m.foot,[cut(R*.72,u(.5)*k,.78),cut(R*.94,u(.58)*k,.78),cut(R*1.06,u(.56)*k,1),cut(R*1.34,u(.44)*k,1),cut(R*1.58,u(.2)*k,.76)]);
-    for(const s of sides)facets(claw,m.shin,[R*.62,R*.86,R*1.06].map((z,j)=>{
-      const x=s*w*.84,t=s*w*.24,b=u([.72,.68,.5][j])*k;
-      return [[x,y(b),z],[x,y(u(.12)*k),z],[x+t,y(u(.12)*k),z],[x+t,y(b),z]];
-    }));
-    cylinder(claw,m.rubbed,[0,y(u(.4)*k),R*.95],u(.085)*k,w*2.5,'x',u(.085)*k,16);
-    box(claw,m.rubbed,[0,y(u(.1)*k),R*1.5],[w*1.7,u(.14)*k,R*.2],u(.015));
-    // Short toe ram from the neck down to the toe.
-    const [ram,l]=linkage(claw,'Toe ram',[0,y(H*.86),R*.46],[0,y(u(.56)*k),R*1.1]);
-    cylinder(ram,m.under,[0,l*.35,0],u(.07)*k,l*.7,'y',u(.07)*k,12);
-    cylinder(ram,m.pin,[0,l*.6,0],u(.04)*k,l*.8,'y',u(.04)*k,10);
+  const sole=group(h,'Sole'),R=u(.94)*k,H=p[1]-u(.42)*k;
+  const at=(r,t)=>[R*r,y(H*t)];
+  turned(sole,m.foot,[[.1,y(0)],at(.96,0),at(1,.05),at(1,.17),at(.95,.21),at(.84,.23),at(.8,.3)],44);
+  turned(sole,m.foot,[at(.8,.3),at(.75,.42),at(.7,.46),at(.6,.48),at(.56,.56),at(.52,.68),at(.47,.72),at(.4,.74),at(.38,.86),at(.36,.97),at(.31,1),at(.2,1)],44);
+  for(const [r,t] of [[.905,.225],[.655,.475],[.435,.735]])cylinder(sole,m.under,[0,y(H*t),0],R*(r+.02),u(.02),'y',R*(r+.02),44);
+  for(const s of sides)box(h,m.under,[0,y(H+u(.06)),s*R*.27],[R*.42,u(.42)*k,R*.16],u(.02));
+  for(let i=0;i<5;i++) {
+    const claw=group(h,'Claw',[0,0,0],[0,Math.PI/2+tau*(i+.5)/5,0]),w=u(.25)*k;
+    const cut=(z,b,q,f=0)=>[[w*q*.55,y(b),z],[w*q,y(b*.55+f),z],[w*q,y(f),z],[-w*q,y(f),z],[-w*q,y(b*.55+f),z],[-w*q*.55,y(b),z]];
+    facets(claw,m.foot,[cut(R*.7,u(.36)*k,1),cut(R*.98,u(.4)*k,1.06),cut(R*1.2,u(.3)*k,.72),cut(R*1.45,u(.04),.08)]);
+    box(claw,m.rubbed,[0,y(u(.385)*k),R*.92],[w*.5,u(.03),R*.22],u(.008));
   }
   return h;
 }
@@ -104,11 +115,10 @@ export function suspension(g,m,c) {
     low[0]+=spread;low[2]-=stride*1.8;
     const lean=Math.atan2(low[0]-top[0],top[1]-low[1])*.5;
     const hub=group(h,'Trunnion',top);
-    drum(hub,m,[u(.06),0,0],u(.92),u(.8),'Center drive',lean);
+    arc(drum(hub,m,[u(.06),0,0],u(.92),u(.8),'Center drive',lean),m,u(.92),u(.4)+.8);
     // The drum leans with the leg. The boss for a carrier's magnet is upright.
     const seat=group(hub,'Lifting seat',[clampFace-top[0],0,0]);
-    cylinder(seat,m.bearing,[-u(.09),0,0],u(.34),u(.18),'x',u(.3),32);
-    cylinder(seat,m.rubbed,[-u(.006),0,0],u(.24),u(.012),'x',u(.24),28);
+    halves(seat,m.rubbed,u(.36),u(.095),-u(.18),0);
     // Broad load arm with a real opening: a yoke, two rails and a foot.
     const [arm,l]=casting(h,m,top,low,[[.1,.16,.42],[.25,.16,.82],[.35,.15,.78],[.4,.15,.73]],'Center fork');
     arm.name='Center fork';
