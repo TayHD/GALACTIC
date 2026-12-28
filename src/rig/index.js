@@ -55,7 +55,7 @@ import {rigTrooper} from './trooper.js';
 
 const humanoid={
   name:'UE5 Mannequin Simple',build:rigTrooper,
-  poses:[['bind','Bind pose'],['step','Knee lift'],['reach','Arm raise']],
+  poses:[['bind','Bind pose'],['ease','At ease'],['step','Knee lift'],['reach','Arm raise']],
   hint:'89 joints · Wearable gear included. Export the handheld weapon separately.'
 };
 

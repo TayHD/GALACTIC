@@ -304,3 +304,17 @@ the game has no clips for these. The vest follows the chest and nothing cuts
 through its back or sides. In a forward lean its front hem slips behind the
 belt cases of the armor. The pouches follow the pelvis, with a quarter of the
 thigh, and stay on the belt in a stride.
+
+### At ease
+
+`src/rig/stance.js` holds a standing pose without a rifle: feet together,
+weight on his left leg, arms loose outside the vest and pouches. It is plain
+data. Every joint has its turn away from the bind pose in the frame of the
+whole man, so it fits any skeleton with these joint places and names, whatever
+its axes. `layStance` in `src/rig/pose.js` shows how to lay it, and
+`mirrored(stance)` puts the weight on the other leg. The viewer's pose list has
+it as At ease.
+
+It is one still pose. A game adds breathing, looks and the change of leg.
+Blend from one leg to the other over a second or more with a small step, since
+both feet are in other places. `node tools/stance.mjs` writes the file again.

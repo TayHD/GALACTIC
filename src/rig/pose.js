@@ -1,5 +1,6 @@
 import {Matrix4,Quaternion,Skeleton,Vector3} from 'three';
 import {batchModel} from '../model/batch.js';
+import {stance} from './stance.js';
 
 const radians=Math.PI/180;
 const position=bone=>bone.getWorldPosition(new Vector3());
@@ -30,7 +31,27 @@ export function controls(rig) {
   return {turn,aim,track};
 }
 
+// The other leg carries him: left and right change places.
+export function mirrored({shift:[x,y,z],turns}) {
+  const other=name=>name.endsWith('_l')?name.slice(0,-1)+'r':name.endsWith('_r')?name.slice(0,-1)+'l':name;
+  return {shift:[-x,y,z],turns:Object.fromEntries(Object.entries(turns).map(([name,[i,j,k,w]])=>[other(name),[i,-j,-k,w]]))};
+}
+// Lay a stance over a rig in its bind pose. The parents come first in the list.
+export function layStance(rig,{shift,turns}=stance) {
+  const rest=new Map(Object.keys(turns).map(name=>[name,orientation(rig.bone(name))]));
+  const pelvis=rig.bone('pelvis');
+  pelvis.position.copy(pelvis.parent.worldToLocal(position(pelvis).add(new Vector3(...shift))));
+  pelvis.updateMatrixWorld(true);
+  for(const {name} of rig.bones) {
+    if(!turns[name])continue;
+    const bone=rig.bone(name),world=new Quaternion(...turns[name]).multiply(rest.get(name));
+    bone.quaternion.copy(orientation(bone.parent).invert().multiply(world)).normalize();
+    bone.updateMatrixWorld(true);
+  }
+}
+
 export function testBiped(rig,pose) {
+  if(pose==='ease')return layStance(rig);
   const {turn,aim}=controls(rig);
   const stride=pose==='step';
   if(stride) {
