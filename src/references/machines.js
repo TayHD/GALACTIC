@@ -94,7 +94,7 @@ export const machines={
   bxsniper:["bxPlate",
     "The longer open stock sits between the right wrist and chest. The left claw supports the barrel. The shield option turns the bore forward to clear the right elbow.",
     "Use the E-5s studies for the rifle only. The combined sniper hold and shoulder clearance are engineering fits. A matching long-rifle pose is still needed."],
-  b2:["b2Front b2Side b2Rear b2Shell b2Scort b2Smooth b2Polished",
+  b2:["b2Front b2Side b2Rear b2Shell b2Scort b2Smooth b2Polished b2Thzzy b2Tiezed b2Alloy b2Bare",
     "The shoulder bearings sit high beside the fixed brow. The back plates meet at a low point above the waist. The knee and ankle tracks lie just outside the hip disks.",
     "Juan_gm’s front view sets the leg spacing. The rear camera looks slightly down. The twin barrels and wrist position follow the close views, where the palm hides the hinge."],
   b2acm:["b2Front",

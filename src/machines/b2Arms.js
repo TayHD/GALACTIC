@@ -2,7 +2,8 @@ import {bar,port,strut,barrel,axial,pivot,linkage,rimmed} from './hardware.js';
 import {jacket} from './blasters.js';
 import {shoulderCenter} from './b2Body.js';
 import {facets} from './sheet.js';
-import {box,sides,cylinder,ring,tube,loft,group,ellipsoid,panel,through,surface,clamp,tau,signedPow} from '../model/geometry.js';
+import {hull,casting,flank,seat,trace} from './shell.js';
+import {box,sides,cylinder,ring,tube,loft,group,through,clamp,tau,signedPow,hose} from '../model/geometry.js';
 
 // Eight-sided link. Rows are [length, half width, half depth, shift Z].
 const link=rows=>rows.map(([y,w,d,z=0])=>[[-w*.62,y,z+d],[w*.62,y,z+d],[w,y,z+d*.56],
@@ -42,10 +43,10 @@ function fingers(h,m,folded,side) {
 
 function gauntlet(h,m,module,folded,side) {
   const armed=!!module;
-  loft(h,m.bearing,[[4,32,25],[52,38,31],[127,38,31],[177,34,30],[199,30,22]],null,40);
+  loft(h,m.bearing,[[4,30,24],[52,34,28],[127,34,28],[177,29,24],[199,28,21]],null,40);
   // The sleeve is broad at the elbow and draws in to the wrist. Extra depth
   // hangs below the bore so the wrist blaster keeps its seat and axis.
-  const contour=[[12,51,42,-6],[36,57.5,50,-8],[80,56.5,51,-9],[126,50,47,-7],[168,43,41,-4],[198,38,33,-2]];
+  const contour=[[12,53,45,-6],[36,61,54,-8],[80,61,55,-9],[126,53,50,-7],[168,45,43,-4],[198,39,34,-2]];
   const cover=(a,t,d=0)=>{
     const [y,w,r,shift]=through(contour,t);
     const x=Math.sin(a),z=Math.cos(a);
@@ -53,20 +54,25 @@ function gauntlet(h,m,module,folded,side) {
     const start=clamp(1-t*2);
     return [signedPow(x,.86)*(w+d),y+start*37*cut-(armed?56:39)*cut*clamp(t*2-1),shift+signedPow(z,.89)*(r+d)];
   };
-  surface(h,m.skin,52,24,(u,v)=>cover(tau*u,v),{wrap:true});
-  for(const t of [0,1]) {
-    surface(h,m.edge,52,3,(u,v)=>cover(tau*u,t,-v*13),{wrap:true,reverse:t===0});
-    tube(h,m.edge,Array.from({length:49},(_,i)=>cover(i*tau/48,t)),1.61);
-  }
+  // Upper and lower shells close on a dark liner. They part along each side.
+  const half=Math.PI;
+  casting(h,m.under,cover,{a:[0,tau],y:[.03,.97],nu:32,nv:8,t:3,lift:-12});
+  casting(h,m.skin,cover,{a:[v=>-1.30-.16*Math.sin(half*v),v=>1.30+.16*Math.sin(half*v)],y:[0,.90],nu:34,nv:26,t:9,bevel:2.6});
+  casting(h,m.skin,cover,{a:[v=>1.38+.16*Math.sin(half*v),v=>tau-1.38-.16*Math.sin(half*v)],y:[.02,.90],nu:36,nv:26,t:9,bevel:2.6});
+  casting(h,m.edge,cover,{a:[0,tau],y:[.92,1],nu:52,nv:2,t:12,bevel:2,lift:1.6});
   for(const s of sides) {
-    tube(h,m.under,Array.from({length:12},(_,i)=>cover(s*1.49,i/11,.15)),1.13);
-    // Raised outer rib, following the sleeve from elbow to wrist.
-    surface(h,m.edge,4,14,(u,v)=>cover(s*(1.86+.3*u),.1+.76*v,3.4*Math.sin(Math.PI*u)**.4*Math.sin(Math.PI*v)**.25),{reverse:s<0});
+    // Raised rib on the lower shell, following the sleeve to the wrist.
+    casting(h,m.edge,cover,{a:s>0?[v=>1.80+.1*Math.sin(half*v),2.18]:[tau-2.18,v=>tau-1.80-.1*Math.sin(half*v)],y:[.12,.82],nu:6,nv:18,t:5,bevel:2,lift:3.6});
+    tube(h,m.under,trace(cover,t=>[s*(.86+.12*Math.sin(half*t)),.14+.72*t],.1,20),1.25);
     for(let i=0;i<4;i++) {
-      const p=cover(s*1.17,.38+.07*i,0);
-      cylinder(h,m.under,p,3.63,3,'x',3.63,12);
+      const pin=seat(h,'Sleeve bolt',cover,s*1.15,.36+.09*i,0,.03,.02);
+      cylinder(pin,m.under,[0,0,0],3.3,3,'z',3,12);
     }
+    strut(h,m,[s*30,6,-26],[s*24,196,-20],7.4,.42,m.edge);
   }
+  const vents=seat(h,'Cooling vent',cover,half,.44,.4,.03,.02);
+  box(vents,m.recess,[0,0,0],[30,46,4],1.4);
+  for(let i=0;i<5;i++)box(vents,m.edge,[0,-17+i*8.5,1.6],[28,3.4,4.4],.7,[.5,0,0]);
   if(module==='triple'||module==='quad') {
     const quad=module==='quad';
     const gun=group(h,quad?'Four-port wrist blaster':'Triple wrist blaster',[0,66,47],[-Math.PI/2,0,0]);
@@ -98,6 +104,16 @@ function gauntlet(h,m,module,folded,side) {
     }
     box(gun,m.under,[0,-10,31],[45,6,48],1.39);
     box(gun,m.bearing,[0,-14,31],[11,3,36],1.18);
+    // Breech cover, cooling fins, front clamp and the two power feeds.
+    box(gun,m.skin,[0,17,24],[46,7,40],2.4);
+    for(let i=0;i<5;i++)box(gun,m.under,[0,20.5,10+i*7],[34,3,3],.6);
+    box(gun,m.edge,[0,0,80],[52,9,9],2);
+    box(gun,m.bearing,[0,-12,72],[20,16,30],2.4);
+    for(const s of sides) {
+      for(let i=0;i<4;i++)cylinder(gun,m.edge,[s*13,0,88+i*5],12.4,2,'z',12.4,24);
+      hose(gun,m.black,[[s*20,4,2],[s*24,12,-18],[s*27,6,-40],[s*26,-14,-58]],5,5,12);
+      cylinder(gun,m.metal,[s*20,17,40],2.6,4,'y',2.6,6);
+    }
   }
   fingers(h,m,folded,side);
 }
@@ -146,39 +162,59 @@ function heavyCannon(h,m,rocket) {
   barrel(c,m,[0,34,215],92,10,m.edge,1.03);
 }
 
+// The shield turns with the arm. It is a dished cap about the shoulder pin,
+// drawn down over the outside of the arm. `a` runs around the pin from the
+// top toward the front and `r` runs from the hub out to the rim.
+const shield=(s,len)=>(a,r,lift=0)=>{
+  const low=Math.max(0,-Math.cos(a)),R=93*r+34*Math.pow(low,3)*Math.pow(r,3)+lift*Math.pow(r,3);
+  const x=(-20+low*low*6)+(88-low*low*4)*Math.pow(Math.max(0,1-Math.pow(r,2.7)),.62)+lift*(1-Math.pow(r,3)*.7);
+  return [s*x,len+R*Math.cos(a),R*.96*Math.sin(a)-3];
+};
+const sleeve=(s,len)=>hull([
+  [26,31,33,33,s*5],[44,37,44,44,s*6],[78,40,50,50,s*8],[len-96,42,55,55,s*9],
+  [len-50,40,56,56,s*8],[len-6,33,50,51,s*5],[len+30,26,40,41,s*3]],.72);
+
 function upperArm(h,m,s,shoulder,elbow) {
   const [arm,len]=linkage(h,'Upper arm',elbow,shoulder);
-  const cap=pivot(h,m,shoulder,48,37,m.under,0);
+  const cap=pivot(h,m,shoulder,45,37,m.under,0);
   cap.name='Shoulder bearing';
-  const bell=group(cap,'Shoulder shield');
-  bell.scale.x=s;
-  // A heavy convex shield wraps the front, back and crown of the joint,
-  // with the bearing disk visible through the central recess.
-  const shield=[
-    [-90,21,21,9],[-73,24,42,14],[-42,23,58,24],[-6,21,65,28],
-    [30,17,62,27],[54,12,48,22],[70,8,29,15],[75,5,11,7]
-  ];
-  loft(bell,m.skin,shield.map(([y,x,w,d])=>[y,d,w,x,-4,.8]),
-    ([x,y,z],{j,c})=>[x,y+((j<3)?Math.abs(c)*20:0),z],42);
-  cylinder(cap,m.under,[s*46,0,0],41,9,'x');
-  ring(cap,m.skin,[s*50,0,0],38.5,3.1,'x');
-  ellipsoid(cap,m.bearing,[s*49,0,0],[8,35,35]);
-  cylinder(cap,m.edge,[s*18,0,0],45,9,'x');
-  // Shift the casting outboard. The inner face still clears the yoke.
-  const out=s*5;
-  strut(arm,m,[0,12,0],[0,len-17,0],15,.5,m.under);
-  loft(arm,m.skin,[[33,20,27,out,-2,.62],[41,25,36,out,-2,.62],[62,28,41,out,-2,.64],[len-104,30,44,out,-1,.68],
-      [len-72,32,49,out,0,.74],[len-40,32,53,out,0,.82],[len-8,29,55,s*3,0],[len+24,26,47,s*3,0],[len+42,19,31,s*2,0],[len+49,12,12,s*2,0]],
-    ([x,y,z],{j,s:side})=>[x,y+(j<2?Math.abs(side)*9:0),z],44);
-  // Open channel down the outer face, with the actuator seated in it.
-  const face=group(arm,'Actuator channel',[s*33.5,0,0]);
-  box(face,m.under,[0,len*.42,0],[7,len*.46,36],2.2);
-  strut(face,m,[s*4,30,0],[s*4,len-64,0],8.6,.42,m.edge);
-  for(const z of [-1,1]) {
-    box(face,m.edge,[s*2,len*.42,z*20],[8,len*.5,6],1.7);
-    box(arm,m.under,[out,len*.47,z*46.5],[24,40,3],1.1);
-    for(let i=0;i<3;i++)box(arm,m.edge,[out,len*.47-11+i*11,z*47.6],[18,5,3],.8);
+  for(const x of [-15,-4,7])cylinder(cap,m.edge,[s*x,0,0],48,5,'x',48,44);
+  const bell=group(arm,'Shoulder shield'),dish=shield(s,len);
+  cylinder(bell,m.black,[s*40,len,-3],50,6,'x',50,36);
+  casting(bell,m.under,dish,{a:[0,Math.PI*2],y:[.40,.97],nu:28,nv:5,t:4,lift:-9,inside:true});
+  for(const [from,to] of [[.022,Math.PI-.022],[Math.PI+.022,Math.PI*2-.022]])
+    casting(bell,m.skin,dish,{a:[from,to],y:[.50,1],nu:32,nv:16,t:9,bevel:2.6});
+  casting(bell,m.edge,dish,{a:[0,Math.PI*2],y:[.34,.475],nu:48,nv:3,t:9,bevel:2,lift:1});
+  // Hub on the shoulder pin, seen through the opening in the shield.
+  const hub=group(bell,'Shoulder hub',[s*50,len,-3]);
+  cylinder(hub,m.bearing,[0,0,0],30,14,'x',29,36);
+  cylinder(hub,m.edge,[s*8,0,0],19,5,'x',17,32);
+  cylinder(hub,m.under,[s*11,0,0],8,4,'x',7,20);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;cylinder(hub,m.metal,[s*8,24.5*Math.cos(a),24.5*Math.sin(a)],2.5,3,'x',2.5,6);}
+  for(const a of [.55,1.3,Math.PI*2-.55,Math.PI*2-1.3]) {
+    const pin=seat(bell,'Shield bolt',dish,a,.84,0,.03,.01);
+    cylinder(pin,m.under,[0,0,0],3.5,3,'z',3.2,14);
   }
+  // Arm: a dark spine, two deep slabs and an open channel between them.
+  const form=sleeve(s,len),pin=Math.PI/2;
+  strut(arm,m,[0,12,0],[0,len-17,0],15,.5,m.under);
+  loft(arm,m.bearing,[[24,20,20,s*4],[60,25,28,s*4],[len-60,26,33,s*4],[len,20,28,s*2]],null,26);
+  for(const z of [0,1]) {
+    const range=z?flank(s,v=>pin+.52-.10*v,Math.PI+.62):flank(s,-.62,v=>pin-.52+.10*v);
+    casting(arm,m.skin,form,{a:range,y:[a=>34+8*Math.abs(Math.sin(a)),len-20],nu:20,nv:20,t:8,bevel:2.4});
+    casting(arm,m.edge,form,{a:z?flank(s,pin+.60,Math.PI+.45):flank(s,-.45,pin-.60),y:[50,88],nu:14,nv:5,t:5,bevel:1.8,lift:3.4});
+    const at=z?Math.PI+.02:.02,q=seat(arm,'Cooling vent',form,s*at,len*.50,.5);
+    box(q,m.recess,[0,0,0],[27,40,4],1.2);
+    for(let i=0;i<5;i++)box(q,m.edge,[0,-15+i*7.5,1.5],[25,3,4],.6,[-.5,0,0]);
+  }
+  const face=group(arm,'Actuator channel',[s*38,0,0]);
+  box(face,m.under,[0,len*.42,0],[6,len*.52,38],2);
+  strut(face,m,[s*4,28,0],[s*4,len-70,0],9.4,.42,m.edge);
+  hose(face,m.black,[[s*3,26,13],[s*7,70,15],[s*6,120,13],[s*2,len-60,13]],4,5,10);
+  hose(face,m.black,[[s*3,26,-13],[s*7,70,-15],[s*6,120,-13],[s*2,len-60,-13]],4,5,10);
+  for(const y of [.30,.56])box(face,m.edge,[s*5,len*y,0],[9,9,42],2);
+  // Rams on the body side drive the elbow.
+  for(const z of sides)strut(arm,m,[-s*25,24,z*15],[-s*29,len-66,z*18],9,.44,m.edge);
 }
 
 export function b2Arm(g,m,s,config) {
@@ -194,7 +230,11 @@ export function b2Arm(g,m,s,config) {
   const [fore]=linkage(h,'Weapon mount',elbow,aim,raised?[0,1,0]:[s*.951,0,.23]);
   const hinge=pivot(h,m,elbow,43,74,m.edge,0);
   hinge.name='Elbow bearing';
-  for(const side of sides)rimmed(hinge,m,side*39,43);
+  for(const side of sides) {
+    rimmed(hinge,m,side*39,43);
+    for(let i=0;i<6;i++){const a=(i+.5)*Math.PI/3;cylinder(hinge,m.metal,[side*40.8,26*Math.cos(a),26*Math.sin(a)],2.4,2.8,'x',2.4,6);}
+  }
+  for(const x of [-16,16])ring(hinge,m.under,[x,0,0],42.6,1.7,'x',44);
   if(module==='acm'||module==='ha')heavyCannon(fore,m,module==='ha');
   else gauntlet(fore,m,module,raised,s);
   return fore;

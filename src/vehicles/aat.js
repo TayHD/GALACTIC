@@ -7,10 +7,11 @@ import {loftMap,plating} from './panels.js';
 import {b1Commander} from './droidCrew.js';
 import {bow,repulsors,driver} from './aatHull.js';
 import {defoliator} from './ddt.js';
+import {gunDetail,repeaterDetail,turretDetail} from './aatDetail.js';
 
 // All three barrels on a side elevate together. The tapered axle ends
 // in a rotating collar. Keep the fixed inner taper on the hull.
-function flankWeapons(g,m,s) {
+function flankWeapons(g,m,s,fine) {
   const yoke=group(g,s<0?'Starboard repeater':'Port repeater',[s*148,638,-135]);
   const fixed=group(yoke,'Fixed axle');
   fixed.scale.x=s;
@@ -24,6 +25,7 @@ function flankWeapons(g,m,s) {
   axial(cradle,m.edge,[[-60,18,26],[-54,25,38],[-29,26,41],[47,26,39],[75,25,35]],36);
   axial(cradle,m.skin,[[-59,17,10,0,27],[-44,26,19,0,27],
     [51,26,18,0,27],[79,24,17,0,27],[87,17,12,0,27]],28);
+  if(fine)repeaterDetail(fixed,cradle,m);
   const splitter=group(cradle,'Gun shield',[0,-1,1]);
   box(splitter,m.under,[0,0,44],[53,8,60],1.45);
   for(let i=0;i<5;i++)box(splitter,m.edge,[0,2,28+i*8],[56,4,4],.8);
@@ -37,7 +39,7 @@ function flankWeapons(g,m,s) {
 
 // A shallow rotating shell. Its front forks straddle the trunnion.
 // The upper and lower side plates follow the tilt of the gun mantlet.
-function gunDeck(h,m) {
+function gunDeck(h,m,fine) {
   const rows=[[0,157,182,0,-23,.79],[8,165,190,0,-26,.79],
     [32,180,199,0,-31,.91],[81,182,200,0,-35,.89],
     [108,172,184,0,-31,.84],[127,142,152,0,-24,.76],
@@ -54,6 +56,7 @@ function gunDeck(h,m) {
     side.tile(i===1?m.plate:m.skin,u,w,.29,.8,9,7,6,11);
   }
   side.tile(m.under,.2,.8,.215,.275,2,44,1);
+  if(fine)turretDetail(h,m,side);
   loft(h,m.under,[[-14,150,170,0,-23,.8],[-2,158,180,0,-24,.8]],null,48);
   for(const s of sides) {
     const p=group(h,'Rear pod',[s*113,68,-169],[0,-s*.54,0]);
@@ -77,7 +80,7 @@ function gunDeck(h,m) {
   port(aft,m,[0,0,-37],21,m.under,'-z',m.skin);
 }
 
-function mainGun(g,m) {
+function mainGun(g,m,fine) {
   pivot(g,m,[0,0,0],34,250,m.edge,2);
   axial(g,m.under,[[-77,43,36],[-34,70,45],[4,71,44],[82,62,37],[134,56,34],[210,43,29],[253,29,23]],36);
   axial(g,m.skin,[[-69,46,21,0,16,.62],[-27,75,40,0,17,.48],[13,78,41,0,16,.52],
@@ -108,6 +111,7 @@ function mainGun(g,m) {
   axial(barrel,m.alloy,[[958,11],[967,14],[978,14],[1034,10],[1041,9]],28);
   port(barrel,m,[0,0,1041],8.27,m.recess,'z',m.bearing);
   for(const s of sides)box(barrel,m.under,[s*12,0,990],[3,5,32],1.18);
+  if(fine)gunDetail(g,m,hood,barrel);
 }
 
 // Leave the coaming open around the operator. A blind disk at the
@@ -130,10 +134,11 @@ function station(g,m,c) {
 function turret(g,m,c) {
   const {yaw,pitch}=tankAngles(c);
   const h=group(g,'Rotating gun platform',[0,747,-552],[0,yaw,0]);
-  gunDeck(h,m);
+  const fine=c.detail!=='light';
+  gunDeck(h,m,fine);
   station(group(h,'Command hatch',[0,138,-22]),m,c);
   const gun=group(h,'Main cannon',[0,76,313],[pitch,0,0]);
-  mainGun(gun,m);
+  mainGun(gun,m,fine);
   return {head:h,weapon:gun};
 }
 
@@ -147,11 +152,19 @@ export function aat(g,m,c) {
   // One livery. Neighbouring plates differ by less than a tenth in value,
   // so joints and shadow describe the armor and not a color pattern.
   m.plate=metal('Second hull course',specialist?0x7b7c82:0x725e40,.64,.17,1.3);
+  m.steel=metal('Worn fitting',0x4d4a40,.42,.6,1.1);
+  m.steel.userData.matter='steel';
+  m.bare=metal('Chipped alloy',specialist?0x5b6066:0x5c5648,.48,.66,.5);
+  m.bare.userData.matter='steel';
+  m.pale=metal('Stencil paint',specialist?0xaeb0ab:0xa8966f,.68,.08,1.2);
   m.trim=metal('Pale cap',0x8f7a57,.55,.18,1.07);
   if(specialist)m.trim=metal('Hatch trim',0xaaa796,.442,.36,1.11);
-  bow(g,m);
-  repulsors(g,m);
-  driver(g,m);
-  for(const s of sides)flankWeapons(g,m,s);
+  // Distant levels come from a build without the small fittings, which would
+  // turn into dark holes when the mesh is simplified.
+  const fine=c.detail!=='light';
+  bow(g,m,fine);
+  repulsors(g,m,fine);
+  driver(g,m,fine);
+  for(const s of sides)flankWeapons(g,m,s,fine);
   return specialist?defoliator(g,m,c,station):turret(g,m,c);
 }

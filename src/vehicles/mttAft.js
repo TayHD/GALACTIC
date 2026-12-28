@@ -2,11 +2,12 @@ import {box,cylinder,group,mix,ring,sides,surface,tube} from '../model/geometry.
 import {bar} from '../machines/hardware.js';
 import {chine,fasteners,flange,rivet} from './chassis.js';
 import {plating} from './panels.js';
+import {bankDetail,roofDeckDetail,shelfDetail,wallDetail,wedgeDetail} from './mttDetail.js';
 
 // Both the exhaust lip and the open equipment well follow the aft rake.
 const aft=y=>-847.4+Math.max(0,y-90)*.863;
 
-function engine(g,m) {
+function engine(g,m,fine) {
   const h=group(g,'Rear heat exchanger');
   const roof=(u,v)=>{
     const y=mix(306,375+18*u,v);
@@ -23,6 +24,7 @@ function engine(g,m) {
   }
   for(const a of [.077,.446])duct.tile(m.plate,a-.004,a+.037,.012,.9,11.5,2,6);
   duct.tile(m.plate,.002,.997,.87,.985,14.5,3,1);
+  if(fine)bankDetail(h,m,duct);
   const bridge=(u,v)=>{
     const [x,y,z]=roof(v,1);
     return [u*x,y,z];
@@ -36,6 +38,7 @@ function engine(g,m) {
   deck.tile(m.edge,.02,.5,.13,.17,9.5,4,1);deck.tile(m.edge,.02,.5,.44,.48,9.5,4,1);
   deck.tile(m.black,.02,.5,.17,.44,7.6,4,2);
   for(let i=0;i<7;i++)deck.tile(m.steel,.03,.49,.188+i*.036,.202+i*.036,10,4,1);
+  if(fine)roofDeckDetail(h,m,deck);
   const stern=(u,v)=>{
     const [x,y,z]=roof(0,v);
     return [x*(1-u),y,z];
@@ -48,7 +51,7 @@ function engine(g,m) {
   box(h,m.under,[55,351,-236],[68,70,21]);
 }
 
-function skirt(g,m) {
+function skirt(g,m,fine) {
   const panel=group(g,'Drive armor');
   // Breaks in the side plate from the keel to the roof. The wedge stands
   // clear of the narrower spine, which leaves a broad shelf along its top.
@@ -103,7 +106,9 @@ function skirt(g,m) {
       for(const [r,[lo,hi]] of [[.012,.255],[.285,.625],[.65,.988]].entries())
         for(let j=1;j<cuts.length;j++) {
           const proud=(q+j+r)%3;
-          part.tile(r===2?m.plate:m.skin,cuts[j-1]+.005,cuts[j]-.005,lo,hi,proud?7:4.2,1,1,9);
+          const cell=[cuts[j-1]+.005,cuts[j]-.005,lo,hi],lift=proud?7:4.2;
+          part.tile(r===2?m.plate:m.skin,...cell,lift,1,1,9);
+          if(fine)wedgeDetail(panel,m,part,cell,lift,q*5+j*2+r*3);
         }
       if(q===3||q===1)for(let k=0;k<6;k++){
         const aperture=part.at('Side intake',(q===3?.12:.62)+k*(q===3?.026:.05),.135,7.3);
@@ -115,14 +120,21 @@ function skirt(g,m) {
       // Shelf and bow facet. One clean face with a raised border.
       const cuts=bow?[0,.52,1]:long?[0,.48,1]:[0,1];
       for(let j=1;j<cuts.length;j++)
-        part.tile(m.skin,cuts[j-1]+.004,cuts[j]-.004,.03,.985,6,2,1,8);
+      {
+        const cell=[cuts[j-1]+.004,cuts[j]-.004,.03,.985];
+        part.tile(m.skin,...cell,6,2,1,8);
+        if(fine)shelfDetail(panel,m,part,cell,6,q*2+j);
+      }
       if(long&&!bow)for(const u of [.2,.72])part.tile(m.edge,u,u+.1,.22,.7,8.4,4,2);
       if(bow)part.tile(m.edge,.004,.62,.03,.15,9,8,1);
     }
     if(i===4&&!bow) {
       // Upright wall under the cooling bank, set back behind the shelf.
       const n=long?7:1;
-      for(let j=0;j<n;j++)part.tile(m.plate,j/n+.006,(j+1)/n-.006,.07,.93,4,1,1);
+      for(let j=0;j<n;j++) {
+        part.tile(m.plate,j/n+.006,(j+1)/n-.006,.07,.93,4,1,1);
+        if(fine)wallDetail(panel,m,part,j,n,4.1);
+      }
     }
   }
   // Tie each section back to the walls of the service well.
@@ -186,7 +198,7 @@ function services(g,m) {
   for(const z of [-791,-672])box(h,m.edge,[41,100,z],[82,5,94],1.34);
 }
 
-export function aftHull(g,m) {
+export function aftHull(g,m,fine=true) {
   const h=group(g,'Aft propulsion');
   chine(h,m.edge,[[-850,0,86,90,84,1,1],[-836,0,59,100,89,5,5],
     [-742,0,58,103,92,5,6],[-607,0,57,103,92,7,5],[-215,0,52,106,90,8,8]]);
@@ -198,8 +210,8 @@ export function aftHull(g,m) {
   for(const s of sides) {
     const side=group(h,'Engine flank');side.scale.x=s;
     box(side,m.under,[72,204,-399],[50,99,402]);
-    skirt(side,m);
-    engine(side,m);
+    skirt(side,m,fine);
+    engine(side,m,fine);
     services(side,m);
     for(const z of [-708,-523,-345]) {
       const pad=flange(side,m,[58,53,z],53,21,'-y',m.bearing,8);

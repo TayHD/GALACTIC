@@ -32,6 +32,14 @@ Second pass, after review against sand at the play camera:
    shoulders. Each sponson has staggered staves, dorsal guards and a forged
    gun collar.
 
+Detail pass, beside the LAAT at the same distance. The wedge, belt, roof, bridge
+and hatch were large blank plates. `src/vehicles/mttDetail.js` dresses each
+plate by its real size with hatches, vents, a second armor layer, fasteners,
+stencils and worn edges, and adds rails, conduits and drive lines. Fasteners are
+about four times over size, or they would not show on a 36 m vehicle.
+`detail:'light'` is the build for middle and far levels. The outline is the same
+in both.
+
 Open: the crown and door plates are read from oblique views and are not
 measured. The far level still loses the small gills and side intakes.
 
@@ -59,6 +67,15 @@ read as a wheel. All plates now share one tan within a tenth in value. Dark is
 kept for seams, ports, undersides and vents. Scorch marks were
 removed: on the deck they read as dark triangular holes.
 
+Detail pass, beside the LAAT at the same distance. The deck, casemate and turret
+had one layer of plain plates. `src/vehicles/aatDetail.js` adds hatches, framed
+vents, a second armor layer, fasteners, grab rails, lifting eyes, conduits,
+smoke launchers, gun clamps, stencils and chipped edges. Frames and fasteners
+use hull paint. Dark frames made the skirt read as a wheel again.
+
+`detail:'light'` is the build without these fittings, for middle and far levels.
+Simplified from the full build, each vent and hatch becomes a dark hole.
+
 Open: the plate divisions follow perspective views and are not measured.
 
 ## HMP
@@ -78,6 +95,17 @@ used, not a fresh look, so this vehicle is **provisional** on evidence.
 
 At the far level the first build grew a large spike below the hull. It no
 longer does. The deck still breaks up at 3,400 triangles.
+
+Detail pass, beside the LAAT at the same distance. The disc had three plain
+courses. `src/vehicles/hmpDetail.js` adds hatches, framed vents, a second armor
+layer, fasteners, junction boxes in the rim channel, rotor hub fittings, belly
+plates, hoses, an ammunition belt and chipped edges. Doors have gray joints,
+because black ones on white read as windows.
+
+`detail:'light'` is the build for middle and far levels. The blue plates of the
+rotor ring stand higher there, so that the ring below no longer tears through.
+The far level still loses parts of its white plates.
+
 
 ## Vulture droid
 
@@ -111,6 +139,23 @@ round body. The model was rebuilt from measured views.
 | Blade depth / blade length | 14.4 | 17.3 | A308 Digital |
 | Root block / blade length | 16.5 | 18.5 | A308 Digital |
 | Head length / blade length | 24.8 | 22.2 | A308 Digital |
+
+Detail pass, beside the LAAT at the same distance. The LAAT had layered plates,
+framed vents, hatches, fastener lines, visible machinery, stencils and wear. The
+Vulture had one layer of flat tiles. Added with the shared
+kit in `src/vehicles/fittings.js`:
+
+- **Blades, outside:** second armor layer, hatches with hinges, framed vents,
+  sealed joints with fasteners, cooling blocks, a rub strip and stencils.
+- **Blades, inside:** rams, hoses, radiators and access doors between the frames.
+- **Wing:** bolted leading edge, hatches, vents, real gun mounts, and a finished
+  underside with panels and pipes.
+- **Head:** studs, cheek vents, brow plates and a strut collar with two cables.
+- **Wear:** paint chipped to bare metal at plate edges and on the feet.
+
+Vent slats need about 13 mm of depth and separate rails. Thinner ones melt
+together when the game simplifies the mesh. Shape, joints and the light build
+did not change.
 
 Open: the crossed legs, open jaws, wing thickness, neck and paint layout follow art direction,
 not a measured study. DrEgguin's blades run parallel with a gap of 62 % of the

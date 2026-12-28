@@ -2,6 +2,7 @@ import {box,cylinder,group,mix,ring,sides,surface,tau,through,tube} from '../mod
 import {axial,bar,pivot} from '../machines/hardware.js';
 import {fasteners,rivet} from './chassis.js';
 import {plating} from './panels.js';
+import {cowlDetail,hatchDetail,jambDetail} from './mttDetail.js';
 
 const rake=.587,C=Math.cos(rake),S=Math.sin(rake);
 const rx=111.8,ry=127/C,split=.592;
@@ -11,7 +12,7 @@ export const lidAngle=open=>open?-1.564:-rake;
 export const rampAngle=open=>open?1.605:-rake;
 export const blasterPitch=raised=>raised?-.239:0;
 
-function cover(g,m,open) {
+function cover(g,m,open,fine) {
   const y=top+25*S,z=lip(top)+25*C;
   const hinge=group(g,'Upper hatch',[0,y,z],[lidAngle(open),0,0]);
   pivot(hinge,m,[0,0,0],12,138,m.edge,2);
@@ -66,6 +67,7 @@ function cover(g,m,open) {
   keystone.tile(m.plate,0,1,0,1,13,14,8,15);
   keystone.tile(m.edge,.36,.64,.1,.24,17,4,2,5);
   for(const s of [.12,.88])keystone.tile(m.edge,s-.035,s+.035,.55,.9,17,2,4,5);
+  if(fine)hatchDetail(door,m,edge,keystone);
   for(const y of [-98,-58,0,58,98]) {
     const width=2*(rx-14)*Math.sqrt(1-y*y/((ry-15)**2));
     box(door,m.bearing,[0,y,-14],[width,8,6],1.36);
@@ -133,7 +135,7 @@ const shoulder=[
 ];
 export const bowEdge=v=>through(shoulder,v,.69);
 
-function jamb(g,m) {
+function jamb(g,m,fine) {
   const face=(u,v)=>{
     const [x,y]=aperture(v),z=lip(y);
     const [w,h,l]=bowEdge(v);
@@ -158,6 +160,7 @@ function jamb(g,m) {
   side.tile(m.black,.103,.162,.004,.992,1.5,1,56);
   for(const v of [.24,.4,.56,.72,.88])side.tile(m.steel,.02,.09,v-.012,v+.012,21,1,2,6);
   side.line(m.edge,.063,.32,.995,.485,2.1,1,13);
+  if(fine)jambDetail(g,m,side);
   // The bore is continuous past the aft end of the retracted rack.
   const bore=(u,v)=>{
     const [x,y]=aperture(v);
@@ -172,7 +175,7 @@ function jamb(g,m) {
   for(const q of [.169,.459,.871])inset.tile(m.black,.01,.933,q,q+.015,1.4,12,3);
 }
 
-function guns(g,m,raised) {
+function guns(g,m,raised,fine) {
   const h=group(g,'Cheek housing');
   axial(h,m.edge,[[341,20,38,107,216],[411,35,47,118,198],[519,42,55,134,145],
     [618,45,48,142,102],[689,49,49,146.5,84],[705,47,47,146.5,84],
@@ -200,6 +203,7 @@ function guns(g,m,raised) {
     armor.tile(m.plate,.17,.33,b,t,13,5,5,9);
     armor.tile(m.edge,.215,.285,b+.05,t-.05,17,2,3,5);
   }
+  if(fine)cowlDetail(h,m,armor);
   // Gun collar: a forged ring with eight dogs in front of a dark joint.
   axial(h,m.black,[[684,47.5,47.5,146.5,84],[692,47.5,47.5,146.5,84]],36);
   axial(h,m.steel,[[691,46],[693,51.5],[703,51.5],[707,47],[707,44],[700,43]].map(([z,r])=>[z,r,r,146.5,84]),40,null,false);
@@ -228,12 +232,12 @@ function guns(g,m,raised) {
   }
 }
 
-export function mttBay(h,m,c) {
+export function mttBay(h,m,c,fine=true) {
   const bay=group(h,'Deployment bay'),open=c.load!=='closed';
   for(const s of sides) {
     const cheek=group(bay,'Prow');cheek.scale.x=s;
-    jamb(cheek,m);
-    guns(cheek,m,c.aim==='raise');
+    jamb(cheek,m,fine);
+    guns(cheek,m,c.aim==='raise',fine);
   }
   // Tracks set into the floor leave the center clear for the coupler.
   box(bay,m.bearing,[0,47,265],[161,14,914],1.86);
@@ -246,7 +250,7 @@ export function mttBay(h,m,c) {
     box(bay,m.under,[s*65,336,-189],[37,52,8]);
     box(bay,m.black,[0,204+s*103,-189],[94,113,8]);
   }
-  cover(bay,m,open);
+  cover(bay,m,open,fine);
   ramp(bay,m,open);
   return bay;
 }

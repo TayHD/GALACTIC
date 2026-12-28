@@ -226,7 +226,8 @@ unit('retail','Retail Caucus droid');
 const armor='Armor',speeders='Speeders',artillery='Artillery',transports='Transports',republic={faction:'republic',vehicle:true};
 define('aat',armor,'Trade Federation',['AAT'],['Overview','Turret','Launchers'],{
   hatch:option('Cupola',['closed','Sealed'],['open','B1 commander']),
-  bearing:option('Main cannon',['center','Traversing forward'],['slew','Starboard'],['rise','Elevated'])
+  bearing:option('Main cannon',['center','Traversing forward'],['slew','Starboard'],['rise','Elevated']),
+  detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>[
   [s.bearing==='slew'?.419:-.678,.267,0,.862,.039,3.28,2.25,.243],
   [s.bearing==='slew'?.17:.789,.257,0,s.hatch==='open'?1.497:1.359,-.766,1.43,.967,.185],
@@ -337,7 +338,8 @@ unit('av7','AV-7 artillery cannon');
 
 define('ddt',artillery,'DDT',['Defoliator','tank'],['Overview','Cupola','Launcher'],{
   hatch:option('Cupola',['open','B1 commander'],['closed','Sealed']),
-  bearing:option('Launcher',['standard','Raised'],['high','High angle'],['low','Lowered'],['slew','Traverse'])
+  bearing:option('Launcher',['standard','Raised'],['high','High angle'],['low','Lowered'],['slew','Traverse']),
+  detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>[[.746,.157,0,.963,.017,3.742,2.355,.238],
   [s.bearing==='slew'?1.713:1.216,.235,s.bearing==='slew'?.31:.496,1.531,s.bearing==='slew'?-1.32:-1.069,.97,.817,.129],
   [-.782,.263,0,s.bearing==='high'?2.089:1.869,-.293,1.879,1.396,.164]
@@ -370,7 +372,8 @@ unit('superTank','Geonosian super tank');
 
 define('mtt',transports,'MTT',['Multi-troop','transport'],['Overview','Bridge','Bay'],{
   load:option('Deployment bay',['closed','Secured'],['full','Deploy 112 B1s'],['half','Deploy 56 B1s'],['empty','Empty rack']),
-  aim:option('Blasters',['level','Level'],['raise','Elevated'])
+  aim:option('Blasters',['level','Level'],['raise','Elevated']),
+  detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>[[-.852,.186,0,.459,s.load==='closed'?-.34:0,3.666,1.93,.278],
   [.786,.241,0,.599,.118,1.216,.926,.153],
   s.load==='closed'?[-.434,.139,0,.39,.686,1.024,.864,.143]:
@@ -585,7 +588,8 @@ define('hmp','Air support','HMP',['Droid','gunship'],['Overview','Sensors','Payl
   payload:option('Hardpoints',['missiles','Missile clusters'],['empty','Empty pylons']),
   bay:option('Deployment',['none','None'],['racks','Empty racks'],['b1','12 folded B1s']),
   aim:option('Battery',['level','Forward'],['down','Depressed'],['spread','Split arcs']),
-  wings:option('Outriggers',['swept','Swept'],['level','Extended'])
+  wings:option('Outriggers',['swept','Swept'],['level','Extended']),
+  detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>[
   s.bay==='none'?[-.643,.464,0,.648,.031,3.29,2.2,.31]:
     [-1.154,-.215,0,.648,.031,3.29,2.2,.31],

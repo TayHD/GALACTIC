@@ -7,6 +7,7 @@ import {destroyerTop,cowl} from './destroyerShell.js';
 export function droideka(g,m,config) {
   const fold=config.posture==='roll';
   const sniper=config.machine==='ddkSniper';
+  m.fine=true;
   tooling(m,0x919298,0x696971,0x484245,.65);
   m.copper=metal('Bronzium shell',0x965942,.34,.62,1.21);
   destroyerBase(g,m,fold);

@@ -1,9 +1,10 @@
-import {box,cylinder,group,mix,sides,surface,through} from '../model/geometry.js';
+import {box,cylinder,group,mix,sides,surface,through,tube} from '../model/geometry.js';
 import {displayScale} from '../model/vehicleScale.js';
 import {axial,metal,tooling} from './hardware.js';
 import {hinge,slide} from '../field/hardware.js';
 import {plating} from '../vehicles/panels.js';
 import {rivet} from '../vehicles/chassis.js';
+import {fittings} from '../vehicles/fittings.js';
 
 // Vulture droid in millimetres, +Z forward. Each side carries a stacked pair
 // of long bowed blades on one shoulder. The same joints reach every stance:
@@ -19,6 +20,7 @@ import {rivet} from '../vehicles/chassis.js';
 //   neck       swings the strut up and forward from the wing
 //   reach      telescopes that strut
 //   head       levels the sensor dome
+const {chips,doubler,grille,hatch,hose,ram,stencil,studs}=fittings();
 export const bladeLength=6960,bodyWidth=3040;
 const aft=-2750,front=aft+bladeLength,shellEnd=3444,rootX=1600;
 const rad=Math.PI/180,scissor=21,splay=9.5,toe=7,footY=520;
@@ -77,6 +79,73 @@ function pennant(skin,mat,v0,v1,u0,u1,lift,n=12) {
   }).tile(mat,0,1,0,1,lift,n,3,8);
 }
 
+// Second armor layer, service points and wear on the outside of a blade.
+function bladeSkin(g,m,p,upper) {
+  // Fasteners follow both sides of every open joint between two plate rows.
+  for(const v of [.135,.212,.28,.342,.447,.552,.662,.752,.862])for(const d of [-.0085,.0085])
+    studs(g,m,p,[.07,v+d],[.93,v+d],9,18,{r:7,mat:m.bearing});
+  // The joint itself is a dark channel with a bright sealing strip.
+  for(const v of [.342,.447,.552,.662,.752])p.tile(m.black,.04,.96,v-.0016,v+.0016,9,8,1,1);
+  grille(g,m,p,[.09,.215,.565,.65],26,6);
+  hatch(g,m,p,[.66,.92,.57,.645],27,{door:m.skin});
+  doubler(g,m,m.skin,p,[.3,.55,.572,.643],35,{nu:3,nv:3});
+  // The painted triangles stay clear on the upper blade.
+  if(!upper) {
+    hatch(g,m,p,[.1,.34,.462,.538],27,{door:m.plate});
+    doubler(g,m,m.plate,p,[.48,.9,.463,.54],35);
+    doubler(g,m,m.skin,p,[.58,.9,.36,.43],27);
+    hatch(g,m,p,[.12,.36,.355,.43],20,{door:m.plate});
+  }
+  doubler(g,m,m.edge,p,[.12,.5,.68,.74],27,{nu:3,nv:3});
+  grille(g,m,p,[.68,.9,.685,.735],27,6,{along:'u'});
+  doubler(g,m,m.skin,p,[.45,.88,.775,.845],36);
+  doubler(g,m,m.edge,p,[.1,.28,.78,.84],27,{nu:2,nv:3});
+  hatch(g,m,p,[.5,.66,.15,.203],36,{door:m.skin,pull:false});
+  for(let k=0;k<6;k++)p.tile(m.black,.16+k*.12,.21+k*.12,.095,.125,18,1,2,3);
+  studs(g,m,p,[.12,.05],[.88,.05],7,16,{r:7});
+  // Dark cooling blocks sit between the collar rings.
+  for(let j=0;j<4;j++)for(let k=0;k<9;k++)p.tile(m.black,.07+k*.1,.11+k*.1,.2275+j*.0125,.2305+j*.0125,34,1,1,16);
+  // A rub strip in short lengths guards the edge above the jaws.
+  for(let k=0;k<13;k++)p.tile(m.edge,.968,.996,.28+k*.045,.32+k*.045,20,1,3,9);
+  // Seams divide the wide plates.
+  for(const [u,a,b] of [[.7,.348,.442],[.24,.348,.442],[.72,.14,.208],[.45,.875,.975],[.65,.283,.338]])p.line(m.black,u,a,u,b,upper?20:19,2.6,8);
+  stencil(p,m.pale,.36,.655,28,[.09,.0028],3);stencil(p,m.pale,.8,.866,28,[.06,.0026],2);
+  if(!upper)stencil(p,m.pale,.42,.375,20,[.08,.004],3);
+  // Paint has gone from the plate corners, the leading edge and the rings.
+  const edges=[[.05,.342,.95,.342],[.05,.447,.95,.447],[.05,.552,.95,.552],[.05,.662,.95,.662],[.05,.752,.95,.752]];
+  chips(g,p,m.bare,edges.map(([a,b,c,d])=>[a,b+.0068,c,d+.0068]),27.3,upper?3:9,{density:9,sv:.003});
+  chips(g,p,m.bare,edges.map(([a,b,c,d])=>[a,b-.0068,c,d-.0068]),27.3,upper?5:11,{density:9,sv:.003});
+  chips(g,p,m.bare,[[.92,.3,.92,.86],[.09,.3,.09,.86]],27.5,upper?6:13,{density:22,su:.034,sv:.007});
+  chips(g,p,m.bare,[[.12,.868,.88,.868],[.3,.97,.7,.97]],15.8,upper?7:15,{density:9,su:.05});
+}
+
+// Machinery in the hollow. It stays level with the frames.
+function bladeBay(g,m,p) {
+  const bays=[.17,.27,.37,.47,.57,.67,.77];
+  for(const v of bays) {
+    p.tile(m.steel,.1,.9,v-.0028,v+.0028,49,8,1,6);
+    studs(g,m,p,[.12,v],[.88,v],7,48,{r:6,mat:m.bearing});
+  }
+  for(let i=0;i<6;i++) {
+    const a=bays[i]+.012,b=bays[i+1]-.012,k=(x)=>mix(a,b,x);
+    // Three kinds of bay repeat along the blade.
+    if(i%3===0) {
+      ram(g,m,p,.3,k(.04),k(.96),26,17);ram(g,m,p,.42,k(.04),k(.96),26,17);
+      grille(g,m,p,[.7,.88,k(.12),k(.88)],16,6);
+    } else if(i%3===1) {
+      hatch(g,m,p,[.2,.5,k(.12),k(.88)],16,{door:m.edge,pull:true});
+      for(let j=0;j<3;j++)p.tile(j%2?m.bearing:m.edge,.71,.87,k(.1+j*.29),k(.32+j*.29),34,3,3,28);
+      studs(g,m,p,[.79,k(.2)],[.79,k(.78)],3,36,{r:10,mat:m.steel});
+    } else {
+      for(let j=0;j<5;j++)p.tile(j%2?m.steel:m.edge,.2,.5,k(.08+j*.17),k(.2+j*.17),30-(j%2)*7,4,2,24);
+      ram(g,m,p,.79,k(.06),k(.94),24,20);
+    }
+  }
+  hose(g,m,p,[[.13,.15],[.15,.24,3],[.12,.33],[.15,.44,4],[.12,.56],[.16,.66,3],[.14,.78]],20,9,m.under);
+  hose(g,m,p,[[.56,.14],[.555,.27],[.575,.4],[.555,.52],[.57,.64],[.555,.8]],24,8,m.steel);
+  hose(g,m,p,[[.92,.2],[.93,.33],[.92,.46],[.935,.6],[.92,.74]],16,7,m.under);
+}
+
 function shell(blade,m,light,upper) {
   const g=group(blade,'Blade shell');
   const span=(shellEnd-aft)/bladeLength;
@@ -123,9 +192,9 @@ function shell(blade,m,light,upper) {
   row(.755,.86,[m.blue,m.plate],[.03,.35,.97]);
   skin.tile(m.plate,.06,.94,.866,.985,15,5,5,20);
   if(upper)for(let k=0;k<4;k++)pennant(skin,m.pale,.284+k*.066,.35+k*.066,.05,.76,30);
-  for(let k=0;k<4;k++)skin.tile(m.black,.1+k*.04,.12+k*.04,.575,.62,34,1,3,8);
   for(const v of [.17,.34,.51,.63,.8])for(const u of [.09,.63])
     rivet(g,m,skin.sample(u,v,24),11,'x',m.edge);
+  bladeSkin(g,m,skin,upper);
   // Working parts in the hollow of the blade: frames, a stringer and two
   // actuators that lie below the rim.
   const frame=plating(g,(u,v)=>inner(1-u,v));
@@ -133,6 +202,7 @@ function shell(blade,m,light,upper) {
   for(const [v0,v1] of [[.18,.262],[.278,.362],[.378,.462],[.478,.562],[.578,.662]])
     frame.tile(m.under,.17,.56,v0+.008,v1-.008,14,4,4,18);
   frame.tile(m.bearing,.6,.655,.13,.84,34,1,28,40);
+  bladeBay(g,m,frame);
   const x=(y,z)=>bow(y,z)-178;
   for(const [z0,z1,y,r] of [[-1490,-90,300,52],[60,1260,285,46]]) {
     axial(g,m.bearing,[[z0,r*.5,r*.5,x(y,z0),y],[z0+90,r,r,x(y,z0),y],[z1-300,r,r,x(y,z1),y],
@@ -170,6 +240,17 @@ function spar(g,m,c,light,reach) {
     cover.tile(m.black,.44,.56,.12,.26,12,1,4,4);cover.tile(m.black,.44,.56,.38,.55,12,1,4,4);
     for(let k=0;k<9;k++)for(const u of [.07,.93])rivet(h,m,cover.sample(u,.04+k*.085,4),13,'x',m.bearing);
   }
+  for(const d of [1,-1]) {
+    const cover=plating(h,(u,v)=>face(d>0?u:1-u,v,d));
+    // Cooling ribs, a recoil ram and hoses run between the blocks.
+    for(let k=0;k<8;k++)for(const [a,b] of [[.17,.4],[.6,.83]])cover.tile(k%2?m.steel:m.bearing,a,b,.075+k*.011,.081+k*.011,19,2,1,9);
+    for(let k=0;k<7;k++)cover.tile(m.black,.2,.38,.45+k*.018,.458+k*.018,11,1,1,2);
+    doubler(h,m,m.steel,cover,[.18,.82,.64,.71],10,{nu:3,nv:3});
+    doubler(h,m,m.steel,cover,[.18,.82,.775,.84],8,{nu:3,nv:3});
+    hose(h,m,cover,[[.88,.06],[.865,.2],[.89,.34],[.86,.48],[.88,.62]],12,8,m.under);
+    // The chisel is worn bright by the ground.
+    chips(h,cover,m.bare,[[.12,.9,.88,.9],[.08,.95,.92,.95],[.1,.98,.9,.98],[.05,.5,.05,.9],[.95,.5,.95,.9]],1.6,d>0?21:25,{density:9,su:.12,sv:.012});
+  }
   // Bolted blocks carry the load where the shell is cut away.
   for(const [z,w,l] of [[2330,250,250],[2960,205,220],[3480,160,170]]){
     const [x,y]=line(z);
@@ -182,6 +263,7 @@ function spar(g,m,c,light,reach) {
     axial(h,m.bearing,[tube(1700,30),tube(2700,30),tube(2710,21),tube(3780,21),tube(3790,28),tube(3920,28)],12);
   }
   for(const z of [1850,2560,3180]){const [x,y]=line(z);box(h,m.edge,[x-80,y,z],[96,190,80],14);}
+  for(const z of [3300,3420,3540,3660])for(const d of sides){const [x,y]=line(z);cylinder(h,m.steel,[x-88,y+d*36,z],27,24,'z',27,12);}
   const [x,y]=line(1405);
   for(const d of sides) {
     cylinder(h,m.bearing,[x,y+d*34,1315],24,200,'z',24,14);
@@ -198,7 +280,12 @@ function rootPlate(g,m,upper,light) {
   if(light)return;
   box(h,m.edge,[x+26,24,-170],[26,300,1010],8);
   for(let i=0;i<4;i++)box(h,i%2?m.bearing:m.steel,[x+36,-100+i*72,-170+i*20],[34,36,1060-i*90],8);
-  for(const z of [-620,-170,280])box(h,m.edge,[x+18,130,z],[110,220,120],16);
+  for(const z of [-620,-170,280]) {
+    box(h,m.edge,[x+18,130,z],[110,220,120],16);
+    for(const y of [60,200])for(const d of sides)rivet(h,m,[x+70,y,z+d*38],11,'x',m.steel);
+  }
+  // Rack teeth on the leaf show how the carriage is driven.
+  if(!upper)for(let i=0;i<14;i++)for(const z of [-400,60])box(h,m.steel,[x-24,-140+i*25,z],[10,13,70],0);
 }
 
 function wing(g,m,s,c,light) {
@@ -216,6 +303,9 @@ function wing(g,m,s,c,light) {
     [1090,31,31,-6,y],[1190,31,31,-6,y],[1192,15,15,-6,y]],light?6:16);
   if(!light) {
     for(const x of [-52,2])cylinder(turn,m.edge,[x,0,0],164,34,'x',164,30);
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;rivet(turn,m,[-70,144*Math.sin(a),144*Math.cos(a)],11,'x',m.steel);}
+    for(const y of [-62,62])for(const z of [700,790,880,970])cylinder(pair,m.bearing,[-6,y,z],31,26,'z',31,12);
+    for(const z of [-150,20,190,360])for(const y of [-84,84])rivet(pair,m,[-32,y,z],13,'x',m.steel);
   }
   for(const up of [1,-1]) {
     const half=group(pair,up>0?'Upper wing':'Lower wing');half.scale.y=up;
@@ -305,9 +395,47 @@ function hull(g,m,c,light) {
   box(h,m.edge,[0,10,120],[560,60,1000],light?0:24);
   if(light)return;
   for(let i=0;i<7;i++)box(h,i%2?m.bearing:m.black,[0,-24,-270+i*130],[430,22,76],6);
-  for(let i=0;i<5;i++){
-    const u=.2+i*.022;
-    for(const [p,q] of [[u,u+.01],[1-u-.01,1-u]])flat.tile(m.black,p,q,.8,.9,26,1,3,8);
+  const y='y';
+  // V=0 is the nose on this map and U runs from the right hip to the left.
+  const pairs=([a,b,v0,v1])=>[[a,b,v0,v1],[1-b,1-a,v0,v1]];
+  for(const q of pairs([.19,.31,.785,.905]))grille(h,m,flat,q,20,7,{axis:y,along:'u'});
+  for(const q of pairs([.075,.15,.55,.74]))hatch(h,m,flat,q,25,{axis:y,door:m.skin});
+  for(const q of pairs([.33,.385,.3,.44]))hatch(h,m,flat,q,25,{axis:y,door:m.plate});
+  for(const q of pairs([.225,.29,.17,.29]))doubler(h,m,m.edge,flat,q,25,{axis:y,nu:3,nv:3});
+  for(const q of pairs([.12,.18,.2,.36]))doubler(h,m,m.plate,flat,q,25,{axis:y,nu:3,nv:3});
+  for(const q of pairs([.445,.49,.12,.27]))doubler(h,m,m.skin,flat,q,24,{axis:y,nu:3,nv:3});
+  // Leading edge armor in short bolted lengths.
+  for(let i=0;i<16;i++) {
+    const a=.03+i*.059;
+    flat.tile(m.edge,a,a+.052,.012,.052,13,3,2,10);
+    for(const d of [.01,.042])rivet(h,m,flat.sample(a+d,.034,13),7,y,m.bearing);
+  }
+  for(const u of [.06,.94])studs(h,m,flat,[u,.2],[u,.85],10,24,{r:7,axis:y,mat:m.bearing});
+  for(const k of [.095,.194,.289,.379])for(const q of [-1,1])for(let i=0;i<8;i++) {
+    const V=mix(.32,.93,i/7);rivet(h,m,flat.sample(.5+q*k*mix(.3,1,(V-.26)/.69),1-V,9),6.5,y,m.edge);
+  }
+  chips(h,flat,m.bare,[[.05,.058,.95,.058],[.06,.075,.94,.075]],24.5,31,{density:26,su:.012,sv:.016});
+  chips(h,flat,m.bare,[[.2,.75,.32,.75],[.68,.75,.8,.75],[.1,.5,.14,.72],[.9,.5,.86,.72]],24.5,37,{density:7,su:.01,sv:.02});
+  stencil(flat,m.pale,.16,.42,24.5,[.022,.01],3);stencil(flat,m.pale,.815,.42,24.5,[.022,.01],3);
+  // Belly armor, access panels and pipes, seen from the ground.
+  const under=plating(h,(u,v)=>side(false)(u,v));
+  for(const [a,b] of [[.04,.15],[.165,.28],[.295,.4]])for(const [v0,v1] of [[.1,.32],[.35,.6],[.63,.92]])
+    for(const [p,q] of [[a,b],[1-b,1-a]])under.tile(v0===.35?m.plate:m.lining,p,q,v0,v1,9+(v0===.35?5:0),5,4,14);
+  for(const [p,q] of [[.18,.265],[.735,.82]]){hatch(h,m,under,[p,q,.4,.56],16,{axis:y,door:m.edge});grille(h,m,under,[p,q,.68,.86],11,5,{axis:y});}
+  for(const u of [.045,.145,.172,.273,.302,.393,.607,.698,.727,.828,.855,.955])studs(h,m,under,[u,.14],[u,.88],7,15,{r:7,axis:y,mat:m.bearing});
+  for(const q of [-1,1])hose(h,m,under,[[.5+q*.12,.12],[.5+q*.125,.3],[.5+q*.115,.5],[.5+q*.125,.7],[.5+q*.12,.9]],20,10,m.steel);
+  for(const s of sides) {
+    // Clamps, a feed and a muzzle ring make guns out of the two teardrops.
+    const [y0]=lay(470);
+    for(const [z,r] of [[300,58],[430,52],[600,34]])cylinder(h,m.edge,[s*470,y0+34,z],r,26,'z',r,16);
+    for(const z of [1050,1095,1140])cylinder(h,m.bearing,[s*470,y0+34,z],20,18,'z',20,12);
+    for(const d of sides)box(h,m.edge,[s*470+d*48,y0+14,430],[46,26,96],5);
+    tube(h,m.under,[[s*440,y0+30,180],[s*390,y0+34,90],[s*330,y0+36,20]],10,false,6);
+    // Fasteners and stiffeners on the hip fin.
+    for(let i=0;i<5;i++)rivet(h,m,[s*(half-3),60+i*26,-120-i*95],10,'x',m.steel);
+    for(let i=0;i<4;i++)box(h,m.edge,[s*(half-4),70,120-i*150],[16,120+i*22,18],3);
+    const [,z1]=plan(900),lift=120*(1-(900/half)**2);
+    for(let i=0;i<8;i++)for(const d of sides)rivet(h,m,[s*(900+(i-3.5)*76),lift+d*54,z1+42+(i-3.5)*76*.335],9,y,m.steel);
   }
   for(const u of [.2,.4])for(const v of [.35,.65,.82])for(const w of [u,1-u])
     rivet(h,m,deck.sample(w,v,20),12,'y',m.edge);
@@ -323,6 +451,12 @@ function head(g,m,c,light) {
   cylinder(neck,m.bearing,[0,0,0],84,230,'x',84,light?10:24);
   const reach=slide(neck,'Neck stage',[0,0,0],'reach','z',travel.reach[c.stance],travel.reach);
   axial(reach,m.steel,[[-560,40,40],[230,40,40]],light?8:18);
+  if(!light) {
+    // Two cables follow the strut and a clamp closes each stage.
+    for(const d of sides)tube(reach,m.under,[[d*46,18,-540],[d*62,26,-360],[d*50,20,-180],[d*48,16,40]],9,false,6);
+    for(const z of [-500,-330,-160])cylinder(reach,m.edge,[0,0,z],50,26,'z',50,16);
+    for(const z of [-410,-60])cylinder(neck,m.steel,[0,0,z],76,22,'z',76,18);
+  }
   const h=hinge(reach,'Head',[0,0,-560],'head','x',travel.head[c.stance],travel.head);
   cylinder(h,m.bearing,[0,0,0],70,240,'x',70,light?10:24);
   const shape=group(h,'Sensor capsule',[0,150,0]);
@@ -352,6 +486,30 @@ function head(g,m,c,light) {
   for(const [a,b] of [[.03,.3],[.7,.97]]){p.tile(m.skin,a,b,.1,.5,9,9,12,14);p.tile(m.plate,a,b,.512,.84,9,9,10,14);}
   p.tile(m.skin,.312,.688,.512,.84,11,14,10,14);
   p.tile(m.plate,.04,.96,.853,.95,8,22,4,12);
+  // Fine work keeps the dome smooth in outline: seams, studs and flush ports.
+  const y='y';
+  for(const v of [.09,.505,.846])for(const d of [-.012,.012])studs(shape,m,p,[.08,v+d],[.92,v+d],15,10,{r:6,axis:y,mat:m.bearing});
+  for(const u of [.306,.694])studs(shape,m,p,[u,.54],[u,.82],7,10,{r:6,axis:y,mat:m.bearing});
+  for(const [a,b] of [[.09,.2],[.8,.91]]) {
+    grille(shape,m,p,[a,b,.28,.46],14,5,{axis:y});
+    hatch(shape,m,p,[a,b,.58,.74],14,{axis:y,door:m.skin,pull:false});
+  }
+  for(const q of [-1,1]) {
+    // A brow plate follows the outside of each eye.
+    p.tile(m.plate,.5+q*.16-.025,.5+q*.16+.025,.15,.47,15,2,12,8);
+    p.line(m.black,.5+q*.21,.12,.5+q*.21,.49,14,2.4,14);
+    p.line(m.black,.5+q*.09,.52,.5+q*.09,.83,12,2.4,12);
+    stencil(p,m.pale,.5+q*.13-.02,.79,14,[.035,.007],2);
+  }
+  doubler(shape,m,m.skin,p,[.4,.6,.72,.82],16,{axis:y,nu:5,nv:3});
+  for(let i=0;i<9;i++)p.tile(m.black,.14+i*.08,.18+i*.08,.87,.93,16,1,2,4);
+  chips(shape,p,m.bare,[[.1,.1,.9,.1],[.08,.5,.92,.5],[.1,.835,.9,.835]],14.6,41,{density:12,su:.018,sv:.012});
+  chips(shape,p,m.bare,[[.035,.15,.035,.8],[.965,.15,.965,.8]],15,43,{density:16,su:.02,sv:.016});
+  // Underneath: a collar for the strut, a ring of studs and cooling plates.
+  cylinder(shape,m.edge,[0,-158,0],190,44,y,190,28);cylinder(shape,m.bearing,[0,-184,0],140,24,y,140,24);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;rivet(shape,m,[166*Math.sin(a),-182,166*Math.cos(a)],11,y,m.steel);}
+  for(const q of sides)for(let i=0;i<6;i++)box(shape,i%2?m.bearing:m.edge,[q*290,-154,-430+i*110],[190,24,74],5);
+  for(const z of [360,470,-640,-740])box(shape,m.edge,[0,-142,z],[z>0?230:330,22,62],5);
   return shape;
 }
 
@@ -362,6 +520,8 @@ export function vulture(g,m,c) {
   m.plate=metal('Second hull course',0x41474e,.54,.28,1.45);
   m.steel=metal('Weapon casting',0x6b6e6f,.44,.62,1.25);
   m.lining=metal('Blade lining',0x3f454b,.62,.36,1.2);
+  m.bare=metal('Chipped alloy',0x62686c,.46,.7,.5);
+  m.bare.userData.matter='steel';
   m.eye=metal('Photoreceptor',0xd9281c,.3,.1,.05,0xf0190c);
   m.eye.emissiveIntensity=1.1;
   m.steel.userData.matter='steel';

@@ -4,6 +4,16 @@ import {westar} from './westar.js';
 import {dc17m} from './commandoKit.js';
 import {group,box,panel,cylinder,ring,tube,sides,insetScrew} from './geometry.js';
 
+// A shallow joint in a flat side, and a dark button. Both count as relief.
+const scribe=(g,m,points,r=.62)=>tube(g,m.graphite,points,r,false,5,1);
+const button=(g,m,[x,y,z],r=1.9)=>cylinder(g,m.graphite,[x,y,z],r,1.3,'z',r*.84,8);
+// Flexible conduit. It is a part of its own, never a joint in a plate.
+function conduit(g,m,points,r) {
+  const line=tube(g,m.gasket,points,r,false,8,4);
+  line.userData.relief=null;
+  return line;
+}
+
 // Local X follows the bore. The arm and finger poses are defined around
 // two reference grips in this same coordinate system.
 function stock(g,m) {
@@ -23,7 +33,15 @@ function stock(g,m) {
       [-110,-7],[-142,-11]],1,.6,[0,0,14]);
     tube(side,m.metal,[[-189,48,11],[-172,44,12],[-139,26,12],[-112,18,12],[-84,16,12]],1.1);
     insetScrew(side,m,[-106,0,14], 'z',2.2);
+    // Lightening cut in the cheek, a sling slot and two cross bolts.
+    scribe(side,m,[[-168,-15,14.9],[-168,4,14.9],[-172,24,14.9],[-151,15,14.9],[-134,8,14.9],[-120,5,14.9]]);
+    scribe(side,m,[[-168,-15,14.9],[-143,-7,14.9],[-120,-4,14.9],[-120,5,14.9]]);
+    box(side,m.recess,[-151,1,14.6],[14,5,1.2],.5);
+    for(const [x,y] of [[-172,-21],[-176,29]])button(side,m,[x,y,14.8]);
   }
+  // Ribbed recoil pad, set inside the steel butt plate.
+  for(let i=0;i<9;i++)box(butt,m.gasket,[-185+(i>4?-.9*(i-4):0),-33+i*8.6,0],[5,5.2,21],1.1,[0,0,i>4?.1:0]);
+  ring(butt,m.metal,[-139,-23,0],5.4,1.3,'z',18);
   box(butt,m.metal,[-90,.5,0],[7,30,30],1.6);
   box(butt,m.gasket,[-84,.5,0],[5,29,30],1.35);
   box(butt,m.gun,[-75,0,0],[14,33,32],1.3);
@@ -45,7 +63,23 @@ function triggerGroup(g,m) {
     insetScrew(side,m,[-70,1,17],'z',2);
     for(let j=0;j<5;j++) box(side,m.recess,[10+j*4.4,3,18.5],[2,10,1],.38,[0,0,-.2]);
     box(side,m.alloy,[28,12,16],[10,2.6,2.2],.45);
+    // Side plate joints, a data plate and the pins of the trigger pack.
+    scribe(side,m,[[-60,-5.4,17.6],[-60,4,17.6],[-34,4,17.6]]);
+    scribe(side,m,[[-14,4,17.6],[2,4,17.6],[8,-1,17.6],[7,-7,17.6],[-60,-5.4,17.6]]);
+    box(side,m.alloy,[-47,-1,17.4],[14,5,1],.3);
+    for(let i=0;i<3;i++)box(side,m.recess,[-47,.8-i*1.7,18],[10,.7,.4],0);
+    for(const [x,y] of [[-62,9],[4,9],[-8,-12],[-44,-12]])button(side,m,[x,y,17.1]);
+    for(let i=0;i<5;i++)box(side,m.recess,[-58+i*4,14.4,14.6],[2,2.6,1.4],.3,[0,0,-.3]);
   }
+  // Selector on the left, charging handle and port cover on the right.
+  const selector=group(action,'Selector',[-9,-8,18],[0,0,.5]);
+  cylinder(selector,m.metal,[0,0,0],3.6,2.6,'z',3.2,16);
+  box(selector,m.metal,[5,0,1],[11,2.6,2],.7);
+  const charge=group(action,'Charging handle',[-2,17,-16]);
+  box(charge,m.recess,[-9,0,1],[34,3.4,2.4],.6);
+  cylinder(charge,m.metal,[3,0,-3],2.4,9,'z',2,14);
+  cylinder(charge,m.gasket,[3,0,-7.6],3.4,4,'z',3,14);
+  for(const x of [-52,-40,-28,-16])box(action,m.graphite,[x,23.6,0],[2,1,12],.3);
   // Keep the trigger-hand socket fixed. Rake the heel behind the
   // fingers, then slope the shoe back down to the front swivel.
   const grip=group(action,'Rifle grip');
@@ -89,12 +123,26 @@ function receiver(g,m) {
     for(const x of [72,104,156,190,214])
       insetScrew(side,m,[x,-11,x>160?22:16.9],'z',2.6);
   }
+  // Barrel bands get clamp lugs and the jacket a joint along its flank.
+  for(const x of [96,122,197,240]) {
+    box(frame,m.gun,[x,17.6,0],[5,4,9],.8);
+    for(const s of sides)button(frame,m,[x,17.4,s*4.9],1.2);
+  }
+  for(const s of sides)for(const [a,b] of [[53,93],[99,119],[125,158]])
+    scribe(frame,m,[[a,5,s*15.3],[(a+b)/2,5,s*15.3],[b,5,s*15.3]]);
+  // Feed line from the pack, clipped under the track to the receiver.
+  conduit(frame,m,[[199,-10,-20],[188,-19,-19],[168,-22,-15],[138,-22,-14],[104,-21,-14],[76,-17,-14],[62,-8,-14]],2.5);
+  for(const x of [104,146,180])box(frame,m.metal,[x,-21.4,-14.6],[4,7,6.4],1);
+  cylinder(frame,m.metal,[62,-8,-14],3.8,6,'x',3.4,14);
   const mag=group(frame,'Power pack',[225,-5,-21],[0,0,-.16]);
   mag.scale.set(.85,.88,.85);
   box(mag,m.gun,[0,0,0],[52,38,34],2.8);
   box(mag,m.metal,[0,0,-17],[48,34,6],1.7);
   box(mag,m.stock,[0,-6,-27],[45,43,20],2);
   for(let i=0;i<4;i++) box(mag,m.metal,[i*9-14,-6,-37],[4,32,2],.5);
+  box(mag,m.gasket,[0,15.6,-27],[41,1.4,17],.4);
+  box(mag,m.alloy,[-23.6,2,-24],[2,13,8],.6);
+  for(const [x,y] of [[-20,11],[20,11],[-20,-24],[20,-24]])cylinder(mag,m.graphite,[x,y,-37],1.7,1.4,'z',1.5,8);
   // The lower rail continues beyond the parked optic to the cell catch.
   const track=group(frame,'Lower track');
   box(track,m.gun,[167,-19,0],[202,7,18],1.16);
@@ -114,6 +162,11 @@ function receiver(g,m) {
   cylinder(optic,m.gun,[44,0,0],9,12,'x');
   cylinder(optic,m.lens,[50,0,0],6.7,2,'x');
   ring(optic,m.metal,[51,0,0],7.4,1.2,'x');
+  // Focus ring with cut grips.
+  for(let i=0;i<12;i++) {
+    const a=i*Math.PI/6;
+    box(optic,m.gasket,[-41,Math.sin(a)*15.7,Math.cos(a)*15.7],[6,2.6,1.4],.4,[-a,0,0]);
+  }
   ring(optic,m.graphite,[-50,0,0],13,1.49,'x');
   cylinder(optic,m.tinted,[-50,0,0],12.5,1.4,'x');
 
@@ -176,6 +229,12 @@ function barrel(g,m) {
     box(side,m.gun,[245,0,18],[4,30,5],.7);
   }
   box(b,m.stock,[349,18,0],[171,6,11],1);
+  // Vent slots between the vanes and a bolted collar at each end.
+  for(let j=0;j<6;j++) {
+    const row=group(b,'Vent row',[0,0,0],[(j+.5)*Math.PI/3,0,0]);
+    for(let i=0;i<6;i++)box(row,m.recess,[284+i*26,0,14.3],[16,2.8,1],.7);
+    for(const x of [271,448])cylinder(row,m.graphite,[x,0,16.4],1.5,1.6,'z',1.3,8);
+  }
   box(b,m.metal,[347,21,0],[165,1.6,6],.38);
   panel(b,m.gun,[[368,20],[373,32],[380,37],[456,37],[467,34],[466,31],[401,29],[390,19]],11,.65);
   box(b,m.metal,[422,36.4,0],[81,2.8,12],.6);

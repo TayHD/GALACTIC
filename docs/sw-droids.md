@@ -55,3 +55,42 @@ turnaround range. The flight gear and folded passengers need their own
 evidence. The shared rigs, pose checks, export scale and mounted B1 tests
 cover mechanical fit at sampled poses. This comparison does not establish
 clearance throughout animation or engine import compatibility.
+
+## B2 rebuild
+
+The droid read as slim beside the gunship. This pass keeps the joints, bore,
+status lamp, sole outline and every measured ratio above, and rebuilds the
+shells around them. The new pass looked at one public preview picture each of
+`b2Scort`, `b2Thzzy`, `b2Tiezed`, `b2Bare` and `b2Alloy`, front or front quarter.
+They guided the order of the plates by eye. No model or texture was
+downloaded, traced or converted, and every shape is built in code here.
+
+| # | Fault | Change |
+| ---: | --- | --- |
+| 1 | Chest was a smooth egg with the shoulders hung beside it | One trunk form that keeps widening up to the yoke, with a rounded hump behind the crown. Two breast shells lap below it |
+| 2 | Shoulder shield was a thin cap fixed to the chest | Deep dished shield over the whole joint. It turns with the arm |
+| 3 | Plates met without depth | [Every plate](../src/machines/shell.js) has a rolled edge, a cut wall and a real gap over a dark frame |
+| 4 | Flanks and back were blank | Open flank with looms and a hatch, louvres and a power unit under the V of the back plates. No added light |
+| 5 | Thigh was a rod and the shin a tube | Full thigh in two shells, open on the inside over its rams. Shin plate, stepped calf and ankle rams |
+| 6 | Foot was a single wedge | Heel, lapped instep and two separate toes |
+| 7 | Shells were as bright as the machined parts | Shells use the shared `steel` type. Pins, collars and rims stay alloy |
+
+Sections in the rest pose, width by depth as % of height:
+
+| Section | Before | Now |
+| --- | ---: | ---: |
+| Shoulders and arms, 88% | 44.8 x 19.7 | 46.5 x 22.3 |
+| Chest, 79.14% | 22.2 x 18.4 | 22.6 x 19.0 |
+| Upper arm, 76% | 6.3 x 8.8 | 8.0 x 9.6 |
+| Thigh, 46% | 6.8 x 11.3 | 8.2 x 10.5 |
+| Calf, 22% | 5.8 x 9.9 | 7.4 x 10.0 |
+| Foot, 3% | 7.2 x 15.7 | 8.8 x 13.5 |
+
+`rig` attaches the shield to the shoulder joint through the upper arm. The
+gearbox under the axle may not hang below the couplings: a droid without legs
+rests on the axle, and a lower part would lift its gun.
+
+Still open: chest width at 79.14% sits near the top of its measured band
+(22.6% against 22.16 ± 0.7). A wider barrel at that height would leave the
+supplied model. The 3D viewers did not open in this pass, so
+the new side and rear shapes were not checked against a study.

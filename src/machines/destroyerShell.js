@@ -1,6 +1,7 @@
 import {group,panel,ellipsoid,loft,box,cylinder,ring,tube,sides,clamp,mix,tau,surface,V,through} from '../model/geometry.js';
-import {port,linkage,pivot,bar,strut,shaft,axial,vent} from './hardware.js';
-import {facets} from './sheet.js';
+import {bolts,lead,port,linkage,pivot,bar,strut,shaft,axial,vent} from './hardware.js';
+import {facets,onFacets} from './sheet.js';
+import {groove,latch,over,raised,studs} from '../model/plates.js';
 
 export function cowl(g,m,fold,sniper) {
   const shell=group(g,'Dorsal carapace',fold?[0,430,0]:sniper?[0,777,4]:[0,675,4],[fold?.751:0,0,0]);
@@ -48,11 +49,34 @@ export function cowl(g,m,fold,sniper) {
       box(strip,m.edge,[0,2,0],[15,4.5,22],1.45);
       box(strip,m.under,[0,4,0],[5,3,15],.81);
     }
-    const bearing=point(s*.62,.393,-24);
-    const support=point(s*.62,1.09,-22);
+    // Deep enough that the pin faces stay inside the armor.
+    const bearing=point(s*.62,.393,-47);
+    const support=point(s*.62,1.09,-45);
     bar(shell,m.bearing,bearing,support,26,27,2.37,[1,0,0]);
     for(const p of [bearing,support]) pivot(shell,m,p,21,33,m.edge);
   }
+  // Riveted armor courses. The crown line touches the ground in wheel form,
+  // so raised plates stay outboard where the shell falls away from it.
+  const step=[.03,.012],flat=(x,a,d=0)=>point(x,a,d-.5);
+  for(const [a0,a1] of [[leading+.05,.11],[.2,.52],[.76,1.05]])for(const s of sides) {
+    const span=[s*.34,s*.86].sort((a,b)=>a-b);
+    raised(shell,m.copper,point,span,[a0,a1],{height:2,nu:6,nv:Math.max(3,Math.round((a1-a0)*8)),bevel:.04,cut:.06});
+    const rows=Math.max(2,Math.round((a1-a0)*9));
+    studs(shell,m,(x,a,d)=>point(x,a,d+1.7),Array.from({length:rows*2},(_,i)=>
+      [i%2?s*.4:s*.8,mix(a0+.035,a1-.035,Math.floor(i/2)/(rows-1))]),2.3,step);
+  }
+  for(const a of [leading+.028])groove(shell,m,flat,t=>[-.92+1.84*t,a],18,.95);
+  for(const s of sides)groove(shell,m,flat,t=>[s*.27,mix(leading+.03,1.08,t)],46,.95);
+  // Rivets run down the middle of every tine, with a cross joint near its tip.
+  for(let j=0;j<4;j++) {
+    const x=-.75+j*.5;
+    studs(shell,m,flat,Array.from({length:9},(_,i)=>[x+(i%2?.12:-.12),1.17+i*.105]),2.1,step);
+    groove(shell,m,flat,t=>[x-.17+.34*t,2.03],6,.95);
+    groove(shell,m,flat,t=>[x-.17+.34*t,1.6],6,.95);
+  }
+  // Ribs stiffen the inside of the arch, where the arms bolt on.
+  for(const a of [leading+.12,-.12,.28,.62,.95])tube(shell,m.edge,
+    Array.from({length:9},(_,i)=>point(-.86+i*.215,a,-21)),4.4,false,6,1).userData.relief=null;
   return shell;
 }
 
@@ -67,12 +91,21 @@ function antenna(g,m,p,sniper) {
 }
 
 function brow(g,m,sniper) {
-  axial(g,m.copper,[[-83,47,28,0,-1],[-71,84,33,0,1,.74],[-34,110,35,0,1,.69],[32,105,32,0,0,.56],[54,85,29,0,0,.57],[78,36,20,0,-6,.65]],38);
+  const crown=axial(g,m.copper,[[-83,47,28,0,-1],[-71,84,33,0,1,.74],[-34,110,35,0,1,.69],[32,105,32,0,0,.56],[54,85,29,0,0,.57],[78,36,20,0,-6,.65]],38);
   axial(g,m.edge,[[-60,38,28,0,10,.59],[45,34,26,0,10,.6],[96,27,21,0,0,.59]],26);
   box(g,m.copper,[0,34,16],[51,9,128],2.31,[.088,0,0]);
+  // Joints and screws follow the casting, which runs along local Z.
+  const skin=group(g,'Brow detail',[0,0,0],[Math.PI/2,0,0]),hull=over(crown,38);
+  for(const row of [1.5,3.35])groove(skin,m,hull,t=>[Math.PI+(2*t-1)*2.1,row],24,.8);
+  for(const s of sides) {
+    groove(skin,m,hull,t=>[Math.PI+s*.85,1.5+1.85*t],8,.8);
+    raised(skin,m.copper,hull,[Math.PI+s*1.02-.17,Math.PI+s*1.02+.17],[1.75,3.05],{height:1.6,nu:5,nv:4,bevel:.12,cut:.16});
+    studs(skin,m,hull,[[Math.PI+s*.62,1.75],[Math.PI+s*.62,3.1],[Math.PI+s*1.5,1.8],[Math.PI+s*1.5,3]],2,[.04,.1]);
+  }
+  for(const x of [-19,19])for(const z of [-39,17,69])cylinder(g,m.graphite,[x,38.8-(z-16)*.088,z],2,2,'y',1.8,8);
   for(const s of sides) {
     antenna(g,m,[s*64,-2,46],sniper);
-    bar(g,m.under,[s*73,29,-41],[s*68,23,53],6,8,1.86);
+    bar(g,m.under,[s*73,23,-41],[s*68,17,53],6,8,1.86);
     cylinder(g,m.bearing,[s*59,-29,-17],26,18,'x');
   }
   if(sniper) {
@@ -99,7 +132,12 @@ export function destroyerTop(g,m,fold,sniper) {
     const tile=(y,x,front,rear)=>[[-x,y,-rear+12],[-x+10,y,-rear],[x-10,y,-rear],[x,y,-rear+12],
       [x,y,front-15],[x-13,y,front],[-x+13,y,front],[-x,y,front-15]];
     facets(block,i%2?m.edge:m.skin,[tile(-1,w*.47,80,68),tile(4,w*.5,86,72),tile(len*.55,w*.485,81,68),tile(len*.84,w*.46,74,62)]);
-    for(const s of sides) cylinder(block,m.bearing,[s*w*.49,len*.5,0],len*.386,14,'x',len*.386,22);
+    for(const s of sides) {
+      cylinder(block,m.bearing,[s*w*.49,len*.5,0],len*.386,14,'x',len*.386,22);
+      // Two screws and a joint on the face of every plate.
+      for(const x of [.2,.36])cylinder(block,m.graphite,[s*w*x,len*.55,81.2],1.9,2,'z',1.7,8);
+    }
+    tube(block,m.gasket,[[-w*.42,len*.26,84],[0,len*.26,84],[w*.42,len*.26,84]],.8,false,5,1);
   }
   for(const s of sides) {
     tube(spine,m.black,knots.map(([x,y,z])=>[s*69,y,z-24]),9.38);
@@ -109,6 +147,20 @@ export function destroyerTop(g,m,fold,sniper) {
   box(frame,m.under,[0,-15,-52],[109,153,146],2.4);
   box(frame,m.edge,[0,0,12],[112,197,76],2.48);
   box(frame,m.skin,[0,1,46],[31,179,13],2.38);
+  // Center block: split covers, louvers, a service latch and cable ports.
+  for(const s of sides) {
+    for(const [y,h] of [[72,40],[14,30],[-72,42]]) {
+      box(frame,m.edge,[s*37,y,51],[34,h,4],1.3);
+      for(const x of [24,50])for(const d of [-1,1])cylinder(frame,m.graphite,[s*x,y+d*(h*.5-5),53.4],2,1.8,'z',1.8,8);
+    }
+    for(let i=0;i<5;i++)box(frame,m.recess,[s*37,-60-i*6,53.2],[20,2.8,1.4],.5);
+    box(frame,m.edge,[s*56.6,8,8],[4,150,52],1.6);
+    for(const y of [-54,70])for(const z of [-10,26])cylinder(frame,m.graphite,[s*58.8,y,z],2.2,1.8,'x',2.2,8);
+    lead(frame,m,[[s*30,-96,30],[s*36,-126,22],[s*46,-140,-14],[s*48,-118,-58]],5);
+  }
+  for(const y of [-62,-20,30,70])cylinder(frame,m.graphite,[0,y,53],2.6,1.8,'z',2.2,8);
+  for(const y of [-41,50])tube(frame,m.gasket,[[-15,y,52.6],[0,y,52.6],[15,y,52.6]],.85,false,5,1);
+  box(frame,m.bearing,[0,5,54],[17,12,5],1.4);
   for(const s of sides) {
     port(frame,m,[s*32,40,51],10.52,m.bearing,'z',m.under);
     box(frame,m.bearing,[s*45,-44,40],[13,84,21],2.31);
@@ -126,6 +178,7 @@ export function destroyerTop(g,m,fold,sniper) {
       const crown=[s*86,262,-176],tail=[s*92,126,sniper?-295:-364];
       bar(frame,m.under,high,crown,34,40,2.36);
       bar(frame,m.edge,[s*98,186,-94],[s*98,243,-153],8,24,1.6);
+      lead(frame,m,[[s*70,120,-58],[s*68,162,-92],[s*72,206,-138],[s*80,236,-166]],4.2);
       strut(frame,m,[s*74,-87,-102],tail,15.5);
       for(const [end,w,d] of [[crown,40,62],[tail,34,56]]) {
         // Point out from the center of the arch, through its inner face.
@@ -153,7 +206,7 @@ export function destroyerTop(g,m,fold,sniper) {
         return [r*(31+v*2),y-6*r*r,z-7*r*r];
       },{reverse:true});
       for(const s of sides) tube(bridge,m.edge,rail.map(([x,y,z])=>[s*31,y-7,z-8]),6);
-      tube(bridge,m.under,rail.map(([x,y,z])=>[x,y-16,z-14]),21.1);
+      tube(bridge,m.under,rail.map(([x,y,z])=>[x,y-17,z-15]),17.5);
       bar(frame,m.edge,[0,174,85],[0,179,235],55,42,2.4,[1,0,0]);
     } else {
       bar(frame,m.under,[0,189,0],[0,157,171],57,66,2.36,[1,0,0]);
