@@ -3,7 +3,7 @@ import {bar,port,strut} from '../machines/hardware.js';
 import {rivet} from './chassis.js';
 import {faceOf,louvers,plate,screws} from './dress.js';
 import {flat,outlineOf,shrink,slab} from './slab.js';
-import {patch} from './weather.js';
+import {cloud,patch} from './weather.js';
 import {at,u} from './atteFrame.js';
 
 // Fittings of the AT-TE hull. Each large plate gets one group of parts near
@@ -37,12 +37,16 @@ function outline(g,m,s,[u0,u1,v0,v1],w,seed) {
   red(g,m,s,[[u0,v0+b],[u0+a,v0+b,1],[u0+a,v1-b],[u0,v1-b,1]],{...o,seed:seed+2});
   red(g,m,s,[[u1-a,v0+b],[u1,v0+b,1],[u1,v1-b],[u1-a,v1-b,1]],{...o,seed:seed+3});
 }
-// Our own round crest: a dark disc, a pale ring and three rising bars.
+// Our own round crest: a thin ring and three rising bars, half worn away.
 function crest(g,m,s,u,v,r) {
-  const h=group(g,'Unit crest'),lay=(mat,up,points)=>slab(h,mat,outlineOf(points.map(([x,y])=>s.at(u+x*r/s.wide,v+y*r/s.tall,up)),s.at(u,v,-40)),{depth:.5,bevel:.1});
-  const disc=k=>Array.from({length:28},(_,i)=>[Math.cos(i/28*Math.PI*2)*k,Math.sin(i/28*Math.PI*2)*k]);
-  lay(m.crest,1.2,disc(1));lay(m.edge,1.8,disc(.86));lay(m.crest,2.4,disc(.76));
-  for(const [x,y] of [[-.38,.12],[0,.5],[.38,.12]])lay(m.edge,3,[[x-.12,-.5],[x+.12,-.5],[x+.12,y-.12],[x,y],[x-.12,y-.12]]);
+  const h=group(g,'Unit crest'),lay=(mat,up,points)=>slab(h,mat,outlineOf(points.map(([x,y])=>s.at(u+x*r/s.wide,v+y*r/s.tall,up)),s.at(u,v,-40)),{depth:.4,bevel:.1});
+  const disc=(k,x=0,y=0,n=28,e=0)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,q=k*(1+e*(cloud(i*1.7,x*9,y*9)-.5));return [x+Math.cos(a)*q,y+Math.sin(a)*q];});
+  lay(m.crest,1,disc(1));lay(m.skin,1.5,disc(.925));
+  for(const [x,y] of [[-.4,.1],[0,.5],[.4,.1]])lay(m.crest,2,[[x-.1,-.5],[x+.1,-.5],[x+.1,y-.1],[x,y],[x-.1,y-.1]]);
+  for(let i=0;i<13;i++) {
+    const a=i*2.4,q=i%3?.94:.35+.3*cloud(i,2,5);
+    lay(m.skin,2.6,disc(.06+.09*cloud(i*3.1,1,4),Math.cos(a)*q,Math.sin(a)*q,7,1));
+  }
   flat(h);
 }
 
@@ -80,14 +84,14 @@ export function bowFittings(w,m,{roof,fold,sill}) {
   const g=group(w,'Bow fittings');
   // The side is one plate from the cab to the lower rear corner. It carries
   // a hatch, the crest and three joints, and no fitting stands on it.
-  const side=wall(sill[0],sill[2],fold[2],fold[0],[1,.4,0],.162);
+  const side=wall(sill[0],sill[2],fold[2],fold[0],[1,.4,0],.022);
   joints(g,m,side,[[[.99,.62],[.02,.1]],[[.3,.25],[.27,.98]],[[.68,.45],[.66,.98]]]);
   red(g,m,side,[[0,.14,1],[.16,.36,1],[.25,.62,1],[.24,1],[0,1]],{seed:2,ragged:18});
   crest(g,m,side,.56,.72,36);
-  const upper=wall(fold[0],fold[1],roof[1],roof[0],[.6,1,0],.112);
+  const upper=wall(fold[0],fold[1],roof[1],roof[0],[.6,1,0],.022);
   red(g,m,upper,[[0,0],[.5,0,1],[.4,1],[0,1]],{seed:3,ragged:15});
   red(g,m,upper,[[.4,.88,1],[1,.86],[1,1],[.4,1]],{seed:4,ragged:6,thin:true});
-  const fore=wall(fold[1],fold[2],roof[2],roof[1],[.6,1,.2],.112);
+  const fore=wall(fold[1],fold[2],roof[2],roof[1],[.6,1,.2],.022);
   red(g,m,fore,[[0,.86,1],[1,.8],[1,1],[0,1]],{seed:5,ragged:6,thin:true});
   // Four slots in one brown panel right behind the ball.
   const vents=group(g,'Louver panel');
@@ -95,29 +99,29 @@ export function bowFittings(w,m,{roof,fold,sill}) {
   for(let i=0;i<4;i++)plate(vents,m.black,fore,[.47+i*.052,.5+i*.052,.22,.62],2.4,{gap:.05,n:1,m:1});
   flat(vents);
   // Roof hatch beside the gun collar.
-  const top=wall(roof[0],lerp(roof[0],roof[1],.4),[.3,6.12,.9],[.3,6.26,.12],[0,1,0],.112);
+  const top=wall(roof[0],lerp(roof[0],roof[1],.4),[.3,6.12,.9],[.3,6.26,.12],[0,1,0],.022);
   access(g,m,top,[.14,.86,.14,.86],m.skin);
 }
 
 export function sternFittings(w,m,{roof,fold,sill}) {
   const g=group(w,'Stern fittings');
   // u runs aft on this half.
-  const side=wall(sill[0],sill[1],fold[1],fold[0],[1,.4,0],.162);
+  const side=wall(sill[0],sill[1],fold[1],fold[0],[1,.4,0],.022);
   outline(g,m,side,[.08,.38,.13,.93],8,11);
   outline(g,m,side,[.4,.7,.13,.93],8,15);
   joints(g,m,side,[[[.8,.04],[.8,.97]]]);
-  const aft=wall(sill[1],sill[2],fold[2],fold[1],[1,.4,-.2],.162);
+  const aft=wall(sill[1],sill[2],fold[2],fold[1],[1,.4,-.2],.022);
   joints(g,m,aft,[[[.0,.3],[.97,.55]]]);
   red(g,m,aft,[[.1,.58,1],[.86,.66],[.86,.88,1],[.1,.76]],{seed:7,ragged:2.6,wear:-1,thin:true});
-  const upper=wall(fold[0],fold[1],roof[1],roof[0],[.6,1,0],.112);
+  const upper=wall(fold[0],fold[1],roof[1],roof[0],[.6,1,0],.022);
   // Red follows the front edge of the block, then runs back along the top.
   red(g,m,upper,[[0,0],[.16,0,1],[.12,.8,1],[.6,.86,1],[.62,1],[0,1]],{seed:6,ragged:9,thin:true});
   // Paired roof hatches on the flat of the block.
-  const top=wall([1.3,6.56,-2.3],[1.28,6.53,-3.5],[.16,6.53,-3.5],[.16,6.56,-2.3],[0,1,0],.132);
+  const top=wall([1.3,6.56,-2.3],[1.28,6.53,-3.5],[.16,6.53,-3.5],[.16,6.56,-2.3],[0,1,0],.022);
   access(g,m,top,[.08,.92,.1,.9],m.skin);
-  const back=wall([1.26,6.44,-4.85],[1.14,5.5,-6.75],[.12,5.5,-6.75],[.12,6.44,-4.85],[0,1,-.5],.112);
+  const back=wall([1.26,6.44,-4.85],[1.14,5.5,-6.75],[.12,5.5,-6.75],[.12,6.44,-4.85],[0,1,-.5],.022);
   louvers(g,m,back,[.06,.4,.1,.6],8);
-  const stack=group(g,'Exhaust stack',at(1.02,6.68,-4.1));
+  const stack=group(g,'Exhaust stack',at(1.02,6.57,-4.1));
   for(const z of [-.2,.2]) {
     cylinder(stack,m.heat,at(0,.08,z),u(.13),u(.3),'y',u(.12),20);
     cylinder(stack,m.recess,at(0,.232,z),u(.09),u(.01),'y',u(.09),16);
@@ -128,10 +132,10 @@ export function sternFittings(w,m,{roof,fold,sill}) {
 // Troop ramp in the tail. Hinges below, two locking arms and lamps.
 export function tailRamp(h,m,tail) {
   const g=group(h,'Troop ramp'),inner=shrink(tail,u(.1));
-  slab(g,m.black,inner,{depth:u(.02),bevel:u(.005),lift:u(.1)});
+  slab(g,m.black,inner,{depth:u(.02),bevel:u(.005),lift:u(.02)});
   const leaf=shrink(tail,u(.13));
-  slab(g,m.edge,leaf,{depth:u(.09),bevel:u(.02),lift:u(.1)});
-  const s=faceOf([[-.9,3.76,-8.16],[.9,3.76,-8.16],[.9,4.76,-8.04],[-.9,4.76,-8.04]].map(p=>at(...p)),[0,0,-1],u(.2));
+  slab(g,m.edge,leaf,{depth:u(.09),bevel:u(.02),lift:u(.02)});
+  const s=faceOf([[-.9,3.76,-8.16],[.9,3.76,-8.16],[.9,4.76,-8.04],[-.9,4.76,-8.04]].map(p=>at(...p)),[0,0,-1],u(.12));
   for(const x of [.14,.86])plate(g,m.under,s,[x-.05,x+.05,.12,.9],5);
   for(let i=0;i<4;i++)plate(g,m.under,s,[.27,.73,.16+i*.09,.2+i*.09],3);
   louvers(g,m,s,[.3,.7,.6,.86],4,false);

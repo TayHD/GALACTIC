@@ -38,12 +38,14 @@ function on(line,z) {
 }
 
 // `tight` lists edges, by their first point, where two plates share a fold.
+// The face lies `face` above the lines of the hull and the thickness goes
+// inward. Raised plates would open a wedge along every fold.
 function plate(g,mat,points,behind,o={}) {
   const list=points.map(units),n=list.length,shape=outlineOf(list,units(behind));
   const turned=shape.p[0].distanceTo(new Vector3(...list[0]))>1e-6;
-  const gaps=Array(n).fill(u(o.seam??.014));
+  const gaps=Array(n).fill(u(o.seam??.004));
   for(const i of o.tight??[])gaps[turned?(2*n-2-i)%n:i]=0;
-  slab(g,mat,shrink(shape,gaps),{depth:u(o.depth??.11),bevel:u(o.bevel??.02),lift:u(o.lift??0),back:o.back,
+  slab(g,mat,shrink(shape,gaps),{depth:u(o.depth??.11),bevel:u(o.bevel??.006),lift:u((o.face??.02)-(o.depth??.11)),float:.25,back:o.back,
     holes:(o.holes??[]).map(ring=>onPlane(shape,ring))});
   return shape;
 }
@@ -52,15 +54,15 @@ function recessed(g,m,shape,ring,name) {
   const opening={...shape,p:onPlane(shape,ring)},low=[...opening.p].sort((a,b)=>a.y-b.y);
   const h=group(g,name,low[0].clone().add(low[1]).multiplyScalar(.5).toArray());
   const local={...opening,p:opening.p.map(q=>q.clone().sub(h.position))};
-  slab(h,m.edge,shrink(local,-u(.02)),{depth:u(.05),bevel:u(.014),lift:-u(.045),float:.25});
-  slab(h,m.skin,shrink(local,u(.13)),{depth:u(.035),bevel:u(.014),lift:u(.005),float:.25});
+  slab(h,m.edge,shrink(local,-u(.02)),{depth:u(.05),bevel:u(.014),lift:-u(.17),float:.25});
+  slab(h,m.skin,shrink(local,u(.13)),{depth:u(.035),bevel:u(.014),lift:-u(.12),float:.25});
   return h;
 }
 
 // Dark structure behind the plates, a hand's width inside every line.
 function core(g,m,name,lines,stations,floor) {
   facets(g,m.under,stations.map(z=>{
-    const half=['roof','fold','sill','hem'].map(k=>on(lines[k],z)).map(([x,y],i)=>[x-.09,y-(i<2?.09:0)]);
+    const half=['roof','fold','sill','hem'].map(k=>on(lines[k],z)).map(([x,y],i)=>[x-.22,y-(i<2?.2:0)]);
     half.push([1.3,floor]);
     return [...half.map(([x,y])=>units([x,y,z])),...half.reverse().map(([x,y])=>units([-x,y,z]))];
   })).name=name;
@@ -74,7 +76,7 @@ function skirt(w,m,lines,from,to,teeth,back) {
     points.push(low(b),tip(b-cut),tip(a+cut),low(a));
   }
   points.push(low(from));
-  plate(w,m.low,points,back,{depth:.2,back:true});
+  plate(w,m.low,points,back,{depth:.16,bevel:.02,face:.1,back:true});
 }
 
 export function frontHull(g,m) {
@@ -89,7 +91,7 @@ export function frontHull(g,m) {
     plate(w,m.skin,[roof[0],fold[0],fold[1],roof[1]],back);
     plate(w,m.skin,[roof[1],fold[1],fold[2],roof[2]],back);
     const face=sideFace(sill[0],sill[2],fold[2],fold[0]),hatch=cellOf(face,frontHatch);
-    const wall=plate(w,m.skin,[fold[0],fold[2],sill[2],sill[0]],back,{depth:.16,bevel:.03,holes:[hatch]});
+    const wall=plate(w,m.skin,[fold[0],fold[2],sill[2],sill[0]],back,{depth:.12,holes:[hatch]});
     recessed(w,m,wall,hatch,'Fore side door');
     skirt(w,m,F,.76,5.8,[[.95,2.95,2.6,.47],[3.55,5.0,2.98,.47]],back);
     // Glacis beside the cab carries the upper ball gun.
@@ -122,7 +124,7 @@ export function rearHull(g,m) {
     plate(w,m.skin,[roof[0],fold[0],fold[1],roof[1]],back);
     plate(w,m.skin,[roof[1],fold[1],fold[2],roof[2]],back);
     const face=sideFace(sill[0],sill[1],fold[1],fold[0]),cells=rearHatches.map(c=>cellOf(face,c));
-    const wall=plate(w,m.skin,[fold[0],sill[0],sill[2],fold[2],fold[1]],back,{depth:.16,bevel:.03,holes:cells});
+    const wall=plate(w,m.skin,[fold[0],sill[0],sill[2],fold[2],fold[1]],back,{depth:.12,holes:cells});
     cells.forEach((ring,i)=>recessed(w,m,wall,ring,i?'Tall hatch':'Aft side door'));
     skirt(w,m,R,-7.95,-2.72,[[-7.1,-5.6,2.95,.47],[-4.9,-2.95,2.6,.47]],back);
     plate(w,m.edge,[fold[2],sill[2],hem[2],foot,roof[2]],[0,4.4,-6],{depth:.12});
