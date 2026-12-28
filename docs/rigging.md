@@ -1144,7 +1144,7 @@ boxes are in `boxes.js` there.
 | Piece | Option | Footprint | Height | near / mid / far triangles |
 | --- | --- | --- | ---: | --- |
 | `sepTower` | | 13.9 x 13.9 m | 14.2 m | 25,814 / 8,888 / 2,896 |
-| `sepHall` | `doors: 'open'` or `'closed'` | 26 x 20.2 m, Z -16.8 to 3.4 | 8.0 m, hangar 6 m | 28,257 / 5,841 / 1,761 |
+| `sepHall` | `doors: 'open'` or `'closed'` | 26 x 20.2 m, Z -16.8 to 3.4 | 8.0 m, hangar 6 m | 28,449 / 6,033 / 1,761 |
 | `sepPerch` | | 21.2 x 6.5 m | 11.3 m with aerials | 11,176 / 5,440 / 1,896 |
 | `sepShield` | | 8.5 x 7.1 m | 8 m, ray to 13 m | 14,316 / 5,400 / 2,652 |
 
