@@ -338,6 +338,14 @@ define('av7',artillery,'AV-7',['Artillery','cannon'],['Overview','Gunner','Barre
   [-.942,.132,-.319,.934,-.565,1.088,.905,.124],
   [-1.024,.103,0,1.203,.504,2.441,1.745,.193]][i],{...republic,keywords:'AV 7 anti vehicle artillery Christophsis clone gunner heavy laser'});
 unit('av7','AV-7 artillery cannon');
+define('av7Heavy',artillery,'AV-7',['Artillery','cannon'],['Overview','Gunner','Barrel'],{
+  crew:walkerCrew,
+  bearing:option('Aim',['raised','Raised'],['level','Level'],['high','High angle'],['sweep','Traversed']),
+  stance:option('Legs',['spread','Braced'],['long','Long base'])
+},(s,i)=>[[-.894,.154,0,.721,0,3.657,2.074,.335],
+  [-.942,.132,-.319,.934,-.565,1.088,.905,.124],
+  [-1.024,.103,0,1.203,.504,2.441,1.745,.193]][i],{...republic,keywords:'AV 7 anti vehicle artillery Christophsis clone gunner heavy laser'});
+unit('av7Heavy','AV-7 · new body (in review)');
 
 define('ddt',artillery,'DDT',['Defoliator','tank'],['Overview','Cupola','Launcher'],{
   hatch:option('Cupola',['open','B1 commander'],['closed','Sealed']),
