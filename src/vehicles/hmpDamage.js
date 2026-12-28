@@ -4,7 +4,7 @@ import {metal} from '../machines/hardware.js';
 import {bite,cavity,curl,hit,innards} from './bite.js';
 import {H} from './hmpSmooth.js';
 import {paintAll} from './vertexPaint.js';
-import {sootOn} from './weather.js';
+import {scorchOn} from './weather.js';
 
 // A smooth HMP that was shot down. It lies on its belly, nose in the sand,
 // with the ground at height zero. No study shows one, so the places of the
@@ -38,7 +38,7 @@ export function crash(h,m,c) {
     curl(s,m,k,edges,{...o,peel:q.peel,size:.27});
     if(fine)innards(s,m,k,{...o,out:q.out,along:q.along,n:5,depth:under});
   }
-  const soot=sootOn(smoke,.6);
+  const soot=scorchOn(smoke,.6);
   paintAll(h,paints,M,p=>{const f=soot([p.x,p.y,p.z]),b=1-f;return [f*(1+.12*b),f,f*(1-.12*b)];});
 
   // The hub comes to rest here. Fixed numbers keep near and far builds alike.

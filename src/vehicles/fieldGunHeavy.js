@@ -9,7 +9,7 @@ import {grille,leaf} from './jugFit.js';
 import {bore,gunMeters} from './fieldGun.js';
 import {walkerMeters} from './atteFrame.js';
 import {onPlane,outlineOf,shrink,slab} from './slab.js';
-import {cloud,patch,soiled,sooted,rubbed,weather} from './weather.js';
+import {cloud,patch,soiled,scorched,rubbed,weather} from './weather.js';
 import {settle,shear,tear,tornRing} from './atteDamage.js';
 import {bite,curl,hit as wound} from './bite.js';
 import {faceOf} from './dress.js';
@@ -531,7 +531,7 @@ export function fieldGunHeavy(model,m,c) {
   }
   model.userData.finish={undercoat:'#'+steel.toString(16),cloud:.5,satin:.3};
   const dust=0x9a8c78,spots=burns[condition]??[],char=wreck?.46:0;
-  const burnt=tint=>spots.length?sooted(tint,spots,char):tint;
+  const burnt=tint=>spots.length?scorched(tint,spots,char):tint;
   weather(root,gunMeters,new Map([[m.skin,burnt(soiled(steel,dust))],[m.edge,burnt(soiled(plateSteel,dust))],[m.band,burnt(rubbed(blue,0x5b7088,0x26364a))]]),.24);
   return {head,weapon:barrel};
 }
