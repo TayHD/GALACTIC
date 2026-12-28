@@ -243,11 +243,14 @@ define('saber',armor,'TX-130',['Saber','tank'],['Overview','Turret','Cannons'],{
   turret:option('Top turret',['twin','Twin laser turret'],['beam','Beam cannon']),
   crew:option('Gunner',['sealed','Sealed hatch'],['empty','Open hatch'],...openGunner),
   aim:option('Elevation',['level','Level'],['rise','Elevated'],['traverse','Turret angled']),
-  ramp:option('Rear hatch',['shut','Raised'],['lower','Lowered'])
+  ramp:option('Rear hatch',['shut','Raised'],['lower','Lowered']),
+  condition:option('Condition',['ready','Operational'],['damaged','Battle damage'],['wreck','Burnt out'])
 },(s,i)=>[[-.71,.34,0,.526,0,3.22,1.87,.219],
   [.61,.264,0,.773,-.698,1.282,.954,.149],
   [-1.029,.168,-.563,.558,-.192,1.83,1.185,.169]][i],{...republic,keywords:'sabre class fighter tank TX-130 TX130 Republic'});
 unit('saber','TX-130 Saber tank');
+unit('saberDamaged','TX-130 · battle damage','saber',{condition:'damaged'});
+unit('saberWreck','TX-130 · wreck','saber',{condition:'wreck',crew:'empty'});
 unit('saberBeam','TX-130 · beam turret','saber',{turret:'beam',crew:'gunner',aim:'traverse'});
 
 define('persuader',armor,'NR-N99',['Persuader','tank droid'],['Overview','Sensors','Cannons'],{
