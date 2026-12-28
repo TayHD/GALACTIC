@@ -180,15 +180,15 @@ export const worn=(g,m,at,n,amount=1,o)=>{
   const strip=surface(g,m.skin,n,1,(u,v)=>m3(at(u,(v-.5)*.05)),o);strip.userData.cause={scuff:amount};return strip;
 };
 
-// Dust lies on every face that looks up. Below it the paint has gone chalky
-// in broad clouds. Points come in metres from the frame of the vehicle.
+// Dust lies on every face that looks up and dirt clings to the lower side. A
+// game adds its own chalky patches to all paint, so none are drawn here.
 export function weather(g,m) {
-  const from=new Color(paint),dust=toward(from,new Color(0xd6b487)),chalk=toward(from,new Color(0xd9b684)),dirt=toward(from,new Color(0x6b3f1c));
+  const from=new Color(paint),dust=toward(from,new Color(0xd6b487)),dirt=toward(from,new Color(0x6b3f1c));
   paintAll(g,[m.skin],K,(p,n)=>{
     const broad=cloud(p.x*.8+9,p.y*.8,p.z*.8),mid=cloud(p.x*2.3,p.y*2.3+4,p.z*2.3),fine=cloud(p.x*6,p.y*6,p.z*6+3);
     const lies=step(.42,.96,n.y)*(.3+.7*step(.3,.66,broad*.45+mid*.4+fine*.15));
-    const old=.38*step(.32,.7,broad*.6+mid*.4),low=step(.15,-.7,n.y)*.5+.55*step(.5,.74,mid*.6+fine*.4);
-    return blend(blend(blend([1,1,1],chalk,old),dirt,low*(1-lies)),dust,.92*lies);
+    const low=step(.15,-.7,n.y)*.5;
+    return blend(blend([1,1,1],dirt,low*(1-lies)),dust,.92*lies);
   });
 }
 

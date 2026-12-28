@@ -962,6 +962,9 @@ one kit in `src/field/fob`. Two settings apply to all of them.
 - The petals drive the collar and stays as one linkage. For angles between the
   poses call `umbrella(degrees)` in `rayShield.js`. Interpolating the poses
   directly leaves the stays slightly off their pins.
+- Export `spawnBeacon` with `signal: 'off'` and draw the light beam in the
+  game, from `beacon_halo` upward. A renderer that sorts whole models by
+  transparency would otherwise put the opaque beacon on its glass material.
 - The ray field is a separate translucent mesh centered on the generator, with
   a 5 m radius. The wall is 6.4 by 2.5 m and stands across +Z.
 - Attach the gunner's palms at `eweb_grip_l` and `eweb_grip_r`. +Y runs up the
