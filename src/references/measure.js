@@ -500,6 +500,8 @@ function machineChecks({model,config,exportScale=1}) {
   if(machine==='pallet')return palletChecks({find,pos,extent,size,add,rows});
   if(machine==='fluidTank')return transferChecks({find,pos,size,add,rows});
   if(machine==='charger')return chargerChecks({find,pos,extent,size,add,rows});
+  // The wide MTT has other parts and no measures of its own yet.
+  if(machine==='mtt'&&config.hull==='wide')return {rows};
   if(machine==='mtt'||machine==='carrier'){
     const transport=machine==='mtt'?mttChecks:carrierChecks;
     const checks=transport({model,find,pos,extent,add,rows});

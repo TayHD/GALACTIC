@@ -30,14 +30,15 @@ function cover(g,m,open,fine,plain=false) {
   }
   const door=group(hinge,'Domed hatch',[0,-ry,-19]);
   axial(door,m.under,[[-12,rx-8,ry-9],[-7,rx-3,ry-4],[-1,rx,ry],[3,rx,ry]],72);
+  const deep=plain?78:46;
   const dome=(u,v)=>{
     // On the smooth hull the dome closes to a point, without a small flat cap.
     const a=-tau*u,b=v*(plain?Math.PI/2:1.565),rad=Math.cos(b);
-    return [rx*Math.sin(a)*rad,ry*Math.cos(a)*rad,3+46*Math.sin(b)];
+    return [rx*Math.sin(a)*rad,ry*Math.cos(a)*rad,3+deep*Math.sin(b)];
   };
   surface(door,m.skin,plain?52:80,plain?14:27,dome,{wrap:true,caps:[false,!plain]});
-  const face=(x,y,d=0)=>[x*rx,y*ry,3+d+46*Math.sqrt(Math.max(0,1-x*x-y*y))];
-  if(!plain)for(const s of sides) {
+  const face=(x,y,d=0)=>[x*rx,y*ry,3+d+deep*Math.sqrt(Math.max(0,1-x*x-y*y))];
+  for(const s of sides) {
     const path=[[.965,.056],[.655,.047],[.485,-.26],[.263,-.722],[.093,-.736],[0,-.736]];
     const groove=[];
     for(let i=1;i<path.length;i++)for(let j=0;j<9;j++) {
@@ -45,8 +46,9 @@ function cover(g,m,open,fine,plain=false) {
       groove.push(face(s*mix(x,p[0],j/9),mix(y,p[1],j/9)));
     }
     groove.push(face(0,-.736));
-    tube(door,m.under,groove,.88);
-    for(const t of [.44,.74,.93]) {
+    if(plain)tube(door,m.under,groove.filter((_,i)=>i%3===0||i===groove.length-1),1.1,false,5,1);
+    else tube(door,m.under,groove,.88);
+    if(!plain)for(const t of [.44,.74,.93]) {
       const [x,y,z]=face(s*.273,t);
       rivet(door,m,[x,y,z],1.6,'z',m.edge);
     }
@@ -58,7 +60,7 @@ function cover(g,m,open,fine,plain=false) {
   edge.tile(m.black,.001,.999,.088,.13,1.2,60,1);
   if(!plain)for(const [a,b] of [[-.115,.115],[.135,.335],[.665,.865]])edge.tile(m.skin,a,b,.145,.62,7,12,6,8);
   if(!plain)edge.tile(m.plate,-.06,.06,.66,.86,6,8,4,7);
-  for(const a of [-.2,-.125,.125,.2,.31,-.31]){
+  if(!plain)for(const a of [-.2,-.125,.125,.2,.31,-.31]){
     const lug=edge.at('Door dog',a,.055,5);
     box(lug,m.steel,[0,0,2],[13,17,7],2);
   }

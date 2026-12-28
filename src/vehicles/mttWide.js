@@ -19,19 +19,19 @@ const rake=y=>(-847.4+Math.max(0,y*K-90)*.863)/K;
 
 export function wideCoat(m) {
   const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
-  m.skin=as(metal('Hull paint',0x554a39,.42,.12,.9),'paint');
+  // Ochre brown, yellower than it looks: the low sun turns it toward orange.
+  m.skin=as(metal('Hull paint',0x967c4e,.86,.05,1.05),'paint');
   m.plate=m.trim=m.skin;
-  // The faces that catch the eye wear a lighter coat, so the big forms part.
-  m.facet=as(metal('Light hull paint',0x6e614a,.4,.12,.9),'paint');
-  m.edge=as(metal('Worn hull edge',0x3a3224,.52,.16,.9),'paint');
+  // The diagonal plates of the flanks are one clear step lighter.
+  m.facet=as(metal('Light hull paint',0xf0c46c,.86,.05,1),'paint');
+  m.edge=as(metal('Worn hull edge',0x6d5426,.6,.12,1),'paint');
   m.under=as(metal('Dark lining',0x1f1810,.84,.05,.5),'recess');
   m.black=m.recess=as(metal('Dark opening',0x0b0906,.9,0,.2),'recess');
-  m.groove=as(metal('Panel grooves',0x31281a,.85,0,.2),'recess');
-  m.pale=as(metal('Stencil paint',0x9a8a6b,.7,.05,.7),'paint');
-  m.bare=as(metal('Chipped bright metal',0xa8a49b,.36,.8,.5),'steel');
-  m.rust=[0x7a4a28,0x633820].map((c,i)=>as(metal('Rust run '+(i+1),c,.82,.05,.6),'paint'));
+  m.groove=as(metal('Panel grooves',0x3a2b14,.85,0,.2),'recess');
+  m.bare=as(metal('Chipped bright metal',0xb4b1ab,.36,.8,.5),'steel');
+  m.rust=[0x7a4a28,0x5a3218].map((c,i)=>as(metal('Rust run '+(i+1),c,.82,.05,.6),'paint'));
   m.rusty=[m.rust[0],m.rust[1]];
-  m.sand=[0x776447,0x8b7552].map((c,i)=>as(metal('Settled sand '+(i+1),c,.95,0,.6),'paint'));
+  m.sand=[0xa98455,0xb58f5e].map((c,i)=>as(metal('Settled sand '+(i+1),c,.95,0,.6),'paint'));
   m.soot=as(metal('Drive soot',0x171411,.92,0,.3),'paint');
   m.steel=as(metal('Gun steel',0x86847f,.34,.8,.7),'steel');
 }
@@ -39,19 +39,18 @@ export function wideCoat(m) {
 // --- Nose --------------------------------------------------------------------
 // Half outlines from the floor to the crown, all with the same count, so the
 // skin runs smoothly from the door lip back into the flanks.
-const collar=[[2.55,.95],[3.0,2.0],[3.15,3.4],[3.05,4.9],[2.75,6.4],[2.3,7.6],[1.65,8.55],[.85,9.1],[0,9.25]];
-const neck=[[2.7,.9],[3.1,2.1],[3.2,3.6],[3.12,5.2],[2.85,6.9],[2.45,8.4],[1.9,9.6],[1.0,10.35],[0,10.5]];
+const collar=[[2.6,.95],[3.05,2.0],[3.2,3.4],[3.15,4.9],[2.95,6.4],[2.6,7.6],[1.9,8.75],[1.0,9.3],[0,9.45]];
+const neck=[[2.7,.9],[3.1,2.1],[3.2,3.6],[3.16,5.2],[2.95,6.9],[2.36,8.2],[1.7,9.1],[.9,9.6],[0,9.7]];
 
 export function wideProw(g,m,raised,fine,s) {
   const mouth=(v,k)=>{const [x,y]=aperture(v),cx=0,cy=4.9;return [(x/K-cx)*k,cy+(y/K-cy)*k];};
   const rows=v=>{
     const y0=aperture(v)[1],z=lip(y0)/K,[a,b]=mouth(v,1),[c,d]=mouth(v,1.05),[e,f]=mouth(v,1.13),[p,q]=through(collar,v),[r,s]=through(neck,v);
     const low=Math.max(.95,f);
-    return [[a,b,z],[c,Math.max(.95,d),z+.06],[e,low,z-.12],[p,q,mix(11.6,10.4,v)],[r,s,8.6],[r+.02,s,7.4]];
+    return [[a,b,z],[c,Math.max(.95,d),z+.06],[e,low,z-.12],[p,q,mix(11.6,10.4,v)],[r,s,8.8],[r-.45,s-.3,7.6]];
   };
-  // The ring round the door is a lighter plate of its own.
   const skin=(u,v)=>through(rows(v),u),nv=fine?44:26;
-  S(g,m.facet,fine?8:5,nv,(u,v)=>skin(u*.4,v));
+  S(g,m.skin,fine?8:5,nv,(u,v)=>skin(u*.4,v));
   S(g,m.skin,fine?18:9,nv,(u,v)=>skin(mix(.4,1,u),v));
   T(g,m.edge,[...Array(33)].map((_,i)=>{const [a,b]=mouth(i/32,1.012);return [a,b,lip(aperture(i/32)[1])/K+.03];}),.055,6);
   bore(g,m,true);
@@ -70,8 +69,8 @@ export function wideProw(g,m,raised,fine,s) {
 // Corners of a section: deck edge, shoulder, widest crease, foot and keel.
 const stern=(x,y)=>[x,y,rake(y)];
 const wing=[
-  [[2.1,10.1,2.1],[5.25,3.1,2.1],[6.85,2.75,2.1],[7.05,2.05,2.1],[6.5,.75,2.35]],
-  [[2.25,9.95,-5.5],[3.25,7.8,-5.5],[5.7,6.25,-5.5],[7.1,2.2,-5.5],[6.6,.75,-5.5]],
+  [[1.9,10.95,2.1],[5.25,3.1,2.1],[6.85,2.75,2.1],[7.05,2.05,2.1],[6.5,.75,2.35]],
+  [[2.25,10.0,-5.5],[3.25,7.8,-5.5],[5.7,6.25,-5.5],[7.1,2.2,-5.5],[6.6,.75,-5.5]],
   [[2.2,9.55,-11.0],[3.25,7.75,-11.0],[5.72,6.22,-11.0],[7.35,2.2,-10.6],[6.85,.85,-10.6]],
   [stern(2.15,9.42),stern(3.25,7.75),stern(5.72,6.2),stern(7.5,2.15),stern(6.95,.95)]
 ];
@@ -79,7 +78,7 @@ const face=(g,mat,a,b,c,d,nu=2,nv=2,o={})=>S(g,mat,nu,nv,(u,v)=>a.map((n,i)=>mix
 
 function flank(g,m,s,fine) {
   // The long plane between tower and wing, from the nose to the wing root.
-  const top=[1.95,9.9,8.3],low=[3.12,4.95,8.3],[t,l]=wing[0];
+  const top=[2.42,8.75,9.7],low=[3.12,4.95,8.3],[t,l]=wing[0];
   // Plates on these planes need a mesh that follows their slight twist.
   const N=(a,b)=>fine?a:b;
   face(g,m.skin,low,top,l,t,N(16,3),N(14,4),{reverse:true});
@@ -91,7 +90,7 @@ function flank(g,m,s,fine) {
   for(let j=1;j<wing.length;j++) {
     const [a,b]=[wing[j-1],wing[j]];
     face(g,m.skin,a[0],[0,a[0][1]+.2,a[0][2]],b[0],[0,b[0][1]+.2,b[0][2]],2,2,{reverse:true});
-    for(let i=1;i<5;i++)face(g,i===4?m.edge:i===2?m.facet:m.skin,a[i],a[i-1],b[i],b[i-1],N([0,6,6,10,3][i],3),N(i===3?j===1?18:10:8,j===2?5:3),{reverse:true});
+    for(let i=1;i<5;i++)face(g,i===4?m.edge:i===2&&j===1?m.facet:m.skin,a[i],a[i-1],b[i],b[i-1],N([0,6,6,10,3][i],3),N(i===3?j===1?18:10:8,j===2?5:3),{reverse:true});
     face(g,m.under,a[4],[0,.9,a[4][2]],b[4],[0,.9,b[4][2]],1,1);
   }
   // Floor of the nose and of the open drive bay.
@@ -117,29 +116,36 @@ function flank(g,m,s,fine) {
   driveDetail(g,m,planes,s,fine);
 }
 
+// The head is no drum on a deck. Its sides lean out until they run into the
+// flanks, and its back falls in one slope to the rear deck. Rows are
+// [height, front, back, half width], each a rounded oblong seen from above.
+const head=[[8.2,11.75,-2.5,2.6],[9.4,11.1,-1.9,2.24],[10.4,10.55,-1.38,1.98],[11.1,10.2,-1.0,1.85],[11.18,10.19,-.96,1.84],[11.58,10.13,-.72,1.79],[11.66,10.12,-.68,1.78],[12.2,10.04,-.32,1.7],[12.75,9.9,.12,1.56],[13.12,9.5,.6,1.34],[13.38,8.85,1.2,1.02],[13.5,7.7,2.1,.62],[13.55,5.6,4.4,.03]];
+const onHead=(u,y)=>{
+  let i=1;while(i<head.length-1&&head[i][0]<y)i++;
+  const [a,b]=[head[i-1],head[i]],t=(y-a[0])/(b[0]-a[0]),[,f,r,w]=a.map((n,k)=>mix(n,b[k],t)),q=u*tau;
+  // The visor is a recess at the front only. It runs out along the sides.
+  const a1=Math.abs(u-Math.round(u)),deep=y>11.12&&y<11.64?.3*Math.max(0,1-(a1/.105)**6):0;
+  return [w*pow(Math.sin(q),.5),y,(f+r)/2+(f-r)/2*pow(Math.cos(q),.5)-deep];
+};
+
 function tower(g,m,fine) {
-  const list=[[9.62,.05,9.3,10.4],[9.56,.7,8.9,11.1],[9.34,1.25,8.8,11.85],[8.95,1.62,9.2,12.55],[8.4,1.84,9.0,12.98],[7.4,1.95,9.0,13.15],[4.2,2.0,9.0,13.25],[1.4,1.96,9.0,13.2],[.6,1.9,9.0,12.95],[-.2,1.76,9.0,12.1],[-.95,1.5,9.0,11.0],[-1.5,1.1,9.2,10.3],[-1.7,.05,9.6,10.0]];
-  const at=(u,v)=>{const [z,w,b,t]=through(list,v),q=u*Math.PI;return [w*pow(Math.cos(q),.7),b+(t-b)*Math.abs(Math.sin(q))**.62,z];};
-  // The face of the tower is lighter than its long back.
-  const cut=5/12;
-  S(g,m.facet,fine?32:20,fine?18:10,(u,v)=>at(u,cut*(1-v)),{});
-  S(g,m.skin,fine?32:20,fine?28:16,(u,v)=>at(u,mix(1,cut,v)),{});
-  // Dark visor under a brow, wrapped round the front.
-  const front=(x,y)=>{
-    for(let i=0;i<240;i++) {
-      const [z,w,b,t]=through(list,i/600),q=Math.abs(x)/w;
-      if(q<1&&y<b+(t-b)*(1-q**(2/.7))**.31)return z;
-    }
-    return 8;
-  };
-  const visor=(u,v,d)=>{const x=(2*u-1)*1.42,y=mix(10.95,11.5,v)-.1*(2*u-1)**2;return [x*(1+d*.25),y,front(x,y)+d];};
-  S(g,m.black,18,2,(u,v)=>visor(u,v,.06));
-  for(const v of [0,1])T(g,m.skin,[...Array(19)].map((_,i)=>visor(i/18,v,.05)),v?.11:.07,8);
+  const n=fine?56:36,at=(u,v,i,j)=>onHead(u,head[j][0]),part=(mat,a,b)=>S(g,mat,n,b-a,(u,v,i,j)=>at(u,v,i,a+j),{wrap:true});
+  part(m.skin,0,3);
+  // A dark visor lies in the recess under the brow. It fades into the sides.
+  part(m.skin,3,4);part(m.skin,4,5);part(m.skin,5,6);
+  S(g,m.black,fine?24:14,1,(u,v)=>{const p=onHead(mix(-.1,.1,u),mix(11.18,11.58,v));p[2]+=.02;p[0]*=1.004;return p;});
+  part(m.skin,6,12);
+  // Two curved slits cut the crown over the brow.
+  for(const s of sides)S(g,m.black,1,8,(u,v)=>{
+    const y=mix(12.0,13.2,v),p=onHead(s*(.075-.012*v+(s>0?u-.5:.5-u)*.026*Math.sin(Math.PI*mix(.12,1,v))),y);p[2]+=.03;p[1]+=.02;return p;
+  });
+  // Seams of the crown: one along each side, one across and one to the brow.
+  if(fine)for(const s of sides)for(const [[u0,y0],[u1,y1]] of [[[.135,12.15],[.4,12.15]],[[.29,10.95],[.29,13.3]],[[.135,11.7],[.2,12.15]]])
+    T(g,m.groove,[...Array(9)].map((_,i)=>{const p=onHead(s*mix(u0,u1,i/8),mix(y0,y1,i/8));p[0]*=1.002;return p;}),.022,5);
   // Round cap on the sloping back.
-  const cap=group(g,'Bridge rear lens',m3([0,11.45,-.62]),[.62,Math.PI,0]);
-  axial(cap,m.edge,[[-.4,1.32,1.5],[.1,1.32,1.5],[.14,1.24,1.42]].map(r=>r.map(n=>n*K)),fine?40:24);
-  axial(cap,m.skin,[[.1,1.2,1.38],[.2,1.12,1.3],[.27,.75,.88],[.3,.05,.06]].map(r=>r.map(n=>n*K)),fine?40:24);
-  if(fine)for(const v of [cut,.62])T(g,m.groove,[...Array(15)].map((_,i)=>at(mix(.12,.88,i/14),v)),.022,5);
+  const cap=group(g,'Bridge rear lens',m3([0,11.7,-.72]),[.56,Math.PI,0]);
+  axial(cap,m.edge,[[-.4,1.2,1.3],[.1,1.2,1.3],[.14,1.12,1.22]].map(r=>r.map(n=>n*K)),fine?40:24);
+  axial(cap,m.skin,[[.1,1.08,1.18],[.2,1.0,1.1],[.27,.68,.76],[.3,.05,.06]].map(r=>r.map(n=>n*K)),fine?40:24);
 }
 
 // Round drive in the open bay between nose and wing.

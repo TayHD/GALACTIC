@@ -1,8 +1,9 @@
+import {Color} from 'three';
 import {box,cylinder,group,mix,sides,surface,tau,tube,V} from '../model/geometry.js';
 import {bar} from '../machines/hardware.js';
 import {plating} from './panels.js';
 import {noise,rub} from './aatLowPaint.js';
-import {stain,toward} from './vertexPaint.js';
+import {blend,cloud,paintAll,stain,step as ramp,toward} from './vertexPaint.js';
 
 // Close detail and wear of the wide MTT. Seams divide the long planes into
 // plates of two to three metres. Hatches, vents and rails sit at the height of
@@ -42,14 +43,6 @@ function plates(g,m,q,rows,cols,studs) {
   cols.forEach((list,i)=>list.forEach((u,j)=>seam(g,m,q,[u,rows[i]+.004],[u,rows[i+1]-.004],(i+j)%2?studs:0)));
 }
 
-function hatch(g,m,q,u,v,w,h) {
-  slab(q,m.edge,u,v,w+.16,h+.16,.035);
-  slab(q,m.skin,u,v,w,h,.085,.06);
-  slab(q,m.skin,u,v+h*.16/q.H(u),w*.7,h*.42,.105,.03);
-  for(const d of [-.32,.32])slab(q,m.steel,u-(w/2+.02)/q.W(v),v+d*h/q.H(u),.1,.2,.13);
-  const x=(w/2-.13)/q.W(v),y=.17/q.H(u),v0=v-h*.1/q.H(u);
-  T(g,m.steel,[[-1,.08],[-1,.17],[1,.17],[1,.08]].map(([k,l])=>q.s(u+x,v0+k*y,l)),.022);
-}
 function vent(g,m,q,u,v,w,h,n=5) {
   slab(q,m.edge,u,v,w+.18,h+.18,.05);
   slab(q,m.black,u,v,w,h,.056,.01);
@@ -58,14 +51,6 @@ function vent(g,m,q,u,v,w,h,n=5) {
     // Each blade leans out at its foot.
     surface(g,m.skin,1,1,(a,b)=>m3(q.s(u+(2*a-1)*x,c+(2*b-1)*e,b?.06:.13)));
   }
-}
-// A solid step of a ladder. A thin rung would not survive the reduction.
-const step=(g,m,q,u,v,w=.46)=>slab(q,m.steel,u,v,w,.095,.12);
-// A long grab rail on two posts.
-function rail(g,m,q,u,v,len) {
-  const d=len/q.W(v)/2,at=(i,l)=>m3(q.s(u+d*i,v,l)),t=.05*K,up=[0,1,0];
-  for(const i of [-1,1])bar(g,m.steel,at(i*.94,0),at(i*.94,.13),t,t,0,up);
-  bar(g,m.steel,at(-1,.13),at(1,.13),t,t,0,up);
 }
 
 // Stains and dirt ----------------------------------------------------------
@@ -81,7 +66,7 @@ function run(g,m,q,u,v,w,len,seed) {
     stain(g,m.skin,1,2,(x,y,i,j)=>{
       const t=1-y,c=e+(x-.5)*wide*(1-.6*t)+bend*t;
       return m3(q.s(u+du*t*L+su*c,v+dv*t*L+sv*c,.008));
-    },rust,(x,y,i,j)=>[.12,.5,.85][j]*(.7+.4*noise(seed+k)));
+    },rust,(x,y,i,j)=>[0,.3,.6][j]*(.6+.4*noise(seed+k)));
   }
 }
 // Dirt that climbs from the foot of a surface in an uneven line.
@@ -99,77 +84,90 @@ function bareRuns(g,m,at,{n,seed,r,long}) {
   }
 }
 
-// Functional paint: a bar code of short strokes beside a hatch.
-const strokes=(g,m,q,u,v,seed)=>{for(let i=0;i<6;i++)slab(q,m.pale,u+i*.13/q.W(v),v,.05+.04*noise(seed+i),.26,.006,0);};
-const chevrons=(g,m,q,u,v,n)=>{
-  for(let i=0;i<n;i++) {
-    const x=.2/q.W(v),y=.13/q.H(u),c=u+i*x*1.7;
-    surface(g,m.pale,1,1,(a,b)=>m3(q.s(c+a*x*.8+b*x*.8,v+(2*b-1)*y,.006)));
-  }
-};
+// A dark slot with a lip below it, cut into a plate.
+function slot(g,m,q,u,v,w,h=.13) {
+  slab(q,m.black,u,v,w,h,.012,.004);
+  slab(q,m.skin,u,v-(h*.5+.035)/q.H(u),w+.06,.07,.05);
+}
+// A bank of small dark openings, COLS by ROWS.
+function bank(g,m,q,u,v,cols,rows,w=.15,h=.3,gap=.2) {
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)
+    slab(q,m.black,u+(i-(cols-1)/2)*(w+gap)/q.W(v),v+(j-(rows-1)/2)*(h+gap*.8)/q.H(u),w,h,.01,.004);
+}
+// A plate that sat longer in the sun, or was changed. Its seams hide the rim.
+const tone=(g,m,q,u0,u1,v0,v1,factor)=>stain(g,m.skin,3,3,(x,y)=>m3(q.s(mix(u0,u1,x),mix(v0,v1,y),.003)),factor,()=>1);
+export const old=[.5,.42,.34],fresh=[1.2,1.22,1.26];
 
 export function flankDetail(g,m,wing,top,low,s) {
   const seed=s*30,[A,B,C,D]=wing;
+  // The long plate between nose and wing: a few big fields, the ladder of
+  // slots along its rear edge, one bank of openings and a pair of windows.
   const nose=plane(g,low,A[1],top,A[0]);
-  plates(g,m,nose,[0,.27,.52,.78,1],[[.34,.7],[.2,.55,.86],[.36,.72],[.22,.6]],.44);
-  hatch(g,m,nose,.56,.142,1.0,1.1);
-  vent(g,m,nose,.37,.4,1.3,.8);vent(g,m,nose,.84,.64,1.1,.9,6);
-  for(let i=0;i<7;i++)step(g,m,nose,.63,.31+i*.082);
-  rail(g,m,nose,.27,.1,.9);
-  strokes(g,m,nose,.66,.2,seed);
-  for(let i=0;i<5;i++)run(g,m,nose,.3+i*.035,.33,.12+.1*noise(seed+i),.25+.75*noise(seed+i*3)**1.5,seed+i);
-  for(let i=0;i<4;i++)run(g,m,nose,.79+i*.03,.56,.12+.1*noise(seed+i+9),.25+.8*noise(seed+i*3+9)**1.5,seed+i+9);
+  tone(g,m,nose,.3,.72,.004,.3,old);
+  tone(g,m,nose,.004,.3,.3,.62,old.map(n=>n*.5+.5));
+  plates(g,m,nose,[0,.3,.62,1],[[.3,.72],[.3],[.3]],0);
+  for(let i=0;i<11;i++)slot(g,m,nose,.88,.2+i*.068,.92);
+  for(const d of [-.045,.045])slab(nose,m.black,.15+d,.52,.42,.8,.012,.004);
+  bank(g,m,nose,.52,.5,6,2);
+  for(let i=0;i<3;i++)run(g,m,nose,.42+i*.09,.43,.12+.1*noise(seed+i),.12+.2*noise(seed+i*3),seed+i);
+  for(let i=0;i<3;i++)run(g,m,nose,.84+i*.04,.18,.12+.1*noise(seed+i+9),.2+.5*noise(seed+i*3+9)**1.5,seed+i+9);
   chips(g,m,nose,false,9,seed+3);
 
   // The tall outer face of the wing, one plane between each pair of ribs.
   const side=[[A,B],[B,C],[C,D]].map(([p,q])=>plane(g,p[3],q[3],p[2],q[2]));
-  plates(g,m,side[0],[0,.5,1],[[.25,.5,.76],[.4,.68]],.44);
-  plates(g,m,side[1],[0,.36,.7,1],[[.3,.64],[.5],[.28,.72]],.44);
-  plates(g,m,side[2],[0,.36,.7,1],[[.34,.68],[.18,.55],[.4]],.44);
-  hatch(g,m,side[0],.63,.33,.95,1.35);
-  hatch(g,m,side[1],.47,.19,1.0,1.25);
-  vent(g,m,side[1],.82,.2,1.35,.85);vent(g,m,side[2],.17,.2,1.35,.85);
-  vent(g,m,side[0],.88,.36,1.15,.8);
-  slab(side[2],m.edge,.5,.2,1.2,.8,.05);slab(side[2],m.skin,.5,.2,1.04,.64,.09,.05);
-  rail(g,m,side[2],.5,.33,1.1);rail(g,m,side[0],.39,.36,1.3);
-  for(let i=0;i<8;i++)step(g,m,side[1],.13,.09+i*.105);
-  for(let i=0;i<3;i++)step(g,m,side[0],.93,.68+i*.1);
-  strokes(g,m,side[1],.6,.3,seed+7);chevrons(g,m,side[2],.42,.055,5);chevrons(g,m,side[1],.4,.045,4);
-  [[side[1],.82,.12],[side[2],.17,.12],[side[0],.88,.24]].forEach(([q,u,v],k)=>{
-    for(let i=0;i<5;i++)run(g,m,q,u+(i-2)*.24/q.W(v),v,.1+.12*noise(seed+i+k*7),.15+.5*noise(seed+i*3+k),seed+i+k*7);
-  });
+  tone(g,m,side[1],.004,.5,.36,.7,old);tone(g,m,side[2],.34,.996,.004,.36,s>0?fresh:old);
+  plates(g,m,side[0],[0,.5,1],[[.5],[.6]],0);
+  plates(g,m,side[1],[0,.36,.7,1],[[.64],[.5],[]],0);
+  plates(g,m,side[2],[0,.36,.7,1],[[.34],[],[.4]],0);
+  vent(g,m,side[1],.8,.18,1.5,.8);
+  bank(g,m,side[1],.2,.84,6,1);bank(g,m,side[2],.72,.84,6,1);
+  for(let i=0;i<5;i++)run(g,m,side[1],.8+(i-2)*.24/side[1].W(.1),.1,.1+.12*noise(seed+i+7),.15+.5*noise(seed+i*3+1),seed+i+7);
   side.forEach((q,k)=>{
     for(let i=0;i<5;i++)run(g,m,q,.08+.84*noise(seed+i*5+k*11),[.98,.7,.7][k],.08+.1*noise(seed+i+k),.15+.6*noise(seed+i*3+k*5)**1.5,seed+i+k*13);
-    chips(g,m,q,false,5,seed+30+k);chips(g,m,q,true,6,seed+35+k);
-    drift(g,m.sand[0],(u,v,l)=>q.s(u,v/q.H(u),l),{n:18,rows:1,seed:seed+k*5,top:()=>.42,lift:.004});
+    chips(g,m,q,false,6,seed+30+k);chips(g,m,q,true,7,seed+35+k);
   });
-  // The sloping deck of the wing.
+  // The sloping deck of the wing. Its first plate is the light diagonal.
   const deck=[[A,B],[B,C],[C,D]].map(([p,q])=>plane(g,p[2],q[2],p[1],q[1]));
-  plates(g,m,deck[0],[0,1],[[.28,.55,.8]],.44);plates(g,m,deck[1],[0,1],[[.36,.72]],.44);plates(g,m,deck[2],[0,1],[[.3,.64]],.44);
-  hatch(g,m,deck[1],.54,.5,1.1,1.0);vent(g,m,deck[2],.47,.5,1.2,1.1,6);
-  deck.forEach((q,k)=>{chips(g,m,q,false,5,seed+40+k);chips(g,m,q,true,4,seed+45+k);});
-  for(let i=0;i<6;i++)step(g,m,deck[1],.13,.12+i*.15);
+  seam(g,m,deck[0],[.42,.01],[.42,.99]);seam(g,m,deck[1],[.5,.01],[.5,.99]);
+  deck.forEach((q,k)=>{chips(g,m,q,false,k?5:10,seed+40+k);chips(g,m,q,true,k?4:9,seed+45+k);});
+  chips(g,m,{...deck[0],s:(u,v,l)=>deck[0].s(v*deck[0].H(0)/deck[0].W(0)+.004,u,l),W:deck[0].H,H:deck[0].W},false,4,seed+49);
   const wall=[[A,B],[B,C],[C,D]].map(([p,q])=>plane(g,p[1],q[1],p[0],q[0]));
-  plates(g,m,wall[0],[0,.4,.72,1],[[.45,.75],[.3,.62],[.5]],.4);
+  tone(g,m,wall[0],.55,.996,.4,.996,s>0?old:fresh);
+  plates(g,m,wall[0],[0,.4,1],[[.55],[.55]],0);
+  bank(g,m,wall[0],.78,.7,6,3,.13,.24,.18);
   // Rust under the two cooling slots.
   for(const [q,o] of [[wall[1],0],[wall[2],5]])for(let i=0;i<6;i++)run(g,m,q,.08+i*.15,.17,.12+.14*noise(seed+i+o),.1+.25*noise(seed+i*3+o),seed+i+o);
 
   // Skirt: heavy plates, scraped to the metal along the lower edge.
   const skirt=[[A,B],[B,C],[C,D]].map(([p,q])=>plane(g,p[4],q[4],p[3],q[3]));
   skirt.forEach((q,k)=>{
-    const n=[5,4,4][k];
+    const n=[4,3,3][k];
     for(let i=1;i<n;i++)seam(g,m,q,[i/n,.02],[i/n,.98]);
-    for(let i=0;i<n;i++) {
-      const u=(i+.5)/n;
-      rivets(g,m.steel,q,[[-.4,.82],[.4,.82],[-.4,.2],[.4,.2]].map(([a,b])=>[u+a/n,b]),.045);
-      if((i+k)%3===0){slab(q,m.under,u,.52,.75,.5,.03);slab(q,m.steel,u,.52,.5,.12,.12);}
-      else if((i+k)%3===1)vent(g,m,q,u,.52,.8,.42,3);
-    }
-    drift(g,m.sand[1],(u,v,l)=>q.s(u,v/q.H(u),l),{n:26,rows:1,seed:seed+k*7+2,top:()=>.95,lift:.006,rag:.8});
+    if(k<2)slot(g,m,q,.5,.55,2.6,.22);
+    drift(g,m.sand[1],(u,v,l)=>q.s(u,v/q.H(u),l),{n:26,rows:1,seed:seed+k*7+2,top:()=>.7,lift:.006,rag:.9});
     chips(g,m,q,false,9,seed+60+k,.16);
     bareRuns(g,m,t=>q.s(t,0,0),{n:9,seed:seed+70+k,r:.06,long:.12});
   });
   return {nose,side};
+}
+
+/** Dust, splashed sand and smoke over the whole hull. ROOT has the ground at
+ * zero and the closed vehicle in the frame of the sizes above. */
+export function wideWeather(root,m) {
+  const paints=[m.skin,m.facet,m.edge],tones=new Map(paints.map(p=>[p,[0xc4a878,0xb48a5a,0x1a100a,0x4a3018].map(c=>toward(p.color,new Color(c)))]));
+  paintAll(root,paints,K,(p,n,o)=>{
+    const [dust,sand,smoke,dirt]=tones.get(o.material),x=Math.abs(p.x);
+    const broad=cloud(p.x*.5+9,p.y*.5,p.z*.5),mid=cloud(p.x*1.4,p.y*1.4+4,p.z*1.4),fine=cloud(p.x*4,p.y*4,p.z*4+3),mixed=broad*.45+mid*.35+fine*.2;
+    const lies=ramp(.5,.97,n.y)*(.15+.6*ramp(.35,.7,mixed)),low=ramp(.05,-.6,n.y)*.55;
+    // Sand is thrown up to about a metre above the skirts.
+    const splash=ramp(1.5+1.2*mid,.5,p.y)*(.6+.4*fine);
+    // Smoke leaves the open drive and is dragged aft over the wing root.
+    const aft=Math.max(0,2.6-p.z),d=Math.hypot((x-3.9)/(2.1+.1*aft),(p.y-2.3)/(2.0+.03*aft),(p.z>5.6?p.z-5.6:0)/2.2,aft/6);
+    // It also settles under the belly, on what faces down or stands low inside.
+    const soot=Math.max(ramp(1.2,.2,d+(fine-.5)*.4)*.92,ramp(-.35,-.9,n.y)*.7);
+    let f=blend([1,1,1],dirt,low);f=blend(f,dust,lies);f=blend(f,sand,splash);
+    return blend(f,smoke,Math.min(1,soot));
+  });
 }
 
 // Lines and boxes behind the round drive, and smoke that settles round it.
@@ -212,21 +210,14 @@ export function prowDetail(g,m,{skin,pod},s) {
   const line=(pts)=>T(g,m.groove,pts.map(([u,v])=>q.s(u,v,.004)),.022);
   // One joint round the shoulder of the nose, and five that run back from it.
   line([...Array(25)].map((_,i)=>[.62,mix(.02,.98,i/24)]));
-  for(const v of [.2,.38,.55,.72,.87])line([...Array(9)].map((_,i)=>[mix(.42,.985,i/8),v]));
-  // Bolts and bare paint on the ring round the door.
-  rivets(g,m.steel,q,[...Array(26)].map((_,i)=>[.3,mix(.03,.97,i/25)]),.05);
+  for(const v of [.3,.62])line([...Array(9)].map((_,i)=>[mix(.42,.985,i/8),v]));
   // Worn at the lip of the door and along the crease of its ring.
   rub(g,m,(t,d)=>q.s(.05+d*.5,mix(.03,.97,t)),9,{clusters:20,seed,spread:.14,size:.075,lift:.012,unit:K,flip:true});
   rub(g,m,(t,d)=>q.s(.4-d*.3,mix(.03,.97,t)),9,{clusters:12,seed:seed+50,spread:.12,size:.07,lift:.012,unit:K});
-  for(let i=0;i<5;i++) {
-    // Rungs from the housing up to the hinge of the door.
-    const v=.46+i*.055;p.tile(m.steel,.45,.53,v-.0045,v+.0045,.12*K,1,1);
-  }
   // Housings: joints, a service cover, sand below and scrapes on the outside.
   const o=plating(g,(u,v)=>m3(pod(u,v))),w=(u,v,l=0)=>o.sample(u,v,l*K).map(n=>n/K);
   for(const v of [.3,.62])T(g,m.groove,[...Array(25)].map((_,i)=>w(i/24,v,.004)),.022);
   for(const u of [.08,.42])T(g,m.groove,[...Array(9)].map((_,i)=>w(u,mix(.3,.94,i/8),.004)),.022);
-  o.tile(m.edge,.02,.13,.68,.84,.05*K,4,4);o.tile(m.skin,.03,.12,.695,.825,.09*K,4,4,.05*K);
   for(const [v,k] of [[.985,0],[.6,1]])rub(g,m,(t,d)=>w(t*.5-.15,v-d*.1),3.6,{clusters:8,seed:seed+90+k*40,spread:.2,size:.08,lift:.012,unit:K,flip:true});
   drift(g,m.sand[1],(u,v,l)=>w(mix(-.4,.12,v),mix(.985,.16,u),l),{n:26,rows:6,seed:seed+2,top:()=>.62,lift:.012,rag:.5});
 }

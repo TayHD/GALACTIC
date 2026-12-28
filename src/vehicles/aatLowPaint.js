@@ -7,7 +7,8 @@ import {blend,cloud,paintAll,stain,step,toward} from './vertexPaint.js';
 // Field finish of the low AAT hull: one worn mustard yellow, with bare steel
 // guns and pods. No second paint and no markings.
 const K=1669.05/9.19,m3=p=>p.map(n=>n*K);
-const paint=0xd3932f,carbon=0x2b110a,oxide=0x7a2f14,grime=0x43190b;
+// Yellower than it looks: the low sun of the game turns it toward orange.
+const paint=0xcca63d,carbon=0x2b110a,oxide=0x7a2f14,grime=0x43190b;
 const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
 
 export function lowFinish(m) {
@@ -154,6 +155,8 @@ export function deckWear(h,m,deck,{ports,cell},fine) {
       tube(h,m.bare,run,.0295*K,false,6,1);
     }
     rub(h,m,(u,v)=>{const q=u*.98+.01;return ports.some(a=>Math.abs(a-q)<.075)?null:deck(s>0?q:-q,.02+v);},6,{clusters:20,seed:s*200,spread:.12,lift:.009,flip:s<0});
+    // Pale chips crowd at the lip, below and between the ports.
+    rub(h,m,(u,v)=>deck(s*(s>0?u*.97+.01:.98-u*.97),.035+v),6,{clusters:18,seed:s*310+5,spread:.05,size:.085,lift:.01,rust:.04});
     rub(h,m,(u,v)=>deck(s>0?1-v*.35:v*.35-1,u),1.4,{clusters:7,seed:s*230,spread:.1,lift:.005,flip:true});
   }
 }
@@ -184,13 +187,25 @@ export const worn=(g,m,at,n,amount=1,o)=>{
 
 // Dust lies on every face that looks up and dirt clings to the lower side. A
 // game adds its own chalky patches to all paint, so none are drawn here.
-export function weather(g,m) {
+// One panel on each side of the bow is an older red-brown. It ends at the
+// seams of the dish. Stains that lie on it take the same tone.
+const outer={a:[.52,.8],top:.6};
+function oldPanel(deck,p) {
+  if(p.y>1.05||p.z<.4||Math.abs(p.x)<1.4)return 0;
+  const [a,v,ok]=locate(deck,Math.abs(p.x),p.z,[.65,.4]);
+  if(!ok||Math.abs(deck(a,v)[1]-p.y)>.06)return 0;
+  const n=(cloud(p.x*5,p.y*5,p.z*5)-.5)*.03;
+  return step(outer.a[0]-.008,outer.a[0]+.012,a+n)*step(outer.a[1]+.006,outer.a[1]-.006,a)*step(outer.top+.02,outer.top-.02,v);
+}
+export function weather(g,m,deck) {
+  const rust=toward(new Color(paint),new Color(0x80451f));
   const from=new Color(paint),dust=toward(from,new Color(0xd6b487)),dirt=toward(from,new Color(0x6b3f1c));
   paintAll(g,[m.skin],K,(p,n)=>{
     const broad=cloud(p.x*.8+9,p.y*.8,p.z*.8),mid=cloud(p.x*2.3,p.y*2.3+4,p.z*2.3),fine=cloud(p.x*6,p.y*6,p.z*6+3);
     const lies=step(.42,.96,n.y)*(.3+.7*step(.3,.66,broad*.45+mid*.4+fine*.15));
     const low=step(.15,-.7,n.y)*.5;
-    return blend(blend([1,1,1],dirt,low*(1-lies)),dust,.92*lies);
+    const old=oldPanel(deck,p),worn=.88+.12*mid;
+    return blend(blend(blend([1,1,1],rust,old*worn),dirt,low*(1-lies)),dust,.92*lies*(1-.82*old));
   });
 }
 
