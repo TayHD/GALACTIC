@@ -2,7 +2,7 @@ import {group,box,cylinder,sides,mix} from '../model/geometry.js';
 import {facets} from '../machines/sheet.js';
 import {outlineOf,shrink,slab} from './slab.js';
 import {at,axle,u,waist} from './atteFrame.js';
-import {bowFittings,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
+import {bowFittings,bulkhead,flat,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
 
 // Lines of the hull on the port side, [x, y, z] in metres, listed along Z.
 // The sill is the widest line and lies about 40 percent up. Plates run on
@@ -47,7 +47,7 @@ function door(g,m,shape,name,margin) {
   const local={...inner,p:inner.p.map(q=>q.clone().sub(h.position))};
   slab(h,m.skin,local,{depth:u(.1),bevel:u(.025),lift:u(.13)});
   slab(h,m.skin,shrink(local,u(.15)),{depth:u(.06),bevel:u(.016),lift:u(.22)});
-  return h;
+  return flat(h);
 }
 
 // Dark structure behind the plates, a hand's width inside every line.
@@ -67,7 +67,7 @@ function skirt(w,m,lines,from,to,teeth,back) {
     points.push(low(b),tip(b-cut),tip(a+cut),low(a));
   }
   points.push(low(from));
-  plate(w,m.skin,points,back,{depth:.14,back:true});
+  plate(w,m.low,points,back,{depth:.14,back:true});
 }
 
 export function frontHull(g,m) {
@@ -90,7 +90,7 @@ export function frontHull(g,m) {
     plate(w,m.skin,[roof[2],fold[2],sill[2],F.nose,F.brow],[0,4.2,4.2],{depth:.12});
     // Blunt front block. The lower gun sits in its face, above the jaw.
     plate(w,m.skin,[sill[2],F.nose,F.lip,hem[2]],[0,4,4],{depth:.14});
-    plate(w,m.edge,[hem[2],F.lip,F.jaw,F.jawSide],[0,4,4],{depth:.16});
+    plate(w,m.low,[hem[2],F.lip,F.jaw,F.jawSide],[0,4,4],{depth:.16});
     plate(w,m.under,[F.jawSide,F.jaw,F.jawIn,F.jawBack],[0,5,4.6],{depth:.05});
     plate(w,m.under,[hem[2],F.jawSide,F.jawBack,[1.9,3.46,4.3]],[0,4,4.6],{depth:.05});
     bowFittings(w,m,{roof,fold,sill,hem,cheek});
@@ -98,6 +98,7 @@ export function frontHull(g,m) {
   facets(h,m.under,[[4.2,.56],[5.7,.56]].map(([z,x])=>[[x,3.9,z],[x,2.95,z],[-x,2.95,z],[-x,3.9,z]].map(units)));
   facets(h,m.under,[[.35,.95,2.72,1.2,3.6],[2.3,.9,2.72,1.15,3.6],[3.0,.7,3.1,1.0,3.6]].map(keelRing));
   keelFittings(h,m,1);
+  bulkhead(h,m,[[1.0,6.1,.36],[1.76,5.36,.42],[2.36,4.4,.86]],1);
   return h;
 }
 const keelRing=([z,b,y,t,top])=>
@@ -126,6 +127,7 @@ export function rearHull(g,m) {
   tailRamp(h,m,tail);
   facets(h,m.under,[[-7.7,.8,3.4,1.1,3.7],[-5.3,.85,3.1,1.1,3.7],[-4.7,.95,2.72,1.2,3.6],[-2.35,.95,2.72,1.2,3.6]].map(keelRing));
   keelFittings(h,m,-1);
+  bulkhead(h,m,[[1.26,6.4,-2.3],[1.98,5.58,-2.24],[2.42,4.4,-2.82]],-1);
   return h;
 }
 
@@ -162,15 +164,15 @@ export function cab(front,m) {
     const w=group(h,'Cab wall');w.scale.x=s;
     const wall=outlineOf(side.map(([z,y])=>units([.44,y,z])),units([0,5,5.3]));
     slab(w,m.skin,wall,{depth:u(.1),bevel:u(.02)});
-    slab(w,m.trim,shrink(wall,u(.17)),{depth:u(.04),bevel:u(.015),lift:u(.1)});
+    slab(w,m.skin,shrink(wall,u(.17)),{depth:u(.04),bevel:u(.015),lift:u(.1)});
   }
   const pane=(a,b,w,behind)=>outlineOf([[w,...a],[w,...b],[-w,...b],[-w,...a]].map(([x,y,z])=>units([x,y,z])),units(behind));
   const face=pane([6.26,6.3],[4.3,6.52],.48,[0,5,5]);
-  slab(h,m.trim,face,{depth:u(.09),bevel:u(.02)});
+  slab(h,m.edge,face,{depth:u(.09),bevel:u(.02)});
   slab(h,m.under,shrink(face,[.09,.11,.09,.11].map(u)),{depth:u(.02),bevel:u(.006),lift:u(.09)});
   slab(h,m.window,shrink(face,[.13,.16,.13,.16].map(u)),{depth:u(.02),bevel:u(.006),lift:u(.105)});
-  slab(h,m.skin,pane([6.3,5.3],[6.26,6.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
-  slab(h,m.skin,pane([5.72,3.4],[6.3,5.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
+  slab(h,m.band,pane([6.3,5.3],[6.26,6.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
+  slab(h,m.band,pane([5.72,3.4],[6.3,5.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
   slab(h,m.edge,pane([4.28,6.52],[3.62,6.32],.5,[0,5,5]),{depth:u(.12),bevel:u(.02)});
   cabFittings(h,m,face);
   return h;

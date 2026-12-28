@@ -31,20 +31,25 @@ function foot(g,m,p,k,name) {
   const h=group(g,name,p),y=v=>v-p[1];
   const sole=group(h,'Sole');
   const R=u(.86)*k,H=p[1]-u(.44)*k;
-  turned(sole,m.bearing,[[.1,y(0)],[R*.95,y(0)],[R,y(u(.05))],[R,y(u(.24))],[R*.93,y(u(.28))],[R*.7,y(H*.5)],[R*.5,y(H*.68)],
-    [R*.44,y(H*.7)],[R*.44,y(H*.94)],[R*.38,y(H)],[R*.26,y(H)],[R*.26,y(p[1])]],40);
+  turned(sole,m.foot,[[.1,y(0)],[R*.95,y(0)],[R,y(u(.05))],[R,y(u(.24))],[R*.93,y(u(.28))],[R*.7,y(H*.5)]],40);
+  turned(sole,m.shin,[[R*.7,y(H*.5)],[R*.5,y(H*.68)],[R*.44,y(H*.7)],[R*.44,y(H*.94)],[R*.38,y(H)],[R*.26,y(H)],[R*.26,y(p[1])]],40);
   for(const s of sides)box(h,m.under,[0,y(H+u(.06)),s*R*.3],[R*.46,u(.42)*k,R*.18],u(.02));
   for(let i=0;i<4;i++) {
-    const a=Math.PI/4+i*Math.PI/2;
-    const claw=group(h,'Claw',[0,0,0],[0,a,0]),w=u(.2)*k;
+    const claw=group(h,'Claw',[0,0,0],[0,Math.PI/4+i*Math.PI/2,0]),w=u(.24)*k;
     const cut=(z,b,q)=>[[w*q,y(b),z],[w*q,y(0),z],[-w*q,y(0),z],[-w*q,y(b),z]];
-    facets(claw,m.bearing,[cut(R*.55,u(.62)*k,.9),cut(R*.86,u(.5)*k,1),cut(R*1.3,u(.36)*k,1),cut(R*1.58,u(.1)*k,.72)]);
-    box(claw,m.edge,[0,y(u(.2)*k),R*1.24],[w*2.16,u(.1)*k,R*.3],u(.015));
-    // Short toe ram from the neck down to the claw.
-    const [ram,l]=linkage(claw,'Toe ram',[0,y(H*.86),R*.46],[0,y(u(.52)*k),R*.94]);
-    cylinder(ram,m.under,[0,l*.35,0],u(.055)*k,l*.7,'y',u(.055)*k,12);
-    cylinder(ram,m.pin,[0,l*.6,0],u(.032)*k,l*.8,'y',u(.032)*k,10);
-    rivet(claw,m,[0,y(u(.44)*k),R*1.06],u(.035)*k,'y');
+    // A thick toe on a hinge. Its root wraps the rim of the bell between two
+    // lugs, and a pin runs through all three.
+    facets(claw,m.foot,[cut(R*.72,u(.5)*k,.78),cut(R*.94,u(.58)*k,.78),cut(R*1.06,u(.56)*k,1),cut(R*1.34,u(.44)*k,1),cut(R*1.58,u(.2)*k,.76)]);
+    for(const s of sides)facets(claw,m.shin,[R*.62,R*.86,R*1.06].map((z,j)=>{
+      const x=s*w*.84,t=s*w*.24,b=u([.72,.68,.5][j])*k;
+      return [[x,y(b),z],[x,y(u(.12)*k),z],[x+t,y(u(.12)*k),z],[x+t,y(b),z]];
+    }));
+    cylinder(claw,m.rubbed,[0,y(u(.4)*k),R*.95],u(.085)*k,w*2.5,'x',u(.085)*k,16);
+    box(claw,m.rubbed,[0,y(u(.1)*k),R*1.5],[w*1.7,u(.14)*k,R*.2],u(.015));
+    // Short toe ram from the neck down to the toe.
+    const [ram,l]=linkage(claw,'Toe ram',[0,y(H*.86),R*.46],[0,y(u(.56)*k),R*1.1]);
+    cylinder(ram,m.under,[0,l*.35,0],u(.07)*k,l*.7,'y',u(.07)*k,12);
+    cylinder(ram,m.pin,[0,l*.6,0],u(.04)*k,l*.8,'y',u(.04)*k,10);
   }
   return h;
 }
@@ -79,9 +84,9 @@ function shortLeg(h,m,label,{hip,knee,ankle},stride,spread) {
   const fork=group(h,label+' fork',q),end=r.map((v,i)=>v-q[i]);
   // Two arms with daylight between them, and the ram in the gap.
   for(const s of sides) {
-    const [arm,l]=casting(fork,m,[s*u(.21),0,0],[end[0]+s*u(.18),end[1],end[2]],[[.02,.06,.34],[.3,.065,.3],[.94,.05,.15]],'Cast arm');
+    const [arm,l]=casting(fork,m,[s*u(.21),0,0],[end[0]+s*u(.18),end[1],end[2]],[[.02,.06,.34],[.3,.065,.3],[.94,.05,.15]],'Cast arm',m.shin);
     const x=s*u(.07);
-    facets(arm,m.edge,[[.36,.2],[.62,.15],[.84,.1]].map(([t,d])=>[[x,l*t,u(d)],[x+s*u(.03),l*t,u(d-.03)],[x+s*u(.03),l*t,u(-d+.03)],[x,l*t,u(-d)]]));
+    facets(arm,m.bearing,[[.36,.2],[.62,.15],[.84,.1]].map(([t,d])=>[[x,l*t,u(d)],[x+s*u(.03),l*t,u(d-.03)],[x+s*u(.03),l*t,u(-d+.03)],[x,l*t,u(-d)]]));
     for(const t of [.42,.58,.76])rivet(arm,m,[s*u(.105),l*t,0],2.6,'x');
   }
   ram(fork,m,[0,u(-.02),0],end,u(.1));
@@ -105,13 +110,13 @@ export function suspension(g,m,c) {
     // Broad load arm with a real opening: a yoke, two rails and a foot.
     const [arm,l]=casting(h,m,top,low,[[.1,.16,.42],[.25,.16,.82],[.35,.15,.78],[.4,.15,.73]],'Center fork');
     arm.name='Center fork';
-    for(const d of sides)casting(arm,m,[0,l*.38,0],[0,l*.84,0],[[0,.15,.16,d*.56],[.5,.14,.12,d*.38],[1,.13,.1,d*.26]],'Load rail');
-    casting(arm,m,[0,0,0],[0,l,0],[[.8,.13,.38],[.86,.13,.34],[.97,.12,.3]],'Arm foot');
+    for(const d of sides)casting(arm,m,[0,l*.38,0],[0,l*.84,0],[[0,.15,.16,d*.56],[.5,.14,.12,d*.38],[1,.13,.1,d*.26]],'Load rail',m.shin);
+    casting(arm,m,[0,0,0],[0,l,0],[[.8,.13,.38],[.86,.13,.34],[.97,.12,.3]],'Arm foot',m.shin);
     box(arm,m.under,[0,l*.6,0],at(.12,.2,.66),u(.02));
     ram(arm,m,[0,l*.36,0],[0,l*.84,0],u(.09));
     for(const d of sides) {
       const face=u(.162)*d;
-      box(arm,m.edge,[face,l*.24,0],at(.03,.34,.9),u(.012));
+      box(arm,m.rubbed,[face,l*.24,0],at(.03,.34,.9),u(.012));
       for(const z of sides) {
         rivet(arm,m,[face*1.12,l*.2,z*u(.36)],3.2,'x');
         rivet(arm,m,[face*1.12,l*.28,z*u(.36)],3.2,'x');

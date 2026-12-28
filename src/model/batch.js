@@ -67,7 +67,7 @@ export function batchModel(root,byPart=false,binding=null) {
       const count=idx?idx.count:position.count;
       if(byPart) {
         ranges.push([io,io+count]);
-        parts.push({first:vo,end:vo+position.count,relief:reliefOf(obj),cause:causeOf(obj,root)});
+        parts.push({first:vo,end:vo+position.count,relief:reliefOf(obj),cause:causeOf(obj,root),flat:!!obj.userData.flat});
       }
       for(let j=0;j<count;j+=3) {
         const a=idx?idx.getX(j):j;

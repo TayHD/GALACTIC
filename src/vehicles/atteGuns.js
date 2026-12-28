@@ -15,7 +15,8 @@ function ball(wall,m,label,p,yaw,pitch,r) {
   ellipsoid(gimbal,m.bearing,[0,0,0],[u(r),u(r),u(r)],undefined,28);
   ballCollar(gimbal,m,r);
   box(gimbal,m.under,[0,0,u(r*.8)],at(r*.34,r*.9,r*.5),u(.03));
-  axial(gimbal,m.gun,[[u(r*.9),u(.09)],[u(r+.22),u(.09)],[u(r+.24),u(.05)],[u(r+1.2),u(.04)],[u(r+1.22),u(.055)],[u(r+1.42),u(.055)]],18);
+  axial(gimbal,m.gun,[[u(r*.9),u(.09)],[u(r+.22),u(.09)],[u(r+.24),u(.05)],[u(r+1.2),u(.04)],[u(r+1.22),u(.055)]],18);
+  axial(gimbal,m.heat,[[u(r+1.2),u(.056)],[u(r+1.42),u(.056)]],18);
   return seat;
 }
 export function casemates(front,rear,m,c) {
@@ -39,8 +40,8 @@ function house(h,m) {
   const cheek=[.42,.3,1.66],eave=[.68,.5,.3],tail=[.6,.5,-.78];
   const hem=[[.46,.1,1.4],[.74,.06,.34],[.64,.16,-1.05]];
   const sheet=(w,points,o={})=>slab(w,o.mat??m.skin,shrink(outlineOf(points.map(p=>at(...p)),at(o.x??-.4,-.6,.3)),u(.008)),{depth:u(o.k??.055),bevel:u(.02),back:true});
-  sheet(g,[nose,ridge,[-ridge[0],ridge[1],ridge[2]],[-nose[0],nose[1],nose[2]]],{x:0});
-  sheet(g,[ridge,back,[-back[0],back[1],back[2]],[-ridge[0],ridge[1],ridge[2]]],{x:0});
+  sheet(g,[nose,ridge,[-ridge[0],ridge[1],ridge[2]],[-nose[0],nose[1],nose[2]]],{x:0,mat:m.band});
+  sheet(g,[ridge,back,[-back[0],back[1],back[2]],[-ridge[0],ridge[1],ridge[2]]],{x:0,mat:m.band});
   for(const s of sides) {
     const w=group(g,'Hood sheet');w.scale.x=s;
     sheet(w,[nose,ridge,eave,cheek]);
@@ -85,6 +86,9 @@ export function battery(front,m,c) {
   box(gun,m.under,at(0,0,-.1),at(.42,.42,1.0),u(.05));
   axial(gun,m.bearing,[[u(.3),u(.2)],[u(1.0),u(.2)],[u(1.04),u(.27)],[u(1.95),u(.25)],[u(2.0),u(.17)],[u(5.2),u(.115)],[u(5.24),u(.165)],[u(cannon.bore),u(.15)]],36);
   for(let i=0;i<5;i++)cylinder(gun,m.edge,[0,0,u(.42+i*.125)],u(.25),u(.055),'z',u(.25),32);
+  // The last stretch and the jacket vents are burnt black.
+  axial(gun,m.heat,[[u(5.9),u(.166)],[u(6.1),u(.168)],[u(cannon.bore)-1,u(.158)]],32);
+  for(let i=0;i<3;i++)cylinder(gun,m.heat,[0,0,u(1.3+i*.22)],u(.272-i*.004),u(.07),'z',u(.272-i*.004),32);
   cylinder(gun,m.recess,[0,0,u(cannon.bore)+.4],u(.08),1,'z',u(.08),20);
   for(let i=0;i<4;i++)box(group(gun,'Muzzle slot',[0,0,0],[0,0,(i+.5)*tau/4]),m.black,[0,u(.15),u(5.8)],at(.06,.03,.62),u(.008));
   // Recoil cylinders below the jacket, a sight above and a loop of cable.
