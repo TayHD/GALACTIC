@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {MATTER,causeOf,matterOf,reliefOf,response} from '../src/model/matter.js';
+import {MATTER,causeOf,finishOf,matterOf,reliefOf,response} from '../src/model/matter.js';
 import {makeMaterials} from '../src/model/materials.js';
 import {grainStock} from '../src/model/finishMaps.js';
 import {tooling,metal} from '../src/machines/hardware.js';
@@ -9,7 +9,7 @@ import {batchModel} from '../src/model/batch.js';
 import {tube,cylinder,box} from '../src/model/geometry.js';
 
 test('stored material ids keep their order',()=>{
-  assert.deepEqual(MATTER,['auto','armor','paint','alloy','steel','cast','rubber','cloth','leather','glass','lamp','recess','bronze']);
+  assert.deepEqual(MATTER,['auto','armor','paint','alloy','steel','cast','rubber','cloth','leather','glass','lamp','recess','bronze','coat']);
 });
 
 test('clone kit separates plate, cloth, rubber, metal and glass',()=>{
@@ -46,6 +46,17 @@ test('responses are physical and explicit tags win',()=>{
   assert.equal(response(tagged).type,'rubber');
   tagged.userData.matter='jelly';
   assert.throws(()=>matterOf(tagged),/jelly/);
+});
+
+test('a vehicle names its undercoat, smudges and satin',()=>{
+  const g=new T.Group();
+  assert.equal(finishOf(g),null);
+  g.userData.finish={undercoat:'#efded1',cloud:.7};
+  assert.deepEqual(finishOf(g),{undercoat:'#efded1',cloud:.7,satin:0});
+  g.userData.finish={cloud:3};assert.throws(()=>finishOf(g),/0 to 1/);
+  g.userData.finish={gloss:1};assert.throws(()=>finishOf(g),/gloss/);
+  const red=metal('Red panel',0x7a3630);red.userData.matter='coat';
+  assert.equal(response(red).metalness,0);
 });
 
 test('joints and rivets are found, hoses and trim are not',()=>{
