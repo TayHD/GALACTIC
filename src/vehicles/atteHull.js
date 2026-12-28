@@ -1,7 +1,7 @@
 import {Vector3} from 'three';
 import {group,box,cylinder,sides,mix} from '../model/geometry.js';
 import {facets} from '../machines/sheet.js';
-import {bareRibs,hits,tear,tornCab,tornRing} from './atteDamage.js';
+import {bareRibs,hits,lifted,shoulderBite,tear,tornCab,tornRing} from './atteDamage.js';
 import {onPlane,outlineOf,shrink,slab} from './slab.js';
 import {at,axle,u,waist} from './atteFrame.js';
 import {cabWindow,cellOf,frontHatch,rearHatches,sideFace,bowFittings,bulkhead,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
@@ -111,6 +111,7 @@ export function frontHull(g,m,c={}) {
   facets(h,m.under,[[.35,.95,2.72,1.2,3.6],[2.3,.9,2.72,1.15,3.6],[3.0,.7,3.1,1.0,3.6]].map(keelRing));
   keelFittings(h,m,1);
   bulkhead(h,m,[[1.0,6.1,.36],[1.76,5.36,.42],[2.36,4.4,.86]],1);
+  if(c.condition==='damaged')shoulderBite(h,m,z=>[on(roof,z),on(fold,z),on(sill,z)]);
   return h;
 }
 const keelRing=([z,b,y,t,top])=>
@@ -126,7 +127,10 @@ export function rearHull(g,m,c={}) {
   for(const s of sides) {
     const w=group(h,'Stern plating');w.scale.x=s;
     const back=[-2,4.4,-4.6];
-    plate(w,m.skin,[roof[0],fold[0],fold[1],roof[1]],back);
+    // A blast has thrown the starboard shoulder plate up on its roof hinge.
+    const lid=c.condition==='damaged'&&s<0?lifted(w,roof[0],roof[1],-1.8):null;
+    plate(lid??w,m.skin,[roof[0],fold[0],fold[1],roof[1]],back,{back:!!lid});
+    if(lid)bareRibs(w,m,[roof[0],fold[0],fold[1],roof[1]],6);
     plate(w,m.skin,[roof[1],fold[1],fold[2],roof[2]],back);
     const face=sideFace(sill[0],sill[1],fold[1],fold[0]),cells=rearHatches.map(q=>cellOf(face,q)),torn=hits(c,'rear',s);
     const wall=plate(w,m.skin,[fold[0],sill[0],sill[2],fold[2],fold[1]],back,{depth:.12,holes:[...cells,...torn.map(t=>tornRing(face,t))]});
@@ -134,7 +138,7 @@ export function rearHull(g,m,c={}) {
     cells.forEach((ring,i)=>recessed(w,m,wall,ring,i?'Tall hatch':'Aft side door'));
     skirt(w,m,R,-7.95,-2.72,[[-7.1,-5.6,2.95,.47],[-4.9,-2.95,2.6,.47]],back);
     plate(w,m.edge,[fold[2],sill[2],hem[2],foot,roof[2]],[0,4.4,-6],{depth:.12});
-    sternFittings(w,m,{roof,fold,sill,hem},torn.length,c.condition==='wreck');
+    sternFittings(w,m,{roof,fold,sill,hem},torn.length,c.condition==='wreck',lid);
   }
   const tail=plate(h,m.edge,[roof[2],foot,flip(foot),flip(roof[2])],[0,4.4,-6],{depth:.1});
   tailRamp(h,m,tail);

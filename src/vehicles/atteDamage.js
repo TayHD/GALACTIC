@@ -5,6 +5,7 @@ import {facets} from '../machines/sheet.js';
 import {outlineOf,slab} from './slab.js';
 import {at,u} from './atteFrame.js';
 import {cloud} from './weather.js';
+import {bite,cavity,curl,hit as wound,innards} from './bite.js';
 
 // Hits on the AT-TE. `damaged` still walks. `wreck` lies burnt on its belly
 // with the cab torn open and one leg sheared off. Both keep every joint.
@@ -22,7 +23,7 @@ export function hits(c,end,s) {
 // hull's space. Smoke leaves a walking tank aft and a still wreck upward.
 export function burns(c) {
   const walk=[0,.5,-1],still=[-.1,1,-.45];
-  if(c.condition==='damaged')return [[2.1,4.6,3.6,1.0,walk,3.4],[-2.3,4.8,-4.95,1.05,[0,.5,-1],3],[-2.2,3.6,4.5,.7,walk,2.6],[0,6.4,-5.4,1.0]];
+  if(c.condition==='damaged')return [[1.9,5.1,3.0,1.25,walk,2.4],[-2.0,5.9,-3.3,.9,walk,2.2],[-2.3,4.8,-4.95,1.05,[0,.5,-1],3],[-2.2,3.6,4.5,.7,walk,2.6],[0,6.4,-5.4,1.0]];
   if(c.condition==='wreck')return [[.4,5.2,5.8,2.6],[2.1,4.6,3.75,1.3,still,2.4],[-2.1,4.5,3.6,1.1,[.1,1,-.7],2.4],[2.3,4.8,-4.9,1.4,[-.1,1,-.6],2.4],[0,6.5,-3.4,2.3],[-2.3,4.8,-4.95,1.0,[.1,.8,-1],2.4]];
   return [];
 }
@@ -91,6 +92,29 @@ export function tear(g,m,s,hit) {
   bar(h,m.char,on(.3,-1,-11),on(.1,1,-10),u(.06),u(.05),1);
   for(let i=0;i<3;i++)tube(h,i?m.gun:m.copper,[on(-.6+i*.5,.8,-12),on(-.5+i*.45,.2,-3),on(-.35+i*.4,-.4,lie?-1:4+i*2),on(-.3+i*.35,-.8-.2*i,lie?-8:1)],u(.022),false,6);
   return h;
+}
+
+// Swing whatever goes into the returned group about the line from A to B.
+export function lifted(g,a,b,angle) {
+  const p=new Vector3(...at(...a)),axis=new Vector3(...at(...b)).sub(p).normalize(),h=group(g,'Lifted plate',p.toArray());
+  // It has also slipped a little on its torn hinge.
+  h.quaternion.setFromAxisAngle(axis,angle).premultiply(new Quaternion().setFromAxisAngle(new Vector3(0,1,0),.07));
+  return group(h,'Loose plate',p.clone().negate().toArray());
+}
+// The hit at the port bow has torn the shoulder open from the flank to the
+// roof, so the outline is broken from above too. LINES gives the roof, fold
+// and sill points at a station.
+export function shoulderBite(h,m,lines) {
+  const k=wound({at:[1.72,5.1,3.05],r:[.62,.66,1.05],turn:[.12,0,.25],seed:19,rough:.3}),metre=u(1),s=group(h,'Torn shoulder');
+  const depth=([x,y,z])=>{
+    const [r,f,q]=lines(z);
+    const top=x<r[0]?r[1]:x<f[0]?mix(r[1],f[1],(x-r[0])/(f[0]-r[0])):x<q[0]?mix(f[1],q[1],(x-f[0])/(q[0]-f[0])):-9;
+    return Math.min(top-y-.03,z-.6,5.2-z,x);
+  };
+  const edges=bite(h,[...h.children].filter(o=>o!==s),k,{metre,lips:[m.skin,m.edge,m.band,m.line]});
+  cavity(s,m.char,k,depth,{metre});
+  curl(s,m,k,edges,{metre,peel:[.5,1,-.6],size:.36});
+  innards(s,m,k,{metre,out:[.7,1,0],along:[0,0,1],n:4,depth});
 }
 
 // Frames under a roof plate that has gone. Points run across the opening.
