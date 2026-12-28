@@ -472,7 +472,7 @@ export function vulture(g,m,c) {
   m.black.color.set(0x0f131a);
   m.bearing.color.set(0x34404f);
   m.plate=metal('Second hull course',0x3c5577,.66,.16,1.2);
-  m.blue=metal('Hull blue',0x274a84,.68,.14,1.2);
+  m.blue=metal('Hull blue',0x264a8a,.68,.14,1.2);
   m.dark=metal('Dark hull course',0x082548,.8,.1,1.2);
   m.pale=metal('Worn white',0xbdd0e8,.6,.08,.6);
   m.seam=metal('Hull joint',0x0a0d13,.7,.2,.3);
