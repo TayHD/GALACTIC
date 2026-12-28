@@ -96,7 +96,7 @@ function column(g,k) {
       if(i===3){burst(rail,k,[-10,620,262],[0,0,0],170,{seed:3});burst(rail,k,[0,960,244],[0,0,0],90,{hole:0});}
       if(i===1)burst(rail,k,[0,940,244],[0,0,0],160,{seed:5});
     }
-    k.fine(2,()=>k.box(rail,m.brick,[0,1150,244],[96,26,8]));
+    if(k.lod<3||i%2===0)k.box(rail,m.brick,[0,1130,244],[128,84,8]);
     k.fine(0,()=>{
       for(const y of [390,740,850,1180])for(const s of sides)k.screw(rail,[s*52,y,y>800?244:250],8,a+y);
       for(const y of [480,720,940])k.box(rail,m.edge,[62,y,262],[36,14,18],2);

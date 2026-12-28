@@ -66,18 +66,26 @@ export function fobFinish(m,state) {
   m.char=metal('Burnt enamel',0x35322f,.83,.14,1.4);
   m.ash=metal('Scorched alloy',0x57514b,.71,.42,1.4);
   m.primer=metal('Bare primer',0x8d8f88,.62,.2,.7);
-  // Coated castings. Bare metal would only mirror the dark ground here.
+  // The family of the Republic walkers: worn bone white on the large plates,
+  // one oxblood band and grey steel for frames and feet. Cast steel, because
+  // bright metal would only mirror the brown ground.
+  const cast=(name,color,rough=.55)=>{const mat=metal(name,color,rough,.4,1);mat.userData.matter='cast';return mat;};
+  // Cooler than it should look: the low sun takes most of the blue out.
+  m.paint=metal('Bone white enamel',0xf3f1f0,.5,.1,.6);
+  m.brick=metal('Oxblood band',0x7a332c,.55,.1,1);
+  m.edge=cast('Grey steel fitting',0xb2b7bc);
+  m.cover=cast('Grey steel cover',0x9aa0a6,.6);
   const coat=(name,color,rough)=>{const mat=metal(name,color,rough,.1,.9);mat.userData.matter='paint';return mat;};
-  m.frame=coat('Field grey coat',0x83867f,.62);
-  m.dark=coat('Dark grey coat',0x4a4d4e,.68);
+  m.frame=cast('Grey steel frame',0xa6acb2,.6);
+  m.dark=coat('Dark grey coat',0x55595c,.68);
   m.canvas=metal('Sandbag canvas',0xc4a87c,.95,0,.8);
   m.canvas.userData.matter='cloth';
   m.glass=metal('Display glass',0x0d151b,.3,.1,.1);
   m.glass.userData.matter='paint';
   m.hole=metal('Burst hole',0x0b0908,.9,.05,.2);m.hole.userData.matter='recess';
   m.dead=metal('Dark emitter',0x1b2731,.34,.3,.4);
-  m.beam=live?metal('Ray emitter',0x3f9fe0,.24,.12,.06,0x1583e6):m.dead;
-  m.lamp=state==='work'?metal('Ready lamp',0x57b4ee,.25,.2,.1,0x1b8be4):
+  m.beam=live?metal('Ray emitter',0x8fd0ff,.24,.12,.06,0x4fb2ff):m.dead;
+  m.lamp=state==='work'?metal('Ready lamp',0xd8efff,.25,.2,.1,0xa6d8ff):
     state==='wreck'?m.dead:metal('Service lamp',0xe09a3a,.27,.2,.1,0xe07a12);
   if(live)m.beam.emissiveIntensity=1.9;
   if(state==='wreck'){
@@ -261,13 +269,14 @@ export const around=(n,build,offset=0)=>{for(let i=0;i<n;i++)build(i,(i+offset)*
 // stands near the ground. A game adds its own chalky patches to all paint.
 // The frame of ROOT is in millimetres with the ground at zero.
 export function weather(root,m,amount=1) {
-  const dust=new Color(0xb98f63),mud=new Color(0x5e402a);
+  if(amount===1)root.userData.finish={undercoat:'#f3f1f0',cloud:.2,satin:.25};
+  const dust=new Color(0xb98f63),mud=new Color(0x6b4a31);
   const tones=new Map([m.paint,m.cover,m.frame].map(mat=>[mat,[dust,mud].map(c=>toward(mat.color,c))]));
   paintAll(root,[...tones.keys()],1,(p,n,o)=>{
     const [d,s]=tones.get(o.material),x=p.x/1000,y=p.y/1000,z=p.z/1000;
     const broad=cloud(x*1.7+3,y*1.7,z*1.7),fine=cloud(x*7,y*7+2,z*7);
-    const lies=step(.35,.95,n.y)*(.35+.5*step(.35,.7,broad*.6+fine*.4));
-    const splash=step(.75,.02,y)*(.25+.6*step(.35,.7,fine*.6+broad*.4));
+    const lies=step(.35,.95,n.y)*(.03+.22*step(.5,.8,broad*.6+fine*.4));
+    const splash=step(.42,.02,y)*(.2+.5*step(.35,.7,fine*.6+broad*.4));
     return blend(blend([1,1,1],s,splash*(1-lies)*amount),d,lies*amount);
   });
 }

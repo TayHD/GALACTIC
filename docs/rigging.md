@@ -957,10 +957,13 @@ one kit in `src/field/fob`. Two settings apply to all of them.
 | `rayShield` | 4.9k | 3.0k | 1.7k | five petals, collar, five stays, rotor, bail |
 | `shieldField` dome | 3.8k | 2.2k | 2.0k | none |
 | `shieldField` wall | 1.1k | 0.7k | 0.5k | none |
-| `spawnBeacon` | 6.8k | 3.0k | 1.8k | four legs and level pads, two mast stages, halo, three wings |
-| `gnkStation` | 6.5k | 3.2k | 1.9k | two lids, two drawers, droid hips, ankles and lamp |
-| `ewebNest` | 6.8k | 3.2k | 1.9k | yaw, pitch, recoil, grips, triggers, four legs, two wings |
+| `spawnBeacon` | 7.0k | 3.2k | 1.9k | four legs and level pads, two mast stages, halo, three wings |
+| `gnkStation` | 6.4k | 3.2k | 1.9k | two lids, two drawers, droid hips, ankles and lamp |
+| `ewebNest` | 6.8k | 3.3k | 1.9k | yaw, pitch, recoil, grips, triggers, four legs, two wings |
 
+- All pieces wear worn bone white on the large plates, one oxblood band and
+  grey steel on frames and feet. `Ray emitter`, `Ready lamp` and `Service lamp`
+  are the emissive parts. A `wreck` has none of them.
 - The petals drive the collar and stays as one linkage. For angles between the
   poses call `umbrella(degrees)` in `rayShield.js`. Interpolating the poses
   directly leaves the stays slightly off their pins.

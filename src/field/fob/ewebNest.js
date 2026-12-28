@@ -139,7 +139,7 @@ function plate(g,k,{kind='slot',cans=false,low=false,burnt=false,bare=false,turn
   const {m}=k,h=low?610:790,skin=burnt?m.char:bare?m.primer:m.paint;
   const wall=group(g,'Cover plate');
   const web=group(wall,'Plate web',undefined,[0,tau/4,0]);
-  k.slab(web,m.frame,[[-150,0],[150,0],[150,56],[22,h],[-34,h],[-150,56]],900,4);
+  k.slab(web,burnt?m.frame:m.paint,[[-150,0],[150,0],[150,56],[22,h],[-34,h],[-150,56]],900,4);
   const run=Math.hypot(128,h-56),front=group(wall,'Outer face',[0,h*.5+18,108],[-Math.atan2(128,h-56),0,0]);
   if(!bare){
     // The shell is one thick plate with cut corners and a second one over it.
@@ -147,7 +147,7 @@ function plate(g,k,{kind='slot',cans=false,low=false,burnt=false,bare=false,turn
     k.slab(front,skin,[[-446,-y],[446,-y],[446,y-cut],[446-cut,y],[cut-446,y],[-446,y-cut]],44,7,[0,0,6]);
     const w=turn>0?[-470,60]:[-60,470];
     k.slab(front,skin,[[w[0],-y*.92],[w[1]-70,-y*.92],[w[1],-y*.5],[w[1],y*.34],[w[1]-70,y*.62],[w[0],y*.62]],30,5,[0,0,36]);
-    k.fine(1,()=>k.box(front,burnt?m.char:m.brick,[turn*270,y*.72,34],[190,26,8]));
+    k.fine(marks.length?1:2,()=>k.box(front,burnt?m.char:m.brick,[0,y*.76,32],[840,64,8]));
     if(kind==='slot')k.fine(2,()=>{
       k.box(front,m.edge,[turn*250,y*.3,36],[300,104,34],k.lod?0:8);
       k.box(front,m.glass,[turn*250,y*.3,54],[230,40,8]);
@@ -167,7 +167,7 @@ function plate(g,k,{kind='slot',cans=false,low=false,burnt=false,bare=false,turn
   for(const [x,y,r,o] of hits)burst(front,k,[x,y*run*.5,over(x)?57:36],[0,0,0],r,{on:skin,...o});
   for(const [x,y,r,o] of marks){
     const back=group(wall,'Crew side',[x,h*.5+28,-88],[0,tau/2,0]);
-    burst(group(back,'Crew face',undefined,[-Math.atan2(128,h-56),0,0]),k,[0,y*run*.5,0],[0,0,0],r,{on:m.frame,...o});
+    burst(group(back,'Crew face',undefined,[-Math.atan2(128,h-56),0,0]),k,[0,y*run*.5,0],[0,0,0],r,{on:burnt?m.frame:m.paint,...o});
   }
   // A worn steel cap runs along the top between two lifting lugs.
   k.box(wall,m.edge,[0,h+6,8],[880,28,84],7);
