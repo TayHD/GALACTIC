@@ -2,7 +2,9 @@ import {box,cylinder,group,mix,ring,sides,surface,tau,through,tube} from '../mod
 import {axial,metal} from '../machines/hardware.js';
 import {services} from './mttAft.js';
 import {aperture,blasters,bore,lip} from './mttBay.js';
-import {driveDetail,flankDetail,plane,prowDetail} from './mttFit.js';
+import {rub} from './aatLowPaint.js';
+import {driveDetail,flankDetail,plane,prowDetail,second} from './mttFit.js';
+import {stain} from './vertexPaint.js';
 
 // Wide MTT hull: two broad wings that spread outward and down behind a round
 // nose, under a tall smooth tower. Sizes are in metres up from the ground and
@@ -20,11 +22,11 @@ const rake=y=>(-847.4+Math.max(0,y*K-90)*.863)/K;
 export function wideCoat(m) {
   const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
   // Ochre brown, yellower than it looks: the low sun turns it toward orange.
-  m.skin=as(metal('Hull paint',0x967c4e,.86,.05,1.05),'paint');
+  m.skin=as(metal('Hull paint',0x6f5c3b,.86,.05,1.05),'paint');
   m.plate=m.trim=m.skin;
   // The diagonal plates of the flanks are one clear step lighter.
-  m.facet=as(metal('Light hull paint',0xf0c46c,.86,.05,1),'paint');
-  m.edge=as(metal('Worn hull edge',0x6d5426,.6,.12,1),'paint');
+  m.facet=as(metal('Light hull paint',0xc9a868,.86,.05,1),'paint');
+  m.edge=as(metal('Worn hull edge',0x4c3b20,.6,.12,1),'paint');
   m.under=as(metal('Dark lining',0x1f1810,.84,.05,.5),'recess');
   m.black=m.recess=as(metal('Dark opening',0x0b0906,.9,0,.2),'recess');
   m.groove=as(metal('Panel grooves',0x3a2b14,.85,0,.2),'recess');
@@ -68,7 +70,7 @@ export function wideProw(g,m,raised,fine,s) {
 // --- Hull --------------------------------------------------------------------
 // Corners of a section: deck edge, shoulder, widest crease, foot and keel.
 const stern=(x,y)=>[x,y,rake(y)];
-const wing=[
+export const wing=[
   [[1.9,10.95,2.1],[5.25,3.1,2.1],[6.85,2.75,2.1],[7.05,2.05,2.1],[6.5,.75,2.35]],
   [[2.25,10.0,-5.5],[3.25,7.8,-5.5],[5.7,6.25,-5.5],[7.1,2.2,-5.5],[6.6,.75,-5.5]],
   [[2.2,9.55,-11.0],[3.25,7.75,-11.0],[5.72,6.22,-11.0],[7.35,2.2,-10.6],[6.85,.85,-10.6]],
@@ -120,7 +122,7 @@ function flank(g,m,s,fine) {
 // flanks, and its back falls in one slope to the rear deck. Rows are
 // [height, front, back, half width], each a rounded oblong seen from above.
 const head=[[8.2,11.75,-2.5,2.6],[9.4,11.1,-1.9,2.24],[10.4,10.55,-1.38,1.98],[11.1,10.2,-1.0,1.85],[11.18,10.19,-.96,1.84],[11.58,10.13,-.72,1.79],[11.66,10.12,-.68,1.78],[12.2,10.04,-.32,1.7],[12.75,9.9,.12,1.56],[13.12,9.5,.6,1.34],[13.38,8.85,1.2,1.02],[13.5,7.7,2.1,.62],[13.55,5.6,4.4,.03]];
-const onHead=(u,y)=>{
+export const onHead=(u,y)=>{
   let i=1;while(i<head.length-1&&head[i][0]<y)i++;
   const [a,b]=[head[i-1],head[i]],t=(y-a[0])/(b[0]-a[0]),[,f,r,w]=a.map((n,k)=>mix(n,b[k],t)),q=u*tau;
   // The visor is a recess at the front only. It runs out along the sides.
@@ -142,6 +144,12 @@ function tower(g,m,fine) {
   // Seams of the crown: one along each side, one across and one to the brow.
   if(fine)for(const s of sides)for(const [[u0,y0],[u1,y1]] of [[[.135,12.15],[.4,12.15]],[[.29,10.95],[.29,13.3]],[[.135,11.7],[.2,12.15]]])
     T(g,m.groove,[...Array(9)].map((_,i)=>{const p=onHead(s*mix(u0,u1,i/8),mix(y0,y1,i/8));p[0]*=1.002;return p;}),.022,5);
+  if(fine){
+    // A second tone on the crown, and bare metal along the brow and its corners.
+    for(const s of sides)stain(g,m.skin,8,4,(u,v)=>{const p=onHead(s*mix(.155,.29,s>0?u:1-u),mix(12.15,12.72,v));p[0]*=1.012;return m3(p);},second,()=>1);
+    rub(g,m,(u,v)=>{const p=onHead(mix(.15,-.15,u),11.72+v);p[2]+=.01;return p;},4.4,{clusters:15,seed:811,spread:.22,size:.1,lift:.012,unit:K,flip:true});
+    for(const s of sides)rub(g,m,(u,v)=>onHead(s*.125+(v-.06)*.12,mix(12.95,11.75,u)),1.4,{clusters:5,seed:830+s*9,spread:.12,size:.09,lift:.014,unit:K});
+  }
   // Round cap on the sloping back.
   const cap=group(g,'Bridge rear lens',m3([0,11.7,-.72]),[.56,Math.PI,0]);
   axial(cap,m.edge,[[-.4,1.2,1.3],[.1,1.2,1.3],[.14,1.12,1.22]].map(r=>r.map(n=>n*K)),fine?40:24);

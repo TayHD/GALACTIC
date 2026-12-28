@@ -5,6 +5,26 @@ const art=(slug,...details)=>study('https://www.artstation.com/artwork/'+slug,..
 const model=(id,...details)=>study('https://sketchfab.com/models/'+id,...details);
 
 export const studies={
+  campModule: model("701381fef32444e79ad804315e563049","Robin Butler","Stylized sci-fi buildings","High view. Long prefab hut with a stepped roof, ribs and a set-back wall. Different use."),
+  campUnits: model("6dfa32e7ec614362a29fd950b87212ca","Oskar3D_","Rooftop ventilation units","High view. Round fans in square housings, ducts and how they sit on a roof."),
+  campChiller: model("d4140c7ddcd74d77841566e1bcb69da3","tran.ha.anh.thu.99","Rooftop chiller","Corner view. White panel housing with pipes along its foot and two fans in the roof."),
+  campRibArch: model("43ce767b99fd4e5bb8a2285ec3da5b42","CommonSpence","Arch hangar","High view. Ribs of an arched hangar that run out into feet."),
+  campRust: model("0625335964a5496980ccfbc3b76c49ff","GetDeadEntertainment","Sci-fi hangar","Corner view. Rusty barrel hangar with bands across the vault. Closed, form and surface only."),
+  campCanopy: model("45daa3493967418fbed358a1b86abd31","NavMetAl","Arched steel canopy","Corner view. Depth and spacing of the bracing in an arched steel girder."),
+  campPost: model("e264e47f9c1a483f9ce08ab679d8789e","honix","Sci-fi street lamp","Front orbit. Slim post on a heavier foot with a small head."),
+  campPlain: model("3968a46b61bd494ea7e3447b4cf30f46","Kudri_Angusa","Modern street lamp","Front view. How thin a post still reads against its height."),
+  campTube: model("bba42839cb8c418f816946dc22de5e74","wlodarski3d","Inspired field lamp","Front orbit. Light head that glows all round."),
+  campGate: model("a6d0bd9864864900a36d1d57a9ea2bc2","IWB","Sci-fi structure 1","Corner view. Two pylons with a panel between them and lamps on top. Compare pylon to opening."),
+  campBarrier: model("51fcd6a8d03740f8ace4c738b2a405b3","Kleyx","Industrial security barrier","Front view. Heavy foot, framed panels and a lit strip along the top edge."),
+  campBollard: model("40ba0a971e9e4dfea22a4cd513258394","VIS-All-3D","Light bollard","High view. Light set flush into the head of a plain block."),
+  campBeams: model("0c8f91e3bb2042eaac9b401a77115154","Charles Smith","Small laser barrier","Front orbit. Beams between two posts and the seat of the emitters."),
+  campDoor: model("3081be9b521e413d94959cf3ef3f2122","Shoki","Sci-fi hangar door","Front view. Heavy frame round an opening with light strips at its sides."),
+  campSilo: model("de3713f4165942d88228d86368117deb","trimitek","Industrial sea tower","Default view. A round shaft in drums under a wider head with an open walk. Compare the flare and the machinery at the foot. Different use."),
+  campRibs: model("53a6864b79414ad98caeace2abe5928a","trimitek","Industrial building 02 · storage tower","Default view. Plain white cylinder with slim upright ribs and slits of glass on a low plinth."),
+  campHead: model("a1a4f390738c4aad93e26a93928ea771","daviddickball","Space settlement with tower","High view. Small white base buildings with a lit band under a wider tower head. Simple model, form only."),
+  campTent: model("7741e19341464a5c9ea27c32e7c585b7","ayodelemartinsabiwo","Inflatable dome tent","Front orbit. Thickness of an air-filled arch and how it meets the ground."),
+  campQuilt: model("c7a2eafa543946b5844058de8df1dcee","ArcturusVFX","Mars lander habitat","Side orbit. Soft white shell drawn in by upright and level seams, with a cap in the middle of the roof."),
+  campSoft: model("4b927b92b26a49ffbcc75ff392b8b160","Holoxica","Mars habitat demonstration unit","Default view. Rounded fabric volumes joined to a hard entrance with a sill."),
 
   rayCanister: model("b231ad94fa704d63b24dc9cf6fc98db5","Michael.G","Battlefront II · portable squad shield generator","Default view with folded and open units together. Orbit to the open one. Compare the crown and cage widths, petal reach, twin core cones and the stays from the drum to each petal."),
   rayProjector: model("1276b2d5de3d424483517973c284936f","photon","Deployable shield projector","Front and side orbits. Check the exposed core behind the plate and the folding strut legs. Single flat emitter, different use."),

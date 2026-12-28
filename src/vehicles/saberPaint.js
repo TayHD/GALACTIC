@@ -1,5 +1,5 @@
 import {Color} from 'three';
-import {cloud,soiled,sooted,weather} from './weather.js';
+import {cloud,scorched,soiled,sooted,weather} from './weather.js';
 
 // Marks that follow the shape of the TX-130: road dust that rises from the
 // skirts, dirt along the foot of each plate and soot behind the muzzles. The
@@ -13,7 +13,7 @@ for(const s of [-1,1])smoke.push([s*1.58,1.2,.55,.42,[0,.1,-1],2.4],[s*1.95,.6,-
 smoke.push([0,2.05,-1.35,.3,[0,.2,-1],1.8]);
 
 export function saberWeather(root,g,m,{spots=[],char=0}={}) {
-  root.userData.finish={undercoat:'#'+bone.toString(16),cloud:.6,satin:.3};
+  root.userData.finish={undercoat:char?'#3d332b':'#'+bone.toString(16),cloud:.6,satin:char?0:.3};
   const dusty=(tint,base)=>{
     // Red under dust stays red, only duller.
     const f=toward(base,base===oxblood?0x7d5a45:sand);
@@ -25,9 +25,8 @@ export function saberWeather(root,g,m,{spots=[],char=0}={}) {
     };
   };
   const wear=(tint,base)=>{
-    // Strong sun lifts a single coat of soot to brown, so a burn has two.
-    const once=sooted(dusty(tint,base),[...smoke,...spots],char);
-    return spots.length?sooted(once,spots,0):once;
+    const once=sooted(dusty(tint,base),smoke,0);
+    return spots.length?scorched(once,spots,char):once;
   };
   // Red fields stay one clean colour. Their wear sits on the edges, as chips.
   const faded=toward(oxblood,0x824238),red=p=>faded.map(v=>1+(v-1)*.7*cloud(p[0]*.8+17,p[1]*.8+5,p[2]*.8+23));

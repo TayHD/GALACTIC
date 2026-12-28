@@ -112,6 +112,16 @@ export function sooted(tint,spots,char) {
     return tint(p,low,tall).map((v,i)=>v*k*[1,.97,.93][i]);
   };
 }
+// Burns for a strong sun, which lifts one coat of soot back to tan. Hits get
+// two coats. A burnt out wreck, with CHAR above zero, is dark all over.
+export function scorched(tint,spots,char) {
+  const k=scorchOn(spots,char);
+  return (p,low,tall)=>{const f=k(p);return tint(p,low,tall).map((v,i)=>v*f*[1,.97,.93][i]);};
+}
+export function scorchOn(spots,char) {
+  const one=sootOn(spots,char),two=sootOn(spots,char*.7),rest=char?.42:1;
+  return p=>one(p)*two(p)*rest;
+}
 // What the soot leaves of the light at a point.
 export function sootOn(spots,char) {
   const pulled=spots.map(([,,,,drag])=>drag&&new Vector3(...drag).normalize().toArray());

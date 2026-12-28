@@ -172,6 +172,35 @@ export function fieldEquipment(define,unit,option) {
   ][i],{...prop,keywords:'Republic ray shield dome wall energy barrier bubble FOB field'});
   unit('shieldField','Ray field');
 
+  // Buildings of a base. They have one condition and the same four levels.
+  const camp='Republic base',levels={detail:option('Detail',...detailRows)},building={...prop,keywords:'Republic base camp fort building tower barracks dome hangar street gate'};
+  define('baseTower',camp,'Building',['White','tower'],['Overview','Head','Door'],{
+    size:option('Size',['full','Full'],['small','Two thirds']),...levels
+  },(s,i)=>[[.5,.3,0,1.1,0,4.8,2.9,1.5],[.5,.6,0,1.95,0,2.0,1.4,.6],[.15,.1,0,.3,.4,1.6,1.1,.5]][i],building);
+  unit('baseTower','Base tower');
+  define('baseDomes',camp,'Building',['Padded','domes'],['Overview','Roofs','Lamps'],{
+    set:option('Group',['ten','Ten'],['three','Three']),...levels
+  },(s,i)=>[[.45,.5,0,.05,0,4.4,2.6,1.6],[.3,.95,0,.08,0,2.6,1.6,1.0],[.2,.15,0,.06,.45,1.4,.9,.45]][i],building);
+  unit('baseDomes','Padded domes');
+  define('baseBarracks',camp,'Building',['Barracks','block'],['Overview','Roof wells','Passage'],{
+    set:option('Block',['fifteen','3 x 5'],['four','2 x 2']),...levels
+  },(s,i)=>[[.5,.5,0,.1,0,4.4,2.6,1.6],[.3,.95,0,.3,0,2.4,1.5,1.0],[.2,.15,0,.15,.6,1.6,1.1,.5]][i],building);
+  unit('baseBarracks','Barracks block');
+  define('baseArch',camp,'Building',['Hangar','arch'],['Overview','Crown','Sill'],levels,
+    (s,i)=>[[.5,.3,0,.75,0,4.6,2.8,1.4],[.4,.6,0,1.4,0,2.2,1.4,.6],[.3,.3,1.3,.2,0,1.6,1.1,.5]][i],building);
+  unit('baseArch','Hangar arch');
+  define('baseLamp',camp,'Street',['Lamp','post'],['Overview','Head','Foot'],levels,
+    (s,i)=>[[.4,.2,0,1.05,0,4.6,2.8,1.4],[.3,.4,0,2.0,0,1.3,.9,.4],[.3,.3,0,.3,0,1.5,1,.4]][i],building);
+  unit('baseLamp','Lamp post');
+  define('baseWall',camp,'Street',['Gate','wall'],['Overview','Light','Face'],{
+    part:option('Part',['run','Run'],['end','End pier']),...levels
+  },(s,i)=>[[.4,.45,0,.45,0,4.2,2.6,1.4],[.3,.9,0,.95,0,1.5,1,.5],[.1,.1,0,.5,.3,1.9,1.2,.5]][i],building);
+  unit('baseWall','Gate wall');
+  define('baseLightFrame',camp,'Street',['Light-wall','frame'],['Overview','Beam','Pylon'],{
+    set:option('Opening',['wide','26 m'],['narrow','14 m']),...levels
+  },(s,i)=>[[.4,.35,0,.45,0,4.4,2.6,1.5],[.3,.7,.7,.85,0,2.0,1.3,.6],[.5,.2,1.3,.5,0,1.9,1.2,.6]][i],building);
+  unit('baseLightFrame','Light-wall frame');
+
   define('spawnBeacon',base,'Command',['Spawn','beacon'],['Overview','Halo','Console'],{
     mast:option('Mast',['raise','Raised'],['half','Half raised'],['stow','Stowed']),
     signal:option('Projection',['on','On'],['off','Off']),...condition

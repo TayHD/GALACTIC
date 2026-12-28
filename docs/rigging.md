@@ -1053,3 +1053,52 @@ stand closer together there. Here they keep the muzzle stations of the rig.
 
 The roof of the turret is 8 cm lower than before and the hatch 6 cm. All
 joints and the main muzzle are where they were.
+
+## Wide MTT
+
+`mtt` with `hull: 'wide'` takes `condition`: `ready`, `damaged` or `wreck`.
+
+- `damaged` hovers, opens its doors and unloads. Its joints rest where those of
+  the intact vehicle do.
+- `wreck` has sunk 0.82 m and leans a little to one side. It keeps every joint by name,
+  but the upper door rests in the sand to its left. Do not play door poses.
+- The wreck reaches wider than the vehicle: x -7.50 to 13.39, z -22.35 to 17.54
+  and 12.80 m high, in metres, with the door and the spilled droids.
+- The breach is on the left wing. A person can walk in 2 m deep between the
+  frames. A solid collision box over the wing would close it.
+- Bake distant levels from `detail: 'light'`. It leaves out the curled rims,
+  whose teeth alone would use up a far budget.
+
+## Republic base buildings
+
+`src/field/base` holds the buildings of a base. They are static: one joint at
+ground level under the center, +Z is the front. Each has `detail`: `studio`,
+`near`, `mid` or `far`. All lights are emissive materials. A game adds none.
+
+| Piece | Option | Footprint | Height | near / mid / far triangles |
+| --- | --- | --- | ---: | --- |
+| `baseTower` | `size: 'full'` | 6.3 m round | 12.9 m | 8,588 / 3,388 / 1,328 |
+| `baseTower` | `size: 'small'` | 4.2 m round | 8.6 m | 8,588 / 3,356 / 1,328 |
+| `baseDomes` | `set: 'ten'` | 42 x 18 m | 3.9 m | 24,404 / 6,884 / 3,124 |
+| `baseDomes` | `set: 'three'` | 26 x 10 m | 3.9 m | 8,304 / 2,304 / 1,080 |
+| `baseBarracks` | `set: 'fifteen'` | 40 x 24 m | 7.1 m, roofs 6.1 m | 28,960 / 12,960 / 5,680 |
+| `baseBarracks` | `set: 'four'` | 16 x 16 m | 7.1 m, roofs 6.1 m | 10,600 / 5,404 / 2,036 |
+| `baseArch` | | 21 x 4.4 m | 10.2 m | 6,952 / 1,940 / 580 |
+| `baseLamp` | | 0.9 m round | 6.2 m | 1,020 / 444 / 242 |
+| `baseWall` | `part: 'run'` | 6 x 1.9 m | 2.1 m | 1,316 / 452 / 60 |
+| `baseWall` | `part: 'end'` | 2.3 x 2.3 m | 2.6 m | 476 / 276 / 60 |
+| `baseLightFrame` | `set: 'wide'` | opening 26 x 8 m | 9.5 m | 3,524 / 1,176 / 300 |
+| `baseLightFrame` | `set: 'narrow'` | opening 14 x 8 m | 9.5 m | 2,996 / 1,176 / 300 |
+
+`src/field/base/boxes.js` has the collision boxes in metres:
+`[x, y, z, w, h, d, yaw]`, the middle, the full sizes and a turn in degrees.
+
+These are level builds of their own. Use them as they are. A second reduction
+eats the thin bands first.
+
+- The passage of the barracks is 3 m wide and 3 m high. It runs along Z at
+  X = 0 in the large block and at X = -4 in the small one. Its side doors are
+  closed. The boxes leave it free.
+- The hangar arch leaves 13.9 m between its sills and 8.8 m under the crown.
+- Runs of the gate wall tile every 6 m along X. The end pier closes a row.
+- The light-wall frame has no field. Hang a sheet in the plane Z = 0.

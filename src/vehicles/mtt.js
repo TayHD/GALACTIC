@@ -4,6 +4,7 @@ import {group} from '../model/geometry.js';
 import {metal,tooling} from '../machines/hardware.js';
 import {mttBay} from './mttBay.js';
 import {mttRack} from './mttRack.js';
+import {hurtMtt} from './mttDamage.js';
 import {wideWeather} from './mttFit.js';
 import {wideCoat,wideHull} from './mttWide.js';
 
@@ -33,5 +34,6 @@ export function mtt(g,m,c) {
   const weapon=mttBay(h,m,c,fine);
   if(wide)wideWeather(h,m);
   mttRack(h,m,c);
+  if(wide&&c.condition&&c.condition!=='ready')hurtMtt(g,h,m,c,1700/35.94);
   return {head,weapon};
 }

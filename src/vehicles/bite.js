@@ -69,8 +69,9 @@ export function hit({at,r,turn=[0,0,0],seed=1,rough=.3}) {
 }
 
 /** Cut H out of every mesh below ROOTS. LIPS are the materials that curl,
- * and METRE is one metre in the units of FRAME. */
-export function bite(frame,roots,h,{metre,lips,fine=true}) {
+ * and METRE is one metre in the units of FRAME. LIMIT is the longest edge
+ * along the cut in metres. A hole of several metres can do with more. */
+export function bite(frame,roots,h,{metre,lips,fine=true,limit=fine?.06:.14}) {
   frame.updateWorldMatrix(true,true);
   const back=frame.matrixWorld.clone().invert(),m=new Matrix4(),scale=new Matrix4().makeScale(1/metre,1/metre,1/metre),edges=[],gone=[];
   const far=Math.max(...h.r)*1.7,v=new Vector3();
@@ -80,7 +81,7 @@ export function bite(frame,roots,h,{metre,lips,fine=true}) {
     o.geometry.computeBoundingSphere();
     const s=o.geometry.boundingSphere,k=m.getMaxScaleOnAxis();
     if(v.copy(s.center).applyMatrix4(m).distanceTo(new Vector3(...h.at))>far+s.radius*k)return;
-    const next=clip(o.geometry,m,h.field,fine?.06:.14,.02);
+    const next=clip(o.geometry,m,h.field,limit,.02);
     if(!next)return;
     if(!next.geometry.index.count){gone.push(o);return;}
     next.geometry.userData=o.geometry.userData;

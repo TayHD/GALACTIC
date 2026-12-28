@@ -4,7 +4,7 @@ import {metal} from '../machines/hardware.js';
 import {bite,cavity,curl,hit,innards} from './bite.js';
 import {locate} from './aatLowPaint.js';
 import {paintAll} from './vertexPaint.js';
-import {sootOn} from './weather.js';
+import {scorchOn} from './weather.js';
 
 // Hits on the low AAT. `damaged` still hovers and fires. `wreck` lies on its
 // skirt with the turret off its ring. Both keep every joint of the rig.
@@ -67,7 +67,7 @@ export function hurt(g,m,c,children,parts,{K,hover,deck,roofOn,rise,egg}) {
 
   // Fire takes the yellow out before it blackens.
   const burnt=f=>{const b=1-f;return [f*(1-.12*b),f*(1+.02*b),f*(1+1.15*b)];};
-  const burn=(root,spots,char)=>{const k=sootOn(spots,char);paintAll(root,[m.skin,m.edge],K,p=>{const f=k([p.x,p.y,p.z]);return burnt(f);});};
+  const burn=(root,spots,char)=>{const k=scorchOn(spots,char);paintAll(root,[m.skin,m.edge],K,p=>burnt(k([p.x,p.y,p.z])));};
   // The turret and the arms are burnt in their own space.
   const char=wreck?.68:0;
   turret.removeFromParent();
