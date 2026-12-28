@@ -955,7 +955,7 @@ one kit in `src/field/fob`. Two settings apply to all of them.
 | `rayShield` | 6.0k | 2.9k | 1.6k | five petals, collar, five stays, rotor, bail |
 | `shieldField` dome | 3.6k | 3.1k | 2.0k | none |
 | `shieldField` wall | 0.9k | 0.8k | 0.5k | none |
-| `spawnBeacon` | 5.3k | 2.4k | 1.4k | four legs and level pads, two mast stages, halo, three wings |
+| `spawnBeacon` | 6.8k | 3.0k | 1.8k | four legs and level pads, two mast stages, halo, three wings |
 | `gnkStation` | 6.6k | 3.0k | 1.9k | two lids, two drawers, droid hips, ankles and lamp |
 | `ewebNest` | 5.7k | 2.7k | 1.8k | yaw, pitch, recoil, grips, triggers, four legs, two wings |
 

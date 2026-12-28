@@ -249,7 +249,7 @@ export const machines={
     "Provisional. No Republic ground dome was found as a game model, and the deflector motion study was carried over from the Droideka review without a new inspection. The 5 m radius, 6.4 m wall and blue are game choices."],
   spawnBeacon:["beaconPost beaconCage beaconWalker beaconMast",
     "Matched the eight-sided base and projection of the command post, the caged light column and side screen, four folding legs and the two-stage mast.",
-    "Provisional. No Clone Wars spawn beacon was found as a game model. This is an original design built from four beacon studies. The folding halo has no direct source."],
+    "Provisional. No Clone Wars spawn beacon was found as a game model. This is an original design built from four beacon studies. The folding antenna ring, the radio, the power case and the sandbags have no direct source."],
   gnkStation:["gonkBlue gonkField gonkGrey gonkWars",
     "Matched the band, roof and lower hull heights and widths to two front views. Recessed the instrument window and lengthened the bellows after the soles hovered over the pad.",
     "The droid follows the studies. The deck, cabinet, bays and leads are an original station with no source. White enamel replaces the painted schemes shown."],
