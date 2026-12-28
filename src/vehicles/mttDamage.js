@@ -70,7 +70,7 @@ export function hurtMtt(g,h,m,c,K) {
   for(const q of list[c.condition]) {
     const big=q.r[2]>3,s=q.s??1,at=[q.at[0]*s,q.at[1],q.at[2]],flip=v=>[v[0]*s,v[1],v[2]];
     const wound=hit({...q,at}),part=group(h,'Torn opening'),inside=depth[q.part];
-    const edges=bite(h,roots,wound,{...o,lips:[m.skin,m.facet,m.lid],limit:big?fine?.24:.4:fine?.11:.2});
+    const edges=bite(h,roots,wound,{...o,lips:[m.skin,m.facet],limit:big?fine?.24:.4:fine?.11:.2});
     cavity(part,m.char,wound,inside,o);
     // The teeth of a torn rim alone would use up the budget far away.
     if(fine)curl(part,m,wound,edges,{...o,peel:flip(q.peel),size:wreck?.55:.34});
@@ -79,7 +79,7 @@ export function hurtMtt(g,h,m,c,K) {
   }
   // Fire takes the brown out before it blackens.
   const burnt=f=>{const b=1-f;return [f*(1-.1*b),f,f*(1+.8*b)];},k=(wreck?scorchOn:sootOn)(smoke[c.condition],wreck?.55:0);
-  paintAll(h,[m.skin,m.facet,m.lid,m.edge],K,p=>burnt(k([p.x,p.y,p.z])));
+  paintAll(h,[m.skin,m.facet,m.edge],K,p=>burnt(k([p.x,p.y,p.z])));
   if(wreck)fall(g,h,m,c,K,fine);
 }
 

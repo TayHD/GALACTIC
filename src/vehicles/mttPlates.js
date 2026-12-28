@@ -1,5 +1,4 @@
-import {mix,surface,tau,tube} from '../model/geometry.js';
-import {axial} from '../machines/hardware.js';
+import {mix,surface,tube} from '../model/geometry.js';
 import {plating} from './panels.js';
 import {tint} from './vertexPaint.js';
 
@@ -26,24 +25,29 @@ export function armour(g,m,q,rows,cols,{kinds={},tones={},mat=m.skin,fine=true,t
       };
       const kind=kinds[key];
       if(!kind)return plate(...f);
+      if(holes[kind[0]]){plate(...f);return holes[kind[0]](g,m,q,[mix(f[0],f[1],kind[1]??.5),mix(f[2],f[3],kind[2]??.5)],...kind.slice(3));}
       const [name,w,h,at=.5,up=.5]=kind,cu=mix(f[0],f[1],at),cv=mix(f[2],f[3],up),x=w/2/q.W(mid),y=h/2/q.H(cu);
       const o=[Math.max(f[0]+x*.1,cu-x),Math.min(f[1]-x*.1,cu+x),Math.max(f[2]+y*.1,cv-y),Math.min(f[3]-y*.1,cv+y)];
       // The plate goes round the opening in four parts, flush with each other.
       plate(f[0],f[1],f[2],o[2]);plate(f[0],f[1],o[3],f[3]);plate(f[0],o[0],o[2],o[3]);plate(o[1],f[1],o[2],o[3]);
-      fill[name](g,m,q,o,{fine,plate,paint:m.edge===paint?m.skin:m.lid});
+      fill[name](g,m,q,o,{fine});
     });
   });
 }
+// Openings that every study of the MTT shows, by the middle of their group.
+const hole=(m,q,u,v,w,h)=>q.p.tile(m.black,u-w/2/q.W(v),u+w/2/q.W(v),v-h/2/q.H(u),v+h/2/q.H(u),.05*K,1,1,0);
+const holes={
+  bank(g,m,q,[u,v],cols=6,rows=2,w=.2,h=.36,gap=.2) {
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)hole(m,q,u+(i-(cols-1)/2)*(w+gap)/q.W(v),v+(j-(rows-1)/2)*(h+gap)/q.H(u),w,h);
+  },
+  windows(g,m,q,[u,v]){for(const d of [-.33,.33])hole(m,q,u+d/q.W(v),v,.46,.95);}
+};
+/** The column of short slots that climbs the rear edge of the nose. */
+export function ladder(m,q,u,v0,v1,n) {
+  for(let i=0;i<n;i++)hole(m,q,u,mix(v0,v1,i/(n-1)),1.0,.17);
+}
 const into=([a,b,c,d],u,v)=>[mix(a,b,u),mix(c,d,v)];
 const fill={
-  // A cover that lies in its frame, with a sunk handle.
-  hatch(g,m,q,o,{plate,paint}) {
-    const u=.08/q.W(o[2]),v=.08/q.H(o[0]);
-    q.p.tile(m.groove,...o,-.05*K,1,1,0);
-    plate(o[0]+u,o[1]-u,o[2]+v,o[3]-v,.01,paint);
-    const [a,c]=into(o,.38,.44),[b,d]=into(o,.62,.56);
-    q.p.tile(m.black,a,b,c,d,.02*K,1,1,.005*K);
-  },
   // Slats over a dark shaft. Each leans, so its upper edge catches the sun.
   grille(g,m,q,o,{fine}) {
     q.p.tile(m.black,...o,-.085*K,1,1,0);
@@ -62,23 +66,10 @@ const fill={
     });
     for(const [u,v,w,h] of [[.2,.35,.7,.55],[.72,.6,.9,.5]]) {
       const [x,y]=into(o,u,v),a=w/2/q.W(y),b=h/2/q.H(x);
-      q.p.tile(m.lid,x-a,x+a,y-b,y+b,.05*K,1,1,.12*K);
+      q.p.tile(m.edge,x-a,x+a,y-b,y+b,.05*K,1,1,.12*K);
     }
   }
 };
-
-/** Slotted cap with a hub, in place of a blank disc. */
-export function roundVent(g,m,rx,ry,fine) {
-  const n=fine?40:24,E=(z,k)=>[z*K,rx*k*K,ry*k*K];
-  axial(g,m.edge,[E(-.4,1.12),E(.16,1.12),E(.2,1.05),E(.12,.96)],n,null,false);
-  axial(g,m.black,[E(.0,.98),E(.02,.98)],n);
-  axial(g,m.skin,[E(0,.42),E(.16,.42),E(.22,.36),E(.24,.03)],n);
-  const vanes=12;
-  for(let i=0;i<vanes;i++) {
-    const a=i/vanes*tau;
-    surface(g,m.facet,1,1,(u,v)=>{const r=mix(.4,.98,v),b=a+(u-.5)*.3;return [rx*r*Math.cos(b)*K,ry*r*Math.sin(b)*K,mix(.13,.04,u)*K];});
-  }
-}
 
 /** Plates over a rounded skin MAP(u, v), whose own surface shows in the joints. */
 export function shellPlates(g,m,map,cells,fine,mats={}) {

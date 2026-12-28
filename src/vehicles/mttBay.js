@@ -58,12 +58,6 @@ function cover(g,m,open,fine,plain=false) {
   edge.tile(m.edge,.001,.999,0,.085,6,60,2,11);
   edge.tile(m.black,.001,.999,.088,.13,1.2,60,1);
   if(!plain)for(const [a,b] of [[-.115,.115],[.135,.335],[.665,.865]])edge.tile(m.skin,a,b,.145,.62,7,12,6,8);
-  // Seen from above, the smooth dome is the largest disc of the vehicle: five
-  // shell plates round a hub leave joints as wide as those of the hull.
-  if(plain) {
-    for(let i=0;i<5;i++)edge.tile(i===2?m.facet:m.skin,i/5+.011,(i+1)/5-.011,.16,.63,3.2,fine?7:4,fine?4:2,3.6);
-    edge.tile(m.black,.001,.999,.64,.675,.8,fine?36:20,1,0);
-  }
   if(!plain)edge.tile(m.plate,-.06,.06,.66,.86,6,8,4,7);
   if(!plain)for(const a of [-.2,-.125,.125,.2,.31,-.31]){
     const lug=edge.at('Door dog',a,.055,5);
@@ -75,6 +69,12 @@ function cover(g,m,open,fine,plain=false) {
     const y=mix(-.7,.02,v);return face((2*u-1)*half(y)*.95,y);
   });
   if(!plain)keystone.tile(m.plate,0,1,0,1,13,14,8,15);
+  // The wedge in the smooth door: a thin plate inside a dark joint, wide
+  // enough to be seen from the play camera.
+  else {
+    keystone.tile(m.black,-.035,1.035,-.02,1.02,2.6,fine?10:8,fine?8:7,2.6);
+    keystone.tile(m.skin,.02,.98,.025,.975,4.8,fine?10:8,fine?8:7,3);
+  }
   if(!plain)keystone.tile(m.edge,.36,.64,.1,.24,17,4,2,5);
   if(!plain)for(const s of [.12,.88])keystone.tile(m.edge,s-.035,s+.035,.55,.9,17,2,4,5);
   if(fine)hatchDetail(door,m,edge,keystone);

@@ -100,7 +100,7 @@ export function flankDetail(g,m,wing,top,low,s) {
 /** Dust, splashed sand and smoke over the whole hull. ROOT has the ground at
  * zero and the closed vehicle in the frame of the sizes above. */
 export function wideWeather(root,m) {
-  const paints=[m.skin,m.facet,m.lid,m.edge],tones=new Map(paints.map(p=>[p,[0xc4a878,0xb48a5a,0x1a100a,0x4a3018].map(c=>toward(p.color,new Color(c)))]));
+  const paints=[m.skin,m.facet,m.edge],tones=new Map(paints.map(p=>[p,[0xc4a878,0xb48a5a,0x1a100a,0x4a3018].map(c=>toward(p.color,new Color(c)))]));
   paintAll(root,paints,K,(p,n,o)=>{
     const [dust,sand,smoke,dirt]=tones.get(o.material),x=Math.abs(p.x);
     const broad=cloud(p.x*.5+9,p.y*.5,p.z*.5),mid=cloud(p.x*1.4,p.y*1.4+4,p.z*1.4),fine=cloud(p.x*4,p.y*4,p.z*4+3),mixed=broad*.45+mid*.35+fine*.2;

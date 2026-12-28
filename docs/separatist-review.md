@@ -43,6 +43,21 @@ in both.
 Open: the crown and door plates are read from oblique views and are not
 measured. The far level still loses the small gills and side intakes.
 
+### Wide hull: outline against the studies
+
+Opened again: the preview renders of `mttFlanks`, `mttSeal` and `mttCrown`.
+
+- **Corrected.** The keel rises before the stern. The door carries its wedge. The
+  flank has its two windows, banks of openings and ladder of slots, and the
+  first plate of the wing is one light diagonal. Hatches and pipe bays that no
+  study shows are gone from the flanks.
+- **Still different.** The bridge is one rounded body. The studies cut it into
+  facets that run into the flank. Its rear cap stands out more than theirs. The
+  skirt is taller and darker. The hull is 13.1 m high at 35.9 m long, like the
+  studies, where the Databank gives 10.5 m.
+- **Not checked.** No study in reach shows the vehicle from straight above, from
+  behind or level from the front. The roof fittings are provisional.
+
 ## AAT
 
 Studies: `aatCourses`, `aatShells`, `aatClay`, with `aatPair` for the ratios.
@@ -105,6 +120,13 @@ because black ones on white read as windows.
 `detail:'light'` is the build for middle and far levels. The blue plates of the
 rotor ring stand higher there, so that the ring below no longer tears through.
 The far level still loses parts of its white plates.
+
+### Smooth hull: outline against the study
+
+Only the front render of `hmpFront` could be opened again, so the hull stays
+**provisional**. Dish, nose, cheek balls, drooping shields and chin prongs agree
+from that angle. Ours is flatter near the rim, its fan collar is level where the
+study sinks it into a bowl, and the study's dish shows no joints from there.
 
 
 ## Vulture droid
