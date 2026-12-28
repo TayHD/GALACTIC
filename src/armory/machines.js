@@ -599,7 +599,8 @@ unit('geoCannon','Geonosian sonic cannon');
 
 define('vulture',walkers,'Droid starfighter',['Vulture','droid'],['Overview','Sensors','Wing root'],{
   stance:option('Stance',['flight','Flight'],['walk','Walking'],['rack','Racked']),
-  detail:option('Detail',['studio','Studio'],['light','Distant'])
+  detail:option('Detail',['studio','Studio'],['light','Distant']),
+  condition:option('Condition',['ready','Operational'],['damaged','Battle damage'],['wreck','Crashed'])
 },(s,i)=>{
   const walk=s.stance==='walk',y=walk?1.18:s.stance==='rack'?.52:.61;
   return [
@@ -610,6 +611,8 @@ define('vulture',walkers,'Droid starfighter',['Vulture','droid'],['Overview','Se
 },{vehicle:true,keywords:'Variable Geometry Self Propelled Battle Droid flight walking hangar rack Trade Federation vulture starfighter'});
 unit('vulture','Vulture droid');
 unit('vultureWalk','Vulture droid · walking','vulture',{stance:'walk'});
+unit('vultureDamaged','Vulture droid · battle damage','vulture',{stance:'walk',condition:'damaged'});
+unit('vultureWreck','Vulture droid · crashed','vulture',{condition:'wreck'});
 unit('vultureRack','Vulture droid · racked','vulture',{stance:'rack'});
 
 define('hmp','Air support','HMP',['Droid','gunship'],['Overview','Sensors','Payload'],{

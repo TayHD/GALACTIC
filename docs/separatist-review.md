@@ -121,8 +121,11 @@ round body. The model was rebuilt from measured views.
    eye is one long slit. A short sloped arm of two struts lifts it for the walk.
 4. **Feet are the bare spars.** Long flat dark steel spikes with a square
    actuator at the root.
-5. **Paint is one weathered finish.** Large near-black and grey splinters over
-   slate blue, with pale zigzag strokes on each blade and on the wing.
+5. **Paint is one weathered finish.** Cool grey with hard-edged fields of faded
+   blue and near black, and nearly white zigzag strokes on each blade and on the
+   wing. The source colors lean to blue on purpose: a low orange sun takes that
+   away, and a neutral grey turned to khaki there. Soot lies at the drives and
+   guns, bare metal on the edges of the spikes.
 6. **Walking legs cross at the hip.** The upper blade runs outboard of the lower
    one and becomes the front leg. The feet stand 3.0 m apart along the body
    and lean outward, the front pair more than the rear pair.

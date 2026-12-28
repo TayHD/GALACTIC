@@ -21,10 +21,14 @@ export function saberWeather(root,g,m,{spots=[],char=0}={}) {
       // Thickest at the bow and the foot of the skirts.
       const rise=.42+.3*cloud(p[0]*1.1+3,1,p[2]*1.1)+.16*step(1,4,p[2]);
       const k=.72*step(rise,.02,p[1])*(.55+.6*cloud(p[0]*3.4,p[1]*3,p[2]*3.4+7));
-      return tint(p,low,tall).map((v,i)=>v*(1+(f[i]-1)*Math.min(base===oxblood?.4:.85,k)));
+      return tint(p,low,tall).map((v,i)=>v*(1+(f[i]-1)*Math.min(base===oxblood?.15:.85,k)));
     };
   };
-  const wear=(tint,base)=>sooted(dusty(tint,base),[...smoke,...spots],char);
+  const wear=(tint,base)=>{
+    // Strong sun lifts a single coat of soot to brown, so a burn has two.
+    const once=sooted(dusty(tint,base),[...smoke,...spots],char);
+    return spots.length?sooted(once,spots,0):once;
+  };
   // Red fields stay one clean colour. Their wear sits on the edges, as chips.
   const faded=toward(oxblood,0x824238),red=p=>faded.map(v=>1+(v-1)*.7*cloud(p[0]*.8+17,p[1]*.8+5,p[2]*.8+23));
   weather(g,metres,new Map([[m.skin,wear(soiled(bone,0x7d6b5e),bone)],[m.low,wear(soiled(bone,0x7d6b5e),bone)],[m.edge,wear(soiled(plate,0x6b5b50),plate)],
