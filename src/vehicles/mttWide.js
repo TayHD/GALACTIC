@@ -1,0 +1,161 @@
+import {box,cylinder,group,mix,ring,sides,surface,tau,through,tube} from '../model/geometry.js';
+import {axial,metal} from '../machines/hardware.js';
+import {services} from './mttAft.js';
+import {aperture,blasters,bore,lip} from './mttBay.js';
+
+// Wide MTT hull: two broad wings that spread outward and down behind a round
+// nose, under a tall smooth tower. Sizes are in metres up from the ground and
+// forward from the middle of the closed vehicle. The bay, both doors, the rack
+// and the guns keep their places inside it.
+const K=1700/35.94,m3=p=>p.map(n=>n*K);
+const pow=(n,e)=>Math.sign(n)*Math.abs(n)**e;
+const S=(g,mat,nu,nv,fn,o)=>surface(g,mat,nu,nv,(u,v,i,j)=>m3(fn(u,v,i,j)),o);
+const T=(g,mat,pts,r,n=8,sub=1)=>tube(g,mat,pts.map(m3),r*K,false,n,sub);
+// Straight runs between corners. A spline would swing past them.
+const edges=(g,mat,pts,r)=>pts.slice(1).forEach((p,i)=>T(g,mat,[pts[i],p],r,8));
+// Stern rake, shared with the open service well.
+const rake=y=>(-847.4+Math.max(0,y*K-90)*.863)/K;
+
+export function wideCoat(m) {
+  const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
+  m.skin=as(metal('Hull paint',0x75664b,.38,.12,.9),'paint');
+  m.plate=m.trim=m.skin;
+  m.edge=as(metal('Worn hull edge',0x4a3f2c,.52,.16,.9),'paint');
+  m.under=as(metal('Dark lining',0x1f1810,.84,.05,.5),'recess');
+  m.black=m.recess=as(metal('Dark opening',0x0b0906,.9,0,.2),'recess');
+  m.groove=as(metal('Panel grooves',0x31281a,.85,0,.2),'recess');
+  m.steel=as(metal('Gun steel',0x86847f,.34,.8,.7),'steel');
+}
+
+// --- Nose --------------------------------------------------------------------
+// Half outlines from the floor to the crown, all with the same count, so the
+// skin runs smoothly from the door lip back into the flanks.
+const collar=[[2.55,.95],[3.0,2.0],[3.15,3.4],[3.05,4.9],[2.75,6.4],[2.3,7.6],[1.65,8.55],[.85,9.1],[0,9.25]];
+const neck=[[2.7,.9],[3.1,2.1],[3.2,3.6],[3.12,5.2],[2.85,6.9],[2.45,8.4],[1.9,9.6],[1.0,10.35],[0,10.5]];
+
+export function wideProw(g,m,raised,fine) {
+  const mouth=(v,k)=>{const [x,y]=aperture(v),cx=0,cy=4.9;return [(x/K-cx)*k,cy+(y/K-cy)*k];};
+  const rows=v=>{
+    const y0=aperture(v)[1],z=lip(y0)/K,[a,b]=mouth(v,1),[c,d]=mouth(v,1.05),[e,f]=mouth(v,1.13),[p,q]=through(collar,v),[r,s]=through(neck,v);
+    const low=Math.max(.95,f);
+    return [[a,b,z],[c,Math.max(.95,d),z+.06],[e,low,z-.12],[p,q,mix(11.6,10.4,v)],[r,s,8.6],[r+.02,s,7.4]];
+  };
+  S(g,m.skin,fine?26:14,fine?44:26,(u,v)=>through(rows(v),u));
+  T(g,m.edge,[...Array(33)].map((_,i)=>{const [a,b]=mouth(i/32,1.012);return [a,b,lip(aperture(i/32)[1])/K+.03];}),.055,6);
+  bore(g,m);
+  const h=group(g,'Cheek housing');
+  // One swollen housing per gun. It tapers up and back into the flank.
+  const pod=[[14.9,1.0,1.0,3.097,1.776],[14.72,1.12,1.12,3.1,1.79],[14.2,1.24,1.26,3.1,1.86],[13.0,1.34,1.42,3.1,2.1],[11.6,1.3,1.5,3.1,2.6],[10.2,1.08,1.36,3.1,3.35],[9.0,.74,.98,3.1,4.15],[8.2,.36,.5,3.06,4.75],[7.8,.04,.06,3.0,5.0]];
+  S(h,m.skin,fine?36:22,fine?30:16,(u,v)=>{const [z,a,b,x,y]=through(pod,1-v);return [x+a*Math.cos(u*tau),y+b*Math.sin(u*tau),z];},{wrap:true});
+  axial(h,m.edge,[[14.9,1.0],[14.93,.97],[14.9,.925],[14.2,.925]].map(([z,r])=>[z*K,r*K,r*K,146.5,84]),fine?36:22,null,false);
+  axial(h,m.black,[[14.15,.93],[14.2,.93]].map(([z,r])=>[z*K,r*K,r*K,146.5,84]),24);
+  blasters(g,m,raised);
+}
+
+// --- Hull --------------------------------------------------------------------
+// Corners of a section: deck edge, shoulder, widest crease, foot and keel.
+const stern=(x,y)=>[x,y,rake(y)];
+const wing=[
+  [[2.1,10.1,2.1],[5.25,3.1,2.1],[6.85,2.75,2.1],[7.05,2.05,2.1],[6.5,.75,2.35]],
+  [[2.25,9.95,-5.5],[3.25,7.8,-5.5],[5.7,6.25,-5.5],[7.1,2.2,-5.5],[6.6,.75,-5.5]],
+  [[2.2,9.55,-11.0],[3.25,7.75,-11.0],[5.72,6.22,-11.0],[7.35,2.2,-10.6],[6.85,.85,-10.6]],
+  [stern(2.15,9.42),stern(3.25,7.75),stern(5.72,6.2),stern(7.5,2.15),stern(6.95,.95)]
+];
+const face=(g,mat,a,b,c,d,nu=2,nv=2,o={})=>S(g,mat,nu,nv,(u,v)=>a.map((n,i)=>mix(mix(n,b[i],u),mix(c[i],d[i],u),v)),o);
+
+function flank(g,m,fine) {
+  // The long plane between tower and wing, from the nose to the wing root.
+  const top=[1.95,9.9,8.3],low=[3.12,4.95,8.3],[t,l]=wing[0];
+  face(g,m.skin,low,top,l,t,3,4,{reverse:true});
+  face(g,m.skin,top,[0,top[1]+.2,top[2]],t,[0,t[1]+.2,t[2]],2,2,{reverse:true});
+  // Overhang and dark wall of the open bay below it.
+  const inner=p=>[2.5,p[1]-.35,p[2]];
+  face(g,m.under,inner(low),low,inner(l),l,1,3,{reverse:true});
+  face(g,m.under,[2.45,.95,8.6],inner(low),[2.45,.95,2.1],inner(l),2,3,{reverse:true});
+  for(let j=1;j<wing.length;j++) {
+    const [a,b]=[wing[j-1],wing[j]];
+    face(g,m.skin,a[0],[0,a[0][1]+.2,a[0][2]],b[0],[0,b[0][1]+.2,b[0][2]],2,2,{reverse:true});
+    for(let i=1;i<5;i++)face(g,i===4?m.edge:m.skin,a[i],a[i-1],b[i],b[i-1],3,j===2?5:3,{reverse:true});
+    face(g,m.under,a[4],[0,.9,a[4][2]],b[4],[0,.9,b[4][2]],1,1);
+  }
+  // Floor of the nose and of the open drive bay.
+  face(g,m.under,[2.62,.9,15.25],[0,.9,15.25],[2.62,.9,2.1],[0,.9,2.1],1,4);
+  // Front of the wing root, and the stern around the service well.
+  const a=wing[0],z=wing.at(-1),w=1.77;
+  for(let i=2;i<5;i++)face(g,i===2?m.skin:m.under,[2.45,a[i][1],2.12],a[i],[2.45,a[i-1][1],2.12],a[i-1],2,1);
+  for(let i=1;i<5;i++)face(g,m.skin,z[i],stern(w,z[i][1]),z[i-1],stern(w,z[i-1][1]),3,2);
+  face(g,m.skin,stern(w,6.5),stern(0,6.5),stern(2.15,9.42),stern(0,9.6),2,2);
+  // Soft edges along every crease.
+  for(let i=0;i<5;i++)edges(g,i===4?m.edge:m.skin,wing.map(p=>p[i]),.06);
+  edges(g,m.skin,[top,t],.06);edges(g,m.skin,[low,l,a[2],a[3],a[4]],.06);
+  edges(g,m.skin,z,.07);
+  edges(g,m.edge,[stern(w,1.1),stern(w,6.5),stern(0,6.5)],.06);
+  // Two long cooling slots high on the flank, cut below the deck edge.
+  const at=(u,v,d)=>{const p=v<.5?[wing[1],wing[2]]:[wing[2],wing[3]],q=v<.5?v*2:v*2-1,x=k=>p[0][k].map((n,i)=>mix(n,p[1][k][i],q)),[r,s]=[x(1),x(0)];return r.map((n,i)=>mix(n,s[i],u)+(i===0?d*.9:i===1?d*.42:0));};
+  for(const [u0,u1] of [[.18,.44],[.56,.82]]) {
+    S(g,m.black,1,8,(u,v)=>at(mix(u0,u1,u),mix(.03,.94,v),.03),{reverse:true});
+    for(const u of [u0,u1])edges(g,m.skin,[.03,.5,.94].map(v=>at(u,v,.05)),.06);
+    for(const v of [.03,.33,.64,.94])T(g,m.skin,[at(u0,v,.05),at(u1,v,.05)],.07,6);
+  }
+  if(!fine)return;
+  // A few long joints. They follow the planes and never turn into a grid.
+  const line=pts=>T(g,m.groove,pts,.022,5);
+  const on=(a0,b0,c0,d0,u,v)=>a0.map((n,i)=>mix(mix(n,b0[i],u),mix(c0[i],d0[i],u),v)+(i===0?.012:0));
+  for(const v of [.3,.68])line([.01,.5,.99].map(u=>on(low,top,l,t,u,v)));
+  line([.3,.68,1].map(v=>on(low,top,l,t,.52,v)));
+  const [p,q,r]=[wing[0],wing[1],wing[2]];
+  for(const v of [.5])for(const i of [2,3])line([.01,.99].map(u=>on(p[i],p[i-1],q[i],q[i-1],u,v)));
+  for(const v of [.02,.5,.98])for(const i of [2,3])line([.01,.99].map(u=>on(q[i],q[i-1],r[i],r[i-1],u,v)));
+}
+
+function tower(g,m,fine) {
+  const list=[[9.62,.05,9.3,10.4],[9.56,.7,8.9,11.1],[9.34,1.25,8.8,11.85],[8.95,1.62,9.2,12.55],[8.4,1.84,9.0,12.98],[7.4,1.95,9.0,13.15],[4.2,2.0,9.0,13.25],[1.4,1.96,9.0,13.2],[.6,1.9,9.0,12.95],[-.2,1.76,9.0,12.1],[-.95,1.5,9.0,11.0],[-1.5,1.1,9.2,10.3],[-1.7,.05,9.6,10.0]];
+  const at=(u,v)=>{const [z,w,b,t]=through(list,v),q=u*Math.PI;return [w*pow(Math.cos(q),.7),b+(t-b)*Math.abs(Math.sin(q))**.62,z];};
+  S(g,m.skin,fine?32:20,fine?46:26,(u,v)=>at(u,1-v),{});
+  // Dark visor under a brow, wrapped round the front.
+  const front=(x,y)=>{
+    for(let i=0;i<240;i++) {
+      const [z,w,b,t]=through(list,i/600),q=Math.abs(x)/w;
+      if(q<1&&y<b+(t-b)*(1-q**(2/.7))**.31)return z;
+    }
+    return 8;
+  };
+  const visor=(u,v,d)=>{const x=(2*u-1)*1.42,y=mix(10.95,11.5,v)-.1*(2*u-1)**2;return [x*(1+d*.25),y,front(x,y)+d];};
+  S(g,m.black,18,2,(u,v)=>visor(u,v,.06));
+  for(const v of [0,1])T(g,m.skin,[...Array(19)].map((_,i)=>visor(i/18,v,.05)),v?.11:.07,8);
+  // Round cap on the sloping back.
+  const cap=group(g,'Bridge rear lens',m3([0,11.45,-.62]),[.62,Math.PI,0]);
+  axial(cap,m.edge,[[-.4,1.32,1.5],[.1,1.32,1.5],[.14,1.24,1.42]].map(r=>r.map(n=>n*K)),fine?40:24);
+  axial(cap,m.skin,[[.1,1.2,1.38],[.2,1.12,1.3],[.27,.75,.88],[.3,.05,.06]].map(r=>r.map(n=>n*K)),fine?40:24);
+  if(fine)for(const v of [.3,.62])T(g,m.groove,[...Array(15)].map((_,i)=>at(mix(.12,.88,i/14),v)),.022,5);
+}
+
+// Round drive in the open bay between nose and wing.
+function drive(g,m,fine) {
+  const h=group(g,'Exposed repulsor'),n=fine?28:18,u=list=>list.map(([z,r])=>[z*K,r*K,r*K,3.75*K,2.35*K]);
+  axial(h,m.skin,u([[5.05,.6],[5.1,.8],[5.3,.86],[8.2,.86],[8.45,.8],[8.65,.62],[8.7,.3]]),n);
+  axial(h,m.steel,u([[4.3,.5],[5.1,.5]]),n);
+  axial(h,m.skin,u([[3.6,.6],[3.18,.74],[3.2,.86],[3.4,.86],[4.3,.72],[4.35,.62]]),n,null,false);
+  axial(h,m.black,u([[3.55,.62],[3.6,.62]]),n);
+  for(const z of [7.6,6.0])ring(h,m.edge,[3.75*K,2.35*K,z*K],.87*K,.05*K,'z',n);
+  for(const z of [7.7,5.9])box(h,m.under,m3([3.0,2.4,z]),m3([1.0,.5,.4]),2);
+  for(const y of [1.75,2.95])cylinder(h,m.steel,m3([3.55,y,4.3]),.1*K,2.4*K,'z',.1*K,12);
+  // Ribs close the front of the wing root.
+  for(let i=0;i<6;i++)box(h,m.steel,m3([4.5+i*.38,1.75,2.2]),m3([.14,1.2-i*.05,.36]),1);
+}
+
+export function wideHull(g,m,fine=true) {
+  const h=group(g,'Command tower');
+  tower(h,m,fine);
+  const rear=group(g,'Aft propulsion');
+  for(const s of sides) {
+    const side=group(rear,'Drive armor');side.scale.x=s;
+    flank(side,m,fine);
+    drive(side,m,fine);
+    services(side,m);
+    // Lift pads carry the wings as well as the spine.
+    for(const [x,z] of [[1.3,11.4],[1.3,6.6],[4.9,-.6],[4.9,-5.4],[4.9,-10.4],[1.2,-3],[1.2,-8]])
+      axial(group(side,'Lift pad',m3([x,.95,z]),[Math.PI/2,0,0]),m.under,[[-.1,.8],[.4,.8],[.55,.66],[.56,.4]].map(r=>r.map(n=>n*K)),fine?24:16);
+  }
+  return h;
+}

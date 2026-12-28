@@ -367,6 +367,7 @@ unit('superTank','Geonosian super tank');
 define('mtt',transports,'MTT',['Multi-troop','transport'],['Overview','Bridge','Bay'],{
   load:option('Deployment bay',['closed','Secured'],['full','Deploy 112 B1s'],['half','Deploy 56 B1s'],['empty','Empty rack']),
   aim:option('Blasters',['level','Level'],['raise','Elevated']),
+  hull:option('Hull',['narrow','Current'],['wide','New wide hull']),
   detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>[[-.852,.186,0,.459,s.load==='closed'?-.34:0,3.666,1.93,.278],
   [.786,.241,0,.599,.118,1.216,.926,.153],
