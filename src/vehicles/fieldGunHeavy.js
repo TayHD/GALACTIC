@@ -11,6 +11,7 @@ import {walkerMeters} from './atteFrame.js';
 import {onPlane,outlineOf,shrink,slab} from './slab.js';
 import {cloud,patch,soiled,sooted,rubbed,weather} from './weather.js';
 import {settle,shear,tear,tornRing} from './atteDamage.js';
+import {bite,curl,hit as wound} from './bite.js';
 import {faceOf} from './dress.js';
 
 // J-1 proton cannon on its four legs. Points are in metres, in the space of
@@ -138,7 +139,10 @@ function hood(head,m,c) {
       if(loss.prongs.includes(s+' '+k))return;
       const a=lie(0,x0+.012,d0+.03),b=lie(0,x1-.012,d1+.03),reach=k?.16:.21;
       const tip=p=>[p[0],p[1]-reach*.22,p[2]+reach];
-      plate(w,k?m.edge:m.skin,[a.map((v,n)=>n===2?v-.05:v),b.map((v,n)=>n===2?v-.05:v),b.map((v,n)=>n===2?v+.05:v),tip(a)],core,{depth:.026,back:true,face:0});
+      // A hit has thrown the upper port prong up and out.
+      const kink=c.condition==='damaged'&&s>0&&!k,hang=kink?group(w,'Bent prong',at(...a),[-.75,.1,.42]):w;
+      if(kink)hang.position.sub(new Vector3(...at(...a)).applyEuler(hang.rotation)).add(new Vector3());
+      plate(hang,k?m.edge:m.skin,[a.map((v,n)=>n===2?v-.05:v),b.map((v,n)=>n===2?v-.05:v),b.map((v,n)=>n===2?v+.05:v),tip(a)],core,{depth:.026,back:true,face:0});
       // Struts that carry the prongs from below.
       bar(w,m.gun,at(mix(a[0],b[0],.4),mix(a[1],b[1],.4)-.045,.62),at(mix(a[0],b[0],.4),mix(a[1],b[1],.4)-.06,a[2]+reach*.5),5,5,.8,[0,1,0]);
     });
@@ -188,7 +192,7 @@ function casemate(head,m,c) {
     plate(w,m.gun,[[.25,-.62,.52],[.25,-.62,.3],[.25,.42,.3],[.25,.42,.52]],[.4,-.2,.4],{depth:.03,back:true});
     for(const [z,y] of [[.38,-.6],[.38,.32],[.48,-.6],[.48,.32]])rivet(w,m,at(.523,y,z),2.4,'x');
     // Red optic in a deep hood, one at each lower corner.
-    const e=group(w,'Optic',at(.39,-.44,.52));
+    const loose=hit&&!wreck&&s<0,e=group(w,'Optic',loose?at(.42,-.64,.58):at(.39,-.44,.52),loose?[.95,.3,.35]:undefined);
     cylinder(e,m.gun,at(0,0,.05),u(.1),u(.14),'z',u(.1),28);
     ring(e,m.bearing,at(0,0,.12),u(.088),u(.014),'z',30);
     cylinder(e,hit&&s<0?m.black:m.eye,at(0,0,.112),u(.078),u(.02),'z',u(.07),28);
@@ -458,9 +462,41 @@ function station(root,m) {
 
 // Soot, as [x, y, z, reach, drag, length] in metres over the ground.
 const burns={
-  damaged:[[-.4,2.66,-.5,.5,[0,.4,-1],2.2],[-.6,2.35,.5,.6,[0,.35,-1],2.2],[-.5,1.6,.5,.42,[0,1,-.4],2.2]],
+  damaged:[[-.4,2.66,-.5,.5,[0,.4,-1],2.2],[-.6,2.45,.6,.75,[0,.3,-1],2],[-.5,1.9,.5,.5,[0,1,-.2],1.8],[.35,2.8,.5,.42,[0,.2,-1],2]],
   wreck:[[.2,1.75,.1,.7,[0,1,-.5],1.6],[.55,1.2,.2,.5,[0,1,-.3],1.8],[-.4,1.7,-.4,.5,[0,1,-.6],1.8],[1.0,.4,1.0,.6]]
 };
+// Hits that an attacker sees from in front: the shoulder of the hood is
+// bitten off, a hole lets the sky through the brow, one prong is bent up and
+// an optic hangs from its lead. Points are in metres from the pivot.
+const breaches=[
+  {at:[-.64,.46,.22],r:[.37,.40,1.02],turn:[0,.06,.2],seed:4,rough:.24,peel:[.7,.7,.2]},
+  {at:[-.58,.34,-.78],r:[.36,.40,.46],seed:8,rough:.26,peel:[-1,0,.2]},
+  {at:[.35,.73,.52],r:[.15,.24,.24],seed:11,rough:.34,peel:[.3,.2,-1]},
+  {at:[-.53,-.12,.44],r:[.13,.24,.17],seed:17,rough:.34,peel:[-.2,-1,0]}
+];
+function breach(head,m) {
+  const hood=head.getObjectByName('Gun hood'),wall=head.getObjectByName('Starboard wall'),metre=u(1);
+  for(const q of breaches) {
+    const h=wound(q),s=group(head,'Torn opening');
+    const edges=bite(head,[hood,wall],h,{metre,lips:[m.skin,m.edge,m.band]});
+    curl(s,m,h,edges,{metre,peel:q.peel,size:.13});
+  }
+  // Frames that carried the lost shoulder.
+  const f=group(head,'Bare frames'),p=(...q)=>at(...q);
+  bar(f,m.char,p(-.24,.64,.62),p(-.50,.45,.50),8,7,1,[0,0,1]);
+  bar(f,m.scorch,p(-.50,.45,.50),p(-.60,.17,.60),7,7,1,[0,0,1]);
+  bar(f,m.char,p(-.26,.62,.60),p(-.44,.60,.98),7,6,1,[0,1,0]);
+  // Two hoops still stand in the gap. One has lost its foot.
+  for(const i of [1,2]) {
+    const q=[[.16,.06],[.44,.17],[.60,.44]].map(([x,d])=>{const [a,b,z]=lie(i,x,d);return at(-a,b,z);});
+    bar(f,i%2?m.scorch:m.char,q[0],q[1],7,6,1,[0,0,1]);
+    if(i>1)bar(f,m.char,q[1],q[2],7,6,1,[0,0,1]);
+    else bar(f,m.char,q[1],q[1].map((v,k)=>v+(q[2][k]-v)*.55+(k===2?14:0)),7,6,1,[0,0,1]);
+  }
+  bar(f,m.char,p(-.40,.60,.30),p(-.43,.56,-.42),6,6,1,[0,1,0]);
+  tube(f,m.copper,[p(-.30,.60,.52),p(-.42,.38,.62),p(-.40,.16,.68),p(-.46,-.02,.62)],2.6,false,7);
+  tube(f,m.gun,[p(-.34,.62,.46),p(-.50,.36,.56),p(-.54,.14,.62)],2.2,false,7);
+}
 // Plates that were blown off lie around the wreck.
 function litter(root,m) {
   const g=group(root.getObjectByName('Gun mount'),'Loose plates');
@@ -483,6 +519,7 @@ export function fieldGunHeavy(model,m,c) {
   const hub=mount(root,m,c);
   const head=group(root,'Gun head',[0,bore.pivot,0]);
   casemate(head,m,c);hood(head,m,c);
+  if(condition==='damaged')breach(head,m);
   const barrel=gunTube(head,m);
   head.rotation.y=c.aim==='slew'?-.62:0;
   barrel.rotation.x=c.aim==='high'?-.45:c.aim==='low'?.31:0;
