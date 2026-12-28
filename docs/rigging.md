@@ -1066,4 +1066,5 @@ joints and the main muzzle are where they were.
   and 12.80 m high, in metres, with the door and the spilled droids.
 - The breach is on the left wing. A person can walk in 2 m deep between the
   frames. A solid collision box over the wing would close it.
-- Distant levels of the wreck should be made from `detail: 'light'`.
+- Bake distant levels from `detail: 'light'`. It leaves out the curled rims,
+  whose teeth alone would use up a far budget.

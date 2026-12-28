@@ -73,7 +73,8 @@ export function hurtMtt(g,h,m,c,K) {
     // A side that is a mirror image runs its edges the other way round.
     if(s<0&&q.part!=='head')edges=edges.map(([a,b])=>[b,a]);
     cavity(part,m.char,wound,inside,o);
-    curl(part,m,wound,edges,{...o,peel:flip(q.peel),size:wreck?.55:.34});
+    // The teeth of a torn rim alone would use up the budget far away.
+    if(fine)curl(part,m,wound,edges,{...o,peel:flip(q.peel),size:wreck?.55:.34});
     if(big)ribs(part,m,q,K,fine);
     else if(fine)innards(part,m,wound,{...o,out:flip(q.out),along:[0,0,1],n:4,depth:inside});
   }
