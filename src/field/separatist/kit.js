@@ -28,9 +28,14 @@ export function droidParts(m,c) {
   // Bolt heads in a row from A to B. AXIS is the way they stick out.
   const bolts=(g,a,b,count,axis='z',r=.035)=>fine(1,()=>{for(let i=0;i<count;i++){const t=count>1?i/(count-1):.5,q=a.map((v,k)=>v+(b[k]-v)*t);cyl(g,m.bare,q,r,.04,axis,r*.8,14);}});
   return {...p,bolts,
+    // Flat faces that look the way DIR points, whatever the order of corners.
+    face:(g,mat,quads,dir)=>plates(g,mat,quads.map(q=>{
+      const [a,b,k]=q,u=b.map((v,i)=>v-a[i]),w=k.map((v,i)=>v-a[i]),N=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+      return N[0]*dir[0]+N[1]*dir[1]+N[2]*dir[2]<0?[q[1],q[0],q[3],q[2]]:q;
+    })),
     // Paint rubbed off along an edge from A to B, in uneven short pieces.
     // It lies on the face that looks to +Z, or up with UP.
-    worn(g,a,b,seed=1,up=false) {
+    worn(g,a,b,seed=1,up=false,mat=m.bare) {
       fine(1,()=>{
         const d=b.map((v,k)=>v-a[k]),L=Math.hypot(...d),q=[],hash=i=>{const s=Math.sin(i*12.99+seed*78.23)*43758.5;return s-Math.floor(s);};
         const side=Math.abs(d[1])>Math.abs(d[0])?[1,0,0]:up?[0,0,-1]:[0,1,0];
@@ -38,7 +43,7 @@ export function droidParts(m,c) {
           const w=.08+hash(i*3+1)*.34,h=.018+hash(i*3+2)*.04,e=Math.min(L,t+w),at=(s,k)=>a.map((v,n)=>v+d[n]*s/L+side[n]*k);
           q.push(side[0]?[at(t,0),at(t,h),at(e,0),at(e,h*.5)]:[at(t,0),at(e,0),at(t,h),at(e,h*.5)]);t=e+.12+hash(i*3+3)*.7;
         }
-        plates(g,m.bare,q);
+        plates(g,mat,q);
       });
     },
     // A beam between two points, in metres.

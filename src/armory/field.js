@@ -241,6 +241,25 @@ export function fieldEquipment(define,unit,option) {
   define('sepShield',droids,'Yard',['Shield','generator'],['Overview','Spire','Dish'],levels,
     (s,i)=>[[.4,.3,0,1.0,0,4.8,2.9,1.6],[.4,.35,0,1.0,0,2.3,1.5,.7],[1.2,.3,.55,.5,0,1.7,1.1,.5]][i],metal);
   unit('sepShield','Shield generator');
+  define('sepCrate',droids,'Stores',['Braced','crates'],['Overview','Lids','Braces'],{
+    form:option('Form',['stack','Stack'],['cube','Cube'],['long','Long'],['flat','Flat']),...levels
+  },(s,i)=>[[.5,.4,0,.65,0,4.6,2.8,1.5],[.4,.9,0,.9,0,3.0,1.9,1.0],[.2,.15,0,.5,.3,2.2,1.4,.7]][i],metal);
+  unit('sepCrate','Braced crates');
+  define('sepStaps',droids,'Stores',['Parked','STAPs'],['Overview','Heads','Keels'],{
+    form:option('Form',['row','Row of four'],['one','One']),...levels
+  },(s,i)=>[[.6,.35,0,.6,0,4.4,2.7,1.4],[.4,.4,0,1.0,0,2.6,1.6,.8],[.3,.1,0,.3,0,2.8,1.7,.9]][i],{...metal,keywords:'Separatist STAP single trooper aerial platform parked row droid base'});
+  unit('sepStaps','Parked STAPs');
+  define('sepHologram',droids,'Yard',['Hologram','post'],['Overview','Lens','Fins'],levels,
+    (s,i)=>[[.5,.45,0,.35,0,3.8,2.3,1.2],[.3,.95,0,.5,0,1.8,1.2,.5],[.3,.2,0,.3,.4,1.9,1.2,.5]][i],metal);
+  unit('sepHologram','Hologram post');
+  define('sepLander',droids,'Ship',['Landing','craft'],['Overview','Spine','Foot'],levels,
+    (s,i)=>[[.6,.4,0,.25,0,4.6,2.8,1.6],[.4,.9,0,.45,.2,2.2,1.4,.8],[.3,.06,0,.14,.45,1.1,.8,.4]][i],{...metal,keywords:'Separatist Trade Federation C-9979 landing craft droid ship transport ramp MTT'});
+  unit('sepLander','C-9979 landing craft');
+
+  define('sepShuttle',droids,'Ship',['Command','shuttle'],['Overview','Head','Stern'],{
+    deck:option('Deck',['tiled','Tiled deck'],['none','Without']),...levels
+  },(s,i)=>[[.6,.35,0,.75,0,5.0,3.0,1.6],[.3,.4,0,.55,.2,2.4,1.5,.8],[2.6,.3,0,.7,-.2,3.6,2.2,1.2]][i],{...metal,keywords:'Separatist Sheathipede Neimoidian shuttle ship landing deck'});
+  unit('sepShuttle','Sheathipede shuttle');
 
   define('spawnBeacon',base,'Command',['Spawn','beacon'],['Overview','Halo','Console'],{
     mast:option('Mast',['raise','Raised'],['half','Half raised'],['stow','Stowed']),
