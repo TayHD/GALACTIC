@@ -1,4 +1,4 @@
-import {gate} from './hall.js';
+import {gate,hangar} from './hall.js';
 import {stands} from './perch.js';
 import {round} from './solid.js';
 
@@ -13,6 +13,8 @@ const hall=doors=>{
   const {half,high}=gate,list=[];
   for(const e of [-1,1])list.push([e*7.35,3.75,-.55,9.3,7.5,4.0]);
   list.push([0,(high+8)/2,-.4,2*half,8-high,2.6],[0,high/2,-2.6,2*half+.1,high,.2]);
+  const {half:w,deep,high:top,back}=hangar;
+  list.push([0,top/2,back-deep/2,2*w-.5,top,deep]);
   if(doors==='closed')list.push([0,high/2,.05,2*half+.1,high,.5]);
   return list;
 };

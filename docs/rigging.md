@@ -1134,8 +1134,8 @@ boxes are in `boxes.js` there.
 
 | Piece | Option | Footprint | Height | near / mid / far triangles |
 | --- | --- | --- | ---: | --- |
-| `sepTower` | | 13.9 x 13.9 m | 14.2 m | 14,772 / 8,288 / 2,868 |
-| `sepHall` | `doors: 'open'` or `'closed'` | 26 x 6.1 m | 8.0 m | 10,704 / 4,024 / 1,268 |
+| `sepTower` | | 13.9 x 13.9 m | 14.2 m | 25,814 / 8,888 / 2,896 |
+| `sepHall` | `doors: 'open'` or `'closed'` | 26 x 20.2 m, Z -16.8 to 3.4 | 8.0 m, hangar 6 m | 28,257 / 5,841 / 1,761 |
 | `sepPerch` | | 21.2 x 6.5 m | 11.3 m with aerials | 11,176 / 5,440 / 1,896 |
 | `sepShield` | | 8.5 x 7.1 m | 8 m, ray to 13 m | 14,316 / 5,400 / 2,652 |
 
@@ -1143,5 +1143,6 @@ boxes are in `boxes.js` there.
 - `hall_door_l` (at +X) and `hall_door_r` slide along X. Each leaf travels
   2.72 m from the middle to open. The gate is 5.4 m wide with a round head.
 - The Vultures stand on the plates at X = 7.6 and X = -7.6 and look to +Z.
-- The hall is a front only. Its room is 3 m deep and ends in a dark wall.
+- A closed hangar body stands behind the front of the hall. The room behind
+  the gate is 3 m deep and ends in a dark wall.
 - The ray of the shield generator is 5 m long. A game may carry it on.

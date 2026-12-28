@@ -9,7 +9,7 @@ import {droidFinish,droidParts,weathered} from './kit.js';
 export const bowl={radius:5.4,turnAt:5.05};
 export function sepTower(g,m,c) {
   droidFinish(m);
-  const {lod,fine,n,box,cyl,turned,casing,sheet,line,beam,horn}=droidParts(m,c),near=n(72,48,28,16);
+  const {lod,fine,n,box,cyl,turned,casing,sheet,line,beam,horn,bolts,worn}=droidParts(m,c),near=n(72,48,28,16);
   // Block ----------------------------------------------------------------
   casing(g,m.iron,[[0,4.35,4.35,1.75],[.28,4.35,4.35,1.75],[.36,3.95,3.95,1.62]]);
   casing(g,m.steel,[[.3,3.92,3.92,1.6],[1.92,3.7,3.7,1.5]]);
@@ -23,6 +23,25 @@ export function sepTower(g,m,c) {
     fine(2,()=>box(s,m.iron,[0,1.1,z],[w*.55,.95,.16],.03,[-.13,0,0]));
     fine(1,()=>{for(let q=0;q<4;q++)box(s,m.steel,[0,.78+q*.21,z+.08-q*.027],[w*.48,.07,.08],0,[.4,0,0]);box(s,m.glow,[0,1.76,z-.02],[w*.34,.06,.06]);});
   });
+  // Man-high detail on seven walls: a kick plate, a cover with bolts, a pipe
+  // with clamps, and low lamps, teal and red in turn.
+  turn(8,(i,a)=>{
+    if(i===0)return;
+    const s=group(g,'Wall fittings',undefined,[0,a,0]),flat=i%2===0,z=flat?3.95:4.38,w=flat?4.3:1.9,lean=[-.13,0,0];
+    fine(2,()=>{box(s,m.plate,[0,.5,z+.05],[w*.94,.42,.12],.03,lean);for(const e of flat?sides:[0])box(s,i%4===0||!flat?m.ray:m.glow,[e*w*.25,.74,z+.08],[.3,.08,.08],0,lean);});
+    bolts(s,[-w*.44,.4,z+.13],[w*.44,.4,z+.13],flat?9:4);worn(s,[-w*.46,.3,z+.135],[w*.46,.3,z+.135],i);
+    fine(1,()=>{
+      line(s,m.iron,[[-w*.5,.24,z+.2],[0,.24,z+.22],[w*.5,.24,z+.2]],.055,7,2);
+      for(const x of flat?[-1.5,-.5,.5,1.5]:[-.45,.45])box(s,m.bare,[x,.24,z+.2],[.09,.18,.2],.015);
+      if(flat)for(const e of sides) {
+        box(s,m.plate,[e*1.42,1.18,z-.03],[.5,.8,.12],.03,lean);
+        for(const y of [.88,1.48])bolts(s,[e*1.42-.19,y,z+.09-y*.04],[e*1.42+.19,y,z+.09-y*.04],2);
+        box(s,m.brown,[e*1.42,1.2,z+.02],[.22,.34,.08],.02,lean);
+        line(s,m.tyre,[[e*1.42,.82,z+.05],[e*1.36,.55,z+.2],[e*1.0,.36,z+.26],[e*.6,.24,z+.24]],.04,7,4);
+      }
+      worn(s,[-w*.47,2.06,z+(flat?.055:.02)],[w*.47,2.06,z+(flat?.055:.02)],i+20);
+    });
+  });
   // Braces: four pairs of slanting beams, each on a ground plate.
   turn(4,(i,a)=>{
     const s=group(g,'Brace',undefined,[0,a+tau/8,0]);
@@ -32,6 +51,18 @@ export function sepTower(g,m,c) {
       fine(2,()=>box(s,m.steel,[e*1.18,.42,6.15],[.72,.46,.86],.07));
       fine(1,()=>{beam(s,m.iron,[e*1.18,.62,6.0],[e*.6,3.45,2.25],.16,.2);cyl(s,m.iron,[e*1.18,.5,6.15],.16,.84,'x',.16,24);for(const z of [5.85,6.7])box(s,m.steel,[e*1.35,.28,z],[.16,.08,.16]);});
     }
+    for(const e of sides) {
+      bolts(s,[e*1.36,.28,5.8],[e*1.36,.28,6.72],4,'y',.045);bolts(s,[e*.98,.28,5.8],[e*.98,.28,6.72],4,'y',.045);
+      worn(s,[-1.5,.262,6.82],[1.5,.262,6.82],i*3+e,true);
+      fine(1,()=>{
+        // A hose follows each beam. A damper sits between shoe and beam.
+        line(s,m.tyre,[[e*.82,.3,6.1],[e*.86,.62,5.72],[e*.72,1.5,4.62],[e*.5,2.4,3.6]],.05,7,4);
+        beam(s,m.bare,[e*1.52,.4,6.4],[e*1.36,1.2,5.25],.1);beam(s,m.iron,[e*1.46,.75,5.95],[e*1.34,1.35,5.05],.17,.17,.02);
+        for(const t of [.2,.42]){const y=.15+3.4*t,z=6.25-4.3*t,x=e*(1.18-.63*t);box(s,m.iron,[x,y,z],[.52,.12,.72],.02,[-.9,0,0]);}
+      });
+      fine(2,()=>box(s,e>0?m.glow:m.ray,[e*1.18,.5,6.6],[.34,.08,.05]));
+    }
+    fine(1,()=>{for(let q=0;q<4;q++)box(s,m.plate,[0,.275,5.85+q*.26],[1.3,.03,.12],.01);});
     for(const [y,z,w] of [[1.05,5.12,2.0],[2.15,3.75,1.6]])box(s,m.steel,[0,y,z],[w,.24,.34],.05);
     fine(1,()=>{beam(s,m.iron,[-.95,1.15,5.05],[.72,2.1,3.85],.1);beam(s,m.iron,[.95,1.15,5.05],[-.72,2.1,3.85],.1);});
   });
@@ -42,6 +73,12 @@ export function sepTower(g,m,c) {
   for(let i=0;i<4;i++)box(group(d,'Spoke',undefined,[0,0,i*tau/8]),m.steel,[0,0,.23],[.24,2.05,.08],.02);
   cyl(d,m.steel,[0,0,.27],.36,.14,'z',.32,n(40,60,50,26));
   fine(2,()=>{cyl(d,m.glow,[0,0,.35],.15,.03,'z',.15,40);for(let i=0;i<12;i++){const a=(i+.5)/12*tau;box(group(d,'Door lamp',undefined,[0,0,a]),m.glow,[0,1.2,.19],[.2,.07,.05]);}});
+  // A ring of light round the door. It stays at every level.
+  sheet(group(d,'Door light',[0,0,175],[Math.PI/2,0,0]),m.glow,[[.03,1.32],[.045,1.245]],n(64,44,26,14));
+  fine(1,()=>{for(let i=0;i<16;i++){const a=(i+.5)/16*tau;cyl(d,m.bare,[Math.cos(a)*1.0,Math.sin(a)*1.0,.22],.04,.05,'z',.035,14);}
+    for(const e of sides){box(g,m.iron,[e*1.75,.95,4.4],[.26,.4,.1],.02,[-.1,0,0]);box(g,m.ray,[e*1.75,1.08,4.46],[.14,.05,.04]);line(g,m.tyre,[[e*1.75,.75,4.42],[e*1.8,.4,4.62],[e*2.1,.1,4.7],[e*2.6,.07,4.5]],.045,7,4);}});
+  worn(g,[-1.36,.245,5.84],[1.36,.245,5.84],7,true);
+  fine(2,()=>{for(const e of sides)box(g,m.glow,[e*1.43,.16,5.0],[.05,.07,1.3]);});
   box(g,m.iron,[0,.12,5.0],[2.8,.24,1.7],.05);
   fine(2,()=>{for(const e of sides){box(g,m.steel,[e*1.75,1.05,4.05],[.4,1.9,.6],.06,[-.1,0,0]);}});
   fine(1,()=>{for(const e of sides)box(g,m.glow,[e*1.75,1.5,4.33],[.1,.5,.05],0,[-.1,0,0]);for(let q=0;q<4;q++)box(g,m.steel,[0,.25,4.4+q*.38],[2.5,.03,.08]);});
