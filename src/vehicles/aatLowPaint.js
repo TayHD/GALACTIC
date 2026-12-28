@@ -3,26 +3,23 @@ import {metal} from '../machines/hardware.js';
 import {fittings} from './fittings.js';
 import {plating} from './panels.js';
 
-// Field finish of the low AAT hull. Two candidates are kept until one is
-// chosen: hull, second course, edge, dome, dust haze and marking color.
+// Field finish of the low AAT hull: a cool steel blue-grey that holds its hue
+// in warm sunlight. Faces that look at the sky are a step lighter.
 const K=1669.05/9.19,m3=p=>p.map(n=>n*K);
-const coats={
-  umber:{skin:0x45362a,plate:0x514234,edge:0x2f261f,trim:0x5b493a,haze:0x6b4f3a,pale:0xad9f80},
-  slate:{skin:0x3c4854,plate:0x485663,edge:0x29313a,trim:0x54636f,haze:0x5d5b54,pale:0xa9aca0}
-};
+const c={skin:0x385270,top:0x416484,plate:0x3e5b77,edge:0x223447,trim:0x486c8f,haze:0x5c6468,pale:0xb4b8ae};
 const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
 
-export function lowFinish(m,name='umber') {
-  const c=coats[name]??coats.umber;
+export function lowFinish(m) {
   // A low wear value keeps the broad stains faint. Chips are modelled.
   m.skin=metal('Hull paint',c.skin,.6,.12,.62);
+  m.top=metal('Upper hull paint',c.top,.62,.12,.55);
   m.plate=metal('Second hull course',c.plate,.66,.12,.5);
   m.edge=metal('Machined shell',c.edge,.56,.16,.7);
   m.trim=metal('Pilot cover',c.trim,.5,.12,.45);
   m.pale=metal('Marking paint',c.pale,.7,.05,.85);
   m.haze=metal('Thin road dust',c.haze,.88,.02,.4);
   m.dust=metal('Settled road dust',0x93704f,.95,0,.3);
-  for(const k of ['skin','plate','edge','trim','pale','haze','dust'])as(m[k],'paint');
+  for(const k of ['skin','top','plate','edge','trim','pale','haze','dust'])as(m[k],'paint');
   // Openings and undersides stay black. Tagged as steel they would shine.
   m.black=as(metal('Dark opening',0x08090b,.9,0,.2),'recess');
   m.under=as(metal('Tarred underside',0x15120f,.86,.05,.5),'recess');
@@ -48,20 +45,20 @@ function bar(g,mat,p,[u0,u1,v0,v1],lift,seed,{n=6,skew=0,flakes=0,base=null}={})
     });
   }
   for(let j=0;j<flakes;j++) {
-    const b=noise(k++)*.94,side=noise(k++),a=side<.7?(side<.35?0:.8):noise(k++)*.8,[w,l]=[.1+noise(k++)*.24,.04+noise(k++)*.09];
+    const b=noise(k++)*.95,[w,l]=[.04+noise(k++)*.11,.02+noise(k++)*.05],a=noise(k++)<.5?0:1-w;
     const cut=noise(k++)*.5;
     surface(g,base,1,1,(x,y)=>p.sample(mix(u0,u1,Math.min(1,a+w*x*(y?1-cut:1)))+skew*(b+l*y),mix(v0,v1,Math.min(1,b+l*y)),(lift+.0012)*K));
   }
 }
 
-// Markings are our own: a broad bar and a narrow one that run down the front
-// plates together, repeated across the turret roof and on the nose cheeks.
+// Markings are our own: one bold bar down each side of the front skirt and one
+// across the turret roof, worn along their edges only.
 export function deckPaint(h,m,deck,fine) {
   const p=plating(h,(a,v)=>m3(deck(a,v)));
   for(const s of sides) {
     const at=(a,b,c,d)=>s>0?[a,b,c,d]:[-b,-a,c,d];
-    const list=[[.085,.15,.505,.795,.0435,3],[.168,.186,.505,.795,.0435,5],[.068,.112,.125,.315,.0315,7],[.126,.138,.125,.315,.0315,9]];
-    for(const [a,b,c,d,l,seed] of list)bar(h,m.pale,p,at(a,b,c,d),l,seed+(s>0?40:0),{n:fine?6:2,skew:s*.014,flakes:fine?14:0,base:c>.4?m.skin:m.plate});
+    for(const [c,d,l,seed] of [[.045,.386,.0175,3],[.436,.9,.0275,7]])
+      bar(h,m.pale,p,at(.07,.15,c,d),fine?l:l+.012,seed+(s>0?40:0),{n:fine?6:4,flakes:fine?16:0,base:c<.4?m.top:m.plate});
     if(!fine)continue;
     const u=a=>s*a,w=s>0?11:23;
     for(const [v,l,seed,d] of [[.032,.0175,1,26],[.395,.0175,2,18],[.425,.0275,3,24],[.93,.0275,4,14]])
@@ -79,7 +76,6 @@ export function deckPaint(h,m,deck,fine) {
 
 export function flankPaint(side,m,shell,[z0,z1],fine) {
   const v=z=>(z-z0)/(z1-z0),p=plating(side,(u,t)=>m3(shell(u,mix(z0,z1,t))));
-  bar(side,m.pale,p,[.2,.8,v(2.72),v(2.86)],.0465,13,{n:fine?4:1,flakes:fine?12:0,base:m.plate});
   if(!fine)return;
   chips(side,p,m.bare,[[.08,v(-.36),.08,v(2.4)],[.92,v(-.4),.92,v(2.1)]],.0565*K,41,{density:18,su:.035,sv:.009});
   chips(side,p,m.bare,[[.1,v(2.5),.9,v(2.08)],[.1,v(-.2),.9,v(-.62)]],.0565*K,43,{density:7,su:.1,sv:.007});
@@ -87,13 +83,12 @@ export function flankPaint(side,m,shell,[z0,z1],fine) {
 
 export function turretPaint(h,m,w,fine) {
   const roof=plating(h,(u,v)=>m3([u,.555,-v]));
+  bar(h,m.pale,roof,[-.97,.97,-.265,-.115],.0015,17,{n:fine?3:1,flakes:0});
+  if(fine)for(let i=0;i<14;i++) {
+    const x=-.95+i*.137+noise(i+5)*.05,l=.03+noise(i+31)*.06,d=.012+noise(i+57)*.02,v=i%2?-.265:-.115-d;
+    roof.tile(m.plate,x,x+l,v,v+d,.0027*K,1,1,0);
+  }
   for(const s of sides) {
-    const at=(a,b)=>s>0?[a,b]:[-b,-a];
-    for(const [x0,x1,seed] of [[.02,.4,17],[.7,.94,19]]) {
-      const [a,b]=at(x0,x1);
-      bar(h,m.pale,roof,[a,b,-.52,-.38],.0015,seed+(s>0?50:0),{n:2,flakes:fine?8:0,base:m.plate});
-      bar(h,m.pale,roof,[a,b,-.33,-.3],.0015,seed+(s>0?60:9),{n:1,flakes:fine?3:0,base:m.plate});
-    }
     if(!fine)continue;
     const flank=plating(h,(u,v)=>m3([s*w,s*u,v]));
     chips(h,flank,m.bare,[[s*.405,-.18,s*.405,.66],[s*.035,-.18,s*.035,.66]],.0015*K,51+s,{density:11,su:.035,sv:.09});

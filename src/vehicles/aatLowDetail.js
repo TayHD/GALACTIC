@@ -31,9 +31,9 @@ export function deckFittings(h,m,deck) {
     grille(h,m,p,at(.335,.425,.52,.74),2.9,5,{axis:'y',along:'u'});
     grille(h,m,p,at(.56,.65,.5,.74),4.7,6,{axis:'y',along:'u'});
     hatch(h,m,p,at(.68,.76,.52,.76),4.7,{axis:'y',door:m.plate});
-    hatch(h,m,p,at(.665,.75,.12,.31),2.9,{axis:'y',door:m.skin});
+    hatch(h,m,p,at(.665,.75,.12,.31),2.9,{axis:'y',door:m.top});
     // A second layer on the wide plates, with a real step at its rim.
-    for(const [a,b,c,d,l,mat] of [[.05,.155,.12,.32,.03,m.plate],[.06,.24,.5,.8,.042,m.skin],[.84,.96,.5,.8,.032,m.skin],[.84,.965,.12,.31,.04,m.plate]])
+    for(const [a,b,c,d,l,mat] of [[.19,.27,.5,.8,.042,m.top],[.84,.96,.5,.8,.032,m.top],[.84,.965,.12,.31,.04,m.plate]])
       p.tile(mat,...at(a,b,c,d),l*K,5,3,.016*K);
     p.tile(m.black,...at(.455,.49,.54,.72),.0175*K,1,2,.2);
     p.tile(m.black,...at(.875,.925,.18,.2),.0415*K,3,1,.2);
@@ -83,11 +83,11 @@ export function roofFittings(h,m,dome) {
   const p=flat(h,[0,2.93,0],[1,0,0],[0,0,-1]);
   for(const s of sides) {
     const at=(a,b,c,d)=>s>0?[a,b,c,d]:[-b,-a,c,d];
-    hatch(h,m,p,at(.05,.27,-.1,.28),0,{axis:'y',door:m.skin});
+    hatch(h,m,p,at(.05,.27,-.1,.28),0,{axis:'y',door:m.top});
     grille(h,m,p,at(.05,.27,.42,.82),0,5,{axis:'y'});
     const q=p;
     bolts(h,m.plate,q,[s*.42,-.06],[s*.42,1.3],9,0);
-    q.tile(m.skin,...at(.1,.38,1.02,1.4),.03*K,1,1,.03*K);
+    q.tile(m.top,...at(.1,.38,1.02,1.4),.03*K,1,1,.03*K);
     q.tile(m.black,...at(.15,.33,1.1,1.14),.0315*K,1,1,.2);
     q.tile(m.black,...at(.15,.33,1.22,1.26),.0315*K,1,1,.2);
   }
@@ -168,7 +168,7 @@ export function turretFittings(h,m,w) {
   const roof=flat(h,[0,.555,0],[1,0,0],[0,0,-1]);
   for(const s of sides) {
     const at=(a,b,c,d)=>s>0?[a,b,c,d]:[-b,-a,c,d];
-    roof.tile(m.skin,...at(.69,.95,-.1,.3),.02*K,1,1,.02*K);
+    roof.tile(m.top,...at(.69,.95,-.1,.3),.02*K,1,1,.02*K);
     grille(h,m,roof,at(.73,.91,-.04,.24),.02*K,4,{axis:'y'});
     bolts(h,m.plate,roof,[s*.93,.4],[s*.72,1.02],5,0,.012);
     const p=flat(h,[s*w,0,0],[0,s,0],[0,0,1]);

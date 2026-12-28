@@ -60,7 +60,7 @@ function scoop(h,m,a0,s) {
   };
   const at=(x,y)=>deck(s*(a0+x*half),mix(v0,v1,y));
   // The deck around the cut, from the outline to the corners of its cell.
-  S(h,m.skin,n,3,(t,f)=>{
+  S(h,m.top,n,3,(t,f)=>{
     // The cell corners fall on whole steps, so its rim has no open notches.
     const [x,y]=edge(t),q=8*t;
     const [ex,ey]=q<1?[q,0]:q<3?[1,(q-1)/2]:q<5?[4-q,1]:q<7?[-1,(7-q)/2]:[q-8,0];
@@ -86,7 +86,7 @@ function skirt(g,m,fine) {
   for(const s of sides) {
     // Cells with a scoop leave their hole open. The rest is one clean sheet.
     const cuts=[0,...ports.flatMap(a=>[a-cell,a+cell]),1];
-    const patch=(a,b,v0,v1,nu,nv)=>S(h,m.skin,nu,nv,(u,v)=>deck(s*mix(a,b,u),mix(v0,v1,v)),{reverse:s<0});
+    const patch=(a,b,v0,v1,nu,nv)=>S(h,m.top,nu,nv,(u,v)=>deck(s*mix(a,b,u),mix(v0,v1,v)),{reverse:s<0});
     for(let i=0;i<cuts.length-1;i++) {
       const [a,b]=[cuts[i],cuts[i+1]],open=i%2===1,nu=Math.max(2,Math.round((b-a)*24));
       if(open) {patch(a,b,.36,1,nu,4);patch(a,b,0,.012,nu,1);scoop(h,m,ports[(i-1)/2],s);}
@@ -119,7 +119,7 @@ function skirt(g,m,fine) {
   return h;
 }
 // Bearing from, bearing to, lift and finish of each plate.
-const outer=[[.012,.2,.016,'skin'],[.625,.8,.016,'skin'],[.808,.994,.024,'skin']];
+const outer=[[.012,.2,.016,'top'],[.625,.8,.016,'top'],[.808,.994,.024,'top']];
 const inner=[[.012,.3,.026,'plate'],[.308,.52,.016,'plate'],[.528,.79,.026,'plate'],[.8,.994,.016,'plate']];
 
 // --- Hull ------------------------------------------------------------------
@@ -154,7 +154,7 @@ function hull(g,m,fine) {
   const h=G(g,'Sloped casemate'),nv=16;
   for(const s of sides) {
     const side=G(h,s>0?'Port hull':'Starboard hull');side.scale.x=s;
-    for(let k=1;k<5;k++)S(side,m.skin,k===2?2:1,nv,(u,v)=>shellAt(k,u,mix(Z1,Z0,v)));
+    for(let k=1;k<5;k++)S(side,k>2?m.top:m.skin,k===2?2:1,nv,(u,v)=>shellAt(k,u,mix(Z1,Z0,v)));
     S(side,m.under,1,nv,(u,v)=>{const z=mix(Z1,Z0,v),[x,y]=section(z,1);return [x*u,y,z];});
     S(side,m.edge,4,4,(u,v)=>{const k=1+v*3.999,i=Math.floor(k),a=section(Z1,i),b=section(Z1,i+1);const q=k-i;return [mix(a[0],b[0],q)*(1-u),mix(a[1],b[1],q),Z1];});
     // Slab armor on the flank: two thick plates with a raked open joint.
@@ -192,8 +192,8 @@ function hull(g,m,fine) {
   for(let i=1;i<top.length;i++) {
     const [a,b]=[top[i-1],top[i]].map(([z,y,q,o])=>[z,y??rest(q,z)-.004,q,o]);
     const row=v=>a.map((n,j)=>mix(n,b[j],v)),n=Math.max(1,Math.round((a[0]-b[0])*3));
-    S(h,i===3?m.plate:m.skin,2,n,(u,v)=>{const [z,y,q]=row(v);return [(1-2*u)*q,y,z];},{reverse:true});
-    for(const s of sides)S(h,i%2?m.skin:m.plate,1,n,(u,v)=>{const [z,y,q,o]=row(v);return u?[s*o,rest(o,z)-.012,z]:[s*q,y,z];},{reverse:s<0});
+    S(h,i===3?m.plate:m.top,2,n,(u,v)=>{const [z,y,q]=row(v);return [(1-2*u)*q,y,z];},{reverse:true});
+    for(const s of sides)S(h,i%2?m.top:m.plate,1,n,(u,v)=>{const [z,y,q,o]=row(v);return u?[s*o,rest(o,z)-.012,z]:[s*q,y,z];},{reverse:s<0});
   }
   if(fine)roofFittings(h,m,dome);
   return h;
@@ -307,10 +307,10 @@ function turret(g,m,c,station) {
   wall(m.edge,-.02,.97,.02,.975);
   wall(m.skin,.02,1,.42,1);
   lid(m.under,.02,1,false);
-  wall(m.skin,.42,1,.53,.87);
+  wall(m.top,.42,1,.53,.87);
   wall(m.edge,.53,.84,.555,.84);
-  lid(m.skin,.53,.87,true);
-  lid(m.plate,.555,.84,true);
+  lid(m.top,.53,.87,true);
+  lid(m.top,.555,.84,true);
   for(const s of sides) {
     // Heavy cheeks reach forward to the trunnion on both sides of the gun.
     plate(h,m.skin,[[.3,-.14],[.3,.53],[1.05,.58],[1.74,.55],[1.95,.43],[1.88,.2],[1.3,-.03],[.9,-.14]],.25,.03,[s*.555,0,0],[0,-Math.PI/2,0]);
@@ -350,7 +350,7 @@ function turret(g,m,c,station) {
 
 export function lowAat(g,m,c,station) {
   const first=g.children.length,fine=c.detail!=='light';
-  lowFinish(m,c.coat);
+  lowFinish(m);
   skirt(g,m,fine);
   hull(g,m,fine);
   chassis(g,m,fine);
