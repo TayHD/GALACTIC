@@ -221,6 +221,16 @@ function hull(g,m,fine) {
     lightBarrel(gun,m,m.gun,.5,.045);
   }
   flankFittings(h,m,at,strut,fine);
+  // Broad open joints divide the shell into cast plates. A thinner line is
+  // lost at the distance of play and leaves one smooth balloon.
+  if(fine) {
+    const cut=(fn,n)=>T(h,m.groove,[...Array(n+1)].map((_,i)=>{const [x,y,z]=fn(i/n);return [x*.996,y-.008,z];}),.021,4,1);
+    for(const s of [0,1]) {
+      const side=u=>s?1-u:u;
+      for(const z of [2.32,1.42,.1,-1.3])cut(t=>at(side(mix(.01,z>1.2?.47:.33,t)),z),8);
+      cut(t=>at(side(.155),mix(2.32,-2.7,t)),12);
+    }
+  }
   if(fine) {
     hullWear(h,m,at);
     // Paint worn off along the foot of the hood, its crown and round the dome.
@@ -232,9 +242,9 @@ function hull(g,m,fine) {
     T(h,m.groove,[...Array(9)].map((_,i)=>at(mix(.02,.3,i/8),.12)),.0065,5,1);
     plateTone(h,m,(u,v)=>m3(at(mix(.02,.297,u),mix(1.545,.125,1-v)).map((n,i)=>n*(i===2?1:1.0018))),9,8,faded);
     // Dark runs below the seam round the hood and down the nose.
-    for(const s of sides)for(let i=0;i<7;i++) {
-      const z=mix(-1.7,.85,(i+.6*Math.abs(Math.sin(i*7+s)))/7),L=.03+.05*Math.abs(Math.sin(i*3.7+s));
-      drip(h,m,(t,d)=>{const u=mix(.345,.29-L*.6,t);const [x,y,q]=at(s>0?u:1-u,z+d*(s>0?-1:1));return m3([x*1.006,y+.008,q]);},.08+.05*Math.abs(Math.sin(i*5)),300+i*7+s*3,.6);
+    for(const s of sides)for(let i=0;i<3;i++) {
+      const z=mix(-1.7,.85,(i+.6*Math.abs(Math.sin(i*7+s)))/3),L=.03+.05*Math.abs(Math.sin(i*3.7+s));
+      drip(h,m,(t,d)=>{const u=mix(.345,.29-L*.6,t);const [x,y,q]=at(s>0?u:1-u,z+d*(s>0?-1:1));return m3([x*1.006,y+.008,q]);},.08+.05*Math.abs(Math.sin(i*5)),300+i*7+s*3,.35);
     }
   }
   return h;
@@ -340,7 +350,11 @@ function turret(g,m,c,station) {
     ellipsoid(h,m.skin,m3([x*.985,.16,-.3+(z+.3)*.985]),m3([.1,.1,.1]),undefined,16);
     if(fine)scatter(h,m,ball([x*.985,.16,-.3+(z+.3)*.985],[.1,.1,.1]),{n:5,seed:171+d*8,u:d?[q-1,q+1]:[q+.4,q+1.2],v:[0,1],size:.035,bare:.4});
   }
-  if(fine)T(h,m.groove,[...Array(41)].map((_,i)=>{const [x,,z]=ringAt(mix(.17,.83,i/40),rise[9]);return [x,rise[9][0]+.004,z];}),.008,6,1).userData.cause={scuff:.9};
+  if(fine) {
+    // One joint runs round the lens and five more divide its roof.
+    T(h,m.groove,[...Array(29)].map((_,i)=>{const [x,,z]=ringAt(mix(.12,.88,i/28),rise[8]);return [x*.997,rise[8][0]-.004,z];}),.02,5,1).userData.cause={scuff:.9};
+    for(const t of [.2,.35,.5,.65,.8])T(h,m.groove,[8,9,11].map(j=>{const [x,,z]=ringAt(t,rise[j]);return [x,rise[j][0]-.004,z];}),.018,5,1);
+  }
   // The cupola stands on a wider ring.
   turned(G(h,'Cupola ring',[0,.56,-.56],[-Math.PI/2,0,0]),m.skin,[[-.03,.8,.8],[.035,.8,.8],[.06,.77,.77],[.06,.6,.6]],fine?40:24,null,[false,false]);
   station(group(h,'Command hatch',m3([0,.66,-.56])),m,c,fine?40:24);
