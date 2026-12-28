@@ -213,7 +213,8 @@ export function weather(root,m,amount=1) {
 export function sandbags(g,k,rows,size=[215,82,118]) {
   const pile=group(g,'Sandbags');
   for(const [i,[x,y,z,a]] of rows.entries()){
-    const bag=ellipsoid(pile,k.m.canvas,[x,y,z],size,[.05*(i%3-1),a,.06*(i%2?1:-1)],Math.max(6,k.seg(14)));
+    if(k.lod===3){box(pile,k.m.canvas,[x,y,z],size.map((n,i)=>n*[1.85,1.35,1.6][i]),0,[0,a,0]);continue;}
+    const bag=ellipsoid(pile,k.m.canvas,[x,y,z],size,[.05*(i%3-1),a,.06*(i%2?1:-1)],[14,8,6][k.lod]);
     // Filled cloth is square at its ends and flat where it lies.
     const v=bag.geometry.attributes.position;
     for(let j=0;j<v.count;j++){const t=v.getX(j)/size[0];v.setX(j,Math.sign(t)*Math.abs(t)**.8*size[0]);v.setZ(j,v.getZ(j)*(1+1.1*t*t));v.setY(j,Math.max(-size[1]*.62,Math.min(size[1]*.8,v.getY(j)*(1+.5*t*t))));}

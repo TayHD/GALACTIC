@@ -957,7 +957,7 @@ one kit in `src/field/fob`. Two settings apply to all of them.
 | `shieldField` wall | 0.9k | 0.8k | 0.5k | none |
 | `spawnBeacon` | 6.8k | 3.0k | 1.8k | four legs and level pads, two mast stages, halo, three wings |
 | `gnkStation` | 6.6k | 3.0k | 1.9k | two lids, two drawers, droid hips, ankles and lamp |
-| `ewebNest` | 5.7k | 2.7k | 1.8k | yaw, pitch, recoil, grips, triggers, four legs, two wings |
+| `ewebNest` | 6.8k | 3.2k | 1.9k | yaw, pitch, recoil, grips, triggers, four legs, two wings |
 
 - The petals drive the collar and stays as one linkage. For angles between the
   poses call `umbrella(degrees)` in `rayShield.js`. Interpolating the poses
