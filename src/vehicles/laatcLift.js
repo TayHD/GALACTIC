@@ -1,13 +1,15 @@
 import {group,cylinder,box,ring,panel,tube,sides,tau} from '../model/geometry.js';
 import {strut,shaft,bar} from '../machines/hardware.js';
 import {flange,rivet} from './chassis.js';
-import {drive,walkerMeters,clampFace} from './atteSuspension.js';
-import {atte} from './atte.js';
+import {drive,walkerMeters,clampFace} from './atteFrame.js';
+import {atteHeavy} from './atteHeavy.js';
 
 // All dimensions here are centimeters. The magnetic shoe on each arm
 // lands directly on the outer cap, never on the moving leg yoke.
 const factor=walkerMeters*100;
-export const liftHeight=drive[1]*factor;
+// The walker hangs low enough for its gun house to clear the keel.
+const drop=40;
+export const liftHeight=drive[1]*factor-drop;
 const landingX=clampFace*factor;
 const station=42;
 const axle=[390,854,station];
@@ -81,11 +83,11 @@ export function grab(g,m,open) {
 
 export function payload(g,m,c) {
   if(c.load!=='atte')return;
-  const load=group(g,'Carried AT-TE',[0,0,station-drive[2]*factor]);
+  const load=group(g,'Carried AT-TE',[0,-drop,station-drive[2]*factor]);
   load.scale.setScalar(factor);
   // Keep its material table independent. The airframe carries the same
   // walker that can be inspected on the ground, without a seated gunner.
   const walker={crew:'empty',turret:'center',stance:'standard',fire:'level'};
-  atte(load,{...m},walker);
+  atteHeavy(load,{...m},walker);
   return load;
 }

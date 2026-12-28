@@ -15,4 +15,5 @@ export const center={ankle:[4.08,1.9,waist],ram:[1.72,3.12,waist]};
 // long from the trunnion. Only the height of the gun changes.
 export const cannon={pivot:1.861,trunnion:.663,rise:7.12,bore:6.384};
 export const drive=at(...axle);
-export const clampFace=426;
+// Upright outer face of the lifting seat, where a carrier's magnet lands.
+export const clampFace=u(axle[0]+.58);

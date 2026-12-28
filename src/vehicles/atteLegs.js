@@ -3,7 +3,7 @@ import {linkage,bar} from '../machines/hardware.js';
 import {turned} from '../props/fabrication.js';
 import {facets} from '../machines/sheet.js';
 import {rivet} from './chassis.js';
-import {at,axle,center,corner,u} from './atteFrame.js';
+import {at,axle,center,clampFace,corner,u} from './atteFrame.js';
 
 // Solid capped drum with square shoulders. Sections are [radius, station],
 // and every step keeps its own normals so the edges stay hard.
@@ -105,8 +105,10 @@ export function suspension(g,m,c) {
     const lean=Math.atan2(low[0]-top[0],top[1]-low[1])*.5;
     const hub=group(h,'Trunnion',top);
     drum(hub,m,[u(.06),0,0],u(.92),u(.8),'Center drive',lean);
-    const seat=group(hub,'Lifting seat',[u(.5),0,0],[0,0,lean]);
-    cylinder(seat,m.edge,[0,0,0],u(.4),u(.05),'x',u(.4),32);
+    // The drum leans with the leg. The boss for a carrier's magnet is upright.
+    const seat=group(hub,'Lifting seat',[clampFace-top[0],0,0]);
+    cylinder(seat,m.bearing,[-u(.09),0,0],u(.34),u(.18),'x',u(.3),32);
+    cylinder(seat,m.rubbed,[-u(.006),0,0],u(.24),u(.012),'x',u(.24),28);
     // Broad load arm with a real opening: a yoke, two rails and a foot.
     const [arm,l]=casting(h,m,top,low,[[.1,.16,.42],[.25,.16,.82],[.35,.15,.78],[.4,.15,.73]],'Center fork');
     arm.name='Center fork';
