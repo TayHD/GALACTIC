@@ -15,8 +15,8 @@ export function workFinish(m) {
     return mat;
   };
   m.vest=cloth('Work vest twill',m.duck,0x919aa3,'cloth');
-  m.vestTrim=cloth('Work vest binding',m.duck,0x3c4145,'cloth');
-  m.hide=cloth('Work belt leather',m.glove,0x5d554b,'leather');
+  m.vestTrim=cloth('Work vest binding',m.duck,0x5b6166,'cloth');
+  m.hide=cloth('Work belt leather',m.glove,0x4c4a46,'leather');
   // Sewn-on light tape. Dim enough to keep its pale color in the shade.
   m.tape=metal('Vest light strip',0xc9d6da,.34,.02,.2,0xb9d3dc);
   m.tape.emissiveIntensity=.3;
@@ -30,8 +30,8 @@ export function workFinish(m) {
 // Thick hide over the same finger joints. The white hand plate goes.
 export function workGloves(m) {
   const leather=(name,color)=>{const mat=m.glove.clone();mat.name=name;mat.color.setHex(color);return mat;};
-  m.gauntlet??=leather('Work glove leather',0x817464);
-  m.gauntletPad??=leather('Work glove leather pad',0x5a5044);
+  m.gauntlet??=leather('Work glove leather',0x6b6862);
+  m.gauntletPad??=leather('Work glove leather pad',0x4d4b47);
   return {...m,bulk:1.15,glove:m.gauntlet,armor:m.gauntletPad,edging:m.gauntletPad};
 }
 export function gauntletCuff(arm,m) {
@@ -124,40 +124,20 @@ export function workVest(root,m,lit) {
     piping(half,m,run(14,v=>{const y=mix(low,784,v);return vestAt(62*deg,y,.4);}),1.1);
     const lower=seatOn(half,'Vest pocket',vestAt,33*deg,722);
     pocket(lower,m,[47,50,15]);
-    const side=seatOn(half,'Vest pocket',vestAt,79*deg,722);
-    pocket(side,m,[32,46,11]);
-    const mat=lit?m.tape:m.vestTrim,width=lit?13:8;
+    if(!lit)continue;
     // Tape climbs the chest, crosses the shoulder and runs down the back.
-    const col=36*deg,wide=y=>width/(2*Math.max(80,Math.hypot(...[0,2].map(i=>vestAt(col,y)[i]))));
-    band(half,mat,(u,v,h)=>{const y=mix(754,888,v);return vestAt(col+(u-.5)*2*wide(y),y,h);},12);
-    band(half,mat,(u,v,h)=>shoulder(.5+(u-.5)*width/29,v,h),20);
-    band(half,mat,(u,v,h)=>{
-      const y=mix(882,lit?748:700,v),c=mix(149,158,v)*deg;return vestAt(c-(u-.5)*width/138,y,h);},14);
-    if(lit) {
-      // One hoop at the ribs reads from every side, and from above.
-      band(half,mat,(u,v,h)=>{const y=744-(u-.5)*13;return vestAt(mix(front(y)+.02,Math.PI,v),y,h);},44);
-    } else band(half,m.vestTrim,(u,v,h)=>{const y=764-(u-.5)*7;return vestAt(mix(112,180,v)*deg,y,h);},16,1.6);
+    const width=13,col=36*deg,wide=y=>width/(2*Math.max(80,Math.hypot(...[0,2].map(i=>vestAt(col,y)[i]))));
+    band(half,m.tape,(u,v,h)=>{const y=mix(754,888,v);return vestAt(col+(u-.5)*2*wide(y),y,h);},12);
+    band(half,m.tape,(u,v,h)=>shoulder(.5+(u-.5)*width/29,v,h),20);
+    band(half,m.tape,(u,v,h)=>{
+      const y=mix(882,748,v),c=mix(149,158,v)*deg;return vestAt(c-(u-.5)*width/138,y,h);},14);
+    // One hoop at the ribs reads from every side, and from above.
+    band(half,m.tape,(u,v,h)=>{const y=744-(u-.5)*13;return vestAt(mix(front(y)+.02,Math.PI,v),y,h);},44);
   }
   // Zip pull and one closed clasp low on the chest.
   const clasp=group(vest,'Vest clasp',[0,716,97]);
   box(clasp,m.vestTrim,[0,0,0],[34,11,4],1.4);
   box(clasp,m.gun,[0,0,3],[17,14,5],1.6);
-  // Left chest: a service radio with a stub aerial. Right chest: hand tools.
-  const set=seatOn(vest,'Vest radio',vestAt,lit?49*deg:47*deg,824,1);
-  box(set,m.vestTrim,[0,-4,5],[29,40,13],2.4);
-  box(set,m.gun,[0,8,8],[24,34,14],2);
-  box(set,m.graphite,[0,14,15.4],[17,11,2],.7);
-  for(let i=0;i<3;i++)box(set,m.stock,[0,3-i*4,15.4],[17,1.7,1.6],.4);
-  cylinder(set,m.stock,[8,37,8],2.6,26,'y',2.1,10);
-  cylinder(set,m.alloy,[-6,27,8],3.6,6,'y',3.6,12);
-  const tools=seatOn(vest,'Vest tool loop',vestAt,-48*deg,822,1);
-  box(tools,m.vestTrim,[0,-6,5],[31,32,11],2.2);
-  for(const [x,mat,h] of [[-9,m.alloy,34],[0,m.stock,40],[9,m.gun,30]]) {
-    cylinder(tools,mat,[x,h*.5-6,6],3.3,h,'y',3.3,12);
-    cylinder(tools,m.alloy,[x,h-5,6],2.2,5,'y',1.4,10);
-  }
-  // Drag handle below the collar.
-  tube(vest,m.vestTrim,[[-24,874,-133],[-20,882,-146],[20,882,-146],[24,874,-133]],4,true,8).userData.relief=null;
 }
 
 export function toolBelt(root,m,light=false) {
@@ -172,28 +152,18 @@ export function toolBelt(root,m,light=false) {
   box(buckle,m.metal,[0,0,0],[37,30,6],2);
   box(buckle,m.gun,[0,0,3],[24,18,3],1);
   const hang=(name,a,y,offset=2)=>seatOn(root,name,(b,h,o)=>hip(b,clamp(h,580,614),o).map((v,i)=>i===1?h:v),a*deg,y,offset);
-  // Both sides keep a flat case behind the hand.
+  // A flat case behind the hand.
   const rear=hang('Tool pouch',light?-124:128,548,4);
   box(rear,m.hide,[0,38,3],[25,40,6],1.6);
   pocket(rear,{...m,vest:m.hide},[49,64,24],m.vestTrim);
-  if(light) {
-    // Two empty loops for the wands.
-    const loops=hang('Tool pouch',118,556,4);
-    box(loops,m.hide,[0,18,4],[56,50,7],2);
-    for(const s of sides) {
-      ring(loops,m.metal,[s*15,18,17],12.6,2.6,'y',22);
-      ring(loops,m.hide,[s*15,-4,17],12,3.4,'y',22);
-      box(loops,m.hide,[s*15,-15,14],[25,6,22],2);
-    }
-    return;
-  }
+  if(light)return;
   // Open pouch with the big tools standing in it.
   const bag=hang('Tool pouch',-112,535,3);
   box(bag,m.hide,[0,44,4],[34,52,7],1.8);
   loft(bag,m.hide,[[-49,27,12,0,18,.5],[-45,31,15,0,18,.5],[-20,34,18,0,19,.5],[27,36,20,0,20,.5],[30,36.6,20.6,0,20,.5],[30,33,17,0,20,.5],[12,31,15,0,20,.5]],null,40);
   loft(bag,m.hide,[[-41,20,6,-2,38,.5],[-39,22,8,-2,38,.5],[2,23,9,-2,40,.5],[4,23,9,-2,40,.5],[4,20,6,-2,40,.5]],null,32);
   for(const x of [-29,29])for(const y of [-36,20])cylinder(bag,m.bolt,[x,y,34],2.4,3,'z',2,10);
-  // Ratchet, spanner, driver and a coil of line.
+  // Ratchet, spanner and driver.
   const ratchet=group(bag,'Pouch tool',[-20,58,18],[-.08,0,.1]);
   cylinder(ratchet,m.alloy,[0,-8,0],4,66,'y',4,14);
   cylinder(ratchet,m.metal,[0,29,0],13,10,'z',13,22);
@@ -205,10 +175,6 @@ export function toolBelt(root,m,light=false) {
   cylinder(driver,m.stock,[0,6,0],7.6,46,'y',6.4,14);
   for(let i=0;i<3;i++)cylinder(driver,m.gun,[0,i*13-6,0],8.3,4,'y',8.3,14);
   cylinder(driver,m.alloy,[0,32,0],5,6,'y',3.4,12);
-  const coil=hang('Tool pouch',88,543,8);
-  box(coil,m.hide,[0,39,-3],[16,40,5],1.4);
-  for(const [z,r] of [[0,25],[6.6,26.5],[13.2,25]])ring(coil,m.stock,[0,0,z],r,3.7,'z',30);
-  for(const a of [.5,2.6,4.7])box(coil,m.hide,[25.5*Math.cos(a),25.5*Math.sin(a),6.6],[12,9,25],1.6,[0,0,a]);
 }
 
 // The band passes over the crest of the helmet and both cups close on the

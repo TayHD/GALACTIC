@@ -333,7 +333,7 @@ export const machines={
     "The droid follows the studies. The deck, cabinet, bays, leads and loose stores are an original station with no source. White enamel replaces the painted schemes shown."],
   astromech:["astroClean astroLean astroWorn astroGrey astroUnits",
     "Matched the dome, shoulder and foot heights to the front view on two legs. The three-leg stance follows the side view: legs lean forward, the body leans back and the middle leg leaves the skirt.",
-    "The lean of 18 degrees is read from one side view. Panels on the back differ between studies and are simplified. Blue and white are the common colors of the series, not one named droid."],
+    "The lean of 18 degrees is read from one side view. Panels on the back differ between studies and are simplified. The studies show one named droid in blue and white. Ours takes only the build and wears ochre or green on grey, so that it is nobody in particular."],
   ewebNest:["ewebGar powerForm ewebLegion barrierPost",
     "Matched the Clone Wars gun in profile: muzzle, flare, yoke, flared receiver, hand bails and four legs. Moved the barrel flare forward after comparison. The slatted case follows two of the studies.",
     "Gun length of 1.9 m is estimated. The horseshoe of armor plates, the sandbags, the canvas and the cans are original. So are the telescope, the feed drum and the slotted jacket. Leg travel, thumb triggers and wing hinges are inferred."],

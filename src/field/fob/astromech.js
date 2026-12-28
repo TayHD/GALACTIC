@@ -4,7 +4,8 @@ import {metal} from '../../machines/hardware.js';
 import {hinge,slide} from '../hardware.js';
 import {kit} from './kit.js';
 
-// An R-series astromech in plain blue and white, 1.09 m tall on two legs.
+// An R-series astromech, 1.09 m tall on two legs, in worn service colors.
+// Blue and white belongs to one famous droid, so it is not offered.
 // Every casting is laid out in millimeters from the floor in that stance.
 // The body then leans on the shoulder axis while the middle leg runs out.
 const R=228,shoulder=663,ankle=205,strut=shoulder-ankle;
@@ -13,14 +14,17 @@ const deg=Math.PI/180;
 // Distance from the shoulder axis to the middle ankle along the body.
 const out=(ankle+strut*Math.cos(lean*deg)-footTop)/Math.cos(lean*deg),stowed=300;
 
-function finish(m) {
+const liveries={ochre:[0xa67a34,0xbdbcb5],green:[0x2f5139,0xb4b5ae]};
+function finish(m,livery) {
+  const [accent,panel]=liveries[livery]??liveries.ochre;
   const coat=(name,color,rough,kind='paint',metalness=.1,wear=1)=>{
     const mat=metal(name,color,rough,metalness,wear);
     mat.userData.matter=kind;
     return mat;
   };
-  m.paint=coat('Astromech white enamel',0xe6e6e1,.42);
-  m.blue=coat('Astromech blue enamel',0x2b57bd,.38,'paint',.12);
+  m.paint=coat('Astromech grey enamel',panel,.5,'paint',.1,1.6);
+  m.accent=coat('Astromech livery',accent,.5,'paint',.1,1.8);
+  m.plate=coat('Astromech slate enamel',0x5f6466,.55,'paint',.1,1.5);
   m.dome=coat('Spun dome aluminium',0xb7babd,.33,'alloy',.8);
   m.gap=coat('Panel gap',0x7d8083,.8);
   m.steel=coat('Astromech grey casting',0x8d9195,.5,'cast',.45);
@@ -98,20 +102,20 @@ function casing(g,k) {
   // The dark core shows only in the gaps between covers.
   k.cyl(c,lod>1?m.paint:m.gap,[0,(243+neck)/2,0],core,neck-243,'y',core,56).name='Droid barrel';
   k.cyl(c,m.steel,[0,neck-3,0],R+4,10,'y',R+4,56);
-  // Two blue arrow slots at the top of the chest.
+  // Two arrow slots at the top of the chest.
   cover(m.paint,[-47,47],[796,822]);
   cover(m.paint,[-47,47],[678,788]);
   for(const [y,s] of [[762,-1],[708,1]]) {
-    cover(m.blue,[-31,31],[y-17,y+17],7);
-    cover(m.blue,[s<0?-44:31,s<0?-31:44],[y-10,y+10],6.5);
+    cover(m.plate,[-31,31],[y-17,y+17],7);
+    cover(m.plate,[s<0?-44:31,s<0?-31:44],[y-10,y+10],6.5);
     k.fine(1,()=>{
-      cover(m.blue,[s<0?-45:36,s<0?-36:45],[y-18,y+18],7);
-      cover(m.blue,[s<0?31:-40,s<0?40:-31],[y-12,y+12],7);
+      cover(m.plate,[s<0?-45:36,s<0?-36:45],[y-18,y+18],7);
+      cover(m.plate,[s<0?31:-40,s<0?40:-31],[y-12,y+12],7);
       for(const a of [-18,18])cover(m.dark,[a-1,a+1],[y-15,y+15],9);
     });
   }
-  // Center column: two louvered ovals over a blue plate.
-  cover(m.blue,[-13,17],[388,668],3.4,'Vent column');
+  // Center column: two louvered ovals over a slate plate.
+  cover(m.plate,[-13,17],[388,668],3.4,'Vent column');
   for(const y of [590,462]) {
     const v=seat(c,'Droid vent',barrel,2,y,3);
     if(lod<2) {
@@ -142,10 +146,10 @@ function casing(g,k) {
   // Low row of instrument faces.
   cover(m.paint,[-46,46],[354,378]);
   cover(m.steel,[-46,-31],[252,344],4);
-  cover(m.blue,[-28,-14],[266,344],4);
+  cover(m.accent,[-28,-14],[266,344],4);
   cover(m.paint,[-11,15],[252,344],4);
   cover(m.steel,[18,30],[266,344],4);
-  cover(m.blue,[33,46],[252,344],4);
+  cover(m.accent,[33,46],[252,344],4);
   k.fine(1,()=>{
     const dial=seat(c,'Droid dial',barrel,2,298,4);
     k.cyl(dial,m.steel,[0,0,3],38,10,'z',36,26);
@@ -169,10 +173,10 @@ function casing(g,k) {
   cover(m.paint,[133,227],[354,394]);
   cover(m.paint,[133,178],[252,344]);
   cover(m.paint,[182,227],[252,344]);
-  cover(m.blue,[157,203],[404,420],4);
+  cover(m.accent,[157,203],[404,420],4);
   k.fine(1,()=>{
     cover(m.paint,[162,198],[676,806],9);cover(m.paint,[166,194],[448,632],9);
-    cover(m.blue,[139,149],[618,700],8);cover(m.blue,[211,221],[618,700],8);
+    cover(m.accent,[139,149],[618,700],8);cover(m.accent,[211,221],[618,700],8);
     for(let i=0;i<5;i++)cover(m.dark,[137,152],[424+i*30,436+i*30],7);
     for(let i=0;i<3;i++)cover(m.steel,[188,220],[268+i*24,280+i*24],7);
   });
@@ -206,12 +210,12 @@ function domeCasting(g,k) {
   mesh(d,geo,m.dome).name='Dome shell';
   k.cyl(d,m.dome,[0,(neck+6+brow)/2,0],R,brow-neck-6,'y',R,56).name='Dome ring';
   k.cyl(d,m.dark,[0,neck+3,0],R-9,8,'y',R-9,40);
-  k.hoop(d,m.blue,858,R-2,5,14,56);
-  // Belt of blue covers. The front leaves room for the logic windows.
+  k.hoop(d,m.accent,858,R-2,5,14,56);
+  // Belt of colored covers. The front leaves room for the logic windows.
   for(const [a,b] of [[-13,13],[24,43],[47,64],[68,104],[108,120],[124,160],[164,172],[188,196],[200,236],[240,252],[256,292],[296,312],[332,343]])
-    cover(m.blue,[a,b],[884,944]);
-  // The eye sits in a tall blue plate that runs on to the crown.
-  cover(m.blue,[-17,17],[952,1050],5);
+    cover(m.accent,[a,b],[884,944]);
+  // The eye sits in a tall plate that runs on to the crown.
+  cover(m.accent,[-17,17],[952,1050],5);
   const eye=seat(d,'Droid eye',domeAt,0,1000,4,-.52);
   k.cyl(eye,m.dark,[0,0,3],47,14,'z',43,28);
   k.fine(1,()=>k.cyl(eye,m.steel,[0,0,8],41,8,'z',38,28));
@@ -239,15 +243,15 @@ function domeCasting(g,k) {
     k.fine(2,()=>cover(m.eye,[a+1.6,b-1.6],[y-9,y+9],7));
     k.fine(0,()=>{for(let i=0;i<6;i++)cover((i*7+a)%3?m.blueLamp:m.paint,[a+2.6+i*(b-a-5)/6,a+2.6+(i+.62)*(b-a-5)/6],[y-5,y+5],8);});
   }
-  // Pie covers round the cap, blue and bare in turn.
+  // Pie covers round the cap, colored and bare in turn.
   for(let i=0;i<8;i++){
     const a=i*45+22.5;
     if(i===7||i===0)continue;
-    cover(i%2?m.blue:m.dome,[a+3,a+42],[1008,1072],4);
+    cover(i%2?m.accent:m.dome,[a+3,a+42],[1008,1072],4);
   }
   k.fine(1,()=>{for(const a of [40,85,130,175,220,265,310])cover(m.dome,[a+3,a+30],[956,1000],3);});
   k.cyl(d,m.dome,[0,crown-1,0],56,8,'y',50,32);
-  k.fine(1,()=>k.cyl(d,m.blue,[0,crown+3,0],33,4,'y',31,28));
+  k.fine(1,()=>k.cyl(d,m.accent,[0,crown+3,0],33,4,'y',31,28));
 }
 
 // Outer legs point along +X and mirror as a whole.
@@ -266,10 +270,10 @@ function outerLeg(g,k,s) {
     for(const y of [548,512])box(h,m.steel,[41,y,-124],[4,24,30],0);
     box(h,m.dark,[41,540,124],[4,82,16],0);
   });
-  // Blue inserts step down to the strut.
-  panel(h,m.blue,[[-78,548],[-52,572],[52,572],[78,548],[70,440],[-70,440]],15,b,[32,0,0],turn);
+  // Colored inserts step down to the strut.
+  panel(h,m.accent,[[-78,548],[-52,572],[52,572],[78,548],[70,440],[-70,440]],15,b,[32,0,0],turn);
   k.fine(1,()=>panel(h,m.dark,[[-30,548],[30,548],[24,520],[-24,520]],4,0,[41,0,0],turn));
-  for(const z of sides)box(h,m.blue,[28,372,z*40],[12,124,28],lod?0:2);
+  for(const z of sides)box(h,m.accent,[28,372,z*40],[12,124,28],lod?0:2);
   k.fine(2,()=>{
     k.cyl(h,m.steel,[30,358,0],13,148,'y',13,16);
     k.fine(0,()=>{for(const y of [310,340,404])cylinder(h,m.dark,[30,y,0],15.5,9,'y',15.5,16);});
@@ -304,12 +308,12 @@ function outerFoot(g,k,s) {
   for(const x of sides)k.box(f,m.paint,[x*50,184,0],[16,72,84],4);
   // Battery box on the instep, with two copper leads into the shell.
   k.box(f,m.steel,[16,150,116],[104,44,46],5,[.62,0,0]);
-  k.fine(1,()=>k.box(f,m.blue,[16,166,122],[60,16,34],0,[.62,0,0]));
+  k.fine(1,()=>k.box(f,m.accent,[16,166,122],[60,16,34],0,[.62,0,0]));
   k.fine(1,()=>{for(const x of [-24,18])k.tube(f,m.hose,[[x,170,100],[x+6,176,150],[x+22,128,188],[x+30,66,190],[x+20,52,166]],6.4,10,7);});
 }
 
 export function astromech(g,m,c) {
-  finish(m);
+  finish(m,c.livery);
   const k=kit(m,c),stand=c.stance==='stand';
   const a=stand?0:lean,set=(roll,extra={})=>({stand:0,roll,look:roll,...extra});
   for(const s of sides)outerFoot(g,k,s);

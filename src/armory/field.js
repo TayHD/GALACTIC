@@ -256,11 +256,12 @@ export function fieldEquipment(define,unit,option) {
   unit('ewebNest','E-Web nest');
 
   define('astromech',category,'Command',['Astromech','droid'],['Overview','Dome','Legs'],{
+    livery:option('Livery',['ochre','Ochre and grey'],['green','Dark green and grey']),
     stance:option('Stance',['roll','Three legs'],['stand','Two legs']),detail:option('Detail',...detailRows)
   },(s,i)=>[
     [.55,.2,0,.55,0,2.0,1.35,.55],
     [.3,.2,0,.92,0,1.1,.75,.35],
     [1.1,.1,0,.3,.05,1.3,.95,.45]
-  ][i],{...prop,keywords:'Republic astromech R2 R-series droid hangar maintenance dome blue white'});
+  ][i],{...prop,keywords:'Republic astromech R2 R-series droid hangar maintenance dome ochre green'});
   unit('astromech','R-series astromech');
 }
