@@ -79,3 +79,15 @@ test('damage and wreck keep the joints, the link lengths and the ground',()=>{
     assert.ok(meters(at(s,'fore_ankle_l').z-at(s,'fore_hip_l').z)>1.5);
   }
 });
+
+test('a shot rocks the shoulders of the gunner while hands and boots hold on',()=>{
+  const s=rigged('atteHeavy'),recoil=s.rig.lookup.get('recoil').index,batch=batchModel(s.model,true,s.rig),points=[];
+  for(const {name,geometry:{attributes:{position:p,skinIndex:i,skinWeight:w}}} of batch.children)if(name.startsWith('Crew '))
+    for(let k=0;k<p.count;k++){let part=0;for(let a=0;a<4;a++)if(i.getComponent(k,a)===recoil)part+=w.getComponent(k,a);points.push([p.getY(k),part]);}
+  points.sort((a,b)=>a[0]-b[0]);
+  const share=list=>list.reduce((n,q)=>n+q[1],0)/list.length,n=Math.floor(points.length/10);
+  assert.ok(share(points.slice(0,n))<.001,'boots');
+  assert.ok(share(points.slice(-n))>.2,'head '+share(points.slice(-n)));
+  assert.ok(points.every(q=>q[1]<.27));
+  assert.ok(points.some(q=>q[0]>points[4*n][0]&&q[1]===0),'hands');
+});

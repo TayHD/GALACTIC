@@ -86,14 +86,14 @@ function streak(g,m,p,deck,{a,v,s,long,off,width,soot}) {
 function streaks(g,m,p,deck,{ports,cell,s,fine}) {
   let k=0;
   const add=(a,v,seed,far)=>{
-    const r=noise(seed+1),long=mix(.4,far,fine?r**2:.35+.6*r),faint=k%3===1;
+    const r=noise(seed+1),long=mix(.3,far*.72,fine?r**2.2:.35+.5*r),faint=k%3===1;
     streak(g,m,p,deck,{a,v,s,long,off:.16*(noise(seed+2)-.5),
-      width:fine?.05+.075*noise(seed+3)+.015*long:.26+.1*noise(seed+3),
-      soot:faint?.3+.14*noise(seed+4):.7+.3*noise(seed+4)});
+      width:fine?.15+.16*noise(seed+3)+.03*long:.26+.1*noise(seed+3),
+      soot:faint?.16+.1*noise(seed+4):.34+.24*noise(seed+4)});
     k++;
   };
   ports.forEach((a,i)=>{
-    const n=fine?12:3;
+    const n=fine?7:3;
     for(let j=0;j<n;j++) {
       // Round the mouth from the forward side over the top to the aft side.
       const seed=400*s+i*61+j*7.3,t=.5+(j+.15+.7*noise(seed))/n*.62-.31,[x,y]=cell(t),c=cell.mid;
