@@ -117,12 +117,12 @@ round body. The model was rebuilt from measured views.
    two short cannons. They open to the front like jaws.
 2. **Body is a thin wing.** The broad leading edge droops to both hips, where a
    pointed fin hides the joint. Two slim guns lie flat on top.
-3. **Head is a large smooth dome** over the rear edge of the wing. Each eye is
-   a thin bar above a wider pointed blade. A slim strut lifts it for the walk.
-4. **Feet are the bare spars.** Broad bolted steel wedges that start at almost
-   half the blade depth and end in an upright chisel.
-5. **Paint is one weathered finish.** Gray and deep blue blocks, four worn pale
-   triangles on each upper blade and three on each side of the wing.
+3. **Head is a long egg**, narrow in front, over the rear edge of the wing. Each
+   eye is one long slit. A short sloped arm of two struts lifts it for the walk.
+4. **Feet are the bare spars.** Long flat dark steel spikes with a square
+   actuator at the root.
+5. **Paint is one weathered finish.** Large near-black and grey splinters over
+   slate blue, with pale zigzag strokes on each blade and on the wing.
 6. **Walking legs cross at the hip.** The upper blade runs outboard of the lower
    one and becomes the front leg. The feet stand 3.0 m apart along the body
    and lean outward, the front pair more than the rear pair.
@@ -132,29 +132,20 @@ round body. The model was rebuilt from measured views.
 | --- | ---: | ---: | --- |
 | Body width / standing height | 46.7 | 43.4 | Boitte, front |
 | Body center above ground | 59.3 | 57.4 | Boitte, front |
-| Head width / body width | 38.3 | 38.4 | Boitte, front |
-| Head center above body center | 19.5 | 17.4 | Boitte, front |
+| Head width / body width | 37.9 | 38.4 | Boitte, front |
+| Head center above body center | 19.3 | 17.4 | Boitte, front |
 | Bare spar tip | 12.1 | 9.9 | Boitte, front |
 | Painted blade / blade length | 89.0 | 89.1 | A308 Digital |
 | Blade depth / blade length | 14.4 | 17.3 | A308 Digital |
 | Root block / blade length | 16.5 | 18.5 | A308 Digital |
-| Head length / blade length | 24.8 | 22.2 | A308 Digital |
+| Head length / blade length | 24.7 | 22.2 | A308 Digital |
 
-Detail pass, beside the LAAT at the same distance. The LAAT had layered plates,
-framed vents, hatches, fastener lines, visible machinery, stencils and wear. The
-Vulture had one layer of flat tiles. Added with the shared
-kit in `src/vehicles/fittings.js`:
-
-- **Blades, outside:** second armor layer, hatches with hinges, framed vents,
-  sealed joints with fasteners, cooling blocks, a rub strip and stencils.
-- **Blades, inside:** rams, hoses, radiators and access doors between the frames.
-- **Wing:** bolted leading edge, hatches, vents, real gun mounts, and a finished
-  underside with panels and pipes.
-- **Head:** studs, cheek vents, brow plates and a strut collar with two cables.
-- **Wear:** paint chipped to bare metal at plate edges and on the feet.
-
-Vent slats need about 13 mm of depth and separate rails. Thinner ones melt
-together when the game simplifies the mesh. Shape, joints and the light build
+Surface pass. The outside of the blades, the top of the wing and the head are now
+one smooth sheet each, cut by `src/machines/splinter.js`. Patches, strokes, seams,
+chips and rust are flush outlines in that sheet, and slots and ports are recesses.
+Nothing stands proud except the low collar hoops. The light build uses the same
+patches without the small marks, so the scheme also reads from far away. The
+machinery stays inside the hollow of each blade and under the wing. The joints
 did not change.
 
 Open: the crossed legs, open jaws, wing thickness, neck and paint layout follow art direction,

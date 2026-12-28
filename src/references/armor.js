@@ -1,6 +1,8 @@
 import {vehicleViews} from './vehicleViews.js';
 
 export function saberChecks(model,c,extent) {
+  // A wreck lies tilted and in pieces, so its views do not match a study.
+  if(c.condition==='wreck')return {unit:'% of runner length',rows:[]};
   const {box,pos,gap,size,scale,rows}=vehicleViews(model,'TX-130',extent);
   const runners=box('Runner'),beam=runners.max.x-runners.min.x;
   // De Nanteuil, 1920 × 1080. Two independent orthographic scales.
