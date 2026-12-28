@@ -6,20 +6,20 @@ import {plating} from './panels.js';
 // Field finish of the low AAT hull: one worn mustard yellow, with bare steel
 // guns and pods. No second paint and no markings.
 const K=1669.05/9.19,m3=p=>p.map(n=>n*K);
-const paint=0xe2952b,carbon=0x1d120c,oxide=0x6d3517;
+const paint=0xe18a29,carbon=0x2b110a,oxide=0x7a2f14;
 const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
 
 export function lowFinish(m) {
   m.skin=as(metal('Hull paint',paint,.32,.12,1.05),'paint');
   // Shared parts of the cupola draw on the same paint.
   m.plate=m.top=m.trim=m.skin;
-  m.strut=as(metal('Pale strut plate',0xf0b866,.36,.12,.95),'paint');
-  m.edge=as(metal('Worn hull edge',0x7e5325,.5,.16,1),'paint');
-  m.rust=as(metal('Heat-browned collar',0x5a3a26,.55,.3,.8),'cast');
+  m.strut=as(metal('Pale strut plate',0xf3ad5a,.36,.12,.95),'paint');
+  m.edge=as(metal('Worn hull edge',0x8c4319,.5,.16,1),'paint');
+  m.rust=as(metal('Heat-browned collar',0x5e2f1c,.55,.3,.8),'cast');
   // Openings and undersides are dark. Tagged as steel they would shine.
   m.black=as(metal('Dark opening',0x0a0606,.9,0,.2),'recess');
-  m.under=as(metal('Tarred underside',0x1c140e,.86,.05,.5),'recess');
-  m.groove=as(metal('Panel grooves',0x4a2f17,.85,0,.2),'recess');
+  m.under=as(metal('Tarred underside',0x2a130a,.86,.05,.5),'recess');
+  m.groove=as(metal('Panel grooves',0x59240f,.85,0,.2),'recess');
   m.muzzle=as(metal('Scorched steel',0x2b2726,.5,.6,.5),'steel');
   m.gun=as(metal('Gun steel',0x8f8d95,.34,.8,.7),'steel');
   m.alloy=as(metal('Bright gun steel',0xa09ea5,.3,.8,.5),'steel');
