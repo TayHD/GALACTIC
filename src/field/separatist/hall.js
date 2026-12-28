@@ -131,7 +131,10 @@ export function sepHall(g,m,c) {
   for(let i=0;i<count;i++) {
     const a=z0-i*step,b=a-step;
     // Panels alternate in two blues, so the roof reads from above.
-    plates(B,i%2?m.plate:m.steel,full.slice(1).map((q,j)=>{const p=full[j];return [[p[0],p[1],a],[p[0],p[1],b],[q[0],q[1],a],[q[0],q[1],b]];}));
+    // The baked shade under the ribs sits on corners. Two more rows of them
+    // keep the open middle of a panel light.
+    const cuts=n([0,.3,.7,1],[0,.3,.7,1],[0,.3,.7,1],[0,1]).map(t=>a+(b-a)*t);
+    plates(B,i%2?m.plate:m.steel,cuts.slice(1).flatMap((v,k)=>full.slice(1).map((q,j)=>{const p=full[j],u=cuts[k];return [[p[0],p[1],u],[p[0],p[1],v],[q[0],q[1],u],[q[0],q[1],v]];})));
   }
   plates(B,m.plate,[[[-X,0,z1],[X,0,z1],[-X+.75,3.4,z1],[X-.75,3.4,z1]],[[-X+.75,3.4,z1],[X-.75,3.4,z1],[-6.4,T-.35,z1],[6.4,T-.35,z1]],[[-6.4,T-.35,z1],[6.4,T-.35,z1],[0,T-.1,z1],[0,T-.1,z1]]].map(([a,b,c2,d])=>[b,a,d,c2]));
   const ribs=n(9,9,9,5);
