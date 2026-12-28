@@ -6,6 +6,7 @@ import {plating} from '../vehicles/panels.js';
 import {axial,metal,tooling} from './hardware.js';
 import {facets} from './sheet.js';
 import {bind,guns,legs,size} from './og9Motion.js';
+import {ballWear,burntCoat,crash,snapped,sootyDish,weather} from './og9Wear.js';
 
 // OG-9 homing spider droid in millimetres, +Z forward. A ball hull hangs
 // between four stilts. Each stilt slides in a collar that a load arm and a ram
@@ -19,17 +20,18 @@ function coat(m) {
   tooling(m,0x5d6a76,0x47525d,0x242a30,.4);
   const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
   // Dark blue grey steel. A low orange sun warms it, so it starts out cool.
-  m.skin=as(metal('Hull steel',0x5f6e7c,.52,.3,1.1),'paint');
-  m.plate=as(metal('Hull relief',0x4b5965,.55,.3,1.1),'paint');
-  m.edge=as(metal('Machined casting',0x4f5a64,.5,.5,1.1),'cast');
-  m.arm=as(metal('Arm casting',0x3c464f,.55,.5,1.1),'cast');
-  m.leg=as(metal('Leg tube',0x6d7a86,.5,.4,1.1),'cast');
-  m.bearing=as(metal('Dark bearing',0x333b43,.45,.6,1),'cast');
+  m.skin=as(metal('Hull steel',0x476079,.55,.2,1.1),'paint');
+  m.plate=as(metal('Hull relief',0x364d64,.55,.2,1.1),'paint');
+  m.edge=as(metal('Machined casting',0x46596b,.5,.5,1.1),'cast');
+  m.arm=as(metal('Arm casting',0x344658,.55,.5,1.1),'cast');
+  m.leg=as(metal('Leg tube',0x546b82,.5,.4,1.1),'cast');
+  m.bearing=as(metal('Dark bearing',0x2b3743,.45,.6,1),'cast');
   m.under=as(metal('Dark lining',0x1a1f24,.85,.1,.6),'recess');
   m.black=as(metal('Dark opening',0x0c0f12,.9,.05,.2),'recess');
-  m.band=as(metal('Worn orange band',0x9a4a26,.62,.1,1.3),'paint');
+  m.band=as(metal('Worn orange band',0x8a3f1c,.62,.1,1.3),'paint');
   m.bare=as(metal('Bare steel',0xa9b2ba,.34,.8,.7),'steel');
-  m.dish=as(metal('Dish steel',0x87929c,.42,.6,.8),'cast');
+  m.dish=as(metal('Dish steel',0x6a7f93,.55,.3,.8),'paint');
+  m.rusty=[0x6b452f,0x4d3022].map((c,i)=>as(metal('Rust '+(i+1),c,.85,.05,.6),'paint'));
   m.eye=metal('Photoreceptor',0x7a0000,.3,.1,.05,0xc00000);m.eye.emissiveIntensity=1.6;
   m.focus=metal('Laser focus',0xff8a5a,.3,.1,.05,0xff4a18);m.focus.emissiveIntensity=1.2;
 }
@@ -47,13 +49,19 @@ function ball(g,m,fine) {
   cylinder(h,m.under,[0,0,0],R*.965,90,'y',R*.965,n);
   for(const s of sides)ring(h,m.edge,[0,s*R*gap*1.25,0],R*1.004,17,'y',n);
   // Raised plates. U is a bearing in turns from the bow and V a latitude.
-  const p=plating(h,(u,v)=>on(u*tau,v)),t=(mat,u,w,v0,v1,lift=16)=>p.tile(mat,u-w/2,u+w/2,v0,v1,lift,fine?5:2,fine?4:2,lift+4);
+  const p=plating(h,(u,v)=>on(u*tau,v)),t=(mat,u,w,v0,v1,lift=16)=>p.tile(mat,u-w/2,u+w/2,v0,v1,lift,fine?5:1,fine?4:v1-v0>.3?2:1,fine?lift+4:0);
   // One tall engraved column over the bow and one below it, as on the studies.
   for(const d of sides) {
     t(m.plate,d*.0135,.024,.28,.53);
     t(m.plate,d*.017,.031,.1,.2);
   }
   for(const [v0,v1] of [[-.36,-.12],[-.62,-.39],[-.9,-.65]])for(const d of sides)t(m.plate,d*.019*(1+Math.abs(v0)*.25),.034*(1+Math.abs(v0)*.25),v0,v1);
+  // Narrow bars and wells cut the plates into relief. They mean nothing.
+  if(fine)for(const d of sides) {
+    for(const [v,u,w,h] of [[.33,.0135,.015,.02],[.4,.009,.006,.05],[.4,.018,.006,.05],[.48,.0135,.015,.018],[.15,.017,.02,.016]])p.tile(m.under,d*u-w/2,d*u+w/2,v-h/2,v+h/2,19,1,1,0);
+    for(const v of [-.17,-.24,-.31,-.44,-.52,-.58,-.72,-.83])p.tile(v%.02<-.01?m.edge:m.under,d*.021-.012,d*.021+.012,v-.012,v+.012,22,1,1,4);
+  }
+  if(fine)ballWear(h,m,(u,v)=>on(u*tau,v).map(n=>n/K));
   // Cooling slots beside the joint, all the way round.
   for(const u of [.115,.185,.315,.385,.5,.615,.685,.815,.885])for(const s of sides) {
     t(m.plate,u,.042,s>0?.09:-.2,s>0?.2:-.09,12);
@@ -143,12 +151,8 @@ function collar(h,m,fine) {
 
 // The stilt from the ankle at zero to the cap of the mast.
 export const mast=7270;
-function stilt(h,m,fine) {
+function mastTop(h,m,fine) {
   const n=fine?32:12;
-  lathe(h,m.leg,[[95,120],[118,190],[118,300],[136,310],[136,400],[124,410],[124,900],[134,910],[134,1000],[122,1010],[122,4950],[150,5000],[168,5010],[168,5330],[150,5350]],n);
-  if(fine)for(const y of [350,470,540,610,680,1500,2150])collarRing(h,m.edge,y,y>1000?126:140,y>1000?20:30,n);
-  // Worn orange bands below the collar, as on the studies.
-  for(const [y,w] of [[2720,300],[2420,46],[1290,60]])collarRing(h,m.band,y,125.5,w,n);
   // Bellows over the spring, then a tapered sleeve and the cap.
   collarRing(h,m.under,5790,128,900,n);
   const folds=fine?13:7,step=800/folds;
@@ -157,6 +161,17 @@ function stilt(h,m,fine) {
   lathe(h,m.band,[[70,6800],[116,6810],[116,6930],[70,6940]],n);
   lathe(h,m.edge,[[70,6940],[62,mast-20],[40,mast]],n);
   collarRing(h,m.edge,mast-10,46,16,n);
+}
+function stilt(h,m,fine,broken=0) {
+  const n=fine?32:12;
+  lathe(h,m.leg,[[95,120],[118,190],[118,300],[136,310],[136,400],[124,410],[124,900],[134,910],[134,1000],[122,1010],...(broken?[[122,broken]]:[[122,4950],[150,5000],[168,5010],[168,5330],[150,5350]])],n);
+  if(broken)snapped(h,m,broken,122,fine);
+  if(fine)for(const y of [350,470,540,610,680,1500,2150])collarRing(h,m.edge,y,y>1000?126:140,y>1000?20:30,n);
+  // The run of the sleeve is polished bright.
+  collarRing(h,m.bare,3180,124,330,n);
+  // Worn orange bands below the collar, as on the studies.
+  for(const [y,w] of [[2720,300],[2420,46],[1290,60]])collarRing(h,m.band,y,125.5,w,n);
+  if(!broken)mastTop(h,m,fine);
 }
 function foot(h,m,fine) {
   const n=fine?40:18;
@@ -225,7 +240,7 @@ function lowerGun(g,m,fine) {
   return gun;
 }
 
-function leg(frame,m,l,fine) {
+function leg(frame,m,l,fine,broken) {
   const b=bind[l.key],k=l.key,front=k==='fl',d=(rest,step=0)=>pose(rest*deg,front?step:0);
   const hip=hinge(frame,'Hip',mm([l.x*size.hip[0],size.hip[1],l.z*size.hip[2]]),'hip_'+k,'y',b.yaw*deg,d(b.yaw,-10*l.x));
   const n=fine?32:14;
@@ -239,7 +254,7 @@ function leg(frame,m,l,fine) {
   const hub=hinge(arm,'Collar',mm([0,0,size.arm]),'collar_'+k,'x',(b.lift-b.lean)*deg,d(b.lift-b.lean,16));
   collar(hub,m,fine);
   const post=slide(hub,'Stilt',mm([0,0,size.offset]),'stilt_'+k,'y',-b.d*K,pose(-b.d*K,front?160:0));
-  stilt(post,m,fine);
+  stilt(post,m,fine,broken);
   foot(hinge(post,'Foot',[0,0,0],'foot_'+k,'x',b.lean*deg,d(b.lean)),m,fine);
   const up=hinge(hip,'Brace',mm([0,size.high,size.pin]),'brace_'+k,'x',-b.brace*deg,d(-b.brace,-16));
   brace(up,m,fine);
@@ -248,12 +263,17 @@ function leg(frame,m,l,fine) {
 
 export function homing(g,m,c) {
   coat(m);
-  const fine=c.detail!=='light',root=group(g,'OG-9');
+  const fine=c.detail!=='light',wreck=c.condition==='wreck',root=group(g,'OG-9');
+  if(wreck)burntCoat(m);
+  g.userData.finish={undercoat:'#7f8b96',cloud:.25,satin:wreck?0:.2};
   root.userData.fieldId='og9';root.scale.setScalar(display);displayScale(g,.001,display);
   const frame=slide(root,'Hull frame',[0,0,0],'body','y',size.height*K,pose(size.height*K));
   const head=ball(frame,m,fine);
   for(const s of sides)shoulder(frame,m,s,fine);
-  const weapon=upperGun(frame,m,fine);lowerGun(frame,m,fine);
-  for(const l of legs)leg(frame,m,l,fine);
+  const weapon=upperGun(frame,m,fine),low=lowerGun(frame,m,fine);
+  for(const l of legs)leg(frame,m,l,fine,wreck&&l.z>0?l.x>0?3300:2900:0);
+  weather(root,m);
+  sootyDish(weapon,m,.315);sootyDish(low,m,.475);
+  if(wreck)crash(root,frame,m,c,h=>{const part=group(h,'Mast',[0,-6000,0]);mastTop(part,m,fine);snapped(group(part,'Break',[0,5200,0],[Math.PI,0,0]),m,-160,122,fine);cylinder(part,m.leg,[0,5270,0],122,240,'y',122,fine?32:12);});
   return {head,weapon};
 }

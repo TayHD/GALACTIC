@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {Vector3} from 'three';
+import {Box3,BoxGeometry,Group,Mesh,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {createMachine} from '../src/machines/index.js';
 import {aim,bind,carriage,footing,gait,guns,laser,legs,parents,reach,settled,shot,size,skeleton,stagger} from '../src/machines/og9Motion.js';
@@ -75,5 +75,24 @@ test('the OG-9 has its height, its budget and no face turned inside out',()=>{
     const n=batchModel(createMachine(spec({detail})).model).children.reduce((t,o)=>t+o.geometry.index.count/3,0);
     assert.ok(n<=limit,detail+' '+n);
     assert.deepEqual([...facingAway(createTrooper(spec({detail})).model).keys()],[],detail);
+  }
+});
+
+test('the wreck lies on the ground with every joint and stays in its budget',()=>{
+  const names=id=>riggedSubject(configuration(id)).rig.bones.map(b=>b.name+'<'+b.parent?.name);
+  assert.deepEqual(names('homingWreck'),names('homing'));
+  for(const detail of ['studio','light']) {
+    const wreck={...configuration('homingWreck'),detail},{model}=createMachine(wreck),v=new Vector3();
+    const {metersPerUnit,display}=model.userData.dimensions,k=metersPerUnit/display/model.scale.x,ball=[];let low=9,wide=0;
+    model.updateMatrixWorld(true);
+    model.traverse(o=>{if(!o.isMesh)return;let q=o;while(q&&q.name!=='Ball hull')q=q.parent;
+      const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).multiplyScalar(k);low=Math.min(low,v.y);wide=Math.max(wide,Math.abs(v.x),Math.abs(v.z));if(q)ball.push(v.y);}});
+    assert.ok(low>-.2&&low<=0,low);assert.ok(ball.reduce((a,b)=>Math.min(a,b))<.02);assert.ok(wide<8,wide);
+    const n=batchModel(createMachine(wreck).model).children.reduce((t,o)=>t+o.geometry.index.count/3,0);assert.ok(n<=100000,n);
+    // It is cut off below the ground, so the ground hides those open ends.
+    const {model:lying}=createTrooper(wreck),box=new Box3().setFromObject(lying),size=box.getSize(new Vector3()),ground=new Mesh(new BoxGeometry(size.x,.01,size.z));
+    ground.name='Ground';ground.position.set((box.min.x+box.max.x)/2,box.min.y,(box.min.z+box.max.z)/2);
+    const scene=new Group();scene.add(lying,ground);
+    assert.deepEqual([...facingAway(scene).keys()],[],detail);
   }
 });
