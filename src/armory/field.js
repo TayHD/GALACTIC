@@ -212,6 +212,19 @@ export function fieldEquipment(define,unit,option) {
   define('baseBowser',camp,'Yard',['Fuel','bowser'],['Overview','Pump','Drawbar'],levels,
     (s,i)=>[[.7,.35,0,.6,0,4.6,2.8,1.5],[2.7,.25,0,.65,-1.1,2.2,1.4,.6],[.5,.2,0,.35,1.3,1.9,1.2,.6]][i],building);
   unit('baseBowser','Fuel bowser');
+  define('baseComms',camp,'Yard',['Comms','station'],['Overview','Dish','Block'],levels,
+    (s,i)=>[[.45,.3,0,.9,0,5.0,3.0,1.6],[.4,.4,0,1.45,.1,2.6,1.7,.9],[.3,.3,0,.35,.3,2.4,1.5,.7]][i],building);
+  unit('baseComms','Comms station');
+  define('baseGenerator',camp,'Yard',['Generator','block'],['Overview','Roof','Cables'],levels,
+    (s,i)=>[[.5,.4,0,.6,.2,4.6,2.8,1.5],[.4,.9,0,1.1,0,2.4,1.6,.7],[.4,.35,.9,.2,1.2,1.7,1.1,.5]][i],building);
+  unit('baseGenerator','Generator block');
+  define('baseDock',camp,'Yard',['Cargo','dock'],['Overview','Roof','Stores'],levels,
+    (s,i)=>[[.4,.45,0,.6,0,4.8,2.9,1.6],[.4,.95,0,1.2,0,3.2,2,1.0],[.2,.15,-.6,.4,.2,2.2,1.4,.7]][i],building);
+  unit('baseDock','Cargo dock');
+  define('basePallet',camp,'Yard',['Hover','pallet'],['Overview','Handle','Emitters'],{
+    load:option('Load',['full','Loaded'],['empty','Empty']),...levels
+  },(s,i)=>[[.5,.4,0,.7,0,4.4,2.6,1.4],[-1.0,.3,-1.2,.8,0,1.9,1.2,.5],[.4,-.05,0,.2,0,2.2,1.4,.6]][i],building);
+  unit('basePallet','Hover pallet');
 
   define('spawnBeacon',base,'Command',['Spawn','beacon'],['Overview','Halo','Console'],{
     mast:option('Mast',['raise','Raised'],['half','Half raised'],['stow','Stowed']),

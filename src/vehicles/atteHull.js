@@ -4,7 +4,7 @@ import {facets} from '../machines/sheet.js';
 import {bareRibs,hits,lifted,shoulderBite,tear,tornCab,tornRing} from './atteDamage.js';
 import {onPlane,outlineOf,shrink,slab} from './slab.js';
 import {at,axle,u,waist} from './atteFrame.js';
-import {cabWindow,cellOf,frontHatch,rearHatches,sideFace,bowFittings,bulkhead,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
+import {engineGrille,cabWindow,cellOf,frontHatch,rearHatches,sideFace,bowFittings,bulkhead,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
 
 // Lines of the hull on the port side, [x, y, z] in metres, listed along Z.
 // The sill is the widest line and lies about 40 percent up. Plates run on
@@ -123,7 +123,11 @@ export function rearHull(g,m,c={}) {
   core(h,m,'Stern shell',R,[-7.8,-6.4,-4.95,-4.7,-2.72],3.3);
   if(c.condition==='wreck')bareRibs(h,m,[roof[0],roof[1],flip(roof[1]),flip(roof[0])],7);
   else plate(h,m.skin,[roof[0],roof[1],flip(roof[1]),flip(roof[0])],mid,{depth:.13});
-  plate(h,m.skin,[roof[1],roof[2],flip(roof[2]),flip(roof[1])],mid);
+  // Three plates close the slope a player follows from behind. The middle one
+  // lies deeper and carries the engine grille, so the back has a real relief.
+  const inset=([x,y,z],k)=>[x*k,y,z],slope=[[-1,-.44],[-.44,.44],[.44,1]];
+  slope.forEach(([a,b],i)=>plate(h,m.skin,[inset(roof[1],b),inset(roof[2],b),inset(roof[2],a),inset(roof[1],a)],mid,i===1?{depth:.03}:{}));
+  engineGrille(h,m,roof);
   for(const s of sides) {
     const w=group(h,'Stern plating');w.scale.x=s;
     const back=[-2,4.4,-4.6];

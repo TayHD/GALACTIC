@@ -1085,8 +1085,8 @@ ground level under the center, +Z is the front. Each has `detail`: `studio`,
 
 | Piece | Option | Footprint | Height | near / mid / far triangles |
 | --- | --- | --- | ---: | --- |
-| `baseTower` | `size: 'full'` | 6.3 m round | 12.9 m | 8,588 / 3,388 / 1,328 |
-| `baseTower` | `size: 'small'` | 4.2 m round | 8.6 m | 8,588 / 3,356 / 1,328 |
+| `baseTower` | `size: 'full'` | 6.3 m round | 12.9 m | 8,748 / 3,468 / 1,376 |
+| `baseTower` | `size: 'small'` | 4.2 m round | 8.6 m | 8,748 / 3,436 / 1,376 |
 | `baseDomes` | `set: 'ten'` | 42 x 18 m | 3.9 m | 24,404 / 6,884 / 3,124 |
 | `baseDomes` | `set: 'three'` | 26 x 10 m | 3.9 m | 8,304 / 2,304 / 1,080 |
 | `baseBarracks` | `set: 'fifteen'` | 40 x 24 m | 7.1 m, roofs 6.1 m | 28,960 / 12,960 / 5,680 |
@@ -1102,6 +1102,11 @@ ground level under the center, +Z is the front. Each has `detail`: `studio`,
 | `basePad` | `size: 'fighter'` | 9 m round, ramp to 5.7 m | deck 0.3 m | 5,962 / 2,458 / 1,318 |
 | `baseHut` | `arm: 'closed'` or `'open'` | 4.1 x 4.8 m, arm to X 9.2 m | 4.3 m | 3,052 / 1,684 / 776 |
 | `baseBowser` | | 2.4 x 7.1 m | 2.9 m | 7,964 / 3,928 / 2,416 |
+| `baseComms` | | 5.8 x 5.3 m, dish 5 m | 7.7 m | 6,248 / 2,598 / 1,192 |
+| `baseGenerator` | | 6 x 4 m, cables to Z 4.1 m | 3.4 m | 5,700 / 2,556 / 1,276 |
+| `baseDock` | | 10 x 6 m, ramp to Z 4.1 m | 4.5 m, floor 0.3 m | 3,642 / 2,622 / 462 |
+| `basePallet` | `load: 'full'` | 3.0 x 1.7 m | 1.8 m | 1,738 / 752 / 342 |
+| `basePallet` | `load: 'empty'` | 3.0 x 1.7 m | 1.2 m | 650 / 480 / 294 |
 
 `src/field/base/boxes.js` has the collision boxes in metres:
 `[x, y, z, w, h, d, yaw]`, the middle, the full sizes and a turn in degrees.
@@ -1121,3 +1126,10 @@ eats the thin bands first.
   inside; its door is closed.
 - Runs of the gate wall tile every 6 m along X. The end pier closes a row.
 - The light-wall frame has no field. Hang a sheet in the plane Z = 0.
+- The dish of the comms station turns about Y on `comms_turn` at (0, 3.1, 0)
+  and tilts about X on `comms_tilt` at (0, 4.95, 0). At rest it looks 40
+  degrees up. It may look 22 to 82 degrees up without touching its block.
+- The dock has a floor like the pads. It is 0.3 m high from X -4.6 to 4.6 and
+  from Z -3 to 2.6, with a step of 0.15 m around it and a ramp 3.2 m wide. Its
+  back goes against a wall at Z = -3. A pallet fits between the stores.
+- The hover pallet stands on its feet. Lift it 0.3 m when it moves.

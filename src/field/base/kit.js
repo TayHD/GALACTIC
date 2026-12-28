@@ -28,6 +28,7 @@ export function baseFinish(m) {
   m.rust=as(metal('Rust-red steel',0x5e2b20,.7,.15,.7),'paint');
   // Light that climbs a wall from below, in four steps. No lamp casts it.
   m.wash=[.85,.5,.24,.09].map((e,i)=>{const mat=metal('Lit wall '+(i+1),0xf1efe9,.62,.04,.05,0xffedd2);mat.emissiveIntensity=e;return as(mat,'paint');});
+  m.heat=metal('Warm vent',0x7a3a1c,.7,.1,.1,0xff7a2a);m.heat.emissiveIntensity=.8;
   m.blue=metal('Field emitter',0x9fd6ff,.3,.05,.05,0x58b4ff);m.blue.emissiveIntensity=2;
   // Bluer than they should look, because the low sun lifts them to brown.
   m.deck=as(metal('Pad plate',0x3d4650,.8,.1,.6),'cast');
@@ -93,8 +94,9 @@ export function parts(m,c) {
 }
 
 /** Sand on what faces up, thrown soil at the foot and pale streaks below
- * edges. DEEP(point) adds dust in a hollow, from 0 to 1. */
-export function aged(root,list,{foot=1.1,deep=()=>0,lies=.35}={}) {
+ * edges. DEEP(point) adds dust in a hollow and UNDER(point) dirt below a
+ * fitting, both from 0 to 1. RUNS is the strength of the streaks. */
+export function aged(root,list,{foot=1.1,deep=()=>0,lies=.35,runs=.35,under=()=>0}={}) {
   // A finish of its own keeps a game from ageing the paint like scrap.
   // It belongs to the whole model.
   let top=root;while(top.parent)top=top.parent;
@@ -107,7 +109,7 @@ export function aged(root,list,{foot=1.1,deep=()=>0,lies=.35}={}) {
     const a=Math.min(.85,flat*lies*(.15+.9*step(.45,.8,mixed))+deep(p)*.7);
     const b=step(foot*(.7+.7*fine),.05,p.y)*(.3+.45*fine);
     // Water draws thin lines down a wall. They follow the bearing only.
-    const w=Math.atan2(p.x,p.z),lines=step(.62,.85,cloud(w*9+20,p.y*.22,7))*(1-Math.abs(n.y))*.35;
+    const w=Math.atan2(p.x,p.z),lines=step(.62,.85,cloud(w*9+20,p.y*.22,7))*(1-Math.abs(n.y))*runs+under(p)*(.35+.4*fine);
     return blend(blend(blend([1,1,1],r,lines),s,b*(1-flat)),d,a);
   });
 }

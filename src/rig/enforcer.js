@@ -1,4 +1,5 @@
 import {Vector3} from 'three';
+import {asPoint,blend,smooth} from './skin.js';
 import {vehicle} from './vehicle.js';
 
 const name='AT-TE running gear';
@@ -21,12 +22,25 @@ export function ballAxes({bind,rig,xyz},ball,key,parent) {
   };
 }
 
-export function driverAxes({find,bind,xyz},frame,parent) {
+// The gunner holds on to the grips and the shot rocks the shoulders. Upper
+// body and head follow a part of the recoil, hands, hips and legs none of it.
+function rock({rig,xyz},man) {
+  const hands=man.getObjectsByProperty('name','Control glove').map(o=>asPoint(xyz(o))),seat=asPoint(xyz(man)),metre=xyz(man,0,0,1).distanceTo(seat)*1010/1.85;
+  rig.attach(man,p=>{
+    const grip=Math.min(...hands.map(q=>q.distanceTo(p)))/metre;
+    return blend('driver_yaw','recoil',.26*smooth((p.y-seat.y)/metre,.1,.62)*smooth(grip,.07,.34));
+  });
+}
+
+export function driverAxes(api,frame,parent) {
+  const {find,bind,xyz}=api;
   const tower=find(frame,'Projectile cannon');
   const yaw=bind(tower,'driver_yaw',parent);
   const trunnion=find(tower,'Cannon on trunnion');
   const pitch=bind(trunnion,'driver_pitch',yaw);
   bind(find(trunnion,'Mass driver'),'recoil',pitch);
+  const man=tower.getObjectByName('Seated clone');
+  if(man)rock(api,man);
   const axis=xyz(trunnion,1).sub(xyz(trunnion)).normalize();
   return (turn,h,v)=>{
     turn(yaw,[0,1,0],h);
