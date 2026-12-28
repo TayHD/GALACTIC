@@ -266,6 +266,10 @@ The kama was posed with the game's jog, sprint, crouch, drag, revive and downed
 clips. Its back stands 28 units further off the seat plates, which used to come
 through in a long stride, and it swings with both thighs.
 
+`riggedSubject(configuration('kitMedic'))` holds the body and the load in one
+skinned mesh, bound to the same skeleton. Away from the camera a game can draw
+that single mesh and keep the detached load for the near view and for swaps.
+
 Open: the feed parks on the frame and does not reach the Z-6. With the rifle
 pose the support palm floats 19 mm under the DC-15S. The Z-6 needs an overhand
 grip and the RPS-6 a shoulder pose of its own.

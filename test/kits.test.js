@@ -3,6 +3,7 @@ import test from 'node:test';
 import {Box3,Group,Matrix4,Quaternion,Triangle,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {createTrooper} from '../src/model/index.js';
+import {batchModel} from '../src/model/batch.js';
 import {UNIT} from '../src/model/materials.js';
 import {canDetach,detachedItem,detachedPack,detachedWeapon,looseItems,packJoint,riggedSubject,weaponHolds} from '../src/rig/index.js';
 import {landmark} from '../src/rig/mannequin.js';
@@ -35,6 +36,25 @@ test('a detached load fits the chest joint of the plain trooper',()=>{
     assert.ok(b.max.z>-.21&&b.min.z>-.53,id+' stands off the back');
   }
   assert.throws(()=>detachedPack(configuration('p1')));
+});
+
+// A game may draw body and load as one skinned mesh away from the camera.
+test('a load bound into the body mesh follows the chest alone',()=>{
+  for(const id of kits) {
+    const subject=riggedSubject(configuration(id)),{model,rig}=subject;
+    const load=model.getObjectByName('Backpack • '+configuration(id).pack);
+    const own=new Set();
+    load.traverse(o=>own.add(o));
+    model.traverse(o=>{if(o.isMesh&&!own.has(o))o.visible=false;});
+    const chest=rig.bones.findIndex(b=>b.name===packJoint);
+    let count=0;
+    for(const {geometry} of batchModel(model,true,rig).children) {
+      const {skinIndex,skinWeight}=geometry.attributes;
+      for(let i=0;i<skinIndex.count;i++)for(let k=0;k<4;k++)
+        if(skinWeight.getComponent(i,k)>0){count++;assert.equal(skinIndex.getComponent(i,k),chest,id);}
+    }
+    assert.ok(count>5000,id+' '+count);
+  }
 });
 
 test('the loads differ in outline from above',()=>{
