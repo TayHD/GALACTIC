@@ -2,17 +2,11 @@ import {group,box,cylinder,ring,tube,sides,mix} from '../model/geometry.js';
 import {bar,port,strut} from '../machines/hardware.js';
 import {rivet} from './chassis.js';
 import {faceOf,louvers,openBay,plate,rail,screws} from './dress.js';
-import {outlineOf,shrink,slab} from './slab.js';
+import {flat,outlineOf,shrink,slab} from './slab.js';
 import {at,u} from './atteFrame.js';
 
 // Fittings of the AT-TE hull. Each large plate gets one group of parts near
 // an edge and stays quiet everywhere else.
-// Thin covers cast no baked shade. The far version drops them, and the
-// plate below must not keep a dark patch where they were.
-export function flat(o) {
-  o.traverse(q=>{if(q.isMesh)q.userData.flat=true;});
-  return o;
-}
 const lerp=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 // Quad face with u along the hull and v from the lower line to the upper.
 const wall=(low0,low1,high1,high0,out,lift)=>faceOf([low0,low1,high1,high0].map(p=>at(...p)),out,u(lift));

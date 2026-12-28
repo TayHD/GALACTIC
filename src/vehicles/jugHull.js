@@ -1,0 +1,173 @@
+import {group,box,cylinder,sides} from '../model/geometry.js';
+import {bar} from '../machines/hardware.js';
+import {facets} from '../machines/sheet.js';
+import {turned} from '../props/fabrication.js';
+import {along,armor,flat,outlineOf,shrink,slab} from './slab.js';
+
+// Lines of the hull on the port side, [x, y, z], listed along Z. The sill is
+// the widest line. Flat walls lean in above it to a broad shoulder and tuck
+// in below it to the hem. The bow is one long falling slope that ends in a
+// deep blunt face. The stern is a shorter block with a face that leans back.
+export const M={
+  roof:[[215.5,676,-315],[208,790,-72],[208,790,392],[213.7,682,640],[160,592,848]],
+  fold:[[235.6,630,-315],[232,735,-72],[232,735,392],[235.5,632,640],[186,540,858]],
+  sill:[[240,500,-315],[240,500,640],[192,486,870]],
+  hem:[[227,398,-315],[227,398,640],[183,398,858]]
+};
+export const S={
+  roof:[[193,679,-516],[189,679,-842]],
+  fold:[[230,630,-516],[230,630,-700],[209,624,-852]],
+  sill:[[238,500,-516],[238,500,-700],[217,492,-874]],
+  hem:[[226,398,-516],[226,398,-700],[205,398,-866]]
+};
+const door={z0:-56,z1:190,top:592};
+const flip=([x,y,z])=>[-x,y,z];
+// A point on the outer wall at any height.
+export function wall(L,y,z) {
+  const [f,s,h]=[along(L.fold,z),along(L.sill,z),along(L.hem,z)];
+  const [a,b]=y>=s[1]?[s,f]:[h,s],t=(y-a[1])/(b[1]-a[1]);
+  return [a[0]+(b[0]-a[0])*t,y,z];
+}
+
+function core(g,m,name,L,stations,half=999) {
+  facets(g,m.under,stations.map(z=>{
+    const p=['roof','fold','sill','hem'].map(k=>along(L[k],z)).map(([x,y],i)=>[Math.min(half,x-10),y-(i<2?9:0),z]);
+    return [...p,...p.toReversed().map(flip)];
+  })).name=name;
+}
+const roofs=(g,mat,L,cuts,o)=>cuts.slice(1).map((b,i)=>{
+  const [p,q]=[along(L.roof,cuts[i]),along(L.roof,b)];
+  return armor(g,mat,[p,q,flip(q),flip(p)],[0,300,(cuts[i]+b)/2],o);
+});
+// Upper wall, lower wall and shoulder between two stations.
+const strake=(g,mat,L,a,b,top,low,o)=>armor(g,mat,[along(L[top],a),along(L[top],b),along(L[low],b),along(L[low],a)],[0,560,(a+b)/2],o);
+// Flat closing plate across an end of a hull block.
+function end(g,mat,L,z,s) {
+  const p=['roof','fold','sill','hem'].map(k=>along(L[k],z));
+  armor(g,mat,[...p,...p.toReversed().map(flip)],[0,560,z-s*90],{depth:8});
+}
+
+// A strip of the outer wall, given as heights over the sill.
+const strip=(L,za,zb,[a0,a1],[b0,b1])=>outlineOf([[za,a0],[zb,b0],[zb,b1],[za,a1]].map(([z,y])=>wall(L,along(L.sill,z)[1]+y,z)),[0,540,(za+zb)/2]);
+// Thick brow over a slot, from the port to the starboard corner.
+function brow(parent,m,y,z,width,depth,tilt) {
+  const g=group(parent,'Brow');
+  box(g,m.skin,[0,y,z],[width,17,depth],3,[tilt,0,0]);
+  box(g,m.under,[0,y-9,z+(z>0?-6:6)],[width-14,8,depth-12],1,[tilt,0,0]);
+  flat(g);
+}
+
+// A deep hooded sight slot. Glass stays narrow and dark under a thick brow.
+function sight(g,m,shape,rim=9) {
+  slab(g,m.edge,shape,{depth:9,bevel:2,lift:9});
+  slab(g,m.black,shrink(shape,rim),{depth:1.5,bevel:.5,lift:18});
+  slab(g,m.window,shrink(shape,rim+5),{depth:1.5,bevel:.5,lift:19});
+}
+
+export function forward(g,m) {
+  const h=group(g,'Forward cabin');
+  core(h,m,'Bow shell',M,[404,640,846]);
+  roofs(h,m.skin,M,[392,640,848]);
+  for(const s of sides) {
+    const w=group(h,'Bow plate');w.scale.x=s;
+    strake(w,m.skin,M,392,640,'roof','fold');
+    strake(w,m.skin,M,640,856,'roof','fold');
+    strake(w,m.skin,M,404,640,'fold','sill',{depth:11});
+    strake(w,m.skin,M,640,860,'fold','sill',{depth:11});
+    strake(w,m.skin,M,640,860,'sill','hem',{depth:11});
+    // The sight of the bow runs on around the corner of the cheek.
+    sight(w,m,strip(M,704,846,[30,66],[22,50]),7);
+    // Repeater in a cast socket at the corner of the bow.
+    const gun=group(h,'Forward repeater mount',[s*210,446,800],[0,s*.38,0]);
+    cylinder(gun,m.edge,[0,0,2],34,40,'z',27,28);
+    cylinder(gun,m.bearing,[0,0,38],19,42,'z',16,24);
+    cylinder(gun,m.gun,[0,0,86],10,64,'z',10,18);
+    cylinder(gun,m.black,[0,0,116],13,16,'z',13,18);
+  }
+  const [r,f,q,b]=[M.roof.at(-1),M.fold.at(-1),M.sill.at(-1),M.hem.at(-1)];
+  const nose=group(h,'Bow plate');
+  armor(nose,m.skin,[q,b,flip(b),flip(q)],[0,450,700],{depth:14,bevel:3});
+  const visor=armor(nose,m.under,[r,f,q,flip(q),flip(f),flip(r)],[0,540,700],{depth:4});
+  armor(nose,m.skin,[[183,522,863],q,flip(q),[-183,522,863]],[0,500,700],{depth:11});
+  sight(nose,m,outlineOf([[168,574,852],[184,532,861],[-184,532,861],[-168,574,852]],[0,540,700]),8);
+  // The slope runs out over the slot as a thick brow.
+  brow(nose,m,599,852,346,72,.43);
+  // Armored intake, the one large feature of the blunt face.
+  armor(nose,m.panel,[[92,406,872],[62,480,882],[-62,480,882],[-92,406,872]],[0,450,700],{depth:7});
+  for(const s of sides)box(nose,m.under,[s*142,462,884],[56,20,9],2);
+  return h;
+}
+
+export function middle(g,m) {
+  const h=group(g,'Armored compartment');
+  core(h,m,'Aft shell',M,[-313,-72,-66]);
+  core(h,m,'Rack bay',M,[216,392,406],146);
+  roofs(group(h,'Compartment roof'),m.skin,M,[-72,150,392],{depth:11});
+  roofs(h,m.skin,M,[-315,-72]);
+  end(h,m.edge,M,-315,-1);
+  for(const s of sides) {
+    const w=group(h,'Port armor');w.scale.x=s;
+    const back=[0,560,60],p=(y,z)=>wall(M,y,z);
+    strake(w,m.skin,M,-315,-72,'roof','fold');
+    strake(w,m.skin,M,-72,150,'roof','fold');
+    strake(w,m.skin,M,150,392,'roof','fold');
+    // Heavy lower strake, one plate on each side of the door.
+    strake(w,m.skin,M,door.z1,640,'sill','hem',{depth:14,bevel:3});
+    strake(w,m.skin,M,-315,door.z0,'sill','hem',{depth:14,bevel:3});
+    armor(w,m.skin,[along(M.fold,-112),p(door.top,-112),p(door.top,door.z0),along(M.sill,door.z0),along(M.sill,-315),along(M.fold,-315)],back,{depth:11});
+    armor(w,m.skin,[along(M.fold,door.z1+6),along(M.fold,-112),p(door.top,-112),p(door.top,door.z1+6)],back,{depth:11});
+    armor(w,m.skin,[p(578,door.z1),p(578,404),along(M.sill,404),along(M.sill,door.z1)],back,{depth:11});
+    armor(w,m.edge,[along(M.fold,door.z1+6),along(M.fold,404),p(722,404),p(722,door.z1+6)],back,{depth:11,seam:1});
+    for(const y of [578,722])box(w,m.under,[226,y,309],[24,10,190],2);
+    for(const z of [224,394])box(w,m.under,[226,650,z],[24,150,10],2);
+    // Dark skin behind the seams of the bay and deep posts around the door.
+    box(w,m.under,[224,662,75],[4,144,274]);
+    for(const z of [door.z0+1,door.z1-1]) {
+      box(w,m.under,[229,496,z],[34,190,10],2);
+      box(w,m.edge,[249,496,z],[9,192,14],2);
+    }
+    box(w,m.under,[228,589,67],[34,9,246],2);
+    box(w,m.edge,[247,595,67],[13,14,258],2.4);
+  }
+  return h;
+}
+
+export function reverse(g,m) {
+  const h=group(g,'Reverse cabin');
+  core(h,m,'Stern shell',S,[-518,-700,-842]);
+  roofs(h,m.skin,S,[-842,-516],{depth:11});
+  end(h,m.edge,S,-516,1);
+  for(const s of sides) {
+    const w=group(h,'Stern plate');w.scale.x=s;
+    strake(w,m.skin,S,-848,-516,'roof','fold');
+    strake(w,m.skin,S,-700,-516,'fold','sill',{depth:11});
+    strake(w,m.skin,S,-862,-700,'fold','sill',{depth:11});
+    strake(w,m.skin,S,-864,-516,'sill','hem',{depth:14,bevel:3});
+    sight(w,m,strip(S,-846,-724,[62,100],[62,100]),7);
+  }
+  const at=k=>S[k].at(-1),rear=group(h,'Stern plate');
+  armor(rear,m.skin,[at('sill'),at('hem'),flip(at('hem')),flip(at('sill'))],[0,500,-700],{depth:14,bevel:3});
+  armor(rear,m.skin,[at('roof'),at('fold'),at('sill'),flip(at('sill')),flip(at('fold')),flip(at('roof'))],[0,560,-700],{depth:9});
+  sight(rear,m,outlineOf([[190,646,-849],[208,598,-856],[-208,598,-856],[-190,646,-849]],[0,600,-700]),9);
+  brow(rear,m,676,-848,400,58,-.12);
+  return h;
+}
+
+// The hull overhangs the keel on a dark, ribbed shelf.
+export function shelf(g,m) {
+  const h=group(g,'Hull shelf');
+  const loop=(x,z)=>[[x,401,z],[166,370,z],[-166,370,z],[-x,401,z]];
+  facets(h,m.under,[loop(201,-862),loop(222,-700),loop(222,640),loop(179,852)]);
+  for(const s of sides)for(let i=0;i<14;i++) {
+    const z=-800+i*106;
+    bar(h,m.keel,[s*160,356,z],[s*214,394,z],11,15,2);
+  }
+  return h;
+}
+
+// Socket for the ball gun above each door.
+export function sponson(g,m) {
+  const h=group(g,'Gun socket',[240,672,-14],[0,0,-Math.PI/2]);
+  turned(h,m.edge,[[88,0],[88,18],[80,28],[66,28],[62,20],[62,8],[.1,8]],44);
+  return h;
+}

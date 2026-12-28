@@ -401,6 +401,18 @@ define('turbo',armor,'HAVw A6',['Clone','turbo tank'],['Overview','Front cab','T
 unit('turbo','A6 Juggernaut turbo tank');
 unit('turboDamaged','A6 Juggernaut · battle damage','turbo',{condition:'damaged'});
 unit('turboWreck','A6 Juggernaut · wreck','turbo',{condition:'wreck'});
+define('turboHeavy',armor,'HAVw A6',['Clone','turbo tank'],['Overview','Front cab','Turrets'],{
+  scope:option('Observation mast',['raised','Raised'],['stowed','Lowered']),
+  pods:option('Side launchers',['close','Secured'],['deploy','Open']),
+  battery:option('Turrets',['forward','Forward'],['rise','Raised'],['sweep','Traverse']),
+  steer:option('Steering',['straight','Straight'],['right','Right turn'],['left','Left turn']),
+  doors:option('Doors',['closed','Secured'],['open','Boarding']),
+  load:option('Hold',['empty','Clear'],['stores','Supply crates']),
+  condition:option('Condition',['ready','Operational'])
+},(s,i)=>[[-.962,.174,0,.783,0,3.831,2.204,.26],
+  [.569,.089,0,.945,1.046,1.679,1.342,.161],
+  [-.939,.152,0,1.376,.461,1.938,1.484,.147]][i],{...republic,summary:['doors','battery'],keywords:'HAVw A6 Juggernaut clone turbo tank Republic wheels new body'});
+unit('turboHeavy','A6 Juggernaut · new body (in review)');
 
 const swampPilots=[['scout','Kashyyyk scout'],['p2','Phase II'],['p1','Phase I'],['arf2','ARF'],['barc','BARC'],['empty','Empty']];
 define('isp',speeders,'ISP',['Swamp','speeder'],['Overview','Crew','Guns'],{

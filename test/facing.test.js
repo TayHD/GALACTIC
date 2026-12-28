@@ -8,7 +8,7 @@ import {facingAway} from './facing.mjs';
 // Presets that ship in a game build. Add a new one here when it is pinned.
 const shipped=['p1','b1','b2','droideka','laat','atte','saber','mtt','aat','vulture','vultureWalk','vultureRack','hmp',
   'barricade','supplyCrate','cargoBox','powerCell','charger','drum','cube','wall',
-  'laatc','fieldGun','atteHeavy','turbo','turboDamaged','turboWreck',
+  'laatc','fieldGun','atteHeavy','turbo','turboHeavy','turboDamaged','turboWreck',
   'rayShield','shieldField','spawnBeacon','gnkStation','ewebNest'];
 
 // There are no exceptions. Wind a reported part outward where it is built.

@@ -1,8 +1,8 @@
 import {group,box,cylinder,sides,mix} from '../model/geometry.js';
 import {facets} from '../machines/sheet.js';
-import {outlineOf,shrink,slab} from './slab.js';
+import {flat,outlineOf,shrink,slab} from './slab.js';
 import {at,axle,u,waist} from './atteFrame.js';
-import {bowFittings,bulkhead,flat,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
+import {bowFittings,bulkhead,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
 
 // Lines of the hull on the port side, [x, y, z] in metres, listed along Z.
 // The sill is the widest line and lies about 40 percent up. Plates run on

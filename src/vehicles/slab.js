@@ -30,7 +30,7 @@ export function shrink({p,center,normal},d) {
   })};
 }
 
-export function slab(g,mat,shape,{depth,bevel=depth*.5,lift=0,back=false}) {
+export function slab(g,mat,shape,{depth,bevel=depth*.5,lift=0,back=false,float=0}) {
   const {p,center,normal}=shape,n=p.length;
   const inner=shrink(shape,bevel).p;
   const at=(q,h)=>q.clone().addScaledVector(normal,lift+h);
@@ -50,11 +50,36 @@ export function slab(g,mat,shape,{depth,bevel=depth*.5,lift=0,back=false}) {
     const [a,b,c]=t.map(i=>row[i]);
     turn(t)!==flip?face(a,c,b):face(a,b,c);
   });
-  cap(rows[2],false);
+  // A face that floats a hair over its bevel keeps its own corners, so a far
+  // version cannot pull the dark of the seam across the plate.
+  cap(float?inner.map(q=>at(q,depth+float)):rows[2],false);
   if(back)cap(rows[0],true);
   const geometry=new BufferGeometry();
   geometry.setAttribute('position',new BufferAttribute(new Float32Array(position),3));
   geometry.computeVertexNormals();
   geometry.setIndex([...Array(position.length/3).keys()]);
   return mesh(g,geometry,mat);
+}
+
+// One armor plate in the units of the model, with a seam all around it.
+export function armor(g,mat,points,behind,{seam=1.6,depth=9,bevel=2,lift=0,back=false}={}) {
+  const shape=outlineOf(points,behind);
+  slab(g,mat,shrink(shape,seam),{depth,bevel,lift,back,float:.25});
+  return shape;
+}
+
+// Point on a line of the hull at a given Z.
+export function along(line,z) {
+  const rows=[...line].sort((a,b)=>a[2]-b[2]);
+  let i=rows.findIndex(p=>p[2]>=z);
+  i=i<1?(i<0?rows.length-1:1):i;
+  const [a,b]=[rows[i-1],rows[i]],t=(z-a[2])/(b[2]-a[2]);
+  return a.map((v,k)=>v+(b[k]-v)*t);
+}
+
+// Thin covers cast no baked shade. The far version drops them, and the
+// plate below must not keep a dark patch where they were.
+export function flat(o) {
+  o.traverse(q=>{if(q.isMesh)q.userData.flat=true;});
+  return o;
 }
