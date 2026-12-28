@@ -11,7 +11,7 @@ export function baseComms(g,m,c) {
   baseFinish(m);
   // The bowl looks away from the sun, so it is hard enamel in a warm white.
   m.bowl=m.ivory.clone();m.bowl.name='Dish enamel';m.bowl.color.set(0xfcf4e4);m.bowl.userData={...m.ivory.userData,matter:'armor'};
-  const {lod,fine,n,S,box,cyl,turned,casing,line}=parts(m,c),X=2.6,Z=2.1;
+  const {fine,n,box,cyl,turned,casing,line,sheet}=parts(m,c),X=2.6,Z=2.1;
   box(g,m.dark,[0,.12,0],[5.8,.24,4.8],.06);
   casing(g,m.shell,[[.2,X,Z,.4],[2.0,X,Z,.4],[2.2,X-.16,Z-.16,.36],[2.2,X-.5,Z-.5,.3]]);
   casing(g,m.ivory,[[2.18,X-.46,Z-.46,.3],[2.3,X-.5,Z-.5,.28],[2.3,X-.72,Z-.72,.22],[2.22,X-.74,Z-.74,.22]]);
@@ -41,15 +41,14 @@ export function baseComms(g,m,c) {
   const R=dish.radius,y0=.36,f=r=>y0+.135*r*r,rows=n([.4,.8,1.2,1.6,2,2.3],[.4,1.0,1.6,2.1],[.4,1.4],[.4,1.4]),N=n(96,48,28,18);
   cyl(tilt,m.frame,[0,0,0],.26,.82,'x',.26,30);
   turned(tilt,m.frame,[[-.42,.2],[-.42,.42],[.1,.46],[.34,.4]],n(48,24,14,10));
-  // Open sheets: a lathe would close them with a lid.
-  const sheet=(mat,list)=>S(tilt,mat,N,list.length-1,(u,v,i,j)=>{const [y,r]=list[j];return [r*Math.sin(u*tau),y,r*Math.cos(u*tau)];},{wrap:true});
-  sheet(m.shell,[[y0-.1,.02],...rows.map(r=>[f(r)-.1,r]),[f(R)-.07,R],[f(R)+.02,R+.03]]);
-  sheet(m.bowl,[[f(R)+.02,R+.03],[f(R)+.05,R-.02],[f(R)-.01,R-.07],...[...rows].reverse().map(r=>[f(r),r]),[y0,.02]]);
+  const bowl=(mat,list)=>sheet(tilt,mat,list,N);
+  bowl(m.shell,[[y0-.1,.02],...rows.map(r=>[f(r)-.1,r]),[f(R)-.07,R],[f(R)+.02,R+.03]]);
+  bowl(m.bowl,[[f(R)+.02,R+.03],[f(R)+.05,R-.02],[f(R)-.01,R-.07],...[...rows].reverse().map(r=>[f(r),r]),[y0,.02]]);
   // Ribs hold the back. Rings and joints divide the bowl.
   fine(2,()=>turn(n(16,12,8),(i,a)=>{const s=group(tilt,'Dish rib',undefined,[0,a,0]);line(s,m.frame,[.42,1.1,1.8,2.4].map(r=>[0,f(r)-.15,r]),.045,6,2);}));
   fine(1,()=>{
     turn(12,(i,a)=>{const s=group(tilt,'Bowl joint',undefined,[0,a+tau/24,0]);line(s,m.frame,[.5,1.2,1.8,2.4].map(r=>[0,f(r)+.004,r]),.014,4,2);});
-    for(const r of [1.25,2.0])sheet(m.frame,[[f(r)+.012,r+.02],[f(r)+.022,r],[f(r)+.008,r-.02]]);
+    for(const r of [1.25,2.0])bowl(m.frame,[[f(r)+.012,r+.02],[f(r)+.022,r],[f(r)+.008,r-.02]]);
   });
   // The feed hangs on three legs above the bowl.
   turn(3,(i,a)=>line(group(tilt,'Feed leg',undefined,[0,a,0]),m.dark,[[0,f(1.75),1.75],[0,2.15,.16]],.035,7,1));
@@ -77,9 +76,10 @@ export function baseGenerator(g,m,c) {
   for(const z of sides)for(const x of [-.88,.88]) {
     const s=group(g,'Warm vent',[x*1000,0,z*Z*1000],[0,z>0?0:Math.PI,0]);
     box(s,m.dark,[0,1.35,.03],[1.5,1.7,.16],.04);
-    const count=n(6,6,6,3);
+    const count=n(6,6,4,2);
     for(let q=0;q<count;q++)box(s,m.heat,[0,.68+(q+.5)*1.36/count,.115],[1.24,.09,.03]);
-    fine(1,()=>{for(let q=0;q<7;q++)box(s,m.frame,[0,.68+q*1.36/6,.15],[1.34,.07,.12],.01,[.5,0,0]);});
+    // The blades stay until far, or the vents would flare up at a swap.
+    for(let q=0;q<=count;q++)box(s,m.frame,[0,.68+q*1.36/count,.15],[1.34,n(.07,.07,.12,.24),.12],lod<2?.01:0,[.5,0,0]);
   }
   // Roof: two extractor fans, a pair of stacks and a duct between them.
   for(const x of [-.86,.86]) {
@@ -169,18 +169,20 @@ export function baseDock(g,m,c) {
 /** Hover pallet. It rests on four short feet. A game lifts it 0.3 m. */
 export function basePallet(g,m,c) {
   baseFinish(m);
-  const {fine,n,box,cyl,casing,line}=parts(m,c),full=c.load!=='empty';
+  const {lod,fine,n,box,casing,line,plates}=parts(m,c),full=c.load!=='empty';
   casing(g,m.dark,[[.16,1.2,.7,.2],[.3,1.34,.84,.24],[.4,1.34,.84,.24],[.42,1.26,.76,.22],[.42,.02,.02,.004]]);
   casing(g,m.ivory,[[.28,1.36,.86,.245],[.38,1.36,.86,.245]]);
   for(const x of sides)for(const z of sides){box(g,m.frame,[x*.95,.08,z*.5],[.2,.18,.2],.02);box(g,m.blue,[x*.45,.15,z*.42],[.5,.04,.2]);}
-  fine(1,()=>{for(let i=0;i<7;i++)box(g,m.frame,[-1.02+i*.34,.43,0],[.2,.03,1.36],.01);for(const x of sides)for(const z of sides)box(g,m.amber,[x*1.16,.43,z*.68],[.1,.04,.1]);});
+  // Pale slats, one flat plate each. They hold the deck together from afar.
+  for(let i=0;i<7;i++)if(full&&lod>1)break;else plates(g,m.frame,[[[-1.12+i*.34,.446,.68],[-.92+i*.34,.446,.68],[-1.12+i*.34,.446,-.68],[-.92+i*.34,.446,-.68]]]);
+  fine(1,()=>{for(const x of sides)for(const z of sides)box(g,m.amber,[x*1.16,.43,z*.68],[.1,.04,.1]);});
   // Handle bar with a control box at the back, -X.
   for(const z of sides)line(g,m.dark,[[-1.28,.36,z*.45],[-1.5,.8,z*.45],[-1.6,1.12,z*.4]],.03,7,3);
   line(g,m.dark,[[-1.6,1.12,-.42],[-1.6,1.12,.42]],.035,8,1);
   box(g,m.shell,[-1.53,1.0,0],[.12,.26,.36],.03);
   fine(1,()=>box(g,m.teal,[-1.595,1.05,0],[.02,.1,.2]));
   if(full) {
-    const crate=(p,d,mat)=>{box(g,mat,p,d,.05);fine(2,()=>{for(const q of sides)box(g,m.dark,[p[0]+q*d[0]*.3,p[1],p[2]],[.08,d[1]+.03,d[2]+.03],.01);});fine(1,()=>{for(const e of sides)box(g,m.frame,[p[0],p[1]+d[1]*.12,p[2]+e*(d[2]/2+.015)],[d[0]*.3,.1,.04],.01);box(g,m.stripe,[p[0],p[1]+d[1]/2+.01,p[2]],[d[0]*.36,.02,d[2]*.4]);});};
+    const crate=(p,d,mat)=>{box(g,mat,p,d,.05);fine(3,()=>{for(const q of lod>2?[1]:sides)box(g,m.dark,[p[0]+q*d[0]*.3,p[1],p[2]],[.08,d[1]+.03,d[2]+.03],.01);});fine(1,()=>{for(const e of sides)box(g,m.frame,[p[0],p[1]+d[1]*.12,p[2]+e*(d[2]/2+.015)],[d[0]*.3,.1,.04],.01);box(g,m.stripe,[p[0],p[1]+d[1]/2+.01,p[2]],[d[0]*.36,.02,d[2]*.4]);});};
     crate([-.5,.81,0],[1.25,.76,1.2],m.ivory);crate([.66,.71,-.28],[.9,.56,.66],m.frame);crate([.66,.67,.4],[.8,.48,.56],m.shell);
     crate([-.55,1.42,.05],[.9,.44,.8],m.frame);
     fine(1,()=>{for(const x of [-.85,-.2])line(g,m.stripe,[[x,.45,.72],[x,1.2,.66],[x,1.67,.42],[x,1.67,-.36],[x,1.2,-.64],[x,.45,-.72]],.02,5,2);});

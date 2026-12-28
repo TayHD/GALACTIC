@@ -226,6 +226,22 @@ export function fieldEquipment(define,unit,option) {
   },(s,i)=>[[.5,.4,0,.7,0,4.4,2.6,1.4],[-1.0,.3,-1.2,.8,0,1.9,1.2,.5],[.4,-.05,0,.2,0,2.2,1.4,.6]][i],building);
   unit('basePallet','Hover pallet');
 
+  // The same kind of buildings on the other side.
+  const droids='Separatist base',metal={...prop,faction:'cis',keywords:'Separatist droid base camp building tower hall gate perch vulture shield generator'};
+  define('sepTower',droids,'Building',['Control','tower'],['Overview','Bowl','Vault door'],levels,
+    (s,i)=>[[.5,.45,0,1.0,0,4.9,2.9,1.6],[.4,.9,0,1.6,0,3.0,1.9,1.0],[.2,.15,0,.3,.6,2.0,1.3,.6]][i],metal);
+  unit('sepTower','Control tower');
+  define('sepHall',droids,'Building',['Deployment','hall'],['Overview','Roof','Gate'],{
+    doors:option('Doors',['open','Open'],['closed','Closed']),...levels
+  },(s,i)=>[[.4,.45,0,.3,-.7,5.2,3.1,1.8],[.4,.95,0,.6,-.8,3.0,1.9,1.0],[.15,.1,0,.33,.2,1.7,1.1,.6]][i],metal);
+  unit('sepHall','Deployment hall');
+  define('sepPerch',droids,'Yard',['Vulture','perch'],['Overview','Drum','Claws'],levels,
+    (s,i)=>[[.4,.35,0,.85,0,4.9,2.9,1.6],[.4,.6,0,1.1,0,2.5,1.6,.8],[.5,-.05,1.0,1.1,0,2.0,1.3,.7]][i],metal);
+  unit('sepPerch','Vulture perch');
+  define('sepShield',droids,'Yard',['Shield','generator'],['Overview','Spire','Dish'],levels,
+    (s,i)=>[[.4,.3,0,1.0,0,4.8,2.9,1.6],[.4,.35,0,1.0,0,2.3,1.5,.7],[1.2,.3,.55,.5,0,1.7,1.1,.5]][i],metal);
+  unit('sepShield','Shield generator');
+
   define('spawnBeacon',base,'Command',['Spawn','beacon'],['Overview','Halo','Console'],{
     mast:option('Mast',['raise','Raised'],['half','Half raised'],['stow','Stowed']),
     signal:option('Projection',['on','On'],['off','Off']),...condition

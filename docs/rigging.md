@@ -1103,10 +1103,10 @@ ground level under the center, +Z is the front. Each has `detail`: `studio`,
 | `baseHut` | `arm: 'closed'` or `'open'` | 4.1 x 4.8 m, arm to X 9.2 m | 4.3 m | 3,052 / 1,684 / 776 |
 | `baseBowser` | | 2.4 x 7.1 m | 2.9 m | 7,964 / 3,928 / 2,416 |
 | `baseComms` | | 5.8 x 5.3 m, dish 5 m | 7.7 m | 6,248 / 2,598 / 1,192 |
-| `baseGenerator` | | 6 x 4 m, cables to Z 4.1 m | 3.4 m | 5,700 / 2,556 / 1,276 |
+| `baseGenerator` | | 6 x 4 m, cables to Z 4.1 m | 3.4 m | 5,700 / 2,700 / 1,372 |
 | `baseDock` | | 10 x 6 m, ramp to Z 4.1 m | 4.5 m, floor 0.3 m | 3,642 / 2,622 / 462 |
-| `basePallet` | `load: 'full'` | 3.0 x 1.7 m | 1.8 m | 1,738 / 752 / 342 |
-| `basePallet` | `load: 'empty'` | 3.0 x 1.7 m | 1.2 m | 650 / 480 / 294 |
+| `basePallet` | `load: 'full'` | 3.0 x 1.7 m | 1.8 m | 1,668 / 752 / 390 |
+| `basePallet` | `load: 'empty'` | 3.0 x 1.7 m | 1.2 m | 580 / 494 / 308 |
 
 `src/field/base/boxes.js` has the collision boxes in metres:
 `[x, y, z, w, h, d, yaw]`, the middle, the full sizes and a turn in degrees.
@@ -1133,3 +1133,24 @@ eats the thin bands first.
   from Z -3 to 2.6, with a step of 0.15 m around it and a ramp 3.2 m wide. Its
   back goes against a wall at Z = -3. A pallet fits between the stores.
 - The hover pallet stands on its feet. Lift it 0.3 m when it moves.
+
+## Separatist base buildings
+
+`src/field/separatist` follows the Republic set: +Z is the front, the foot is
+at Y = 0, and `detail` picks `studio`, `near`, `mid` or `far`. The collision
+boxes are in `boxes.js` there.
+
+| Piece | Option | Footprint | Height | near / mid / far triangles |
+| --- | --- | --- | ---: | --- |
+| `sepTower` | | 13.9 x 13.9 m | 14.2 m | 25,814 / 8,888 / 2,896 |
+| `sepHall` | `doors: 'open'` or `'closed'` | 26 x 20.2 m, Z -16.8 to 3.4 | 8.0 m, hangar 6 m | 28,257 / 5,841 / 1,761 |
+| `sepPerch` | | 21.2 x 6.5 m | 11.3 m with aerials | 11,176 / 5,440 / 1,896 |
+| `sepShield` | | 8.5 x 7.1 m | 8 m, ray to 13 m | 14,316 / 5,400 / 2,652 |
+
+- `control_tower_bowl` turns the bowl about Y at (0, 5.05, 0).
+- `hall_door_l` (at +X) and `hall_door_r` slide along X. Each leaf travels
+  2.72 m from the middle to open. The gate is 5.4 m wide with a round head.
+- The Vultures stand on the plates at X = 7.6 and X = -7.6 and look to +Z.
+- A closed hangar body stands behind the front of the hall. The room behind
+  the gate is 3 m deep and ends in a dark wall.
+- The ray of the shield generator is 5 m long. A game may carry it on.

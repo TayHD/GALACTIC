@@ -16,6 +16,7 @@ import {cableReel} from './cableReel.js';
 import {supplyCube} from './supplyCube.js';
 import {fobProps} from './fob/index.js';
 import {baseBuildings} from './base/index.js';
+import {droidBuildings} from './separatist/index.js';
 
 // Build loose assets and field layouts from the same full-size parts.
 // Only the surrounding studio frame scales to fit the display.
@@ -45,7 +46,8 @@ function prop(display) {
       baseTower:'tower',baseDomes:'domes',baseBarracks:'barracks',
       baseArch:'arch',baseLamp:'lamp',baseWall:'gate_wall',baseLightFrame:'light_frame',
       basePad:'pad',baseHut:'hut',baseBowser:'bowser',
-      baseComms:'comms',baseGenerator:'generator',baseDock:'dock',basePallet:'hover_pallet'}[c.machine]??c.machine;
+      baseComms:'comms',baseGenerator:'generator',baseDock:'dock',basePallet:'hover_pallet',
+      sepTower:'control_tower',sepHall:'hall',sepPerch:'perch',sepShield:'ray_generator'}[c.machine]??c.machine;
     const body=place(root,m,c,id);
     return {head:body,weapon:body};
   };
@@ -64,7 +66,8 @@ const props={
   wall:[barricade,0.8],
   cube:[supplyCube,1.27],
   ...fobProps,
-  ...baseBuildings
+  ...baseBuildings,
+  ...droidBuildings
 };
 export const fieldBuilders=Object.fromEntries(
   Object.entries(props).map(([id,[,display]])=>[id,prop(display)]));

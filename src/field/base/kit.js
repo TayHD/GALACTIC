@@ -90,6 +90,8 @@ export function parts(m,c) {
     // N is the final count. The caller picks it for the level. A row on the
     // axis keeps a hair of radius, or its normals would vanish.
     turned:(g,mat,rows,n)=>turned(g,mat,rows.map(([y,r])=>mm([y,Math.max(r,.004)])),n),
+    // An open turned sheet. A lathe would close both ends with a lid.
+    sheet:(g,mat,rows,n)=>S(g,mat,n,rows.length-1,(u,v,i,j)=>{const [y,r]=rows[j];return [r*Math.sin(u*tau),y,r*Math.cos(u*tau)];},{wrap:true}),
     line:(g,mat,pts,r,n=6,steps=2)=>tube(g,mat,pts.map(mm),r*M,false,Math.max(3,n-k.lod),steps)};
 }
 
