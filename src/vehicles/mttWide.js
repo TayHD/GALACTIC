@@ -29,7 +29,7 @@ export function wideCoat(m) {
   m.groove=as(metal('Panel grooves',0x31281a,.85,0,.2),'recess');
   m.pale=as(metal('Stencil paint',0x9a8a6b,.7,.05,.7),'paint');
   m.bare=as(metal('Chipped bright metal',0xa8a49b,.36,.8,.5),'steel');
-  m.rust=[0x5f4128,0x513422].map((c,i)=>as(metal('Rust run '+(i+1),c,.82,.05,.6),'paint'));
+  m.rust=[0x7a4a28,0x633820].map((c,i)=>as(metal('Rust run '+(i+1),c,.82,.05,.6),'paint'));
   m.rusty=[m.rust[0],m.rust[1]];
   m.sand=[0x776447,0x8b7552].map((c,i)=>as(metal('Settled sand '+(i+1),c,.95,0,.6),'paint'));
   m.soot=as(metal('Drive soot',0x171411,.92,0,.3),'paint');

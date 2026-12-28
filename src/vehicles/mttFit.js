@@ -1,7 +1,8 @@
 import {box,cylinder,group,mix,sides,surface,tau,tube,V} from '../model/geometry.js';
 import {bar} from '../machines/hardware.js';
 import {plating} from './panels.js';
-import {noise,scatter} from './aatLowPaint.js';
+import {noise,rub} from './aatLowPaint.js';
+import {stain,toward} from './vertexPaint.js';
 
 // Close detail and wear of the wide MTT. Seams divide the long planes into
 // plates of two to three metres. Hatches, vents and rails sit at the height of
@@ -68,17 +69,29 @@ function rail(g,m,q,u,v,len) {
 }
 
 // Stains and dirt ----------------------------------------------------------
-// A run of rust below U, V. It narrows and wanders on its way down.
-function run(g,mat,q,u,v,w,len,seed) {
-  const n=5,x=w/q.W(v)/2,y=len/q.H(u);
-  surface(g,mat,1,n,(a,b,i,j)=>{const t=1-j/n;return m3(q.s(u+(noise(seed+j)-.5)*x*.35*t+(2*a-1)*x*(1-.55*t*t)*(j?1:.35)*(.8+.35*noise(seed+j*3)),v-y*t,.007));});
+// Rust below U, V. It falls straight down whatever way the plate leans.
+function run(g,m,q,u,v,w,len,seed) {
+  const o=V(...q.s(u,v)),a=V(...q.s(u+.01,v)).sub(o).multiplyScalar(100),b=V(...q.s(u,v+.01)).sub(o).multiplyScalar(100),n=a.clone().cross(b).normalize();
+  const down=V(0,-1,0).addScaledVector(n,n.y).normalize(),side=down.clone().cross(n);
+  const uv=d=>{const [aa,ab,bb,ad,bd]=[a.dot(a),a.dot(b),b.dot(b),a.dot(d),b.dot(d)],k=aa*bb-ab*ab;return [(ad*bb-bd*ab)/k,(bd*aa-ad*ab)/k];};
+  const [du,dv]=uv(down),[su,sv]=uv(side),rust=toward(m.skin.color,m.rust[Math.floor(noise(seed*3)*2)].color);
+  // Two or three thin lines of their own length. Each pales on its way down.
+  for(let k=0;k<2+(noise(seed*7)>.6?1:0);k++) {
+    const e=(noise(seed+k*11)-.5)*w,wide=.022+.05*noise(seed+k*5)**2,L=len*(.35+.9*noise(seed+k*17)),bend=(noise(seed+k*3)-.5)*.05;
+    stain(g,m.skin,1,2,(x,y,i,j)=>{
+      const t=1-y,c=e+(x-.5)*wide*(1-.6*t)+bend*t;
+      return m3(q.s(u+du*t*L+su*c,v+dv*t*L+sv*c,.008));
+    },rust,(x,y,i,j)=>[.12,.5,.85][j]*(.7+.4*noise(seed+k)));
+  }
 }
 // Dirt that climbs from the foot of a surface in an uneven line.
 export function drift(g,mat,at,{n,rows,seed,top,lift,rag=.5}) {
   const tops=[...Array(n+1)].map((_,i)=>top(i/n)*(1-rag+rag*(.55+.45*Math.sin(i*.9+seed))*.9+rag*.75*(noise(seed+i*1.7)**1.6-.3)));
   surface(g,mat,n,rows,(u,v,i,j)=>m3(at(i/n,Math.max(.01,tops[i])*j/rows,lift)));
 }
-const chips=(g,m,q,o)=>scatter(g,m,(u,v)=>q.s(u,v),{unit:K,lift:.012,...o});
+// Bare metal along the lower edge of a plane, or the upper one. Small chips
+// crowd in clusters beside the bead that covers the edge.
+const chips=(g,m,q,top,clusters,seed,spread=.1)=>rub(g,m,(u,v)=>q.s(top?1-u:u,top?1-(v+.07)/q.H(u):(v+.07)/q.H(u)),q.W(top?1:0),{clusters,seed,spread,size:.075,lift:.012,unit:K,flip:top});
 function bareRuns(g,m,at,{n,seed,r,long}) {
   for(let j=0;j<n;j++) {
     const a=noise(seed+j*3)*.97,b=Math.min(1,a+long*(.2+1.5*noise(seed+j*5)**2));
@@ -98,22 +111,21 @@ const chevrons=(g,m,q,u,v,n)=>{
 export function flankDetail(g,m,wing,top,low,s) {
   const seed=s*30,[A,B,C,D]=wing;
   const nose=plane(g,low,A[1],top,A[0]);
-  plates(g,m,nose,[0,.27,.52,.78,1],[[.34,.7],[.2,.55,.86],[.36,.72],[.22,.6]],.34);
+  plates(g,m,nose,[0,.27,.52,.78,1],[[.34,.7],[.2,.55,.86],[.36,.72],[.22,.6]],.44);
   hatch(g,m,nose,.56,.142,1.0,1.1);
   vent(g,m,nose,.37,.4,1.3,.8);vent(g,m,nose,.84,.64,1.1,.9,6);
   for(let i=0;i<7;i++)step(g,m,nose,.63,.31+i*.082);
   rail(g,m,nose,.27,.1,.9);
   strokes(g,m,nose,.66,.2,seed);
-  for(let i=0;i<5;i++)run(g,m.rust[i%2],nose,.3+i*.035,.33,.12+.1*noise(seed+i),.7+1.1*noise(seed+i*3),seed+i);
-  for(let i=0;i<4;i++)run(g,m.rust[i%2],nose,.79+i*.03,.56,.12+.1*noise(seed+i+9),.7+1.2*noise(seed+i*3+9),seed+i+9);
-  chips(g,m,nose,{n:26,seed:seed+3,u:[.02,.98],v:[.01,.98],size:.2,bare:.5});
-  chips(g,m,nose,{n:20,seed:seed+4,u:[.02,.98],v:[.004,.03],size:.2,bare:.8});
+  for(let i=0;i<5;i++)run(g,m,nose,.3+i*.035,.33,.12+.1*noise(seed+i),.25+.75*noise(seed+i*3)**1.5,seed+i);
+  for(let i=0;i<4;i++)run(g,m,nose,.79+i*.03,.56,.12+.1*noise(seed+i+9),.25+.8*noise(seed+i*3+9)**1.5,seed+i+9);
+  chips(g,m,nose,false,9,seed+3);
 
   // The tall outer face of the wing, one plane between each pair of ribs.
   const side=[[A,B],[B,C],[C,D]].map(([p,q])=>plane(g,p[3],q[3],p[2],q[2]));
-  plates(g,m,side[0],[0,.5,1],[[.25,.5,.76],[.4,.68]],.34);
-  plates(g,m,side[1],[0,.36,.7,1],[[.3,.64],[.5],[.28,.72]],.34);
-  plates(g,m,side[2],[0,.36,.7,1],[[.34,.68],[.18,.55],[.4]],.34);
+  plates(g,m,side[0],[0,.5,1],[[.25,.5,.76],[.4,.68]],.44);
+  plates(g,m,side[1],[0,.36,.7,1],[[.3,.64],[.5],[.28,.72]],.44);
+  plates(g,m,side[2],[0,.36,.7,1],[[.34,.68],[.18,.55],[.4]],.44);
   hatch(g,m,side[0],.63,.33,.95,1.35);
   hatch(g,m,side[1],.47,.19,1.0,1.25);
   vent(g,m,side[1],.82,.2,1.35,.85);vent(g,m,side[2],.17,.2,1.35,.85);
@@ -124,26 +136,23 @@ export function flankDetail(g,m,wing,top,low,s) {
   for(let i=0;i<3;i++)step(g,m,side[0],.93,.68+i*.1);
   strokes(g,m,side[1],.6,.3,seed+7);chevrons(g,m,side[2],.42,.055,5);chevrons(g,m,side[1],.4,.045,4);
   [[side[1],.82,.12],[side[2],.17,.12],[side[0],.88,.24]].forEach(([q,u,v],k)=>{
-    for(let i=0;i<5;i++)run(g,m.rust[i%2],q,u+(i-2)*.24/q.W(v),v,.1+.12*noise(seed+i+k*7),.25+.6*noise(seed+i*3+k),seed+i+k*7);
+    for(let i=0;i<5;i++)run(g,m,q,u+(i-2)*.24/q.W(v),v,.1+.12*noise(seed+i+k*7),.15+.5*noise(seed+i*3+k),seed+i+k*7);
   });
   side.forEach((q,k)=>{
-    for(let i=0;i<5;i++)run(g,m.rust[i%2],q,.08+.84*noise(seed+i*5+k*11),[.98,.7,.7][k],.08+.1*noise(seed+i+k),.5+1.3*noise(seed+i*3+k*5),seed+i+k*13);
-    chips(g,m,q,{n:22,seed:seed+20+k,u:[.02,.98],v:[.03,.97],size:.2,bare:.45});
-    chips(g,m,q,{n:16,seed:seed+30+k,u:[.02,.98],v:[.003,.03],size:.22,bare:.85});
-    chips(g,m,q,{n:14,seed:seed+35+k,u:[.02,.98],v:[.965,.995],size:.2,bare:.8});
+    for(let i=0;i<5;i++)run(g,m,q,.08+.84*noise(seed+i*5+k*11),[.98,.7,.7][k],.08+.1*noise(seed+i+k),.15+.6*noise(seed+i*3+k*5)**1.5,seed+i+k*13);
+    chips(g,m,q,false,5,seed+30+k);chips(g,m,q,true,6,seed+35+k);
     drift(g,m.sand[0],(u,v,l)=>q.s(u,v/q.H(u),l),{n:18,rows:1,seed:seed+k*5,top:()=>.42,lift:.004});
   });
   // The sloping deck of the wing.
   const deck=[[A,B],[B,C],[C,D]].map(([p,q])=>plane(g,p[2],q[2],p[1],q[1]));
-  plates(g,m,deck[0],[0,1],[[.28,.55,.8]],.34);plates(g,m,deck[1],[0,1],[[.36,.72]],.34);plates(g,m,deck[2],[0,1],[[.3,.64]],.34);
+  plates(g,m,deck[0],[0,1],[[.28,.55,.8]],.44);plates(g,m,deck[1],[0,1],[[.36,.72]],.44);plates(g,m,deck[2],[0,1],[[.3,.64]],.44);
   hatch(g,m,deck[1],.54,.5,1.1,1.0);vent(g,m,deck[2],.47,.5,1.2,1.1,6);
-  deck.forEach((q,k)=>chips(g,m,q,{n:16,seed:seed+40+k,u:[.02,.98],v:[.03,.97],size:.2,bare:.5}));
+  deck.forEach((q,k)=>{chips(g,m,q,false,5,seed+40+k);chips(g,m,q,true,4,seed+45+k);});
   for(let i=0;i<6;i++)step(g,m,deck[1],.13,.12+i*.15);
   const wall=[[A,B],[B,C],[C,D]].map(([p,q])=>plane(g,p[1],q[1],p[0],q[0]));
   plates(g,m,wall[0],[0,.4,.72,1],[[.45,.75],[.3,.62],[.5]],.4);
-  chips(g,m,wall[0],{n:16,seed:seed+50,u:[.02,.98],v:[.03,.97],size:.2,bare:.5});
   // Rust under the two cooling slots.
-  for(const [q,o] of [[wall[1],0],[wall[2],5]])for(let i=0;i<6;i++)run(g,m.rust[i%2],q,.08+i*.15,.17,.12+.14*noise(seed+i+o),.12+.2*noise(seed+i*3+o),seed+i+o);
+  for(const [q,o] of [[wall[1],0],[wall[2],5]])for(let i=0;i<6;i++)run(g,m,q,.08+i*.15,.17,.12+.14*noise(seed+i+o),.1+.25*noise(seed+i*3+o),seed+i+o);
 
   // Skirt: heavy plates, scraped to the metal along the lower edge.
   const skirt=[[A,B],[B,C],[C,D]].map(([p,q])=>plane(g,p[4],q[4],p[3],q[3]));
@@ -157,7 +166,7 @@ export function flankDetail(g,m,wing,top,low,s) {
       else if((i+k)%3===1)vent(g,m,q,u,.52,.8,.42,3);
     }
     drift(g,m.sand[1],(u,v,l)=>q.s(u,v/q.H(u),l),{n:26,rows:1,seed:seed+k*7+2,top:()=>.95,lift:.006,rag:.8});
-    chips(g,m,q,{n:24,seed:seed+60+k,u:[.01,.99],v:[.01,.2],size:.26,bare:.95});
+    chips(g,m,q,false,9,seed+60+k,.16);
     bareRuns(g,m,t=>q.s(t,0,0),{n:9,seed:seed+70+k,r:.06,long:.12});
   });
   return {nose,side};
@@ -206,8 +215,9 @@ export function prowDetail(g,m,{skin,pod},s) {
   for(const v of [.2,.38,.55,.72,.87])line([...Array(9)].map((_,i)=>[mix(.42,.985,i/8),v]));
   // Bolts and bare paint on the ring round the door.
   rivets(g,m.steel,q,[...Array(26)].map((_,i)=>[.3,mix(.03,.97,i/25)]),.05);
-  scatter(g,m,(u,v)=>q.s(u,v),{n:30,seed,u:[.06,.4],v:[.02,.98],size:.17,bare:.75,unit:K,lift:.014});
-  scatter(g,m,(u,v)=>q.s(u,v),{n:26,seed:seed+5,u:[.42,.97],v:[.02,.98],size:.18,bare:.45,unit:K,lift:.014});
+  // Worn at the lip of the door and along the crease of its ring.
+  rub(g,m,(t,d)=>q.s(.05+d*.5,mix(.03,.97,t)),9,{clusters:20,seed,spread:.14,size:.075,lift:.012,unit:K,flip:true});
+  rub(g,m,(t,d)=>q.s(.4-d*.3,mix(.03,.97,t)),9,{clusters:12,seed:seed+50,spread:.12,size:.07,lift:.012,unit:K});
   for(let i=0;i<5;i++) {
     // Rungs from the housing up to the hinge of the door.
     const v=.46+i*.055;p.tile(m.steel,.45,.53,v-.0045,v+.0045,.12*K,1,1);
@@ -217,13 +227,13 @@ export function prowDetail(g,m,{skin,pod},s) {
   for(const v of [.3,.62])T(g,m.groove,[...Array(25)].map((_,i)=>w(i/24,v,.004)),.022);
   for(const u of [.08,.42])T(g,m.groove,[...Array(9)].map((_,i)=>w(u,mix(.3,.94,i/8),.004)),.022);
   o.tile(m.edge,.02,.13,.68,.84,.05*K,4,4);o.tile(m.skin,.03,.12,.695,.825,.09*K,4,4,.05*K);
-  scatter(g,m,(u,v)=>w(u,v),{n:34,seed:seed+9,u:[-.2,.35],v:[.2,.98],size:.18,bare:.6,unit:K,lift:.014});
+  for(const [v,k] of [[.985,0],[.6,1]])rub(g,m,(t,d)=>w(t*.5-.15,v-d*.1),3.6,{clusters:8,seed:seed+90+k*40,spread:.2,size:.08,lift:.012,unit:K,flip:true});
   drift(g,m.sand[1],(u,v,l)=>w(mix(-.4,.12,v),mix(.985,.16,u),l),{n:26,rows:6,seed:seed+2,top:()=>.62,lift:.012,rag:.5});
 }
 
 // The ramp is walked on. Its paint is scuffed and carries sand at the foot.
 export function rampWear(g,m,map) {
   const p=plating(g,map),at=(u,v,l=0)=>p.sample(u,v,l*K).map(n=>n/K);
-  scatter(g,m,(u,v)=>at(u,v),{n:44,seed:620,u:[.03,.97],v:[.03,.95],size:.16,bare:.65,unit:K,lift:.014});
+  rub(g,m,(t,d)=>at(t,.97-d*.2),3.8,{clusters:9,seed:620,spread:.16,size:.075,lift:.012,unit:K,flip:true});
   drift(g,m.sand[1],at,{n:22,rows:3,seed:630,top:()=>.26,lift:.01,rag:.8});
 }
