@@ -13,6 +13,6 @@ export const fobProps={
   spawnBeacon:[spawnBeacon,.33],
   gnkStation:[gnkStation,.85],
   ewebNest:[ewebNest,.58],
-  gnkDroid:[gnkDroid,1.02],
+  gnkDroid:[gnkDroid,.78],
   astromech:[astromech,1.02]
 };

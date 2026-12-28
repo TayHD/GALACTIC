@@ -32,6 +32,17 @@ const phases={step:.05,pass:.3,other:.55};
 const rest={bob:0,roll:0,left:{hip:0,lift:0,foot:0},right:{hip:0,lift:0,foot:0}};
 const at=read=>Object.fromEntries(poses.map(key=>[key,read(phases[key]===undefined?rest:gait(phases[key]))]));
 
+// Folded rubber between two clamps, turned as one piece.
+function bellows(leg,k) {
+  const {m}=k,rows=[[-198,60]];
+  for(let i=0;i<9;i++)rows.push([-194+i*20,66],[-188+i*20,79],[-182+i*20,79],[-176+i*20,66]);
+  k.turned(leg,m.seal,[...rows,[-8,60]],44);
+  for(const y of [-196,-12]) {
+    k.hoop(leg,m.frame,y,60,24,16,40);
+    for(let i=0;i<6;i++)k.cyl(leg,m.edge,[85*Math.sin(i*Math.PI/3+.3),y,85*Math.cos(i*Math.PI/3+.3)],5,12,'y',5,10);
+  }
+}
+
 // The station hides the back of its droid. This one is seen from all sides.
 function backAndFlanks(g,k) {
   const {m}=k,back=group(g,'Droid back',[0,880,-291],[.12,Math.PI,0]);
@@ -44,7 +55,14 @@ function backAndFlanks(g,k) {
     for(let i=0;i<(k.lod?3:5);i++)k.box(back,m.cover,[0,(k.lod?90:96)-i*(k.lod?46:26),14],[238,k.lod?20:12,12],0,[.5,0,0]);
     for(const x of [-70,70])k.cyl(back,m.dark,[x,-72,20],19,4,'z',19,14);
   });
-  k.fine(0,()=>{for(const x of sides)for(const y of [-104,124])k.screw(back,[x*136,y,8],7,y);});
+  k.fine(0,()=>{
+    for(const x of sides)for(const y of [-104,124])k.screw(back,[x*136,y,8],7,y);
+    // Bolts along both rails of the band, on all four sides.
+    for(const y of [624,672])for(let q=0;q<4;q++) {
+      const face=group(g,'Band bolts',[0,y,0],[0,q*Math.PI/2,0]),deep=q%2?305:345,wide=q%2?290:250;
+      for(let i=0;i<6;i++)k.cyl(face,m.dark,[(i/2.5-1)*wide,0,deep],6,5,'z',5,10);
+    }
+  });
   for(const s of sides) {
     const side=group(g,'Droid lower flank',[s*248,440,0],[0,s*Math.PI/2,0]);
     side.rotation.order='YXZ';side.rotation.x=.16;
@@ -70,10 +88,15 @@ export function gnkDroid(g,m,c) {
     const mark=s>0?'l':'r',of=read=>p=>read(s>0?p.left:p.right),hinged=(parent,name,p,key,read)=>
       hinge(parent,name,p,key+'_'+mark,'x',now(of(read)),at(of(read)));
     const leg=hinged(body,'Droid leg',[s*hip[0],hip[1],0],'leg',p=>p.hip);
-    gonkSleeve(leg,k);
+    if(k.lod)gonkSleeve(leg,k);else bellows(leg,k);
     const ram=slide(leg,'Droid ram',[0,-reach,0],'lift_'+mark,'y',now(of(p=>p.lift)),at(of(p=>p.lift)));
     k.cyl(ram,m.edge,[0,70,0],58,130,'y',58,18);
-    gonkFoot(hinged(ram,'Droid foot',[0,0,0],'foot',p=>p.foot),k);
+    const foot=hinged(ram,'Droid foot',[0,0,0],'foot',p=>p.foot);
+    gonkFoot(foot,k);
+    k.fine(0,()=>{
+      for(const x of sides)k.cyl(foot,m.dark,[x*99,-6,-40],15,8,'x',13,18);
+      for(const x of [-60,0,60])k.cyl(foot,m.edge,[x,-8,107],9,56,'x',9,14);
+    });
   }
   weather(g,m);
 }
