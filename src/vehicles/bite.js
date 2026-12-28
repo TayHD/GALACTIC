@@ -15,6 +15,12 @@ function clip(geometry,toFrame,field,limit,reach) {
   const at=keys.indexOf('position'),from=sizes.slice(0,at).reduce((a,b)=>a+b,0),p=new Vector3();
   const place=r=>p.set(r[from],r[from+1],r[from+2]).applyMatrix4(toFrame).toArray();
   const row=i=>keys.flatMap((k,j)=>Array.from({length:sizes[j]},(_,c)=>g.attributes[k].array[i*sizes[j]+c]));
+  // Whether a triangle runs against its shading normals, as in a mirrored part.
+  const start=sizes.slice(0,keys.indexOf('normal')).reduce((a,b)=>a+b,0),facing=new Matrix3().getNormalMatrix(toFrame);
+  const away=t=>{
+    const [a,b,c]=t.map(r=>new Vector3(...place(r))),n=t.reduce((s,r)=>s.add(new Vector3(r[start],r[start+1],r[start+2])),new Vector3()).applyMatrix3(facing);
+    return b.sub(a).cross(c.sub(a)).dot(n)<0;
+  };
   const kept=[],cut=[];
   let touched=false;
   for(let i=0;i<g.attributes.position.count;i+=3) {
@@ -33,8 +39,9 @@ function clip(geometry,toFrame,field,limit,reach) {
       // Turn the triangle so that the lone corner comes first.
       const alone=f.findIndex(v=>(v>0)===(inside===1)),[a,b,c]=[0,1,2].map(k=>t[(alone+k)%3]),[x,y,z]=[0,1,2].map(k=>f[(alone+k)%3]);
       const ab=mixRow(a,b,x/(x-y)),ac=mixRow(a,c,x/(x-z));
-      if(inside===1){kept.push(a,ab,ac);cut.push([ab,ac]);}
-      else {kept.push(ab,b,c,ab,c,ac);cut.push([ac,ab]);}
+      const turned=away(t);
+      if(inside===1){kept.push(a,ab,ac);cut.push(turned?[ac,ab]:[ab,ac]);}
+      else {kept.push(ab,b,c,ab,c,ac);cut.push(turned?[ab,ac]:[ac,ab]);}
     }
   }
   if(!touched)return null;
@@ -94,7 +101,7 @@ const sheet=(g,mat,triangles,metre)=>{
 
 /** Burnt inner wall. DEPTH(point) is positive below the skin. */
 export function cavity(g,mat,h,depth,{metre,fine=true}) {
-  const n=fine?30:16,k=n/2,list=[],at=(i,j)=>{const a=i/n*Math.PI*2,b=j/k*Math.PI;return h.wall(new Vector3(Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a)));};
+  const n=fine?30:24,k=n/2,list=[],at=(i,j)=>{const a=i/n*Math.PI*2,b=j/k*Math.PI;return h.wall(new Vector3(Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a)));};
   for(let i=0;i<n;i++)for(let j=0;j<k;j++) {
     const [a,b,c,d]=[at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1)];
     if(j)list.push([a,c,b]);if(j<k-1)list.push([a,d,c]);
@@ -102,7 +109,7 @@ export function cavity(g,mat,h,depth,{metre,fine=true}) {
   // Seen from the middle of the hit.
   const [a,b,c]=list[Math.floor(list.length/2)].map(p=>new Vector3(...p)),mid=new Vector3(...h.at);
   if(b.clone().sub(a).cross(c.clone().sub(a)).dot(mid.sub(a))<0)list.forEach(t=>t.reverse());
-  const whole=sheet(g,mat,list,metre),cut=clip(whole.geometry,new Matrix4().makeScale(1/metre,1/metre,1/metre),depth,fine?.09:.2,.02);
+  const whole=sheet(g,mat,list,metre),cut=clip(whole.geometry,new Matrix4().makeScale(1/metre,1/metre,1/metre),depth,fine?.09:.12,.02);
   if(cut) {
     if(!cut.geometry.index.count)return g.remove(whole);
     whole.geometry=cut.geometry;

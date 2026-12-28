@@ -7,6 +7,7 @@ import {hmpProw} from './hmpProw.js';
 import {hmpOutrigger,hmpPod} from './hmpArms.js';
 import {hmpRack} from './hmpRack.js';
 import {hmpSmooth} from './hmpSmooth.js';
+import {crash} from './hmpDamage.js';
 
 // Cool steel grey with navy and charcoal panels, dark below, and bare steel
 // weapons.
@@ -62,5 +63,6 @@ export function hmp(g,m,c) {
   }
   const exportScale=dimensions.hmp.diameter/(1500*UNIT);
   hmpRack(h,m,c,exportScale);
+  if(smooth&&c.condition==='wreck')crash(h,m,c);
   return {...parts,exportScale};
 }
