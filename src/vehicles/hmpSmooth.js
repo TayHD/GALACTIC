@@ -64,6 +64,8 @@ function shell(g,m,s,fine) {
   const side=Math.sqrt(R*R-front*front);
   surface(h,m.skin,14,1,(u,v)=>{const x=mix(notch,side,u);return v?onTop(x,front):[x,-4,front];});
   surface(h,m.black,8,1,(u,v)=>{const x=mix(notch+22,side-150,u),t=H(Math.hypot(x,front));return [x,mix(12,t-20,v),front+1];});
+  // Upright ribs stand in that opening on both sides of the nose.
+  for(let i=0,k=fine?10:6;i<k;i++){const x=mix(notch+32,side-162,i/(k-1)),t=H(Math.hypot(x,front))-20;box(h,m.gun,[x,(12+t)/2,front+5],[fine?9:13,t-12,9],0);}
   for(const y of [0,1])tube(h,m.skin,[...Array(9)].map((_,i)=>{const x=mix(notch,side,i/8);return y?onTop(x,front,-1):[x,-1,front];}),4,false,6,1);
   wall(8,u=>[mix(well.from,Math.sqrt(R*R-well.half**2),u),well.half],true);
   wall(8,u=>[mix(well.from,Math.sqrt(R*R-well.half**2),u),-well.half],false);
@@ -159,13 +161,13 @@ function nose(g,m,c,fine) {
     surface(cheek,m.skin,2,1,(u,v)=>at(u,0,v*26));
     surface(cheek,m.skin,2,1,(u,v)=>at(u,n,v*26),{reverse:true});
     surface(cheek,m.under,2,n,(u,v,i,j)=>at(u,j,26));
-    // Two narrow eyes low on the cheek.
+    // Three dark slots cross the cheek. One long red slit lies below them and
+    // rises outward, so that the pair makes a shallow V.
     const spot=(u,t,d)=>{const j=Math.min(n-1,Math.floor(t)),a=at(u,j),b=at(u,j+1);return a.map((q,i)=>mix(q,b[i],t-j)+(i===1?d:0));};
-    for(const t of [2.62,3.2]) {
-      const eye=group(cheek,'Infrared slit');
-      bar(eye,m.black,spot(.2,t,1),spot(.88,t,1),26,9,1,[0,1,0]);
-      bar(eye,m.ruby,spot(.28,t,5),spot(.8,t,5),9,5,.8,[0,1,0]);
-    }
+    for(const t of [.75,1.4,2.05])bar(cheek,m.black,spot(.24,t,1),spot(.86,t,1),17,8,1,[0,1,0]);
+    const eye=group(cheek,'Infrared slit');
+    bar(eye,m.black,spot(.06,3.3,1),spot(.97,2.72,1),36,10,1,[0,1,0]);
+    bar(eye,m.ruby,spot(.13,3.26,6),spot(.92,2.76,6),15,6,.8,[0,1,0]);
     jaw(head,m,s);
     cheekGun(head,m,s,c,fine);
   }
@@ -184,7 +186,9 @@ function cheekGun(g,m,s,c,fine) {
   const aim=group(turn,'Gun ball',[0,94,0],[angles.gunPitch,0,0]);
   ellipsoid(aim,m.skin,[0,0,0],[88,88,88],undefined,n);
   if(fine)ballWear(aim,m,s);
-  box(aim,m.black,[0,2,84],[30,62,20],5);
+  // A tall red receiver sits between the two barrels.
+  box(aim,m.black,[0,8,84],[32,74,20],5);
+  box(aim,m.ruby,[0,16,95],[17,44,6],2.5);
   for(const d of sides) {
     const gun=group(aim,'Cheek blaster',[d*21,-13,84]);
     slim(gun,m,0,199.6,8.4);

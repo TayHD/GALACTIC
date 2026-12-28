@@ -1,6 +1,6 @@
 import {Color} from 'three';
 import {group} from '../model/geometry.js';
-import {tooling} from '../machines/hardware.js';
+import {metal,tooling} from '../machines/hardware.js';
 import {displayScale} from '../model/vehicleScale.js';
 import {republicFinish} from './chassis.js';
 import {heavyPaint,heavyWeather} from './heavyPaint.js';
@@ -20,6 +20,12 @@ export function atteHeavy(g,m,c) {
   const burnt=c.condition==='wreck'?.2:1;
   for(const [key,color] of [['bearing',0x5f6369],['shin',0x666a70],['foot',0x6d7177],['rubbed',0xc6cbd0],['barrel',0x5c5c62]])
     m[key].color.set(color).multiplyScalar(burnt);
+  // Blue glass and warm lamps are the only bright points on the walker.
+  if(c.condition==='wreck')m.light=metal('Broken lamp',0x15120f,.7,.1,0);
+  else {
+    m.window=metal('Cab glass',0x2a4a63,.14,.3,.05);
+    m.light=metal('Lamp glass',0xf0e6c4,.22,.1,.05,0xffe2a6);m.light.emissiveIntensity=2.2;
+  }
   displayScale(g,walkerMeters);
   const hull=group(g,'AT-TE hull');
   const front=frontHull(hull,m,c),rear=rearHull(hull,m,c);

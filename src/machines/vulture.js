@@ -206,8 +206,8 @@ function spar(g,m,c,light,reach) {
     return [bow(y,z)-mix(236,62,Math.min(1,t*1.5))+d*thick(t),y,z];
   };
   const nv=light?6:26,nu=light?1:6;
-  surface(h,m.steel,nu,nv,(u,v)=>face(u,v,1));
-  surface(h,m.steel,nu,nv,(u,v)=>face(u,v,-1),{reverse:true});
+  surface(h,m.spar,nu,nv,(u,v)=>face(u,v,1));
+  surface(h,m.spar,nu,nv,(u,v)=>face(u,v,-1),{reverse:true});
   for(const i of [0,1]) {
     // The ground and the wind keep the narrow edges bright.
     surface(h,m.bare,nv,1,(u,v)=>face(i,u,1-2*v),{reverse:i===1});
@@ -325,7 +325,7 @@ function discPaint(m,light) {
     band([-10,1330],[1530,1330],8,m.seam),band([-10,330],[1130,330],8,m.seam),band([790,1130],[1190,1130],7,m.seam)]);
   const cut=both([...[0,1,2,3].map(i=>({...band([560+i*48,1180],[545+i*48,1290],22,m.black),sink:12})),
     ...[0,1,2].map(i=>({...band([150,180+i*48],[270,180+i*48],22,m.black),sink:9})),
-    {...band([1000,960],[1060,1240],46,m.black),sink:16}]);
+    {...band([1050,700],[1050,1330],104,m.black),sink:44}]);
   const wear=[...chipped(patches,m.bare,61,{each:5,r:13}),
     ...chipped([field(0,[20,12],[3020,12],[3020,1488],[20,1488])],m.bare,71,{each:46,r:20})];
   const rust=Array.from({length:8},(_,n)=>flake([120+(n*733)%2800,[330,1330,1130][n%3]+(n*37)%50-12],13+(n*17)%22,n+90,m.rust,1.5,1.3));
@@ -353,10 +353,10 @@ function hull(g,m,c,light) {
   }
   const lay=x=>{const [z0,z1,t]=plan(x);return [120*(1-(x/half)**2)+7+t*(1-Math.abs(2*(430-z1)/(z0-z1)-1)**2.1)**.85,z0];};
   for(const s of sides) {
-    // Two slim teardrop guns lie flat on the wing.
+    // Two launch tubes lie sunk in long slots of the body.
     const [y]=lay(470);
-    axial(h,m.steel,[[60,6,5,s*470,y+16],[170,40,30,s*470,y+26],[330,54,40,s*470,y+34],[520,40,30,s*470,y+34],
-      [700,17,17,s*470,y+34],[1160,14,14,s*470,y+34]],light?6:18);
+    axial(h,m.spar,[[150,20,20,s*470,y-16],[160,30,30,s*470,y-16],[640,30,30,s*470,y-20],[650,21,21,s*470,y-20],
+      [830,21,21,s*470,y-34],[840,27,27,s*470,y-34],[890,27,27,s*470,y-38]],light?6:16);
     // Drive slots sit in the trailing edge.
     const [,z1]=plan(900),lift=120*(1-(900/half)**2);
     const drive=group(h,'Drive slot',[s*900,lift,z1+42],[0,-s*.335,0]);
@@ -390,12 +390,6 @@ function hull(g,m,c,light) {
   for(const u of [.045,.145,.172,.273,.302,.393,.607,.698,.727,.828,.855,.955])studs(h,m,under,[u,.14],[u,.88],7,15,{r:7,axis:y,mat:m.bearing});
   for(const q of [-1,1])hose(h,m,under,[[.5+q*.12,.12],[.5+q*.125,.3],[.5+q*.115,.5],[.5+q*.125,.7],[.5+q*.12,.9]],20,10,m.steel);
   for(const s of sides) {
-    // Clamps, a feed and a muzzle ring make guns out of the two teardrops.
-    const [y0]=lay(470);
-    for(const [z,r] of [[300,58],[430,52],[600,34]])cylinder(h,m.edge,[s*470,y0+34,z],r,26,'z',r,16);
-    for(const z of [1050,1095,1140])cylinder(h,m.bearing,[s*470,y0+34,z],20,18,'z',20,12);
-    for(const d of sides)box(h,m.edge,[s*470+d*48,y0+14,430],[46,26,96],5);
-    tube(h,m.under,[[s*440,y0+30,180],[s*390,y0+34,90],[s*330,y0+36,20]],10,false,6);
     // Fasteners and stiffeners on the hip fin.
     for(let i=0;i<5;i++)rivet(h,m,[s*(half-3),60+i*26,-120-i*95],10,'x',m.steel);
     for(let i=0;i<4;i++)box(h,m.edge,[s*(half-4),70,120-i*150],[16,120+i*22,18],3);
@@ -415,8 +409,8 @@ function eggPaint(m,light) {
     field(m.dark,[400,860],[560,1060],[330,1560],[-10,1330])]),
     field(m.blue,[620,930],[880,930],[960,1480],[540,1480]),field(m.dark,[-10,1690],[1510,1690],[1510,1910],[-10,1910])];
   // A long narrow slit on each side of the brow, wider in the middle.
-  const slit=(x,w,mat,sink)=>({m:mat,sink,p:[[x+18-w*.25,205-w],[x+34+w,215-w],[x+76+w,470],[x+70+w,700+w],[x+44,980+w],[x-w*.5,700+w],[x-w,440]]});
-  const eyes=both([slit(792,17,m.black),slit(792,0,m.eye)]);
+  const slit=(x,w,mat,sink)=>({m:mat,sink,p:[[x+12-w*.4,205-w],[x+58+w,215-w],[x+122+w,470],[x+126+w,700+w],[x+92,1010+w],[x+16-w,700+w],[x-w,440]]});
+  const eyes=both([slit(800,22,m.black),slit(800,0,m.eye)]);
   if(light)return [...patches,...eyes];
   const seams=[...[190,1500].map(y=>band([-10,y],[1510,y],8,m.seam)),
     ...both([band([1010,190],[1010,1500],8,m.seam),band([1010,900],[1510,900],8,m.seam)])];
@@ -478,11 +472,14 @@ export function vulture(g,m,c) {
   m.seam=metal('Hull joint',0x0a0d13,.7,.2,.3);
   m.rust=metal('Rust bloom',0x43302a,.86,.08,.6);
   m.steel=metal('Weapon casting',0x1f3a5c,.6,.4,1.1);
+  // The weapon spars are bare metal, the one bright steel on the droid.
+  m.spar=metal('Bare weapon spar',0x8495a8,.5,.4,1.1);
+  m.spar.userData.matter='cast';
   m.lining=metal('Blade lining',0x1a3352,.8,.2,1.1);
   m.bare=metal('Chipped alloy',0x71879f,.4,.7,.5);
   m.bare.userData.matter='steel';
   m.eye=metal('Photoreceptor',0x7a0000,.3,.1,.05,0xb80000);
-  m.eye.emissiveIntensity=1;
+  m.eye.emissiveIntensity=1.5;
   m.steel.userData.matter='cast';
   // The drives are only lit in the air.
   m.exhaust=metal('Drive glow',c.stance==='flight'?0xff7d86:0x2a1719,.3,.1,.05,c.stance==='flight'?0xff3b52:0);

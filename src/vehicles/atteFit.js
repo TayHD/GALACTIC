@@ -94,10 +94,12 @@ export function bowFittings(w,m,{roof,fold,sill},torn) {
     const mid=[.735,.3],ring=[[.64,.12],[.86,.12],[.8,.47],[.64,.47]].map(([a,b])=>side.at(mix(mid[0],a,k),mix(mid[1],b,k),0));
     slab(g,mat,outlineOf(ring,at(0,4.4,2.6)),{depth:u(.03),bevel:u(.008),lift:u(lift),float:.25});
   };
-  pane(1.12,m.under,.012);pane(1,m.black,.03);
+  pane(1.12,m.under,.012);pane(1,m.window,.03);
   // Short dark slots hang in the apron under the front edge.
   const apron=wall([1.86,3.52,5.62],[2.24,3.52,3.6],[2.36,4.2,3.6],[2.0,4.2,5.72],[1,0,0],.125);
   for(let i=0;i<6;i++)plate(g,m.black,apron,[.06+i*.07,.095+i*.07,.32,.8],3,{gap:.05,n:1,m:1});
+  // Four small running lights above the slots.
+  if(!torn)for(let i=0;i<4;i++)plate(g,m.light,apron,[.1+i*.09,.125+i*.09,.86,.95],4,{gap:.05,n:1,m:1});
   const upper=wall(fold[0],fold[1],roof[1],roof[0],[.6,1,0],.022);
   red(g,m,upper,[[0,0],[.5,0,1],[.4,1],[0,1]],{seed:3,ragged:15});
   red(g,m,upper,[[.4,.88,1],[1,.86],[1,1],[.4,1]],{seed:4,ragged:6,thin:true});
@@ -223,6 +225,16 @@ export function cabFittings(h,m,torn=false) {
     red(g,m,r,[[.14,0],[.99,0],[.99,1],[.24,1,1]],{seed:31+x,ragged:9,step:6,chips:.6});
   }
   if(torn)return;
+  // Two pairs of work lamps flank the foot of the cab, as on the studies.
+  for(const x of sides) {
+    const lamp=group(g,'Work lamp',at(x*.72,4.62,6.3));
+    box(lamp,m.under,at(0,0,-.02),at(.36,.24,.3),u(.03));
+    for(const d of sides) {
+      cylinder(lamp,m.bearing,at(d*.085,0,.12),u(.082),u(.1),'z',u(.082),20);
+      cylinder(lamp,m.light,at(d*.085,0,.175),u(.066),u(.02),'z',u(.06),18);
+    }
+    box(lamp,m.edge,at(0,.14,.04),at(.4,.035,.36),u(.01));
+  }
   const step=group(g,'Entry step',at(0,4.12,6.62));
   box(step,m.under,[0,0,0],at(1.06,.08,.4),u(.02));
   for(let i=-3;i<=3;i++)box(step,m.rubbed,at(i*.14,.05,0),at(.05,.03,.34),u(.006));
