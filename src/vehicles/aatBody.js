@@ -1,7 +1,7 @@
 import {box,cylinder,ellipsoid,group,loft,mix,panel,sides,surface,tau,tube,V} from '../model/geometry.js';
 import {axial} from '../machines/hardware.js';
 import {deckSeams,flankFittings,keelFittings,liftFittings} from './aatLowDetail.js';
-import {deckWear,hullWear,lowFinish,scatter} from './aatLowPaint.js';
+import {deckWear,flowLine,hullWear,lowFinish,scatter} from './aatLowPaint.js';
 import {tankAngles} from './tankJoints.js';
 
 // Low AAT hull: smooth swollen bodies on a wide dish. Every size below is in metres, measured up from the lower
@@ -117,11 +117,12 @@ function skirt(g,m,fine) {
     const patch=(a,b,v0,v1,nu,nv)=>dish(h,m.skin,nu,nv,(u,v)=>[s*mix(a,b,u),mix(v0,v1,v)],{reverse:s<0});
     for(let i=0;i<cuts.length-1;i++) {
       const [a,b]=[cuts[i],cuts[i+1]],open=i%2===1,nu=Math.max(2,Math.round((b-a)*44));
-      // Behind a port the sheet is dense enough to hold thin soot streaks.
-      patch(a,b,high,1,open?(fine?26:12):nu,open&&fine?10:7);
       if(open){patch(a,b,0,low,nu,1);port(h,m,ports[(i-1)/2],s);}
       else patch(a,b,0,high,nu,9);
     }
+    // The sheet above the ports is one mesh, laid along the drift of the smoke.
+    const n=fine?80:26,rows=fine?8:6,lines=[...Array(n+1)].map((_,i)=>flowLine(deck,(i/n)**.94,high,rows));
+    dish(h,m.skin,n,rows,(u,v)=>{const [a,w]=lines[Math.round(u*n)][Math.round(v*rows)];return [s*a,w];},{reverse:s<0});
     const N=44,band=(mat,j)=>S(h,mat,N,1,(u,v)=>under(s*u,v?j:j+1),{reverse:s<0});
     band(m.edge,0);band(m.under,1);band(m.under,2);
     // Flat rear face that follows the section of the dish.
@@ -135,7 +136,7 @@ function skirt(g,m,fine) {
   S(h,m.under,64,1,(u,v)=>{const p=under(2*u-1,3);return v?[p[0]*.5,-.13,back]:p;},{reverse:true});
   deckSeams(h,m,deck,fine);
   const cell=t=>{const [x,y]=mouth(t);return [x*reach,mix(low,high,y)];};
-  cell.mid=(low+high)/2;
+  cell.mid=(low+high)/2;cell.half=.8*reach;cell.tall=.345*(high-low);
   deckWear(h,m,deck,{ports,cell},fine);
   return h;
 }
@@ -244,14 +245,15 @@ function sideGun(g,m,s,fine) {
   const fixed=G(yoke,'Fixed axle');fixed.scale.x=s;
   // A thick round tube that tapers to the pod.
   const reachOf=[[0,.3,.42],[.25,.3,.38],[.6,.24,.27],[.85,.185,.2],[.96,.165,.175],[1,.14,.15]];
-  S(fixed,m.skin,24,10,(u,v)=>{
+  const arm=(u,v)=>{
     const [,hy,hz]=between(reachOf.map(([t,...q])=>[-t,...q]),-v),q=u*tau;
     return [mix(-.55,L-.05,v),mix(-.02,ty-ay,v)+hy*Math.sin(q),mix(-.08,tz-az,v)+hz*Math.cos(q)];
-  },{wrap:true,caps:[false,true],reverse:true});
-  if(fine)scatter(fixed,m,(u,v)=>{
-    const [,hy,hz]=between(reachOf.map(([t,...q])=>[-t,...q]),-v),q=u*tau;
-    return [mix(-.55,L-.05,v),mix(-.02,ty-ay,v)+hy*Math.sin(q),mix(-.08,tz-az,v)+hz*Math.cos(q)];
-  },{n:20,seed:71+s,u:[-.1,.6],v:[.35,.97],size:.1,bare:.55});
+  };
+  const skin=(u,v)=>arm(-u,v);
+  S(fixed,m.skin,24,10,arm,{wrap:true,caps:[false,true],reverse:true});
+  if(fine)scatter(fixed,m,skin,{n:20,seed:71+s,u:[.4,1.1],v:[.35,.97],size:.1,bare:.55});
+  // The root rubs against the hull and rusts there.
+  if(fine)scatter(fixed,m,skin,{n:14,seed:131+s,u:[.45,1.05],v:[.36,.56],size:.12,bare:.3});
   C(fixed,m.gun,[L-.02,ty-ay,tz-az],.11,.1,'x',.11,18);
   const spin=G(yoke,'Sponson',[s*L,ty-ay,tz-az]),pod=G(spin,'Repeater housing',[s*.17,0,0]);
   // Rounded pod with bare steel ends.
@@ -266,6 +268,8 @@ function sideGun(g,m,s,fine) {
 }
 
 // --- Turret ----------------------------------------------------------------
+// Points of a ball by bearing and height, for the wear on it.
+const ball=([x,y,z],[a,b,c])=>(u,v)=>[x+a*Math.sin(u)*Math.cos(v),y+b*Math.sin(v),z+c*Math.cos(u)*Math.cos(v)];
 const egg=q=>[1.2*pow(Math.sin(q),.92),-.3+(Math.cos(q)>0?1.5*Math.cos(q)**.62:1.25*Math.cos(q))];
 const rise=[[-.4,.4],[-.33,.55],[-.24,.7],[-.16,.83],[-.08,.925],[.02,.985],[.14,1],[.28,.99],[.4,.95],[.5,.87],[.57,.76],[.62,.6],[.65,.36],[.66,.03]];
 
@@ -281,12 +285,14 @@ function turret(g,m,c,station) {
     // Rounded cheeks carry a ball at each trunnion.
     body(h,m.skin,[[2.0,.1,.2,.5],[1.92,.14,.12,.55],[1.6,.155,.04,.585],[1.1,.16,-.06,.59],[.6,.16,-.12,.57],[.2,.15,-.12,.5]],{e:.62,nu:24,nv:12,x:s*.545});
     ellipsoid(h,m.gun,m3([s*.69,layout.trunnion[1],layout.trunnion[2]]),m3([.13,.17,.17]),undefined,20);
+    if(fine)scatter(h,m,ball([s*.69,layout.trunnion[1],layout.trunnion[2]],[.13,.17,.17]),{n:9,seed:151+s*4,u:[s*1.57-.8,s*1.57+.8],v:[-.7,.9],size:.05,bare:0});
     whip(h,m,[s*.2,.57,-1.3],s<0?.62:.78);
   }
   // Five blisters around the stern.
   for(const d of [-2,-1,0,1,2]) {
     const q=Math.PI+d*.5,[x,z]=egg(q);
     ellipsoid(h,m.skin,m3([x*.985,.16,-.3+(z+.3)*.985]),m3([.1,.1,.1]),undefined,16);
+    if(fine)scatter(h,m,ball([x*.985,.16,-.3+(z+.3)*.985],[.1,.1,.1]),{n:7,seed:171+d*8,u:d?[q-1,q+1]:[q+.4,q+1.2],v:[0,1],size:.045,bare:.4});
   }
   if(fine)T(h,m.groove,[...Array(41)].map((_,i)=>{const [x,,z]=ringAt(mix(.17,.83,i/40),rise[9]);return [x,rise[9][0]+.004,z];}),.008,6,1);
   station(group(h,'Command hatch',m3([0,.72,-.56])),m,c,fine?40:24);

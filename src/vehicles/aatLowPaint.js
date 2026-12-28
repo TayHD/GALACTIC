@@ -6,14 +6,14 @@ import {plating} from './panels.js';
 // Field finish of the low AAT hull: one worn mustard yellow, with bare steel
 // guns and pods. No second paint and no markings.
 const K=1669.05/9.19,m3=p=>p.map(n=>n*K);
-const paint=0xd3932f,carbon=0x2b110a,oxide=0x7a2f14;
+const paint=0xd3932f,carbon=0x2b110a,oxide=0x7a2f14,grime=0x4a1b0b;
 const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
 
 export function lowFinish(m) {
   m.skin=as(metal('Hull paint',paint,.32,.12,1.05),'paint');
   // Shared parts of the cupola draw on the same paint.
   m.plate=m.top=m.trim=m.skin;
-  m.strut=as(metal('Pale strut plate',0xf3d796,.36,.12,.95),'paint');
+  m.strut=as(metal('Pale strut plate',0xf6cf86,.36,.12,.95),'paint');
   m.edge=as(metal('Worn hull edge',0x81491d,.5,.16,1),'paint');
   m.rust=as(metal('Heat-browned collar',0x5e2f1c,.55,.3,.8),'cast');
   // Openings and undersides are dark. Tagged as steel they would shine.
@@ -29,6 +29,8 @@ export function lowFinish(m) {
   const stain=(name,to,t,rough)=>as(metal(name,new Color(paint).lerp(new Color(to),t).getHex(),rough,.05,.6),'paint');
   m.soot=[.2,.4,.6,.8,.95].map((t,i)=>stain('Soot stain '+(i+1),carbon,t,.6+i*.06));
   m.rusty=[.22,.62].map((t,i)=>stain('Rust stain '+(i+1),oxide,t,.6+i*.1));
+  // Road dirt baked onto the leading edge: a red-brown stain, then the crust.
+  m.grime=[[.44,.74],[.88,.86]].map(([t,r],i)=>stain('Edge grime '+(i+1),grime,t,r));
   m.bare=as(metal('Chipped bright metal',0xb4b1ab,.36,.8,.5),'steel');
 }
 
@@ -38,34 +40,109 @@ const quad=(g,mat,p,[u,v],[w,l],lift,seed)=>{
   surface(g,mat,1,1,(x,y)=>p.sample(u+(x?w*(1-q[y]):w*q[2+y]*.6),v+(y?l*(1-q[x+1]):0),lift*K));
 };
 
-// Soot blown back from one port: many thin streaks of uneven length. Each has
-// a small dark seed at the rim. Its cause drags a soft stroke up the dish when
-// the game bakes the model. Up close a fine painted line runs inside it.
-function streaks(g,m,p,deck,{a,v,half,seed,s,fine}) {
-  const n=fine?17:4;
-  for(let j=0;j<n;j++) {
-    const t=(j+.15+.7*noise(seed+j*3))/n,off=(2*t-1)*half,mid=1-Math.abs(2*t-1);
-    const a0=a+off,v0=v+.012-.05*(1-mid)**2,long=.35+1.65*noise(seed+j*5)**1.4*(.45+.55*mid);
-    const lean=.03+off*.25+.03*(noise(seed+j*7)-.5),end=[Math.min(.995,a0+lean*long),Math.min(.97,v0+long*.33)];
-    const from=deck(a0,v0),to=deck(...end),drag=to.map((n,k)=>(n-from[k])*(k===0?s:1));
-    const w=fine?.045+.085*noise(seed+j*11):.24,seedling=group(g,'Port soot');
-    seedling.userData.cause={soot:.62+.38*noise(seed+j*13),drag,reach:fine?long:1.7,width:w};
-    surface(seedling,m.soot[fine?3:2],1,1,(x,y)=>p.sample(s*(a0+(s>0?x-.5:.5-x)*.006),v0+(y-.5)*.012,.003*K));
-    if(!fine)continue;
-    const L=long*(.55+.45*noise(seed+j*17)),half0=.0011+.0028*noise(seed+j*19);
-    surface(g,m.soot[j%3?1:2],1,5,(x,y)=>{
-      const q=y*L/long,wide=half0*(1-.85*y)*(.75+.5*noise(seed+j+Math.round(y*5)));
-      return p.sample(s*(mix(a0,end[0],q)+(s>0?2*x-1:1-2*x)*wide),mix(v0,end[1],q),.0035*K);
-    });
+// Bearing and height on the dish of the point (X, Z), from a nearby guess.
+function locate(deck,x,z,[a,v]) {
+  for(let i=0;i<14;i++) {
+    // The steps for the slopes stay on the dish.
+    const e=a>.99?-1e-3:1e-3,f=v>.99?-1e-3:1e-3;
+    const p=deck(a,v),q=deck(a+e,v),r=deck(a,v+f),X=x-p[0],Z=z-p[2];
+    const xa=(q[0]-p[0])/e,za=(q[2]-p[2])/e,xv=(r[0]-p[0])/f,zv=(r[2]-p[2])/f,d=xa*zv-xv*za;
+    a=Math.min(1,Math.max(0,a+(X*zv-xv*Z)/d));v=Math.min(1,Math.max(.02,v+(xa*Z-X*za)/d));
   }
+  const p=deck(a,v);return [a,v,Math.hypot(p[0]-x,p[2]-z)<.004];
+}
+
+// Smoke blows aft over the dish and leans in toward the hull. The sheet above
+// the ports is meshed along these lines, so a thin streak keeps its shape.
+// At the bow it runs straight back, so no line crosses the middle.
+const lean=a=>Math.min(2.5*a,.05+.3*Math.sin(Math.min(1,a/.9)*Math.PI));
+const heading=(a,off=0)=>{const k=lean(a)+off,l=Math.hypot(k,1);return [-k/l,-1/l];};
+export function flowLine(deck,a,v,rows) {
+  const [x,,z]=deck(a,v),[dx,dz]=heading(a),path=[[a,v]];
+  // The line ends where the dish meets the hull or the straight rear edge.
+  let near=0,far=4.5;
+  for(let i=0;i<22;i++) {
+    const d=(near+far)/2;let q=[a,v],ok=true;
+    for(let j=1;j<=6&&ok;j++){q=locate(deck,x+dx*d*j/6,z+dz*d*j/6,q);ok=q[2];}
+    if(ok)near=d;else far=d;
+  }
+  for(let j=1;j<=rows;j++)path.push(locate(deck,x+dx*near*j/rows,z+dz*near*j/rows,path.at(-1)).slice(0,2));
+  return path;
+}
+
+// One soot streak from the bearing A and height V. The seed marks its start.
+// Its cause drags a soft stroke over everything on the way when the game bakes
+// the model. A fine painted line runs inside some of them.
+function streak(g,m,p,deck,{a,v,s,long,off,width,soot,line,seed,fine,lift}) {
+  const from=deck(a,v),[dx,dz]=heading(a,off),far=Math.min(long,1),q=locate(deck,from[0]+dx*far,from[2]+dz*far,[a,v]),to=deck(...q);
+  const drag=to.map((k,i)=>(k-from[i])*(i===0?s:1)),seedling=group(g,'Port soot');
+  seedling.userData.cause={soot,drag,reach:long,width};
+  surface(seedling,m.soot[fine?3:2],1,1,(x,y)=>p.sample(s*(a+(s>0?x-.5:.5-x)*.003),v+(y-.5)*.006,.003*K));
+  if(!line)return;
+  const L=Math.min(long*.6,1.1),n=4,mid=[[a,v]];
+  for(let j=1;j<=n;j++){const k=locate(deck,from[0]+dx*L*j/n,from[2]+dz*L*j/n,mid.at(-1));if(!k[2]||k[0]<.02)return;mid.push(k);}
+  surface(g,m.soot[1],1,n,(x,y,i,j)=>{
+    const c=deck(...mid[j]),e=(i*2-1)*(.003+.007*noise(seed+j))*(1-.85*y)*(s>0?1:-1),k=locate(deck,c[0]-dz*e,c[2]+dx*e,mid[j]);
+    return p.sample(s*k[0],k[1],(.0035+lift)*K);
+  });
+}
+
+// Every streak of one flank. Lengths run from a hand to the whole dish. Some
+// leave the side of a rim, some start between the ports, a third are faint.
+function streaks(g,m,p,deck,{ports,cell,s,fine}) {
+  let k=0;
+  const add=(a,v,seed,far)=>{
+    const r=noise(seed+1),long=mix(.4,far,fine?r**2:.35+.6*r),faint=k%3===1;
+    streak(g,m,p,deck,{a,v,s,long,seed,fine,lift:(k%9)*.0003,off:.16*(noise(seed+2)-.5),
+      width:fine?.05+.075*noise(seed+3)+.015*long:.26+.1*noise(seed+3),
+      soot:faint?.3+.14*noise(seed+4):.7+.3*noise(seed+4),line:fine&&!faint&&k%2===0});
+    k++;
+  };
+  ports.forEach((a,i)=>{
+    const n=fine?12:3;
+    for(let j=0;j<n;j++) {
+      // Round the mouth from the forward side over the top to the aft side.
+      const seed=400*s+i*61+j*7.3,t=.5+(j+.15+.7*noise(seed))/n*.62-.31,[x,y]=cell(t),c=cell.mid;
+      add(a+x*1.04,c+(y-c)*1.05,seed,3.5);
+    }
+  });
+  const gaps=[[.02,.36],[.07,.33],[.13,.38],[.33,.4],[.335,.32],[.515,.38],[.52,.3],[.71,.34]];
+  gaps.filter((_,i)=>fine||i%3===0).forEach(([a,v],i)=>add(a+.02*(noise(i+s*8)-.5),v,900*s+i*13.1,2.8));
+}
+
+// The whole leading edge is caked in dirt that climbs in a ragged line. The
+// crust breaks off under each mouth.
+function edgeGrime(g,m,p,{ports,cell},s,fine) {
+  const under=a=>{
+    const i=ports.findIndex(q=>Math.abs(q-a)<cell.half);if(i<0)return 1;
+    const x=(a-ports[i])/cell.half;return cell.mid-cell.tall*Math.sqrt(Math.max(0,1-x*x));
+  };
+  const N=fine?100:26,clear=q=>Math.min(under(q-.7/N),under(q),under(q+.7/N));
+  (fine?[[0,4,.03,.1,.24],[1,3,.002,.075,.15]]:[[1,4,.002,.085,.15]]).forEach(([k,rows,low,base,more])=>{
+    const n=N,tops=[...Array(n+1)].map((_,i)=>{
+      const seed=i*1.7+k*70+s*31,slow=.5+.5*Math.sin(i*31/n+k*2+s)*Math.sin(i*13/n+k);
+      return base+more*(.4*slow+.95*(noise(seed)**1.7-.12));
+    });
+    // The thin points take their light from the plate below them.
+    const up=[],sheet=surface(g,m.grime[k],n,rows,(u,y,i,j)=>{
+      const q=i/n*.995,top=Math.max(low+.004,Math.min(tops[i],clear(q)-.008));
+      const at=[s*q,mix(low,top,j/rows)],a=p.sample(...at,K*.01),b=p.sample(...at,0);
+      up.push(a.map((c,e)=>(c-b[e])/(K*.01)));
+      return p.sample(...at,(.004+k*.0025)*K);
+    },{reverse:s<0});
+    up.forEach((d,i)=>sheet.geometry.attributes.normal.setXYZ(i,...d));
+  });
 }
 
 // PORTS are bearings, MOUTH the outline of one in its cell of the dish.
 export function deckWear(h,m,deck,{ports,cell},fine) {
   const p=plating(h,(a,v)=>m3(deck(a,v)));
+  for(const s of sides) {
+    edgeGrime(h,m,p,{ports,cell},s,fine);
+    streaks(h,m,p,deck,{ports,cell,s,fine});
+  }
   for(const s of sides)ports.forEach((a,i)=>{
-    const seed=11+i*17+(s>0?90:0),top=cell(.5)[1];
-    streaks(h,m,p,deck,{a,v:top,half:.058,seed,s,fine});
+    const seed=11+i*17+(s>0?90:0);
     if(fine) {
       // Soot and bright chips round the mouth.
       const n=28,at=(t,k)=>{const [x,y]=cell(t),c=cell.mid;return [s*(a+x*k),Math.max(.004,c+(y-c)*k)];};
@@ -73,25 +150,22 @@ export function deckWear(h,m,deck,{ports,cell},fine) {
       for(let j=0;j<5;j++) {
         // Paint that still holds on the bright lip.
         const t=(j+.8*noise(seed+j))/5,d=.02+.06*noise(seed+j+40);
-        tube(h,m.skin,[0,.5,1].map(q=>p.sample(...at(t+d*q,1),.002*K)),.0245*K,false,6,2);
+        tube(h,m.skin,[0,.5,1].map(q=>p.sample(...at(t+d*q,1),.002*K)),.0245*K,false,6,1);
       }
-      for(let j=0;j<16;j++) {
-        const t=noise(seed+j*3),k=1.09+.2*noise(seed+j*5)**2,d=.004+.012*noise(seed+j+80);
-        surface(h,m.bare,1,1,(x,y)=>p.sample(...at(t+(x?d:-d)*(y?.5:1),k+y*(.02+.04*noise(seed+j))),.021*K),{reverse:s>0});
-      }
+      scatter(h,m,(u,v)=>{const [q,y]=at(s>0?-u+1:u,v);return deck(q,y);},{n:20,seed:seed+5,u:[0,1],v:[1.08,1.24],size:.075,bare:1,lift:.012});
     }
   });
   if(!fine)return;
   // Paint is gone along the rolled edge, with fine scratches just above it.
   for(const s of sides) {
-    for(let j=0;j<19;j++) {
-      const a=noise(j*3+s*9)*.98,b=Math.min(.998,a+.004+.04*noise(j+s*5+60)**2),run=[0,.5,1].map(t=>{const [x,,z]=deck(mix(a,b,t),0);return m3([s*x,.1,z]);});
-      tube(h,m.bare,run,.0285*K,false,6,1);
+    for(let j=0;j<22;j++) {
+      const a=noise(j*3+s*9)*.98,b=Math.min(.998,a+.008+.055*noise(j+s*5+60)**2),run=[0,.5,1].map(t=>{const [x,,z]=deck(mix(a,b,t),0);return m3([s*x,.1,z]);});
+      tube(h,m.bare,run,.0295*K,false,6,1);
     }
     for(let j=0;j<46;j++) {
-      const a=noise(j*3+s)*.97+.01,v=.035+noise(j*5+s*2)*.1;
+      const a=noise(j*3+s)*.97+.01,v=.015+noise(j*5+s*2)**1.5*.13;
       if(ports.some(q=>Math.abs(q-a)<.08))continue;
-      quad(h,m.bare,p,[s*a,v],[.002+.012*noise(j+s*3),.004+.012*noise(j+s*4)],.003,j+s*200);
+      quad(h,m.bare,p,[s*a,v],[.003+.014*noise(j+s*3)**2,.008+.026*noise(j+s*4)**2],.0085,j+s*200);
     }
     // Rust pits on the dish and by the seams.
     for(let j=0;j<34;j++) {
@@ -129,7 +203,7 @@ export function hullWear(h,m,shell,strut) {
 
 // Chips and rust on the round bodies. AT gives a point and an outward normal
 // for a pair of parameters. EDGE keeps U near one line, for a seam or a rim.
-export function scatter(g,m,at,{n,seed,u:[u0,u1],v:[v0,v1],size=.05,bare=.5}) {
+export function scatter(g,m,at,{n,seed,u:[u0,u1],v:[v0,v1],size=.05,bare=.5,lift=.004}) {
   for(let j=0;j<n;j++) {
     const u=mix(u0,u1,noise(seed+j*3)),v=mix(v0,v1,noise(seed+j*7)),big=size*(.3+noise(seed+j*11)**2);
     const p=at(u,v),q=at(u+.004,v),r=at(u,v+.004),du=q.map((n,k)=>n-p[k]),dv=r.map((n,k)=>n-p[k]);
@@ -138,7 +212,7 @@ export function scatter(g,m,at,{n,seed,u:[u0,u1],v:[v0,v1],size=.05,bare=.5}) {
     const cut=[0,1,2,3].map(i=>noise(seed+j*5+i)*.4);
     surface(g,noise(seed+j*13)<bare?m.bare:m.rusty[1],1,1,(a,b)=>{
       const e=(a?1-cut[b?0:1]:cut[b?2:3])*w-w/2,f=(b?1-cut[a?0:2]:cut[a?1:3])*h-h/2;
-      return m3(p.map((n,i)=>n+x[i]*e+y[i]*f+z[i]*.004));
+      return m3(p.map((n,i)=>n+x[i]*e+y[i]*f+z[i]*lift));
     });
   }
 }
