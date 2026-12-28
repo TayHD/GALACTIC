@@ -32,8 +32,8 @@ function carrier(p,m,w,h) {
 // Eight cells turn around a core between two end plates. The cells stay in
 // view from the side and their contacts show in the top plate.
 const reach=129;
-function magazine(p,m,s) {
-  const drum=group(p,'Cell magazine',[s*reach,0,31]);
+function magazine(p,m,s,loose=false) {
+  const drum=group(p,'Cell magazine',loose?[0,0,0]:[s*reach,0,31]);
   const r=73,half=95;
   cylinder(drum,m.gun,[0,0,0],25,half*2,'y',25,24);
   for(let i=0;i<8;i++) {
@@ -74,7 +74,7 @@ function magazine(p,m,s) {
   }
   ring(drum,m.gun,[0,0,0],r-8,4.6,'y',48);
   // The arm that carries the drum on the frame.
-  for(const y of [-52,52]) {
+  if(!loose)for(const y of [-52,52]) {
     const arm=group(drum,'Drum arm',[-s*68,y,-18]);
     box(arm,m.gun,[0,0,0],[58,19,17],2.4);
     box(arm,m.edging,[-s*4,0,9],[32,13,3],1);
@@ -422,6 +422,23 @@ function rocket(parent,m) {
   }
   return r;
 }
+
+// Loads for a reloading hand, about the point where the palm closes. The
+// rocket points along +X like the bore. The magazine hangs from its handle.
+export const kitRounds={
+  rocket(g,m) {
+    const round=rocket(group(g,'Loose round',[0,0,0],[0,0,-Math.PI/2]),m);
+    round.position.y=-18;
+  },
+  magazine(g,m) {
+    const drum=magazine(group(g,'Loose magazine',[0,-142,0]),m,1,true);
+    const bail=group(drum,'Magazine handle',[0,142,0]);
+    tube(bail,m.gun,[[-40,-40,0],[-40,-14,0],[-31,-2,0],[31,-2,0],[40,-14,0],[40,-40,0]],6,false,10).userData.relief=null;
+    cylinder(bail,m.stock,[0,-2,0],9.6,50,'x',9.6,18);
+    for(let i=-2;i<=2;i++)cylinder(bail,m.graphite,[i*9.6,-2,0],10.6,3,'x',10.6,18);
+    for(const s of sides)box(bail,m.gun,[s*40,-34,0],[15,13,19],2);
+  }
+};
 
 // The launcher crosses the back from the right hip to the left shoulder, open
 // end forward past the helmet. It leaves the body at both ends, so its length

@@ -4,8 +4,7 @@ import {Box3,Group,Matrix4,Quaternion,Triangle,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {createTrooper} from '../src/model/index.js';
 import {UNIT} from '../src/model/materials.js';
-import {canDetach,detachedItem,detachedPack,detachedWeapon,packJoint,riggedSubject,weaponHolds} from '../src/rig/index.js';
-import {kitItems} from '../src/model/kitItems.js';
+import {canDetach,detachedItem,detachedPack,detachedWeapon,looseItems,packJoint,riggedSubject,weaponHolds} from '../src/rig/index.js';
 import {landmark} from '../src/rig/mannequin.js';
 import {facingAway} from './facing.mjs';
 
@@ -70,7 +69,7 @@ test('a slung launcher folds against the back for a cabin',()=>{
 });
 
 test('hand tools and charges stand alone at a usable size',()=>{
-  for(const key of kitItems) {
+  for(const key of looseItems) {
     const {model}=detachedItem(key),size=bounds(model).getSize(new Vector3());
     assert.ok(Math.max(...size)>.075&&Math.max(...size)<(key==='beacon'?.8:.45),key);
     assert.equal(facingAway(model).size,0,key);
@@ -108,6 +107,20 @@ test('support points lie on the weapon they belong to',()=>{
     if(hold.rest)assert.ok(reach(hold.rest)<.006,weapon+' rest '+reach(hold.rest));
     assert.ok(Math.abs(bounds(prop.model).max.x-hold.muzzle[0])<.012,weapon+' muzzle '+bounds(prop.model).max.x);
   }
+});
+
+test('the Z-6 comes apart at the barrel cluster',()=>{
+  const config={...configuration('kitHeavy')};
+  const [whole,body,spin]=[undefined,'body','spin'].map(part=>detachedWeapon(config,part).model);
+  const at=new Vector3(...weaponHolds.rotary.spin.at),turning=bounds(spin);
+  near(new Vector3(turning.max.x,0,0).add(new Vector3(at.x,0,0)),new Vector3(bounds(whole).max.x,0,0),1e-3,'reach');
+  // Six barrels about a true axis, so any turn of 60 degrees looks the same.
+  assert.ok(Math.abs(turning.max.y+turning.min.y)<1e-3&&Math.abs(turning.max.z+turning.min.z)<1e-3);
+  const rotor=whole.getObjectByName('Rotary cluster').getWorldPosition(new Vector3());
+  near(rotor,at,1e-3,'axis');
+  const faces=o=>{let n=0;o.traverse(x=>{if(x.isMesh)n+=(x.geometry.index??x.geometry.attributes.position).count;});return n;};
+  assert.equal(faces(body)+faces(spin),faces(whole));
+  assert.throws(()=>detachedWeapon(configuration('p1'),'spin'));
 });
 
 test('the empty cradle takes the detached launcher',()=>{

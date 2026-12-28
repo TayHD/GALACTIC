@@ -226,7 +226,7 @@ as an outline first. `src/model/kitPacks.js` holds the loads and
 | Heavy, `kitHeavy` | Z-6 | Two round magazines, feed housing, parked feed | Two pale discs outside the shoulders |
 | Anti-armor, `kitArmor` | DC-15S or RPS-6 | Slung RPS-6, three rockets | A dark bar from right hip to left shoulder, a fan at the right |
 | Medic, `kitMedic` | DC-15S | Rolled stretcher, two bacta cylinders, case, injectors, smoke | A pale bar wider than the shoulders, two lit columns |
-| Officer, `kitOfficer` | DC-15S, DC-17 pair or optics | Field radio, ring antenna, short whip, folded beacon | A ring beside the helmet |
+| Officer, `kitOfficer` | DC-15S, DC-17 pair or optics | Field radio, ring antenna, short whip, folded beacon | A ring beside the helmet over a dark kama |
 | Rifleman, `kitRifle` | DC-15A | Two square ammunition packs, ground sheet | A small square inside the shoulders, the long rifle |
 | Engineer, `kitEngineer` | DC-15S | Lamp arm, two charges, tool chest, gas bottle, cutter | An arm over the left shoulder, square left, round right |
 
@@ -235,7 +235,10 @@ and rotation of the detached RPS-6 on the empty cradle, so a game can move it
 from the back to the hands, and `slung.cabin` holds it upright for a ride.
 `detachedItem` exports the cutter, charge, injector, slicer, smoke, EMP,
 thermal detonator, optics, ammunition pack and standing beacon on their own.
-The DC-17 holsters of other troopers hang on the thighs and are not part of
+A rocket and a cell magazine are there for the reloading hand. The officer
+alone wears a white pauldron and a plain cloth kama, so he needs a trooper
+mesh of his own. `detachedWeapon(config,'spin')` gives the turning barrels of
+the Z-6. The DC-17 holsters of other troopers hang on the thighs and are not part of
 any load. `detachedWeapon(...).hold` gives the support point, shoulder rest
 and muzzle of each weapon. All loads bolt to the vented backplate that every
 trooper wears and leave room for the helmet to turn.

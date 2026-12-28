@@ -47,7 +47,7 @@ function collar(g,m,{radius=114,depth=95,n=10,fall=48,mid=false,yoke=false}={}) 
 
 // Classic Phase I asymmetric fabric sunburst, with four long radial
 // segments on one shoulder and eight shorter ones on the opposite side.
-function fan(g,m,alpha) {
+function fan(g,m,alpha,white) {
   const boundary=[0,.47,.813,1.19,1.58,1.972,2.34,2.81,3.32,3.89,4.41,4.95,5.48,5.93,tau];
   const shape=(a,t,h)=>{
     const s=Math.sin(a),c=Math.cos(a),side=s*s,w=clamp((s+.28)/.96);
@@ -64,7 +64,7 @@ function fan(g,m,alpha) {
   for(let i=0;i<boundary.length-1;i++) {
     const a=boundary[i],b=boundary[i+1];
     const color=alpha||i>=2&&i<=5;
-    pad(g,m,(u,v,h)=>shape(mix(a,b,u),v,h),color?m.stripe:m.graphite,alpha?.045:.03,2.09);
+    pad(g,m,(u,v,h)=>shape(mix(a,b,u),v,h),white?m.shell:color?m.stripe:m.graphite,alpha?.045:.03,2.09);
   }
   for(const v of [0,1]) tube(g,m.lining,Array.from({length:77},(_,i)=>shape(i*tau/76,v,.12)),2.71);
   if(alpha) {
@@ -346,7 +346,7 @@ export function pauldron(root,m,style,body,bag=false) {
     return;
   }
   if(style==='captain') {captainCollar(g,m);return;}
-  if(style==='arc'||style==='alpha')fan(g,m,style==='alpha');
+  if(['arc','alpha','white'].includes(style))fan(g,m,style==='alpha',style==='white');
   else if(['recon','airborne','single'].includes(style)) {
     harness(g,m,false,style!=='airborne',style!=='recon'&&bag);
     if(style!=='single')guard(g,m);
@@ -357,5 +357,5 @@ export function pauldron(root,m,style,body,bag=false) {
     if(style==='officer')harness(g,m,true);
   }
   if(style==='single')wing(g,m,-1,style);
-  else if(!['arc','alpha','recon','airborne'].includes(style))for(const s of sides)wing(g,m,s,style);
+  else if(!['arc','alpha','white','recon','airborne'].includes(style))for(const s of sides)wing(g,m,s,style);
 }

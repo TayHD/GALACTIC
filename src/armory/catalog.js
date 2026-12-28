@@ -30,7 +30,7 @@ export const equipment = {
     ['dual','Dual commlink','rcTech']
   ],
   shoulder:[
-    ['none','None','p1'],['arc','ARC pauldron','arc1'],['double','Split pauldron','arcPhase'],
+    ['none','None','p1'],['arc','ARC pauldron','arc1'],['double','Split pauldron','arcPhase'],['white','White pauldron','kitOfficer'],
     ['specialist','Specialist collar','special'],
     ['sonic','Single command guard','jetCmdr'],
     ['assault','Curved assault guard','purge'],
@@ -125,7 +125,7 @@ add('rps','Rocket trooper','Infantry',{weapon:'rps6',backplate:'disc'});
 add('kitHeavy','Heavy · squad kit','Infantry',{pack:'cells',weapon:'rotary'});
 add('kitArmor','Anti-armor · squad kit','Infantry',{pack:'rockets',weapon:'carbine'});
 add('kitMedic','Medic · squad kit','Infantry',{pack:'stretcher',weapon:'carbine'});
-add('kitOfficer','Officer · squad kit','Infantry',{pack:'signal',weapon:'carbine'});
+add('kitOfficer','Officer · squad kit','Infantry',{pack:'signal',weapon:'carbine',shoulder:'white',waist:'kama',color:ivory});
 add('kitRifle','Rifleman · squad kit','Infantry',{pack:'ammunition',weapon:'rifle'});
 add('kitEngineer','Engineer · squad kit','Infantry',{pack:'tools',weapon:'carbine'});
 add('eod','Bomb disposal','Specialists',{color:orange,pack:'bomb',weapon:'carbine'});

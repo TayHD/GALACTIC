@@ -1,7 +1,7 @@
 import {Matrix4,Quaternion,Vector3} from 'three';
 import {armament,sidearm} from '../model/rifle.js';
 import {fieldPack} from '../model/packs.js';
-import {kitLoads,slungLauncher,slungTurn} from '../model/kitPacks.js';
+import {kitLoads,kitRounds,slungLauncher,slungTurn} from '../model/kitPacks.js';
 import {launcherGrip} from '../model/specialWeapons.js';
 import {kitItem,kitItems} from '../model/kitItems.js';
 import {configuration} from '../armory/catalog.js';
@@ -172,10 +172,12 @@ export function detachedPack(config) {
 
 // One hand tool, canister or charge, in meters about its own origin. See
 // kitItems.js for where a hand or a surface meets it.
+export const looseItems=[...kitItems,...Object.keys(kitRounds)];
 export function detachedItem(key,config=configuration('kitEngineer')) {
-  if(!kitItems.includes(key))throw Error('No kit item '+key);
+  if(!looseItems.includes(key))throw Error('No kit item '+key);
   const model=group(null,'Kit equipment'),m=makeMaterials(config);
-  kitItem(model,m,key);
+  if(kitRounds[key])kitRounds[key](model,m);
+  else kitItem(model,m,key);
   model.scale.setScalar(UNIT);
   model.updateMatrixWorld(true);
   return {model,m,config,exportScale:1};
@@ -189,13 +191,17 @@ export function detachedItem(key,config=configuration('kitEngineer')) {
 export const weaponHolds={
   rifle:{support:{kind:'cradle',at:[.307,-.0305,0]},muzzle:[.805,.067,0]},
   carbine:{support:{kind:'cradle',at:[.307,-.0118,0]},muzzle:[.511,.067,0]},
-  rotary:{support:{kind:'bar',at:[.3009,.1233,0],radius:.0176},muzzle:[.974,-.008,0]},
+  rotary:{support:{kind:'bar',at:[.3009,.1233,0],radius:.0176},
+    spin:{at:[.549,-.0082,0],axis:[1,0,0]},muzzle:[.974,-.008,0]},
   rps6:{support:{kind:'cradle',at:[.286,.0995,0]},rest:[-.1825,.092,0],muzzle:[.509,.148,0]}
 };
 
 // The grip is the origin. Keep the local bore axis along positive X and
 // export one sidearm, so it can be instanced at either hand socket.
-export function detachedWeapon(config) {
+// The barrels of the Z-6 can leave as a part of their own: `body` is the weapon
+// without them, `spin` the cluster about its axis, set at hold.spin.at.
+export function detachedWeapon(config,part) {
+  if(part&&(config.weapon!=='rotary'||!['body','spin'].includes(part)))throw Error('No weapon part '+part);
   if(!canDetach(config))throw Error('No handheld weapon');
   const model=group(null,'Handheld equipment');
   const m=makeMaterials(config);
@@ -223,6 +229,14 @@ export function detachedWeapon(config) {
     const grip=weapon.userData.grip??[x-33,y-41,z];
     weapon.rotation.set(0,0,0);
     weapon.position.set(-grip[0],-grip[1],-grip[2]);
+    if(part) {
+      const barrels=weapon.getObjectByName('Rotary cluster');
+      if(part==='body')weapon.remove(barrels);
+      else {
+        weapon.position.copy(barrels.position).negate();
+        weapon.remove(...weapon.children.filter(o=>o!==barrels));
+      }
+    }
   }
   model.scale.setScalar(UNIT);
   model.updateMatrixWorld(true);
