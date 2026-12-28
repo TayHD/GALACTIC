@@ -6,7 +6,7 @@ import {createMachine} from '../src/machines/index.js';
 import {batchModel} from '../src/model/batch.js';
 import {chassisScale} from '../src/model/exportScale.js';
 import {createTrooper} from '../src/model/index.js';
-import {extent} from '../src/references/measure.js';
+import {compareProportions,extent} from '../src/references/measure.js';
 import {riggedSubject,profileFor} from '../src/rig/index.js';
 import {facingAway} from './facing.mjs';
 import {inspectPose} from './rigChecks.mjs';
@@ -49,4 +49,8 @@ test('the wide MTT shows no face from behind and stays in its budget',()=>{
     const n=batchModel(createMachine(wide({detail})).model).children.reduce((t,o)=>t+o.geometry.index.count/3,0);
     assert.ok(n<=110000,detail+' '+n);
   }
+});
+
+test('the reference panel opens for the wide MTT, which has no measures yet',()=>{
+  assert.deepEqual(compareProportions(createMachine(wide())).rows,[]);
 });
