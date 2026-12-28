@@ -2,6 +2,7 @@ import {baseTower} from './tower.js';
 import {baseDomes} from './domes.js';
 import {baseBarracks} from './barracks.js';
 import {baseArch} from './arch.js';
+import {baseComms,baseDock,baseGenerator,basePallet} from './works.js';
 import {baseBowser,baseHut,basePad} from './yard.js';
 import {baseLamp,baseLightFrame,baseWall} from './street.js';
 
@@ -16,5 +17,9 @@ export const baseBuildings={
   baseLightFrame:[baseLightFrame,.064],
   basePad:[basePad,.088],
   baseHut:[baseHut,.11],
-  baseBowser:[baseBowser,.27]
+  baseBowser:[baseBowser,.27],
+  baseComms:[baseComms,.18],
+  baseGenerator:[baseGenerator,.26],
+  baseDock:[baseDock,.19],
+  basePallet:[basePallet,.55]
 };

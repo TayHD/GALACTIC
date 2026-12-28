@@ -2,6 +2,7 @@ import {domePitch,domeSets} from './domes.js';
 import {arch,archSpans,hoopAt} from './arch.js';
 import {blockHeight,blockSets,modulePitch,passage,passageX} from './barracks.js';
 import {frameHigh,frameSets,wallRun} from './street.js';
+import {dockSize} from './works.js';
 import {hutArm,padPost,padSizes} from './yard.js';
 import {towerRadius,towerSizes} from './tower.js';
 
@@ -42,7 +43,20 @@ const hut=arm=>{
   return [[0,1.5,0,3.7,3,3.7],[x-.1,.65,z,1.4,1.3,.8],[x+l-.15,.55,z,.5,1.1,.5],...arm==='closed'?[[x+l/2,y,z,l,.3,.3]]:[]];
 };
 const frame=set=>{const w=frameSets[set];return [...[-1,1].map(e=>[e*(w/2+1.1),4.5,0,2.6,9,3]),[0,frameHigh+.5,0,w,.8,1]];};
+// The floor of the dock is no box. Its posts and stores are.
+const dock=()=>{
+  const [w,d]=dockSize,list=[];
+  for(const x of [-1,1])for(const z of [.35-d/2,d/2-1.55])list.push([x*(w/2-.5),2.05,z,.5,4.1,.5]);
+  list.push([0,4.2,-.62,w,.6,5]);
+  list.push([-3.65,1.2,-2,1.6,1.8,1.2],[-2.05,.75,-2.05,1.3,.9,1.1],[3.55,.9,-2,1.8,1.2,1.2],[3.9,.7,-.6,1.2,.8,1.2]);
+  list.push([-3.75,.75,1.85,1.4,.9,1.2],[3.7,.65,1.9,1.3,.7,1.1],[2.35,.9,1.9,.4,1.2,.3]);
+  return list;
+};
 export const baseBoxes={
+  baseComms:{one:[[0,1.15,0,5.3,2.3,4.3],[0,3.2,0,1.6,1.9,1.4]]},
+  baseGenerator:{one:[[0,1.5,0,6,3,4]]},
+  baseDock:{one:dock()},
+  basePallet:{full:[[.05,.8,0,2.8,1.6,1.8]],empty:[[-1.45,.65,0,.4,1.1,1]]},
   baseBarracks:{fifteen:barracks('fifteen'),four:barracks('four')},
   baseArch:{one:hoop('one'),wide:hoop('wide')},
   baseLamp:{one:[[0,3,0,.4,6,.4]]},

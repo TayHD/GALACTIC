@@ -11,7 +11,8 @@ const shipped=['p1','b1','b2','droideka','laat','atte','saber','saberDamaged','s
   'laatc','fieldGun','fieldGunHeavy','fieldGunHeavyDamaged','fieldGunHeavyWreck','av7Heavy','atteHeavy','atteHeavyDamaged','atteHeavyWreck','turbo','turboHeavy','turboHeavyDamaged','turboHeavyWreck','turboDamaged','turboWreck',
   'rayShield','shieldField','spawnBeacon','gnkStation','ewebNest','baseTower','baseDomes',
   'baseBarracks','baseArch','baseLamp','baseWall','baseLightFrame',
-  'basePad','baseHut','baseBowser'];
+  'basePad','baseHut','baseBowser',
+  'baseComms','baseGenerator','baseDock','basePallet'];
 
 // There are no exceptions. Wind a reported part outward where it is built.
 test('the facing check tells an inside-out box from a sound one',()=>{

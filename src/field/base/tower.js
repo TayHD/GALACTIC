@@ -1,14 +1,19 @@
 import {group,sides,tau} from '../../model/geometry.js';
 import {aged,baseFinish,mm,parts,turn} from './kit.js';
 
-// A round white tower: the sign of a Republic base. One unbroken amber ring
-// glows under a flared cap. The small one has two thirds of the size, but its
+// A round white tower: the sign of a Republic base. A ring of short amber
+// lamps glows under a flared cap. The small one has two thirds of the size, but its
 // door is still high enough to walk through.
 export const towerSizes={full:1,small:2/3};
 export const towerRadius=2.5;
 
 export function baseTower(g,m,c) {
   baseFinish(m);
+  // Hard enamel. As plain paint a game draws long rain streaks down the tall
+  // shaft, which read as raw concrete.
+  m.shell.userData.matter='armor';
+  // Warmer than the flat roofs, because much of the shaft stands in shade.
+  m.shell.color.set(0xfcf4e4);m.ivory.color.set(0xe8e0d0);
   const t=parts(m,c),{lod,fine,n,S,box,cyl,turned,line}=t,s=towerSizes[c.size]??1,z=list=>list.map(r=>r.map(v=>v*s));
   const R=towerRadius,body=group(g,'Tower shaft');
   // Foot: two rings, and eight feet that brace the shaft.
@@ -20,7 +25,7 @@ export function baseTower(g,m,c) {
     fine(1,()=>box(foot,m.dark,[0,.16*s,3.05*s],[.42*s,.3*s,.24*s],.02));
   }));
   // The shaft has sixteen shallow flutes, too flat to break its round outline.
-  const ribs=16,nu=n(96,32,20,12),rows=n([.7,2.6,4.6,6.6,8.5,8.9],[.7,2.6,4.6,6.6,8.5,8.9],[.7,.95,8.4,8.9],[.7,.95,8.4,8.9]);
+  const ribs=16,nu=n(96,32,20,12),rows=n([.7,1.5,2.6,4.6,6.6,8.4,8.9],[.7,1.5,2.6,4.6,6.6,8.4,8.9],[.7,.95,8.4,8.9],[.7,.95,8.4,8.9]);
   // The short rows at both ends stay at every level. Without them the baked
   // shade under the cap would run down the whole shaft.
   const skin=(u,y,d=0)=>{const a=u*tau,f=lod<1?.085*Math.abs(Math.sin(a*ribs/2))**.6:lod<2&&Math.round(u*32)%2?.07:0,r=R+f+d-.05*(y-.7)/8.2;return [r*Math.sin(a)*s,y*s,r*Math.cos(a)*s];};
@@ -60,8 +65,12 @@ export function baseTower(g,m,c) {
   // Head ------------------------------------------------------------------
   const head=group(g,'Tower head'),N=n(72,36,24,16);
   turned(head,m.void,z([[8.85,2.2],[8.85,2.6],[9.12,2.5],[9.12,2.2]]),N);
-  turned(head,m.amber,z([[9.1,2.3],[9.1,2.62],[9.2,2.72],[9.52,2.72],[9.62,2.62],[9.62,2.3]]),N);
-  turned(head,m.dark,z([[9.6,2.2],[9.6,2.56],[9.74,2.66],[9.74,2.2]]),N);
+  // The ring is a row of short lamps in a dark channel. It reads as one line
+  // from afar and as separate bars up close.
+  m.amber.emissiveIntensity=.6;
+  turned(head,m.void,z([[9.1,2.3],[9.1,2.6],[9.62,2.6],[9.62,2.3]]),n(72,36,16,8));
+  turn(20,(i,a)=>box(group(head,'Ring lamp',undefined,[0,a,0]),m.amber,[0,9.36*s,2.63*s],[.6*s,.3*s,.14*s],n(.04,0)));
+  turned(head,m.dark,z([[9.6,2.2],[9.6,2.56],[9.74,2.66],[9.74,2.2]]),n(72,36,24,8));
   // The cap flares out by a quarter, with a rim round a sunken walk.
   turned(head,m.shell,z([[9.7,2.3],[9.7,2.62],[10.16,3.1],[10.26,3.14],[10.66,3.14],[10.72,3.08],[10.72,2.86],[10.66,2.8],[10.42,2.8]]),N);
   turned(head,m.dark,z([[10.47,2.82],[10.47,2.15]]),N);
@@ -93,5 +102,11 @@ export function baseTower(g,m,c) {
   cyl(head,m.dark,[0,12.25*s,0],.05*s,1.3*s,'y',.03*s,8);
   fine(2,()=>{cyl(head,m.frame,[0,11.74*s,0],.2*s,.18*s,'y',.12*s,12);box(head,m.dark,[0,12.5*s,0],[.7*s,.035*s,.035*s]);box(head,m.dark,[0,12.72*s,0],[.035*s,.035*s,.5*s]);});
   fine(1,()=>line(head,m.dark,[[.4*s,11.66*s,.2*s],[.42*s,12.1*s,.22*s],[.44*s,12.5*s,.2*s]],.02*s));
-  aged(g,[m.shell,m.ivory],{foot:1.4*s});
+  // Clean paint. Dirt stays in the lowest metre and right under the clamps.
+  const under=p=>{
+    const a=Math.atan2(p.x,p.z),off=Math.abs(((a/tau*4)%1+1)%1-.5)*tau/4*Math.hypot(p.x,p.z)/s;
+    let k=0;for(const y of [1.6,3.55,6.2,8.1]){const d=y-p.y/s;if(d>0&&d<.8)k=Math.max(k,1-d/.8);}
+    return p.y>9*s?0:k*Math.max(0,1-off/.42);
+  };
+  aged(g,[m.shell,m.ivory],{foot:s,runs:0,under});
 }
