@@ -6,6 +6,7 @@ import {createMachine} from '../src/machines/index.js';
 import {compareProportions} from '../src/references/measure.js';
 import {riggedSubject} from '../src/rig/index.js';
 import {poseBatch} from '../src/rig/pose.js';
+import {sharedStates} from '../src/rig/states.js';
 import {armor} from '../src/vehicles/slab.js';
 import {UNIT} from '../src/model/materials.js';
 
@@ -23,9 +24,11 @@ test('the new Juggernaut keeps every joint of the current tank',()=>{
 });
 
 test('the new Juggernaut matches the measured studies',()=>{
-  const {rows}=compareProportions(createMachine(configuration('turboHeavy')));
-  assert.ok(rows.length>=9);
-  for(const row of rows)assert.ok(row.within,row.label+' '+row.value);
+  for(const [id,least] of [['turboHeavy',9],['turboHeavyDamaged',9],['turboHeavyWreck',5]]) {
+    const {rows}=compareProportions(createMachine(configuration(id)));
+    assert.ok(rows.length>=least);
+    for(const row of rows)assert.ok(row.within,id+' '+row.label+' '+row.value);
+  }
 });
 
 test('steered and sprung wheels clear the castings above them',()=>{
@@ -51,4 +54,26 @@ test('an opening cannot cut through the rim of its plate',()=>{
   const cut=x=>armor(new Group(),new MeshStandardMaterial(),outline,[50,30,-20],{holes:[ring(x)]});
   assert.doesNotThrow(()=>cut(30));
   assert.throws(()=>cut(80),/crosses the edge/);
+});
+
+test('damage and wreck share the skeleton, the ground and most of the mesh',()=>{
+  const ids=['turboHeavy','turboHeavyDamaged','turboHeavyWreck'],subjects=ids.map(id=>[id,rigged(id)]);
+  const names=subjects.map(([,s])=>s.rig.bones.map(b=>b.name+'<'+(b.parent?.name??'')));
+  assert.deepEqual(names[1],names[0]);assert.deepEqual(names[2],names[0]);
+  let separate=0;
+  for(const [id,s] of subjects) {
+    const batch=poseBatch(s);
+    let floor=9;
+    for(const {geometry:{index,attributes:{position:p}}} of batch.children) {
+      separate+=index.count;
+      for(let i=0;i<p.count;i++)floor=Math.min(floor,p.getY(i)/unit);
+    }
+    assert.ok(floor>-12&&floor<3,id+' floor '+floor);
+  }
+  const {batch,states}=sharedStates(ids.map(id=>[id,rigged(id)]));
+  assert.deepEqual(states,ids);
+  assert.ok(batch.children.reduce((n,m)=>n+m.geometry.index.count,0)<separate*.6);
+  // Soot travels with the parts that only a damaged hull has.
+  const burnt=batch.children.filter(m=>!(m.userData.states&1)&&m.geometry.attributes.color);
+  assert.ok(burnt.some(m=>m.geometry.attributes.color.array.some(v=>v<.3)));
 });

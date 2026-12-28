@@ -1,10 +1,12 @@
+import {Vector3} from 'three';
 import {group,box,cylinder,sides,surface,tau,tube} from '../model/geometry.js';
 import {linkage,bar} from '../machines/hardware.js';
 import {turned} from '../props/fabrication.js';
 import {facets} from '../machines/sheet.js';
 import {rivet} from './chassis.js';
 import {cloud} from './weather.js';
-import {at,axle,center,clampFace,corner,u} from './atteFrame.js';
+import {bend,shear} from './atteDamage.js';
+import {at,axle,center,clampFace,corner,u,walkerMeters} from './atteFrame.js';
 
 // Two half discs with a deep upright slot between them.
 function halves(g,mat,r,gap,from,to) {
@@ -107,16 +109,39 @@ function shortLeg(h,m,label,{hip,knee,ankle},stride,spread) {
   tube(fork,m.gun,[[u(-.02),u(.1),u(.34)],end.map((v,i)=>v*.4+[0,u(.16),u(.2)][i]),end.map((v,i)=>v*.85+[0,u(.12),u(.12)][i])],u(.035),false,8);
   const pad=foot(h,m,r,.86,label+' pad');
   drum(pad,m,[0,0,0],u(.5),u(.62));
+  return {parts:[hock,fork,pad],knee:q};
 }
 
-export function suspension(g,m,c) {
+// Leg stations of the wreck. Hips follow the hull down, and the feet slide
+// out on the ground with every link at its own length.
+const span=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+function fallen(hull,s) {
+  hull.updateMatrix();
+  const drop=p=>{const q=new Vector3(...at(p[0]*s,p[1],p[2])).applyMatrix4(hull.matrix);return [q.x*s,q.y,q.z].map(v=>v*walkerMeters);};
+  const out={axle:drop(axle),ram:drop(center.ram)};
+  const slide=(from,ankle,l)=>{
+    const d=[ankle[0]-from[0],0,ankle[2]-from[2]],k=Math.sqrt(l*l-(from[1]-ankle[1])**2)/Math.hypot(d[0],d[2]);
+    return [from[0]+d[0]*k,ankle[1],from[2]+d[2]*k];
+  };
+  out.ankle=slide(out.axle,s>0?[4.3,1.9,-4.0]:[5.4,1.9,-2.4],span(axle,center.ankle));
+  for(const [key,ankle] of [['fore',[3.5,1.52,s>0?4.6:5.3]],['aft',[3.45,1.52,s>0?-7.7:-7.2]]]) {
+    const {hip,knee,ankle:old}=corner[key],p=drop(hip);
+    // The torn off leg leaves its upper arm below the side, pointing out.
+    out[key]={hip:p,ankle,knee:s>0&&key==='fore'?[2.68,.72,3.3]:bend(p,ankle,span(hip,knee),span(knee,old))};
+  }
+  return out;
+}
+
+export function suspension(g,m,c,hull) {
+  const wreck=c.condition==='wreck';
   for(const s of sides) {
+    const p=wreck?fallen(hull,s):{axle,ram:center.ram,ankle:center.ankle,...corner};
     const h=group(g,s<0?'Starboard truck':'Port truck');
     h.scale.x=s;
     const stride=c.stance==='staggered'?s*33:0,spread=c.stance==='splay'?46:0;
-    const top=at(...axle),low=at(...center.ankle);
+    const top=at(...p.axle),low=at(...p.ankle);
     low[0]+=spread;low[2]-=stride*1.8;
-    const lean=Math.atan2(low[0]-top[0],top[1]-low[1])*.5;
+    const lean=wreck?.3:Math.atan2(low[0]-top[0],top[1]-low[1])*.5;
     const hub=group(h,'Trunnion',top);
     arc(drum(hub,m,[u(.06),0,0],u(.92),u(.8),'Center drive',lean),m,u(.92),u(.4)+.8);
     // The drum leans with the leg. The boss for a carrier's magnet is upright.
@@ -139,7 +164,7 @@ export function suspension(g,m,c) {
     }
     const pad=foot(h,m,low,1,'Center pad');
     drum(pad,m,[0,0,0],u(.66),u(.78));
-    const from=at(...center.ram),to=[low[0]-u(.34),low[1]+u(.05),low[2]];
+    const from=at(...p.ram),to=[low[0]-u(.34),low[1]+u(.05),low[2]];
     const [socket]=linkage(h,'Jack housing',from,to,[0,0,1]),[rod]=linkage(h,'Jack rod',to,from,[0,0,1]);
     cylinder(socket,m.under,[0,u(.72),0],u(.17),u(1.44),'y',u(.17),24);
     for(const y of [.3,.9,1.4])cylinder(socket,m.bearing,[0,u(y),0],u(.2),u(.12),'y',u(.2),24);
@@ -150,6 +175,9 @@ export function suspension(g,m,c) {
       for(const d of sides)cylinder(j,m.under,[0,0,d*u(.25)],u(.13),u(.06),'z',u(.13),16);
     }
     bar(hub,m.under,[u(-.36),0,0],[u(-.9),0,0],u(.5),u(.5),u(.03));
-    for(const [label,key] of [['Front','fore'],['Hind','aft']])shortLeg(h,m,label,corner[key],stride,spread);
+    for(const [label,key] of [['Front','fore'],['Hind','aft']]){
+      const limb=shortLeg(h,m,label,p[key],stride,spread);
+      if(wreck&&s>0&&key==='fore')shear(g,h,m,limb.parts,limb.knee,[4.6,1,6.6],.5);
+    }
   }
 }

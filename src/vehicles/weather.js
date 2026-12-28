@@ -38,7 +38,7 @@ export function weather(root,meters,rules,limit=.42) {
   root.updateWorldMatrix(true,true);
   const inverse=root.matrixWorld.clone().invert(),local=new Matrix4(),p=new Vector3();
   root.traverse(o=>{
-    const tint=o.isMesh&&rules.get(o.material);
+    const tint=o.isMesh&&!o.userData.whole&&rules.get(o.material);
     if(!tint)return;
     local.multiplyMatrices(inverse,o.matrixWorld);
     const scale=new Vector3().setFromMatrixScale(local).x*meters;
@@ -95,6 +95,42 @@ export function rubbed(base,worn,dirt) {
   };
 }
 
+// Pale road dust on rubber, thickest toward the tread. `radius` gives the
+// distance of a point from the nearest axle in metres.
+export function dusted(base,dust,radius,from,to) {
+  const f=toward(base,dust);
+  return p=>blend(f,Math.min(.4,ramp(from,to,radius(p))*(.1+.42*cloud(p[0]*2.4,p[1]*2.4,p[2]*2.4))+.03));
+}
+
+// Soot over any paint. It darkens and keeps the hue, so red stays red.
+// `spots` are [x, y, z, reach, drag, length] in metres and `char` covers
+// everything. Smoke pulls a spot out along `drag` into uneven streaks.
+export function sooted(tint,spots,char) {
+  const soot=sootOn(spots,char);
+  return (p,low,tall)=>{
+    const k=soot(p);
+    return tint(p,low,tall).map((v,i)=>v*k*[1,.97,.93][i]);
+  };
+}
+// What the soot leaves of the light at a point.
+export function sootOn(spots,char) {
+  const pulled=spots.map(([,,,,drag])=>drag&&new Vector3(...drag).normalize().toArray());
+  const far=([a,b,c,r,,length],w,[x,y,z])=>{
+    const d=[x-a,y-b,z-c];
+    if(!w)return Math.hypot(...d)/r;
+    const t=d[0]*w[0]+d[1]*w[1]+d[2]*w[2],side=d.map((v,i)=>v-w[i]*t);
+    const k=Math.max(0,t)/(r*length),[p,q,s]=side.map((v,i)=>v*2.3+w[i]*t*.35);
+    const streak=cloud(p+a*3,q+b,s+c*2)-.5;
+    return Math.hypot(t>0?k:t/(r*.6),Math.hypot(...side)/(r*(.85+.5*k)))+streak*(.35+1.1*Math.min(1,k));
+  };
+  return p=>{
+    const [x,y,z]=p,n=cloud(x*1.4+5,y*1.4,z*1.4+9)*.6+cloud(x*3.3,y*3.3+2,z*3.3)*.4;
+    let dark=char*(.55+.9*n);
+    spots.forEach((s,i)=>{dark=Math.max(dark,ramp(1.05,.3,far(s,pulled[i],p)+(n-.5)*(pulled[i]?.5:.9)));});
+    return 1-Math.min(.94,dark);
+  };
+}
+
 // A patch of paint on a face `s` with at(u,v,lift). Corners are [u, v, rough]
 // and `rough` breaks up the edge that starts there. Loose chips lie outside
 // a rough edge, and the plate shows through where paint is gone.
@@ -137,6 +173,9 @@ export function patch(g,mat,bare,s,corners,{seed=1,lift=1.3,ragged=16,step=8,chi
     mesh(h,geo,m);
   };
   sheet(line,mat,lift);
+  // A game rubs a coat back softly by itself. Hard flakes on top of it would
+  // stay sharp, so only the outline is broken.
+  if(mat.userData.matter==='coat')return flat(h);
   // Paint is thin in the middle too. Bare spots gather in a few worn areas.
   for(let gx=12;gx<W;gx+=17)for(let gy=9;gy<T;gy+=14) {
     const x=gx+(rnd(gx,gy)-.5)*15,y=gy+(rnd(gy,gx+3)-.5)*12,k=cloud(x/62+seed*3.1,y/48,seed*1.7)*.75+rnd(gx+5,gy)*.25;

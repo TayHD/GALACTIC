@@ -56,8 +56,8 @@ export function materials(m,condition){
 }
 
 // Contact heights keep every wheel on the floor after the hull settles.
-const slump={drop:32,roll:.034,pitch:.041};
-function gearState(condition,s,i){
+export const slump={drop:32,roll:.034,pitch:.041};
+export function gearState(condition,s,i){
   if(condition==='damaged'&&s<0&&i===3)return {state:'shred',travel:rimRadius+1-rideHeight};
   if(condition==='damaged'&&s>0&&i===1)return {state:'flat',travel:-33};
   if(condition!=='wreck')return {};
@@ -65,7 +65,7 @@ function gearState(condition,s,i){
   return {state:'rim',travel:center-rideHeight,steer:s*[.11,-.05,.03,.02,-.16][i],lost:s<0&&i===1};
 }
 
-function wreckage(g,m){
+export function wreckage(g,m){
   const loose=group(g,'Road wheel',[-497,88,235],[.02,.4,Math.PI/2-.03]);
   loose.userData.station='r2';
   wheel(loose,m,'rim');

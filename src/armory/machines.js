@@ -228,6 +228,7 @@ define('aat',armor,'Trade Federation',['AAT'],['Overview','Turret','Launchers'],
   hatch:option('Cupola',['closed','Sealed'],['open','B1 commander']),
   bearing:option('Main cannon',['center','Traversing forward'],['slew','Starboard'],['rise','Elevated']),
   hull:option('Hull',['tall','Current'],['low','New low hull']),
+  condition:option('Condition',['ready','Operational'],['damaged','Battle damage'],['wreck','Burnt out']),
   detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>[
   [s.bearing==='slew'?.419:-.678,.267,0,.862,.039,3.28,2.25,.243],
@@ -312,11 +313,14 @@ define('atte',field,'AT-TE',['Tactical','enforcer'],['Overview','Cockpit','Canno
 unit('atte','AT-TE tactical enforcer');
 define('atteHeavy',field,'AT-TE',['Tactical','enforcer'],['Overview','Cockpit','Cannon'],{
   crew:walkerCrew,stance:heavyStance,
-  turret:option('Mass driver',['center','Forward'],['rise','Elevated'],['turn','Traverse']),fire
+  turret:option('Mass driver',['center','Forward'],['rise','Elevated'],['turn','Traverse']),fire,
+  condition:option('Condition',['ready','Operational'],['damaged','Battle damage'],['wreck','Burnt out'])
 },(s,i)=>[[-.829,.206,0,.77,0,3.6,2.3,.326],
   [.577,.17,0,.95,.945,1.78,1.3,.184],
   [-1.054,.209,0,1.45,.58,2.082,1.015,.223]][i],{...republic,keywords:'AT TE All terrain tactical enforcer walker six legs new body'});
 unit('atteHeavy','AT-TE · new body (in review)');
+unit('atteHeavyDamaged','AT-TE · new body, battle damage','atteHeavy',{condition:'damaged'});
+unit('atteHeavyWreck','AT-TE · new body, wreck','atteHeavy',{condition:'wreck',crew:'empty'});
 
 define('atap',field,'AT-AP',['Attack','pod'],['Overview','Turret','Cannons'],{
   crew:walkerCrew,
@@ -336,6 +340,14 @@ define('av7',artillery,'AV-7',['Artillery','cannon'],['Overview','Gunner','Barre
   [-.942,.132,-.319,.934,-.565,1.088,.905,.124],
   [-1.024,.103,0,1.203,.504,2.441,1.745,.193]][i],{...republic,keywords:'AV 7 anti vehicle artillery Christophsis clone gunner heavy laser'});
 unit('av7','AV-7 artillery cannon');
+define('av7Heavy',artillery,'AV-7',['Artillery','cannon'],['Overview','Gunner','Barrel'],{
+  crew:walkerCrew,
+  bearing:option('Aim',['raised','Raised'],['level','Level'],['high','High angle'],['sweep','Traversed']),
+  stance:option('Legs',['spread','Braced'],['long','Long base'])
+},(s,i)=>[[-.894,.154,0,.721,0,3.657,2.074,.335],
+  [-.942,.132,-.319,.934,-.565,1.088,.905,.124],
+  [-1.024,.103,0,1.203,.504,2.441,1.745,.193]][i],{...republic,keywords:'AV 7 anti vehicle artillery Christophsis clone gunner heavy laser'});
+unit('av7Heavy','AV-7 · new body (in review)');
 
 define('ddt',artillery,'DDT',['Defoliator','tank'],['Overview','Cupola','Launcher'],{
   hatch:option('Cupola',['open','B1 commander'],['closed','Sealed']),
@@ -413,11 +425,13 @@ define('turboHeavy',armor,'HAVw A6',['Clone','turbo tank'],['Overview','Front ca
   steer:option('Steering',['straight','Straight'],['right','Right turn'],['left','Left turn']),
   doors:option('Doors',['closed','Secured'],['open','Boarding']),
   load:option('Hold',['empty','Clear'],['stores','Supply crates']),
-  condition:option('Condition',['ready','Operational'])
+  condition:option('Condition',['ready','Operational'],['damaged','Battle damage'],['wreck','Burnt out'])
 },(s,i)=>[[-.962,.174,0,.783,0,3.831,2.204,.26],
   [.569,.089,0,.945,1.046,1.679,1.342,.161],
   [-.939,.152,0,1.376,.461,1.938,1.484,.147]][i],{...republic,summary:['doors','battery'],keywords:'HAVw A6 Juggernaut clone turbo tank Republic wheels new body'});
 unit('turboHeavy','A6 Juggernaut · new body (in review)');
+unit('turboHeavyDamaged','A6 Juggernaut · new body, battle damage','turboHeavy',{condition:'damaged'});
+unit('turboHeavyWreck','A6 Juggernaut · new body, wreck','turboHeavy',{condition:'wreck'});
 
 const swampPilots=[['scout','Kashyyyk scout'],['p2','Phase II'],['p1','Phase I'],['arf2','ARF'],['barc','BARC'],['empty','Empty']];
 define('isp',speeders,'ISP',['Swamp','speeder'],['Overview','Crew','Guns'],{
@@ -548,6 +562,15 @@ define('fieldGun',artillery,'Dug-in J-1',['Field','gun'],['Overview','Crew stati
   [2.45,.42,0,.7,-.9,1.9,1.5,.15],
   [1.2,.2,.3,1.1,0,1.4,1.1,.12]][i],{vehicle:true,keywords:'Separatist CIS droid field gun emplacement cannon turret artillery B1 crew J 1 proton'});
 unit('fieldGun','CIS field gun');
+define('fieldGunHeavy',artillery,'J-1 on four legs',['Field','gun'],['Overview','Crew station','Loading drum'],{
+  aim:option('Aim',['level','Level'],['high','Elevated'],['low','Depressed'],['slew','Traversed']),
+  condition:option('Condition',['ready','Operational'],['damaged','Battle damage'],['wreck','Burnt out'])
+},(s,i)=>[[.838,.258,0,.78,0,3.7,2.4,.25],
+  [2.45,.42,0,.7,-.9,1.9,1.5,.15],
+  [1.2,.2,.3,1.1,0,1.4,1.1,.12]][i],{vehicle:true,keywords:'Separatist CIS droid field gun emplacement cannon turret artillery B1 crew J 1 proton'});
+unit('fieldGunHeavy','CIS field gun · new body (in review)');
+unit('fieldGunHeavyDamaged','CIS field gun · new body, battle damage','fieldGunHeavy',{condition:'damaged'});
+unit('fieldGunHeavyWreck','CIS field gun · new body, wreck','fieldGunHeavy',{condition:'wreck'});
 
 define('geonosian',special,'Geonosian',['Hive','warrior'],['Full body','Head','Weapon'],{
   weapon:option('Weapon',['sonic','Sonic blaster'],['pike','Pike'],['none','Unarmed']),

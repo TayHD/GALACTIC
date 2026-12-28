@@ -30,3 +30,28 @@ fall within the recorded spreads.
 Provisional: the studies stand taller on open legs. The low hood, armored
 column, folded legs, crew station, colors and small fittings are our design,
 made to fit the collision boxes and the high camera.
+
+## Standing gun (in review)
+
+`fieldGunHeavy` is a new body on the same joints, built with
+`src/vehicles/fieldGunHeavy.js`. The table above holds for it, except that it
+stands on the ground: nothing reaches below y = 0. It stands on four open legs
+under a hood of full height, as in all three studies.
+
+| Extent | Metres |
+| --- | --- |
+| Hood roof | 2.85 up |
+| Crest of the hood | 2.98 up, 0.23 wide |
+| Greaves | 1.28 up, 1.6 from the center on the diagonals |
+| Feet | about 2.0 from the center on the diagonals |
+| Gunner's deck | x ±0.45, z -1.3 to -2.3, 0.85 up |
+
+The roof is higher than the collision boxes of the dug-in gun and the feet lie
+outside them. Set it on level ground. The gunner's deck keeps the seat and the
+fire control where the operator already sits.
+`test/fieldGunHeavy.test.js` checks the joints, the proportions and the travel
+of the tube over the legs.
+
+`fieldGunHeavyDamaged` still aims and fires. `fieldGunHeavyWreck` lies on its
+hub with one leg off. Both keep every joint. The wreck lies within 3 m of
+the origin and is baked in its fallen pose, so do not aim or tilt it again.

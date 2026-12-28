@@ -3,7 +3,8 @@ import {tooling} from '../machines/hardware.js';
 import {displayScale} from '../model/vehicleScale.js';
 import {republicFinish} from './chassis.js';
 import {heavyPaint,heavyWeather} from './heavyPaint.js';
-import {walkerMeters} from './atteFrame.js';
+import {burns,settle} from './atteDamage.js';
+import {u,walkerMeters} from './atteFrame.js';
 import {cab,frontHull,rearHull,sleeve} from './atteHull.js';
 import {battery,casemates} from './atteGuns.js';
 import {suspension} from './atteLegs.js';
@@ -12,15 +13,20 @@ import {suspension} from './atteLegs.js';
 // uses the same joints and takes over the `atte` preset when it is done.
 export function atteHeavy(g,m,c) {
   republicFinish(tooling(m));
-  heavyPaint(m);
+  heavyPaint(m,c.condition);
   displayScale(g,walkerMeters);
   const hull=group(g,'AT-TE hull');
-  const front=frontHull(hull,m),rear=rearHull(hull,m);
+  const front=frontHull(hull,m,c),rear=rearHull(hull,m,c);
   sleeve(hull,m);
-  suspension(g,m,c);
-  cab(front,m);
+  cab(front,m,c);
   casemates(front,rear,m,c);
   const gun=battery(front,m,c);
-  heavyWeather(g,hull,walkerMeters,m);
+  heavyWeather(g,hull,walkerMeters,m,{burns:burns(c),char:c.condition==='wreck'?.62:0});
+  if(c.condition==='wreck') {
+    // The hull rests on its aprons, bow down and leaning to the lost leg.
+    hull.rotation.set(.035,0,-.055);
+    settle(g,hull,u(.16));
+  }
+  suspension(g,m,c,hull);
   return gun;
 }

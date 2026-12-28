@@ -3,6 +3,7 @@ import {axial} from '../machines/hardware.js';
 import {deckSeams,flankFittings,keelFittings,liftFittings} from './aatLowDetail.js';
 import {darker,deckWear,drip,faded,flowLine,hullWear,lowFinish,plateTone,rub,scatter,weather,worn} from './aatLowPaint.js';
 import {tankAngles} from './tankJoints.js';
+import {hurt} from './aatDamage.js';
 
 // Low AAT hull: smooth swollen bodies on a wide dish. Every size below is in metres, measured up from the lower
 // lip of the skirt and forward from the vehicle origin. The turret pin, the
@@ -154,6 +155,12 @@ const cap=[
 ];
 const HE=.62,CE=.68;
 const heightOn=(x,z)=>{const [,w,b,t]=between(shell,z);return b+(t-b)*Math.max(0,1-Math.min(1,Math.abs(x)/w)**(2/HE))**(HE/2);};
+
+// Top of the hood over it, or far below where there is none.
+const hoodOn=(x,z)=>{
+  if(z>cap[0][0]||z<cap.at(-1)[0])return -9;
+  const [,w,b,t]=between(cap,z);return Math.abs(x)<w?b+(t-b)*(1-(Math.abs(x)/w)**(2/CE))**(CE/2):-9;
+};
 
 function hull(g,m,fine) {
   const h=G(g,'Sloped casemate'),at=swell(shell,HE,true),capAt=swell(cap,CE,true);
@@ -358,6 +365,7 @@ export function lowAat(g,m,c,station) {
   for(const s of sides)sideGun(g,m,s,fine);
   const parts=turret(g,m,c,station);
   weather(g,m);
+  if(c.condition&&c.condition!=='ready')return hurt(g,m,c,g.children.slice(first),parts,{K,hover,deck,roofOn:(x,z)=>Math.max(heightOn(x,z),hoodOn(x,z)),rise:rise.map(q=>[...q]),egg});
   // The joints hang directly from the vehicle, so each part carries the hover.
   for(const part of g.children.slice(first))part.position.y+=hover*K;
   return parts;

@@ -1,6 +1,7 @@
 import {Vector3} from 'three';
 import {group,box,cylinder,sides,mix} from '../model/geometry.js';
 import {facets} from '../machines/sheet.js';
+import {bareRibs,hits,tear,tornCab,tornRing} from './atteDamage.js';
 import {onPlane,outlineOf,shrink,slab} from './slab.js';
 import {at,axle,u,waist} from './atteFrame.js';
 import {cabWindow,cellOf,frontHatch,rearHatches,sideFace,bowFittings,bulkhead,cabFittings,keelFittings,sleeveFittings,sternFittings,tailRamp} from './atteFit.js';
@@ -79,9 +80,9 @@ function skirt(w,m,lines,from,to,teeth,back) {
   plate(w,m.low,points,back,{depth:.16,bevel:.02,face:.1,back:true});
 }
 
-export function frontHull(g,m) {
+export function frontHull(g,m,c={}) {
   const h=group(g,'Front hull'),mid=[0,4.6,2.6];
-  const {roof,fold,sill,hem}=F;
+  const {roof,fold,sill,hem}=F,broken=c.condition==='damaged'||c.condition==='wreck';
   core(h,m,'Bow shell',F,[.5,2.1,3.0,3.45,4.5,5.3],3.3);
   plate(h,m.skin,[roof[0],roof[1],flip(roof[1]),flip(roof[0])],mid);
   plate(h,m.skin,[roof[1],roof[2],flip(roof[2]),flip(roof[1])],mid);
@@ -90,10 +91,13 @@ export function frontHull(g,m) {
     const back=[-2,4.4,2.6];
     plate(w,m.skin,[roof[0],fold[0],fold[1],roof[1]],back);
     plate(w,m.skin,[roof[1],fold[1],fold[2],roof[2]],back);
-    const face=sideFace(sill[0],sill[2],fold[2],fold[0]),hatch=cellOf(face,frontHatch);
-    const wall=plate(w,m.skin,[fold[0],fold[2],sill[2],sill[0]],back,{depth:.12,holes:[hatch]});
-    recessed(w,m,wall,hatch,'Fore side door');
-    skirt(w,m,F,.76,5.8,[[.95,2.95,2.6,.47],[3.55,5.0,2.98,.47]],back);
+    const face=sideFace(sill[0],sill[2],fold[2],fold[0]),hatch=cellOf(face,frontHatch),torn=hits(c,'front',s);
+    const wall=plate(w,m.skin,[fold[0],fold[2],sill[2],sill[0]],back,{depth:.12,holes:[hatch,...torn.map(t=>tornRing(face,t))]});
+    torn.forEach(t=>tear(w,m,face,t));
+    const leaf=recessed(w,m,wall,hatch,'Fore side door');
+    if(broken&&s<0)leaf.rotation.set(.1,.05,-.9);
+    // The forward apron on the starboard side is shot away to stumps.
+    skirt(w,m,F,.76,5.8,broken&&s<0?[[.95,2.95,2.6,.47],[3.5,3.95,3.24,.3],[4.15,4.4,3.36,.2],[4.75,5.2,3.16,.4]]:[[.95,2.95,2.6,.47],[3.55,5.0,2.98,.47]],back);
     // Glacis beside the cab carries the upper ball gun.
     plate(w,m.skin,[roof[2],fold[2],sill[2],F.nose,F.brow],[0,4.2,4.2],{depth:.12});
     // Blunt front block. The lower gun sits in its face, above the jaw.
@@ -101,7 +105,7 @@ export function frontHull(g,m) {
     plate(w,m.low,[hem[2],F.lip,F.jaw,F.jawSide],[0,4,4],{depth:.16});
     plate(w,m.under,[F.jawSide,F.jaw,F.jawIn,F.jawBack],[0,5,4.6],{depth:.05});
     plate(w,m.under,[hem[2],F.jawSide,F.jawBack,[1.9,3.46,4.3]],[0,4,4.6],{depth:.05});
-    bowFittings(w,m,{roof,fold,sill,hem});
+    bowFittings(w,m,{roof,fold,sill,hem},torn.length);
   }
   facets(h,m.under,[[4.2,.56],[5.7,.56]].map(([z,x])=>[[x,3.9,z],[x,2.95,z],[-x,2.95,z],[-x,3.9,z]].map(units)));
   facets(h,m.under,[[.35,.95,2.72,1.2,3.6],[2.3,.9,2.72,1.15,3.6],[3.0,.7,3.1,1.0,3.6]].map(keelRing));
@@ -112,23 +116,25 @@ export function frontHull(g,m) {
 const keelRing=([z,b,y,t,top])=>
   [[t,top,z],[b,y+.22,z],[b-.24,y,z],[-b+.24,y,z],[-b,y+.22,z],[-t,top,z]].map(units);
 
-export function rearHull(g,m) {
+export function rearHull(g,m,c={}) {
   const h=group(g,'Rear hull'),mid=[0,4.6,-4.6];
   const {roof,fold,sill,hem,foot}=R;
   core(h,m,'Stern shell',R,[-7.8,-6.4,-4.95,-4.7,-2.72],3.3);
-  plate(h,m.skin,[roof[0],roof[1],flip(roof[1]),flip(roof[0])],mid,{depth:.13});
+  if(c.condition==='wreck')bareRibs(h,m,[roof[0],roof[1],flip(roof[1]),flip(roof[0])],7);
+  else plate(h,m.skin,[roof[0],roof[1],flip(roof[1]),flip(roof[0])],mid,{depth:.13});
   plate(h,m.skin,[roof[1],roof[2],flip(roof[2]),flip(roof[1])],mid);
   for(const s of sides) {
     const w=group(h,'Stern plating');w.scale.x=s;
     const back=[-2,4.4,-4.6];
     plate(w,m.skin,[roof[0],fold[0],fold[1],roof[1]],back);
     plate(w,m.skin,[roof[1],fold[1],fold[2],roof[2]],back);
-    const face=sideFace(sill[0],sill[1],fold[1],fold[0]),cells=rearHatches.map(c=>cellOf(face,c));
-    const wall=plate(w,m.skin,[fold[0],sill[0],sill[2],fold[2],fold[1]],back,{depth:.12,holes:cells});
+    const face=sideFace(sill[0],sill[1],fold[1],fold[0]),cells=rearHatches.map(q=>cellOf(face,q)),torn=hits(c,'rear',s);
+    const wall=plate(w,m.skin,[fold[0],sill[0],sill[2],fold[2],fold[1]],back,{depth:.12,holes:[...cells,...torn.map(t=>tornRing(face,t))]});
+    torn.forEach(t=>tear(w,m,face,t));
     cells.forEach((ring,i)=>recessed(w,m,wall,ring,i?'Tall hatch':'Aft side door'));
     skirt(w,m,R,-7.95,-2.72,[[-7.1,-5.6,2.95,.47],[-4.9,-2.95,2.6,.47]],back);
     plate(w,m.edge,[fold[2],sill[2],hem[2],foot,roof[2]],[0,4.4,-6],{depth:.12});
-    sternFittings(w,m,{roof,fold,sill,hem});
+    sternFittings(w,m,{roof,fold,sill,hem},torn.length,c.condition==='wreck');
   }
   const tail=plate(h,m.edge,[roof[2],foot,flip(foot),flip(roof[2])],[0,4.4,-6],{depth:.1});
   tailRamp(h,m,tail);
@@ -163,9 +169,15 @@ export function sleeve(g,m) {
 }
 
 // Tall narrow cab between two side walls. It runs down to the front lip.
-export function cab(front,m) {
+export function cab(front,m,c={}) {
   const h=group(front,'Forward casemate');
   const side=[[3.4,5.72],[5.3,6.3],[6.24,6.26],[6.5,5.1],[6.5,4.2],[6.3,3.62],[4.3,3.62]];
+  if(c.condition==='wreck') {
+    tornCab(h,m,side);
+    slab(h,m.skin,outlineOf([[.5,5.72,3.4],[.5,6.3,5.3],[-.5,6.3,5.3],[-.5,5.72,3.4]].map(units),units([0,5,5.5])),{depth:u(.08),bevel:u(.02)});
+    cabFittings(h,m,true);
+    return h;
+  }
   facets(h,m.under,[-.44,.44].map(x=>side.map(([z,y])=>units([x,y,z]))));
   for(const s of sides) {
     const w=group(h,'Cab wall');w.scale.x=s;
@@ -186,6 +198,6 @@ export function cab(front,m) {
   slab(h,m.skin,pane([6.3,5.3],[6.26,6.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
   slab(h,m.skin,pane([5.72,3.4],[6.3,5.3],.5,[0,5,5.5]),{depth:u(.08),bevel:u(.02)});
   slab(h,m.edge,pane([4.28,6.52],[3.62,6.32],.5,[0,5,5]),{depth:u(.12),bevel:u(.02)});
-  cabFittings(h,m,face);
+  cabFittings(h,m);
   return h;
 }

@@ -8,6 +8,7 @@ import {reconRig} from './atrt.js';
 import {barcRig} from './barc.js';
 import {saberRig} from './saber.js';
 import {juggernaut} from './turbo.js';
+import {howitzer} from './howitzer.js';
 import {emplacement} from './fieldGun.js';
 import {bomberRig} from './btlb.js';
 import {torrentRig} from './torrent.js';
@@ -95,7 +96,7 @@ const mechanical={
     'Yaw carries pitch, and pitch carries the barrel slide and both grips. Attach palms at grip_l and grip_r: +Y runs up the bar and +Z to the muzzle.'),
   vulture:fieldRig('Vulture droid',[['flight','Flight'],['walk','Walk'],['rack','Rack']],
     'Shoulder, outrigger, blade carriage, blade hinge and spar slide are separate joints. For the walk, move the hips and outriggers out before the carriages and blade hinges, so that the legs cross without touching.'),
-  laat:gunship,laatc:lifter,atte:enforcer,atteHeavy:enforcer,atap:podRig,atrt:reconRig,saber:saberRig,barc:barcRig,turbo:juggernaut,turboHeavy:juggernaut,fieldGun:emplacement,
+  laat:gunship,laatc:lifter,atte:enforcer,atteHeavy:enforcer,atap:podRig,atrt:reconRig,saber:saberRig,barc:barcRig,turbo:juggernaut,turboHeavy:juggernaut,av7Heavy:howitzer,fieldGun:emplacement,fieldGunHeavy:emplacement,
   arc170:arcFighter,torrent:torrentRig,btlb:bomberRig
 };
 

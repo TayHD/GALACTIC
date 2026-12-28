@@ -6,6 +6,7 @@ import {batchModel} from '../src/model/batch.js';
 import {physicalScale} from '../src/model/vehicleScale.js';
 import {riggedSubject} from '../src/rig/index.js';
 import {poseBatch} from '../src/rig/pose.js';
+import {walkerMeters} from '../src/vehicles/atteFrame.js';
 import {UNIT} from '../src/model/materials.js';
 
 const rigged=(id,options={})=>riggedSubject({...configuration(id),...options});
@@ -50,5 +51,31 @@ test('the loaded tripod stays planted while the other three feet lift',()=>{
     for(const end of ['fore','aft'])assert.ok(middle?Math.abs(low(end+'_ankle_'+side))<.05:low(end+'_ankle_'+side)>5,end+side);
     const y=low('main_pad_'+side);
     assert.ok(middle?y>20:Math.abs(y)<.05,'main '+side+' '+y);
+  }
+});
+
+test('damage and wreck keep the joints, the link lengths and the ground',()=>{
+  const old=rigged('atteHeavy'),at=(s,n)=>s.rig.bone(n).getWorldPosition(new Vector3());
+  const length=(s,a,b)=>at(s,a).distanceTo(at(s,b));
+  for(const id of ['atteHeavyDamaged','atteHeavyWreck']) {
+    const s=rigged(id),wreck=id==='atteHeavyWreck';
+    assert.deepEqual(s.rig.bones.map(b=>b.name+'<'+b.parent?.name),old.rig.bones.map(b=>b.name+'<'+b.parent?.name));
+    const batch=batchModel(s.model,true,s.rig);
+    let low=Infinity,high=-Infinity;
+    for(const {geometry:{attributes:{position:p}}} of batch.children)for(let i=0;i<p.count;i++) {
+      low=Math.min(low,p.getY(i));high=Math.max(high,p.getY(i));
+    }
+    // The wreck is pressed into the ground a little and lies much lower.
+    const meters=v=>v*walkerMeters/UNIT;
+    assert.ok(meters(low)<=.01&&meters(low)>-.25,id+' floor '+meters(low));
+    if(!wreck){near(meters(high),7.972,.05);continue;}
+    assert.ok(meters(high)<5.6,'height '+meters(high));
+    for(const side of ['l','r'])for(const end of ['fore','aft']) {
+      if(end+side==='forel')continue;
+      for(const [a,b] of [['hip','knee'],['knee','ankle']])
+        near(meters(length(s,end+'_'+a+'_'+side,end+'_'+b+'_'+side)),meters(length(old,end+'_'+a+'_'+side,end+'_'+b+'_'+side)),.02);
+    }
+    // The torn off foot lies clear of the hull.
+    assert.ok(meters(at(s,'fore_ankle_l').z-at(s,'fore_hip_l').z)>1.5);
   }
 });

@@ -4,6 +4,7 @@ import {reconChecks,podChecks} from './walkers.js';
 import {barcChecks} from './speeders.js';
 import {saberChecks} from './armor.js';
 import {turboChecks} from './turboMeasures.js';
+import {howitzerChecks} from './howitzerMeasures.js';
 import {fieldGunChecks} from './fieldGunMeasures.js';
 import {gunshipChecks,carrierChecks as laatCarrierChecks} from './gunship.js';
 import {Box3,Vector3} from 'three';
@@ -432,7 +433,8 @@ function machineChecks({model,config,exportScale=1}) {
   if(machine==='atap')return podChecks(model,config,extent);
   if(machine==='atrt')return reconChecks(model,config,extent);
   if(machine==='barc')return barcChecks(model,config,extent);
-  if(machine==='fieldGun')return fieldGunChecks(model,config,extent);
+  if(machine==='fieldGun'||machine==='fieldGunHeavy')return fieldGunChecks(model,config,extent);
+  if(machine==='av7Heavy')return howitzerChecks(model,config,extent);
   if(machine==='turbo'||machine==='turboHeavy')return turboChecks(model,config,extent);
   if(machine==='saber')return saberChecks(model,config,extent);
   if(machine==='torrent')return torrentChecks(model,config,extent);
