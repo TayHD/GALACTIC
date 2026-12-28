@@ -80,13 +80,13 @@ export function flankFittings(side,m,shell,[z0,z1]) {
 
 // Roof hood, prow keel and pilot dome.
 export function roofFittings(h,m,dome) {
-  const p=flat(h,[0,2.985,0],[1,0,0],[0,0,-1]);
+  const p=flat(h,[0,2.93,0],[1,0,0],[0,0,-1]);
   for(const s of sides) {
     const at=(a,b,c,d)=>s>0?[a,b,c,d]:[-b,-a,c,d];
     hatch(h,m,p,at(.05,.27,-.1,.28),0,{axis:'y',door:m.skin});
     grille(h,m,p,at(.05,.27,.42,.82),0,5,{axis:'y'});
-    const q=flat(h,[0,2.93,0],[1,0,0],[0,0,-1]);
-    bolts(h,m.plate,q,[s*.41,-.1],[s*.41,1.4],9,0);
+    const q=p;
+    bolts(h,m.plate,q,[s*.42,-.06],[s*.42,1.3],9,0);
     q.tile(m.skin,...at(.1,.38,1.02,1.4),.03*K,1,1,.03*K);
     q.tile(m.black,...at(.15,.33,1.1,1.14),.0315*K,1,1,.2);
     q.tile(m.black,...at(.15,.33,1.22,1.26),.0315*K,1,1,.2);
@@ -125,8 +125,6 @@ export function tailFittings(rear,m) {
     hatch(rear,m,p,at(2.0,2.26,-3.74,-3.46),.018*K,{door:m.skin});
     for(const y of [1.925,2.3])bolts(rear,m.plate,p,[s*y,-3.26],[s*y,-2.9],4,.018);
     bolts(rear,m.plate,p,[s*2.3,-3.98],[s*2.3,-3.44],5,.018);
-    // Feed pipes from the neck to the block.
-    for(const [y,r] of [[2.3,.035],[2.18,.028],[2.08,.028]])T(rear,m.gun,[[s*.68,y,-1.98],[s*.76,y,-2.2],[s*.79,y,-2.45],[s*.76,y,-2.62]],r,7,3);
     B(rear,m.steel,[s*.78,2.17,-4.26],[.16,.2,.05],.015);
     C(rear,m.black,[s*.78,2.17,-4.285],.05,.02,'z',12);
   }
@@ -161,13 +159,13 @@ export function armFittings(fixed,box0,m,ringAt) {
     B(box0,m.plate,[d*.138,.09,.16],[.014,.14,.26],.004);
     for(const z of [-.3,-.06,.16])C(box0,m.plate,[d*.12,-.14,z],.012,.02,'x',6);
   }
-  C(box0,m.edge,[0,.23,-.22],.035,.34,'z',10);
-  C(box0,m.steel,[0,.23,.05],.02,.24,'z',8);
+  C(box0,m.edge,[0,.215,-.22],.035,.34,'z',10);
+  C(box0,m.steel,[0,.215,.05],.02,.24,'z',8);
 }
 
 // Turret: roof plates, flank fittings, launchers, breech and barrel.
 export function turretFittings(h,m,w) {
-  const roof=flat(h,[0,.425,0],[1,0,0],[0,0,-1]);
+  const roof=flat(h,[0,.555,0],[1,0,0],[0,0,-1]);
   for(const s of sides) {
     const at=(a,b,c,d)=>s>0?[a,b,c,d]:[-b,-a,c,d];
     roof.tile(m.skin,...at(.69,.95,-.1,.3),.02*K,1,1,.02*K);
@@ -175,17 +173,17 @@ export function turretFittings(h,m,w) {
     bolts(h,m.plate,roof,[s*.93,.4],[s*.72,1.02],5,0,.012);
     const p=flat(h,[s*w,0,0],[0,s,0],[0,0,1]);
     const on=(y0,y1,z0,z1)=>s>0?[y0,y1,z0,z1]:[-y1,-y0,z0,z1];
-    p.tile(m.plate,...on(.05,.24,.24,.64),.016*K,1,1,.018*K);
-    for(let i=0;i<4;i++)p.tile(m.black,...on(.08,.21,.31+i*.075,.345+i*.075),.0175*K,1,1,.2);
+    p.tile(m.plate,...on(.07,.37,.24,.64),.016*K,1,1,.018*K);
+    for(let i=0;i<4;i++)p.tile(m.black,...on(.12,.32,.31+i*.075,.345+i*.075),.0175*K,1,1,.2);
     bolts(h,m.plate,p,[s*.045,-.16],[s*.045,.18],4,0);
     // Three short launch tubes on the front chamfer.
     for(let i=0;i<3;i++) {
-      const a=[s*(1.0+i*.075),.33,.76-i*.075],b=[s*(1.06+i*.075),.41,.87-i*.075];
+      const a=[s*(1.0+i*.075),.45,.76-i*.075],b=[s*(1.06+i*.075),.53,.87-i*.075];
       T(h,m.edge,[a,b],.034,10,1);
       T(h,m.black,[b.map((n,j)=>mix(a[j],n,.98)),b.map((n,j)=>mix(a[j],n,1.03))],.024,8,1);
     }
     // Cable from the hull into the cheek.
-    T(h,m.under,[[s*.75,.36,.3],[s*.79,.4,.55],[s*.76,.34,.85],[s*.7,.3,1.0]],.02,6,3);
+    T(h,m.under,[[s*.8,.52,.3],[s*.8,.5,.55],[s*.76,.4,.85],[s*.7,.32,1.0]],.02,6,3);
   }
 }
 export function gunFittings(gun,m) {

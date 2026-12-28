@@ -1,6 +1,7 @@
 import {box,cylinder,ellipsoid,group,loft,mix,panel,sides,surface,V} from '../model/geometry.js';
 import {axial} from '../machines/hardware.js';
 import {armFittings,deckFittings,flankFittings,gunFittings,keelFittings,liftFittings,roofFittings,tailFittings,turretFittings} from './aatLowDetail.js';
+import {deckPaint,flankPaint,lowFinish,turretPaint} from './aatLowPaint.js';
 import {plating} from './panels.js';
 import {tankAngles} from './tankJoints.js';
 
@@ -21,7 +22,7 @@ const turned=(g,mat,list,n,deform=null,caps=true)=>axial(g,mat,rows(list),n,defo
 
 export const layout={
   pivot:[0,3.02,-3.039],trunnion:[0,.38,1.723],bore:5.746,
-  arm:[1.02,2.32,-.42],tip:[2.5,2.18,-.5]
+  arm:[1.02,2.32,-.42],tip:[2.5,2.1,-.5]
 };
 
 // --- Skirt -----------------------------------------------------------------
@@ -114,6 +115,7 @@ function skirt(g,m,fine) {
   for(const s of sides)for(const [ring,v0,v1] of [[outer,.03,.4],[inner,.418,.94]])
     for(const [a,b,l,mat] of ring)tile(s,m[mat],a,b,v0,v1,l);
   if(fine)deckFittings(h,m,deck);
+  deckPaint(h,m,deck,fine);
   return h;
 }
 // Bearing from, bearing to, lift and finish of each plate.
@@ -131,8 +133,9 @@ const frames=[
   [1.0,[1.2,.8],[1.29,1.42],[1.0,2.3],[.58,2.49],[0,2.52]],
   [.1,[1.22,.42],[1.31,1.62],[1.05,2.45],[.66,2.62],[0,2.65]],
   [-.9,[1.1,1.02],[1.25,1.84],[1.02,2.52],[.66,2.68],[0,2.7]],
-  [-1.75,[.95,1.62],[1.08,2.06],[.9,2.5],[.58,2.64],[0,2.66]],
-  [-2.2,[.84,1.86],[.93,2.16],[.78,2.42],[.5,2.52],[0,2.54]]
+  [-1.75,[1.0,1.56],[1.14,2.0],[.98,2.46],[.62,2.58],[0,2.6]],
+  [-2.2,[.97,1.72],[1.08,2.06],[.95,2.4],[.6,2.46],[0,2.47]],
+  [-2.75,[.92,1.78],[1.0,2.08],[.9,2.36],[.6,2.42],[0,2.43]]
 ];
 const section=(z,k)=>{
   const j=Math.min(frames.length-1,Math.max(1,frames.findIndex(f=>f[0]<=z)));
@@ -160,8 +163,10 @@ function hull(g,m,fine) {
     }).tile(mat,0,1,0,1,l*K,3,Math.max(3,Math.round((z1-z0)*5)),(l+.02)*K);
     slab(m.skin,-.42,2.42,.06,.94,.055,.55);
     slab(m.plate,-1.68,-.5,.1,.92,.04,.35);
+    slab(m.skin,-2.5,-1.76,.1,.9,.03,.2);
     // Nose cheek, in front of the raked joint.
     slab(m.plate,2.62,3.2,.1,.86,.045,.3);
+    flankPaint(side,m,(u,z)=>shellAt(2,u,z),[Z1,Z0],fine);
     if(fine)flankFittings(side,m,(u,z)=>shellAt(2,u,z),[Z1,Z0]);
     const gun=G(side,'Hull blaster',[.98,1.02,2.7]);
     turned(gun,m.edge,[[-.5,.12,.1],[-.1,.12,.1],[.02,.09,.08]],10);
@@ -177,14 +182,19 @@ function hull(g,m,fine) {
   const dome=G(h,'Pilot dome',[0,2.18,2.12],[-.98,0,0]);
   ellipsoid(dome,m.under,[0,0,0],m3([.385,.52,.13]),undefined,20);
   ellipsoid(dome,m.trim,[0,0,.03*K],m3([.35,.485,.2]),undefined,28);
-  // Low hood behind the dome, with a wedge front and a clean flat roof.
-  const top=[[1.2,2.5,.3],[.72,2.86,.52],[.2,2.93,.62],[-1.5,2.93,.62],[-1.95,2.76,.54],[-2.12,2.5,.46]];
+  // A long hood grows out of the slope behind the dome. Its nose and its flanks
+  // run down to the hull itself, so no box edge stands on the roof.
+  const rest=(x,z)=>{
+    for(let k=2;k<5;k++){const a=section(z,k),b=section(z,k+1);if(x<=a[0]&&x>=b[0])return mix(a[1],b[1],(a[0]-x)/(a[0]-b[0]||1));}
+    return section(z,2)[1];
+  };
+  const top=[[1.62,null,.06,.12],[.5,2.84,.4,.86],[.12,2.93,.46,.94],[-1.35,2.93,.46,.94],[-1.95,2.7,.44,.9],[-2.5,null,.36,.8]];
   for(let i=1;i<top.length;i++) {
-    const [a,b]=[top[i-1],top[i]],at=(x,q)=>{const r=a.map((n,j)=>mix(n,b[j],q));return [x*r[2],r[1],r[0]];};
-    S(h,i%2?m.plate:m.skin,2,2,(u,v)=>at((1-2*u)*.8,v),{reverse:true});
-    for(const s of sides)S(h,m.skin,2,2,(u,v)=>{const p=at(s*.8,v),q=at(s,v);return [mix(p[0],q[0]*1.12,u),mix(p[1],2.5,u**1.4),p[2]];},{reverse:s<0});
+    const [a,b]=[top[i-1],top[i]].map(([z,y,q,o])=>[z,y??rest(q,z)-.004,q,o]);
+    const row=v=>a.map((n,j)=>mix(n,b[j],v)),n=Math.max(1,Math.round((a[0]-b[0])*3));
+    S(h,i===3?m.plate:m.skin,2,n,(u,v)=>{const [z,y,q]=row(v);return [(1-2*u)*q,y,z];},{reverse:true});
+    for(const s of sides)S(h,i%2?m.skin:m.plate,1,n,(u,v)=>{const [z,y,q,o]=row(v);return u?[s*o,rest(o,z)-.012,z]:[s*q,y,z];},{reverse:s<0});
   }
-  B(h,m.plate,[0,2.95,-.35],[.62,.07,1.15],.025);
   if(fine)roofFittings(h,m,dome);
   return h;
 }
@@ -209,10 +219,9 @@ function chassis(g,m,fine) {
     for(const d of [-1,1]){const a=-s*Math.PI/2+d*1.95;B(e,m.edge,[.36*Math.sin(a),1.19,.36*Math.cos(a)],[.05,1.06,.05],.01,[0,a,0]);}
   }
   const rear=G(h,'Aft plate');
-  // A slim neck carries a wider block with a chamfered stern. A smaller tray
-  // hangs below it, and a proud sill runs along the top.
+  // The spine of the hull runs into a block with a chamfered stern. A smaller
+  // tray hangs below it, and a proud sill runs along the top.
   const side=[0,-Math.PI/2,0],mid=[0,0,0];
-  plate(rear,m.skin,[[-1.85,2.42],[-1.85,2.02],[-2.68,1.92],[-2.68,2.42]],1.3,.03,mid,side);
   plate(rear,m.skin,[[-2.56,2.44],[-2.56,2.04],[-2.86,1.76],[-3.7,1.76],[-4.24,2.12],[-4.24,2.36],[-4.16,2.44]],1.9,.035,mid,side);
   plate(rear,m.under,[[-2.8,1.8],[-2.94,1.56],[-3.5,1.56],[-3.78,1.8]],1.26,.03,mid,side);
   plate(rear,m.plate,[[-2.72,2.41],[-2.72,2.5],[-4.0,2.5],[-4.1,2.41]],1.66,.015,mid,side);
@@ -220,7 +229,6 @@ function chassis(g,m,fine) {
   for(const s of sides) {
     plate(rear,m.plate,[[-2.68,2.34],[-2.68,2.12],[-2.94,1.88],[-3.3,1.88],[-3.3,2.34]],.06,.016,[s*.985,0,0],side);
     plate(rear,m.plate,[[-3.38,2.34],[-3.38,1.88],[-3.66,1.88],[-4.06,2.14],[-4.06,2.34]],.06,.016,[s*.985,0,0],side);
-    B(rear,m.under,[s*.67,2.17,-2.25],[.1,.22,.5],.02);
   }
   // Narrow neck in shadow. The turret floats over a real gap.
   C(h,m.black,[0,2.5,-3.12],.66,.36,'y',.62,24);
@@ -297,26 +305,27 @@ function turret(g,m,c,station) {
   lid(m.black,-.28,.6,false);
   wall(m.under,-.28,.6,-.02,.97);
   wall(m.edge,-.02,.97,.02,.975);
-  wall(m.skin,.02,1,.27,1);
+  wall(m.skin,.02,1,.42,1);
   lid(m.under,.02,1,false);
-  wall(m.skin,.27,1,.4,.86);
-  wall(m.edge,.4,.83,.425,.83);
-  lid(m.skin,.4,.86,true);
-  lid(m.plate,.425,.83,true);
+  wall(m.skin,.42,1,.53,.87);
+  wall(m.edge,.53,.84,.555,.84);
+  lid(m.skin,.53,.87,true);
+  lid(m.plate,.555,.84,true);
   for(const s of sides) {
     // Heavy cheeks reach forward to the trunnion on both sides of the gun.
-    plate(h,m.skin,[[.3,-.14],[.3,.4],[1.05,.52],[1.74,.55],[1.95,.43],[1.88,.2],[1.3,-.03],[.9,-.14]],.25,.03,[s*.555,0,0],[0,-Math.PI/2,0]);
+    plate(h,m.skin,[[.3,-.14],[.3,.53],[1.05,.58],[1.74,.55],[1.95,.43],[1.88,.2],[1.3,-.03],[.9,-.14]],.25,.03,[s*.555,0,0],[0,-Math.PI/2,0]);
     plate(h,m.plate,[[.98,.08],[.98,.42],[1.4,.46],[1.52,.24],[1.3,.08]],.03,.012,[s*.72,0,0],[0,-Math.PI/2,0]);
     C(h,m.edge,[s*.735,layout.trunnion[1],layout.trunnion[2]],.13,.08,'x',.13,20);
     for(const z of [.12,-.36,-.82]) {
       const q=z>flank-.5?0:Math.asin(Math.min(1,((flank-.5-z)/(tail-.2))**(1/1.08)));
-      lens(h,m,[s*(w*Math.cos(q)**.86+.005),.145,z],[0,s*(Math.PI/2+q*.42),0],.085);
+      lens(h,m,[s*(w*Math.cos(q)**.86+.005),.22,z],[0,s*(Math.PI/2+q*.42),0],.085);
     }
-    whip(h,m,[-.745,.41,-.84+s*.08],s<0?.62:.76);
+    whip(h,m,[-.745,.54,-.84+s*.08],s<0?.56:.7);
   }
-  lens(h,m,[0,.145,flank-.5-(tail-.2)-.005],[0,Math.PI,0],.1);
+  lens(h,m,[0,.22,flank-.5-(tail-.2)-.005],[0,Math.PI,0],.1);
   if(fine)turretFittings(h,m,w);
-  station(group(h,'Command hatch',m3([0,.5,-.58])),m,c,28);
+  turretPaint(h,m,w,fine);
+  station(group(h,'Command hatch',m3([0,.63,-.58])),m,c,28);
   const gun=G(h,'Main cannon',layout.trunnion,[pitch,0,0]);
   // Breech housing: a long flat wedge with a raised armored hood.
   const wedge=[[-.8,.34,-.2,.17],[.1,.36,-.24,.2],[.55,.31,-.2,.17],[1.05,.15,-.13,.12],[1.2,.12,-.1,.1]];
@@ -341,6 +350,7 @@ function turret(g,m,c,station) {
 
 export function lowAat(g,m,c,station) {
   const first=g.children.length,fine=c.detail!=='light';
+  lowFinish(m,c.coat);
   skirt(g,m,fine);
   hull(g,m,fine);
   chassis(g,m,fine);
