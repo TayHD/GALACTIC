@@ -1,11 +1,11 @@
 import {metal} from '../machines/hardware.js';
-import {rubbed,soiled,weather} from './weather.js';
+import {rubbed,soiled,sooted,weather} from './weather.js';
 
 const bone=0xead8c4,plate=0xdcc9b5,oxblood=0x723931;
 
 // Bone white over grey steel. The hull is stained in soft clouds, oxblood
 // lies on it in thin worn patches, and everything that moves is unpainted.
-export function heavyPaint(m) {
+export function heavyPaint(m,condition='ready') {
   const paint=(name,color,wear)=>{
     const mat=metal(name,color,.52,.2,wear);
     mat.vertexColors=true;
@@ -41,14 +41,23 @@ export function heavyPaint(m) {
   m.rubbed=metal('Rubbed steel',0xe2e5e7,.34,.8,.7);
   m.copper=metal('Oxidised line',0x5a4234,.5,.48,1.1);
   m.bolt=m.edge;
+  m.scorch=cast('Heat scorched steel',0x3b3431,.7);
+  m.char=metal('Charred steel',0x1b1918,.93,.14,1.2);
+  m.char.userData.matter='recess';
+  if(condition==='wreck') {
+    for(const key of ['bearing','shin','foot','ball','barrel','frame','rubbed','copper'])m[key].color.multiplyScalar(.36);
+    m.window=metal('Burnt out optics',0x0b0a0a,.8,.05,0);
+  }
 }
 
 // Shared by the vehicle in the viewer and the paint of a game.
-export function heavyWeather(model,root,meters,m) {
+export function heavyWeather(model,root,meters,m,{burns=[],char=0}={}) {
   model.userData.finish={undercoat:'#'+bone.toString(16),cloud:.6,satin:.3};
   const red=rubbed(oxblood,0x97594b,0x4a261f);
+  const burnt=tint=>burns.length||char?sooted(tint,burns,char):tint;
   weather(root,meters,new Map([
     [m.skin,soiled(bone,0x7d6b5e)],[m.low,soiled(bone,0x7d6b5e)],
-    [m.edge,soiled(plate,0x6b5b50)],[m.band,red],[m.line,red],[m.worn,rubbed(0x96554c,0xb5796c,0x6b352d)]
-  ]));
+    [m.edge,soiled(plate,0x6b5b50)],[m.band,red],[m.line,red],[m.worn,rubbed(0x96554c,0xb5796c,0x6b352d)],
+    [m.brown,()=>[1,1,1]],[m.rim,()=>[1,1,1]]
+  ].map(([mat,tint])=>[mat,burnt(tint)])));
 }

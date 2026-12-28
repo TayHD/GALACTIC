@@ -80,14 +80,14 @@ function joints(g,m,s,lines) {
   flat(h);
 }
 
-export function bowFittings(w,m,{roof,fold,sill}) {
+export function bowFittings(w,m,{roof,fold,sill},torn) {
   const g=group(w,'Bow fittings');
   // The side is one plate from the cab to the lower rear corner. It carries
   // a hatch, the crest and three joints, and no fitting stands on it.
   const side=wall(sill[0],sill[2],fold[2],fold[0],[1,.4,0],.022);
-  joints(g,m,side,[[[.99,.62],[.02,.1]],[[.3,.25],[.27,.98]],[[.68,.45],[.66,.98]]]);
+  joints(g,m,side,[torn?[[.44,.33],[.02,.1]]:[[.99,.62],[.02,.1]],[[.3,.25],[.27,.98]],...(torn?[]:[[[.68,.45],[.66,.98]]])]);
   red(g,m,side,[[0,.14,1],[.16,.36,1],[.25,.62,1],[.24,1],[0,1]],{seed:2,ragged:18});
-  crest(g,m,side,.56,.72,36);
+  if(!torn)crest(g,m,side,.56,.72,36);
   const upper=wall(fold[0],fold[1],roof[1],roof[0],[.6,1,0],.022);
   red(g,m,upper,[[0,0],[.5,0,1],[.4,1],[0,1]],{seed:3,ragged:15});
   red(g,m,upper,[[.4,.88,1],[1,.86],[1,1],[.4,1]],{seed:4,ragged:6,thin:true});
@@ -103,13 +103,13 @@ export function bowFittings(w,m,{roof,fold,sill}) {
   access(g,m,top,[.14,.86,.14,.86],m.skin);
 }
 
-export function sternFittings(w,m,{roof,fold,sill}) {
+export function sternFittings(w,m,{roof,fold,sill},torn,open) {
   const g=group(w,'Stern fittings');
   // u runs aft on this half.
   const side=wall(sill[0],sill[1],fold[1],fold[0],[1,.4,0],.022);
   outline(g,m,side,[.08,.38,.13,.93],8,11);
   outline(g,m,side,[.4,.7,.13,.93],8,15);
-  joints(g,m,side,[[[.8,.04],[.8,.97]]]);
+  if(!torn)joints(g,m,side,[[[.8,.04],[.8,.97]]]);
   const aft=wall(sill[1],sill[2],fold[2],fold[1],[1,.4,-.2],.022);
   joints(g,m,aft,[[[.0,.3],[.97,.55]]]);
   red(g,m,aft,[[.1,.58,1],[.86,.66],[.86,.88,1],[.1,.76]],{seed:7,ragged:2.6,wear:-1,thin:true});
@@ -118,7 +118,7 @@ export function sternFittings(w,m,{roof,fold,sill}) {
   red(g,m,upper,[[0,0],[.16,0,1],[.12,.8,1],[.6,.86,1],[.62,1],[0,1]],{seed:6,ragged:9,thin:true});
   // Paired roof hatches on the flat of the block.
   const top=wall([1.3,6.56,-2.3],[1.28,6.53,-3.5],[.16,6.53,-3.5],[.16,6.56,-2.3],[0,1,0],.022);
-  access(g,m,top,[.08,.92,.1,.9],m.skin);
+  if(!open)access(g,m,top,[.08,.92,.1,.9],m.skin);
   const back=wall([1.26,6.44,-4.85],[1.14,5.5,-6.75],[.12,5.5,-6.75],[.12,6.44,-4.85],[0,1,-.5],.022);
   louvers(g,m,back,[.06,.4,.1,.6],8);
   const stack=group(g,'Exhaust stack',at(1.02,6.57,-4.1));
@@ -174,9 +174,9 @@ export function sleeveFittings(h,m,y) {
 }
 
 // Window bars, sill step with a low rail, roof periscope and side vents.
-export function cabFittings(h,m,face) {
+export function cabFittings(h,m,torn=false) {
   const g=group(h,'Cab fittings');
-  for(const x of sides) {
+  for(const x of torn?[-1]:sides) {
     const s=faceOf([[x*.54,3.62,3.4],[x*.54,3.62,6.5],[x*.54,6.3,6.5],[x*.54,6.3,3.4]].map(p=>at(...p)),[x,0,0],u(.004));
     const on=([z,y],rough)=>[(z-3.4)/3.1,(y-3.62)/2.68,rough];
     // A broad worn band follows all three sides of the window. Then comes
@@ -185,12 +185,14 @@ export function cabFittings(h,m,face) {
     for(const [p,q,r,t,seed] of [[a,b,B,A,40],[b,c,C,B,43],[c,a,A,C,46]])
       patch(g,m.worn,m.skin,s,[on(p,1),on(q),on(r),on(t)],{seed:seed+x,ragged:5,step:6,chips:.5,wear:.5,lift:1.2});
     red(g,m,s,[on([4.62,6.06]),on([4.5,5.62],1),on([3.85,5.5],1),on([3.7,5.78])],{seed:8+x,ragged:7,wear:.8,thin:true});
+    if(torn)continue;
     // Red corners on the front, and a roof that is red only at the front.
     const f=faceOf([[x*.49,4.3,6.52],[x*.02,4.3,6.52],[x*.02,6.26,6.3],[x*.49,6.26,6.3]].map(p=>at(...p)),[0,0,1],u(.092));
     red(g,m,f,[[0,.45],[.13,.55,1],[.25,.985],[0,.985]],{seed:21+x,ragged:2.5,step:6,chips:.5,thin:true});
     const r=faceOf([[x*.5,6.3,5.3],[x*.5,6.26,6.3],[x*0,6.26,6.3],[x*0,6.3,5.3]].map(p=>at(...p)),[0,1,0],u(.082));
     red(g,m,r,[[.14,0],[.99,0],[.99,1],[.24,1,1]],{seed:31+x,ragged:9,step:6,chips:.6});
   }
+  if(torn)return;
   const step=group(g,'Entry step',at(0,4.12,6.62));
   box(step,m.under,[0,0,0],at(1.06,.08,.4),u(.02));
   for(let i=-3;i<=3;i++)box(step,m.rubbed,at(i*.14,.05,0),at(.05,.03,.34),u(.006));

@@ -1,0 +1,130 @@
+import {Box3,Euler,Quaternion,Vector3} from 'three';
+import {group,box,tube,mix} from '../model/geometry.js';
+import {bar} from '../machines/hardware.js';
+import {facets} from '../machines/sheet.js';
+import {outlineOf,slab} from './slab.js';
+import {at,u} from './atteFrame.js';
+import {cloud} from './weather.js';
+
+// Hits on the AT-TE. `damaged` still walks. `wreck` lies burnt on its belly
+// with the cab torn open and one leg sheared off. Both keep every joint.
+const rnd=(i,k)=>cloud(i*7.31+k*3.7,k*5.13+.4,i*.77+.2);
+
+// Holes as [u, v, radius in metres, seed] on the side of each half.
+export function hits(c,end,s) {
+  const wreck=c.condition==='wreck';
+  if(c.condition==='damaged')return end==='front'?(s>0?[[.6,.47,.42,3]]:[]):s<0?[[.88,.5,.46,5]]:[];
+  if(!wreck)return [];
+  return end==='front'?[[.6,.47,s>0?.44:.38,s>0?7:9]]:s>0?[[.9,.5,.52,11]]:[[.88,.46,.36,13]];
+}
+// Soot around the hits, as [x, y, z, reach] in metres in the hull's space.
+export function burns(c) {
+  if(c.condition==='damaged')return [[2.2,4.7,3.8,1.5],[-2.3,4.9,-5.1,1.6],[-2.2,3.6,4.5,1.1],[0,6.4,-5.4,1.0]];
+  if(c.condition==='wreck')return [[.4,5.2,5.8,2.6],[2.2,4.7,3.8,1.9],[-2.2,4.7,3.8,1.6],[2.3,4.9,-5.1,2.0],[0,6.5,-3.4,2.3],[-2.3,4.9,-5,1.4]];
+  return [];
+}
+
+// Ragged outline on a face.
+export const tornRing=(s,[a,b,r,seed])=>Array.from({length:13},(_,i)=>{
+  const t=i/13*Math.PI*2,q=u(r)*mix(.62,1.12,rnd(i,seed));
+  return s.at(a+Math.cos(t)*q/s.wide,b+Math.sin(t)*q/s.tall,0);
+});
+
+// Skin peeled out along the rim, a bent frame and loose cables inside.
+export function tear(g,m,s,hit) {
+  const h=group(g,'Torn opening'),[a,b,r,seed]=hit,ring=tornRing(s,hit).map(p=>new Vector3(...p));
+  const mid=new Vector3(...s.at(a,b,0)),out=new Vector3(...s.at(a,b,10)).sub(mid).normalize();
+  ring.forEach((p,i)=>{
+    if(rnd(i,seed+20)<.36)return;
+    const q=ring[(i+1)%ring.length],c=p.clone().lerp(q,.35+.3*rnd(i,seed+4));
+    const reach=u(r)*mix(.35,.75,rnd(i,seed+8));
+    const tip=c.clone().sub(mid).normalize().multiplyScalar(reach*.55).add(c).addScaledVector(out,reach*.7);
+    slab(h,i%3?m.char:m.scorch,outlineOf([p.toArray(),q.toArray(),tip.toArray()],mid.clone().addScaledVector(out,-40).toArray()),{depth:2.4,bevel:.5,back:true});
+  });
+  const on=(x,y,z)=>s.at(a+x*u(r)/s.wide,b+y*u(r)/s.tall,z);
+  bar(h,m.char,on(-1.1,-.4,-9),on(1.05,.35,-6),u(.07),u(.06),1);
+  bar(h,m.char,on(.3,-1,-11),on(.1,1,-10),u(.06),u(.05),1);
+  for(let i=0;i<3;i++)tube(h,i?m.gun:m.copper,[on(-.6+i*.5,.8,-12),on(-.5+i*.45,.2,-3),on(-.35+i*.4,-.4,4+i*2),on(-.3+i*.35,-.8-.2*i,1)],u(.022),false,6);
+  return h;
+}
+
+// Frames under a roof plate that has gone. Points run across the opening.
+export function bareRibs(g,m,[a,b,c,d],n) {
+  const h=group(g,'Bare frames'),l=(p,q,t)=>p.map((v,i)=>mix(v,q[i],t)-(i===1?.07:0));
+  for(let i=0;i<=n;i++)bar(h,i%2?m.char:m.frame,at(...l(a,b,i/n)),at(...l(d,c,i/n)),u(.09),u(.12),1.5,[0,1,0]);
+  for(const t of [.22,.78])bar(h,m.char,at(...l(a,d,t)),at(...l(b,c,t)),u(.07),u(.09),1.5,[0,1,0]);
+}
+
+// What is left of the cab. The port wall, the glass and half the front are
+// gone. Its roof plate is folded back on one hinge.
+export function tornCab(h,m,side) {
+  const P=(x,z,y)=>at(x,y,z),back=at(0,5,5.2);
+  const plate=(mat,points,depth=.09)=>slab(h,mat,outlineOf(points,back),{depth:u(depth),bevel:u(.015),back:true});
+  facets(h,m.char,[-.44,.44].map(x=>[[3.4,5.72],[4.6,6.08],[4.6,3.62],[4.3,3.62]].map(([z,y])=>P(x,z,y))));
+  plate(m.skin,side.map(([z,y])=>P(-.44,z,y)));
+  plate(m.skin,[[3.4,5.72],[4.75,6.12],[4.88,5.72],[5.2,5.5],[5.16,5.06],[5.55,4.92],[5.72,4.5],[6.08,4.56],[6.44,4.22],[6.3,3.62],[4.3,3.62]].map(([z,y])=>P(.44,z,y)));
+  const rake=(x,y)=>P(x,6.3+(6.26-y)*.1122,y);
+  plate(m.skin,[[-.48,6.2],[-.22,6.12],[-.3,5.4],[-.06,4.94],[.1,5.06],[.28,4.62],[.48,4.5],[.48,4.3],[-.48,4.3]].map(p=>rake(...p)));
+  box(h,m.char,at(0,3.72,5.5),at(.86,.12,1.7),u(.02));
+  for(const [z,y] of [[5.1,6.14],[5.75,6.18]]) {
+    bar(h,m.frame,P(-.4,z,3.8),P(-.4,z,y),u(.07),u(.09),1.5);
+    bar(h,m.char,P(-.4,z,y),P(.42,z+.12,y-.1),u(.07),u(.09),1.5);
+    bar(h,m.char,P(.4,z,3.8),P(.52,z+.1,z>5.5?4.5:5.1),u(.07),u(.09),1.5);
+  }
+  // Burnt seat, a console off its feet and cables that hang out.
+  box(h,m.char,at(-.04,4.15,5.0),at(.46,.12,.46),u(.03));
+  box(h,m.char,at(-.04,4.52,4.8),at(.46,.72,.12),u(.03),[-.2,0,0]);
+  box(h,m.scorch,at(.06,4.25,5.95),at(.6,.34,.3),u(.03),[.3,.2,.25]);
+  for(let i=0;i<4;i++)tube(h,i%2?m.copper:m.gun,[at(-.2+i*.15,5.9,4.65),at(.1+i*.12,5.3,4.95+i*.1),at(.5+i*.05,4.7,5.2+i*.16),at(.62,4.0-i*.1,5.3+i*.2)],u(.025),false,6);
+  const lid=group(h,'Folded roof',at(0,6.32,5.28),[-1.02,.1,.24]);
+  slab(lid,m.skin,outlineOf([at(-.5,0,0),at(.5,0,0),at(.5,-.02,.62),at(.2,-.03,.9),at(-.1,-.02,.78),at(-.5,-.04,1.0)],at(0,-1,.5)),{depth:u(.08),bevel:u(.015),back:true});
+}
+
+// A knee between two fixed points, bent toward +Y. Lengths stay as built.
+export function bend(hip,ankle,a,b) {
+  const h=new Vector3(...hip),d=new Vector3(...ankle).sub(h),l=Math.min(d.length(),(a+b)*.995);
+  d.normalize();
+  const x=(a*a-b*b+l*l)/(2*l),y=Math.sqrt(Math.max(0,a*a-x*x));
+  const up=new Vector3(0,1,0).addScaledVector(d,-d.y).normalize();
+  return h.addScaledVector(d,x).addScaledVector(up,y).toArray();
+}
+// Lower a part until it touches the floor of `root`.
+export function settle(root,part,sink=0) {
+  root.updateWorldMatrix(true,true);
+  const scale=new Vector3().setFromMatrixScale(root.matrixWorld).y;
+  const floor=new Vector3().setFromMatrixPosition(root.matrixWorld).y;
+  part.position.y-=(new Box3().setFromObject(part,true).min.y-floor)/scale+sink;
+}
+// Turn a loose part until its weight lies as low as it can, as it would fall.
+function tumble(part,yaw) {
+  part.rotation.set(0,0,0);part.updateMatrixWorld(true);
+  const inverse=part.matrixWorld.clone().invert(),points=[],v=new Vector3();
+  part.traverse(o=>{
+    const p=o.isMesh&&o.geometry.attributes.position;
+    if(p)for(let i=0;i<p.count;i+=5)points.push(v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).applyMatrix4(inverse).clone());
+  });
+  const mid=points.reduce((a,p)=>a.add(p),new Vector3()).divideScalar(points.length);
+  let best=Infinity;
+  const turn=new Euler(),keep=[0,0];
+  for(let i=0;i<48;i++)for(let j=0;j<48;j++) {
+    turn.set(i/48*Math.PI*2,0,j/48*Math.PI*2);
+    const y=new Vector3(0,1,0).applyQuaternion(new Quaternion().setFromEuler(turn).invert());
+    let low=Infinity;
+    for(const p of points)low=Math.min(low,p.dot(y));
+    if(mid.dot(y)-low<best){best=mid.dot(y)-low;keep[0]=turn.x;keep[1]=turn.z;}
+  }
+  part.quaternion.setFromEuler(new Euler(0,yaw,0)).multiply(new Quaternion().setFromEuler(new Euler(keep[0],0,keep[1])));
+}
+// Shear a limb below its first joint and drop it beside the hull.
+export function shear(root,h,m,parts,from,position,yaw) {
+  const limb=group(h,'Sheared limb',at(...position));
+  for(const p of parts){p.position.sub(new Vector3(...from));limb.add(p);}
+  tumble(limb,yaw);
+  settle(root,limb,u(.05));
+  const stub=group(h,'Sheared stub',from);
+  for(let i=0;i<5;i++) {
+    const a=i*1.26,r=u(.2);
+    bar(stub,i%2?m.char:m.scorch,[Math.cos(a)*r*.4,-u(.1),Math.sin(a)*r*.4],[Math.cos(a)*r*1.3,u(.12+.12*rnd(i,3)),Math.sin(a)*r*1.3],u(.1),u(.05),1);
+  }
+  for(let i=0;i<3;i++)tube(stub,i?m.gun:m.copper,[[0,0,0],[u(.16),u(.12+i*.05),u(.1*i)],[u(.34),-u(.06),u(.12*i)],[u(.4),-u(.4+.1*i),u(.1*i)]],u(.03),false,6);
+}

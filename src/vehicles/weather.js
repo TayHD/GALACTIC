@@ -95,6 +95,18 @@ export function rubbed(base,worn,dirt) {
   };
 }
 
+// Soot over any paint. It darkens and keeps the hue, so red stays red.
+// `spots` are [x, y, z, reach] in metres and `char` covers everything.
+export function sooted(tint,spots,char) {
+  return (p,low,tall)=>{
+    const [x,y,z]=p,n=cloud(x*1.4+5,y*1.4,z*1.4+9)*.6+cloud(x*3.3,y*3.3+2,z*3.3)*.4;
+    let dark=char*(.55+.9*n);
+    for(const [a,b,c,r] of spots)dark=Math.max(dark,ramp(1.05,.3,Math.hypot(x-a,y-b,z-c)/r+(n-.5)*.9));
+    const k=1-Math.min(.94,dark);
+    return tint(p,low,tall).map((v,i)=>v*k*[1,.97,.93][i]);
+  };
+}
+
 // A patch of paint on a face `s` with at(u,v,lift). Corners are [u, v, rough]
 // and `rough` breaks up the edge that starts there. Loose chips lie outside
 // a rough edge, and the plate shows through where paint is gone.

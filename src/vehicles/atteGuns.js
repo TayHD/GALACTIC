@@ -8,24 +8,28 @@ import {faceOf,louvers} from './dress.js';
 import {at,cannon,u} from './atteFrame.js';
 
 // Ball in a low ring, with a thin barrel on one side of a slot.
-function ball(wall,m,label,p,yaw,pitch,r) {
+function ball(wall,m,label,p,yaw,pitch,r,snapped=false) {
   const seat=group(wall,label,at(...p));
   const gimbal=group(seat,'Gimbal',[0,0,0],[0,yaw,0]);
   gimbal.rotation.set(pitch,yaw,0,'YXZ');
   ellipsoid(gimbal,m.ball,[0,0,0],[u(r),u(r),u(r)],undefined,28);
   ballCollar(gimbal,m,r);
   box(gimbal,m.under,[0,0,u(r*.8)],at(r*.34,r*.9,r*.5),u(.03));
+  if(snapped) {
+    axial(gimbal,m.char,[[u(r*.9),u(.09)],[u(r+.22),u(.09)],[u(r+.24),u(.05)],[u(r+.52),u(.055)]],14);
+    return seat;
+  }
   axial(gimbal,m.gun,[[u(r*.9),u(.09)],[u(r+.22),u(.09)],[u(r+.24),u(.05)],[u(r+1.2),u(.04)],[u(r+1.22),u(.055)]],18);
   axial(gimbal,m.heat,[[u(r+1.2),u(.056)],[u(r+1.42),u(.056)]],18);
   return seat;
 }
 export function casemates(front,rear,m,c) {
-  const split=c.fire==='split';
+  const split=c.fire==='split',wreck=c.condition==='wreck',broken=wreck||c.condition==='damaged';
   for(const s of sides) {
     const fore=group(front,'Fire control');fore.scale.x=s;
     const yaw=split?.43:.041;
-    ball(fore,m,'Upper socket',[1.16,5.0,5.06],yaw,split?-.149:0,.5);
-    ball(fore,m,'Lower socket',[1.22,3.84,5.84],yaw*.92,split?.223:0,.46);
+    ball(fore,m,'Upper socket',[1.16,5.0,5.06],wreck?.5:yaw,wreck?.34:split?-.149:0,.5,wreck&&s>0);
+    ball(fore,m,'Lower socket',[1.22,3.84,5.84],yaw*.92,split?.223:0,.46,broken&&s<0);
     const aft=group(rear,'Rear gun');aft.scale.x=s;
     ball(aft,m,'Upper socket',[.8,5.42,-6.92],Math.PI-(split?.32:.047),0,.44);
   }
@@ -66,7 +70,7 @@ export function battery(front,m,c) {
   facets(saddle,m.skin,[eight(-1.0,1.16),eight(-.64,1.0),eight(-.58,.92)]);
   cylinder(saddle,m.bearing,[0,u(-.5),0],u(.82),u(.16),'y',u(.82),48);
   cylinder(saddle,m.under,[0,u(-.35),0],u(.68),u(.18),'y',u(.62),40);
-  const h=group(saddle,'Projectile cannon',[0,0,0],[0,c.turret==='turn'?-.59:0,0]);
+  const h=group(saddle,'Projectile cannon',[0,0,0],c.condition==='wreck'?[.05,-.42,-.05]:[0,c.turret==='turn'?-.59:0,0]);
   // Deck: a long flat sled from the gun mount to the back of the seat.
   facets(h,m.edge,half.map(x=>[[-2.3,-.16],[-2.2,-.26],[.5,-.3],[1.15,-.14],[1.15,-.04],[-2.3,-.06]].map(([z,y])=>at(x*(z<-1?.7:1),y,z))));
   for(const s of sides) {
@@ -79,7 +83,7 @@ export function battery(front,m,c) {
     tube(h,m.gun,[at(s*.44,.02,-.3),at(s*.5,-.12,.0),at(s*.46,-.1,.3),at(s*.38,.1,.62)],u(.045),false,8);
   }
   house(h,m);
-  const mount=group(h,'Cannon on trunnion',[0,28,u(cannon.trunnion)],[c.turret==='rise'?-.184:0,0,0]);
+  const mount=group(h,'Cannon on trunnion',[0,28,u(cannon.trunnion)],[c.condition==='wreck'?.13:c.turret==='rise'?-.184:0,0,0]);
   cylinder(mount,m.bearing,[0,0,0],u(.25),u(.94),'x',u(.25),32);
   const gun=group(mount,'Mass driver');
   // Bare metal nearly all the way: jacket, thin tube, slotted muzzle.
