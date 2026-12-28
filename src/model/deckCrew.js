@@ -106,7 +106,7 @@ export function workVest(root,m,lit) {
     };
     surface(half,m.vest,48,20,(u,v)=>sheet(u,v));
     // The lining closes the cut edge, so the cloth has a thickness.
-    surface(half,m.vestTrim,36,5,(u,v)=>sheet(u,v,-3.4),{reverse:true});
+    surface(half,m.vestTrim,48,10,(u,v)=>sheet(u,v,-6),{reverse:true});
     const shoulder=(u,v,offset=0)=>{
       const p=through(strap.map(row=>row[0].map((x,i)=>mix(x,row[1][i],u))),v,.95);
       p[1]+=offset+2.5*Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
