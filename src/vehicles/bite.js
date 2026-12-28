@@ -91,11 +91,13 @@ export function bite(frame,roots,h,{metre,lips,fine=true}) {
   return edges;
 }
 
+// Corners at one place share a vertex, so the game can reduce the sheet.
 const sheet=(g,mat,triangles,metre)=>{
-  const geometry=new BufferGeometry();
-  geometry.setAttribute('position',new BufferAttribute(new Float32Array(triangles.flat(2).map(v=>v*metre)),3));
+  const geometry=new BufferGeometry(),seen=new Map(),points=[];
+  const index=triangles.flat().map(p=>{const id=p.map(v=>Math.round(v*1e5)).join();if(!seen.has(id)){seen.set(id,points.length);points.push(p);}return seen.get(id);});
+  geometry.setAttribute('position',new BufferAttribute(new Float32Array(points.flat().map(v=>v*metre)),3));
+  geometry.setIndex(index);
   geometry.computeVertexNormals();
-  geometry.setIndex([...Array(triangles.length*3).keys()]);
   return mesh(g,geometry,mat);
 };
 
