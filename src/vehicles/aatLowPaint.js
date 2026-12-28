@@ -39,7 +39,7 @@ const quad=(g,mat,p,[u,v],[w,l],lift,seed)=>{
 };
 
 // Bearing and height on the dish of the point (X, Z), from a nearby guess.
-function locate(deck,x,z,[a,v]) {
+export function locate(deck,x,z,[a,v]) {
   for(let i=0;i<14;i++) {
     // The steps for the slopes stay on the dish.
     const e=a>.99?-1e-3:1e-3,f=v>.99?-1e-3:1e-3;
