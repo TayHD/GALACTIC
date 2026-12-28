@@ -1,7 +1,7 @@
 import {metal} from '../machines/hardware.js';
 import {rubbed,soiled,weather} from './weather.js';
 
-const bone=0xdccdbe,plate=0xc2b1a1,red=0x723931;
+const bone=0xdccdbe,plate=0xc2b1a1,oxblood=0x723931;
 
 // Bone white over grey steel. The hull is stained in soft clouds, oxblood
 // lies on it in thin worn patches, and everything that moves is unpainted.
@@ -20,7 +20,11 @@ export function heavyPaint(m) {
   m.skin=paint('Hull enamel',bone,.8);
   m.edge=paint('Weathered enamel',plate,.95);
   m.low=paint('Lower hull enamel',bone,.95);
-  m.band=paint('Oxblood paint',red,1.1);
+  // A game rubs the edge of a wide block of this back to bone. Lines and
+  // edges are narrower than that rub, so they are ordinary paint.
+  m.band=paint('Oxblood paint',oxblood,1.1);
+  m.band.userData.matter='coat';
+  m.line=paint('Oxblood line',oxblood,1.1);
   m.patch=m.edge;
   m.trim=m.skin;
   m.sleeve=metal('Oxblood gun jacket',0x523033,.5,.25,1.1);
@@ -37,11 +41,12 @@ export function heavyPaint(m) {
   m.bolt=m.edge;
 }
 
-// `strength` is lower on hulls with very large plates, where a few stained
-// corners would look like folds in cloth.
-export function heavyWeather(root,meters,m,strength=1) {
+// Shared by the vehicle in the viewer and the paint of a game.
+export function heavyWeather(model,root,meters,m) {
+  model.userData.finish={undercoat:'#'+bone.toString(16),cloud:.6,satin:.3};
+  const red=rubbed(oxblood,0x97594b,0x4a261f);
   weather(root,meters,new Map([
-    [m.skin,soiled(bone,0x7d6b5e,strength)],[m.low,soiled(bone,0x7d6b5e,strength)],
-    [m.edge,soiled(plate,0x6b5b50,strength)],[m.band,rubbed(red,0x97594b,0x4a261f)]
+    [m.skin,soiled(bone,0x7d6b5e)],[m.low,soiled(bone,0x7d6b5e)],
+    [m.edge,soiled(plate,0x6b5b50)],[m.band,red],[m.line,red]
   ]));
 }

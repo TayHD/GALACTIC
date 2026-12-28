@@ -35,10 +35,10 @@ function bolts(g,m,s,a,b,n,r=2.2) {
 }
 
 // Paint patch on a face. Corners are [u, v, rough edge].
-const red=(g,m,s,corners,o)=>patch(g,m.band,m.skin,s,corners,o);
+const red=(g,m,s,corners,o)=>patch(g,o.thin?m.line:m.band,m.skin,s,corners,o);
 // A hand painted frame, thin and broken, around a panel.
 function outline(g,m,s,[u0,u1,v0,v1],w,seed) {
-  const a=w/s.wide,b=w/s.tall,o={ragged:3.4,step:7,chips:.35};
+  const a=w/s.wide,b=w/s.tall,o={ragged:3.4,step:7,chips:.35,thin:true};
   red(g,m,s,[[u0,v0,1],[u1,v0],[u1,v0+b,1],[u0,v0+b]],{...o,seed});
   red(g,m,s,[[u0,v1-b,1],[u1,v1-b],[u1,v1,1],[u0,v1]],{...o,seed:seed+1});
   red(g,m,s,[[u0,v0+b],[u0+a,v0+b,1],[u0+a,v1-b],[u0,v1-b,1]],{...o,seed:seed+2});
@@ -87,9 +87,9 @@ export function bowFittings(w,m,{roof,fold,sill}) {
   rail(g,m,upper,[.1,.82],[.42,.82],8);
   access(g,m,upper,[.62,.86,.26,.74],m.skin);
   red(g,m,upper,[[0,0],[.67,0,1],[.5,1],[0,1]],{seed:3,ragged:16});
-  red(g,m,upper,[[.5,.88,1],[1,.86],[1,1],[.5,1]],{seed:4,ragged:6});
+  red(g,m,upper,[[.5,.88,1],[1,.86],[1,1],[.5,1]],{seed:4,ragged:6,thin:true});
   const fore=wall(fold[1],fold[2],roof[2],roof[1],[.6,1,.2],.112);
-  red(g,m,fore,[[0,.86,1],[1,.8],[1,1],[0,1]],{seed:5,ragged:6});
+  red(g,m,fore,[[0,.86,1],[1,.8],[1,1],[0,1]],{seed:5,ragged:6,thin:true});
   seam(g,m,fore,[.34,.1],[.34,.9]);
   louvers(g,m,fore,[.42,.62,.24,.72],5,false);
   // Roof hatch beside the gun collar.
@@ -112,8 +112,8 @@ export function sternFittings(w,m,{roof,fold,sill}) {
   rail(g,m,upper,[.14,.8],[.5,.8],8);
   louvers(g,m,upper,[.62,.88,.3,.78],7);
   // Red follows the front edge of the block, then runs back along the top.
-  red(g,m,upper,[[0,0],[.16,0,1],[.12,.8,1],[.6,.86,1],[.62,1],[0,1]],{seed:6,ragged:9});
-  red(g,m,aft,[[.08,.76,1],[.94,.72],[.94,.88,1],[.08,.92]],{seed:7,ragged:5});
+  red(g,m,upper,[[0,0],[.16,0,1],[.12,.8,1],[.6,.86,1],[.62,1],[0,1]],{seed:6,ragged:9,thin:true});
+  red(g,m,aft,[[.08,.76,1],[.94,.72],[.94,.88,1],[.08,.92]],{seed:7,ragged:5,thin:true});
   const slope=wall(fold[1],fold[2],roof[2],roof[1],[.6,1,-.4],.112);
   access(g,m,slope,[.14,.36,.24,.76],m.skin);
   // Paired roof hatches on the flat of the block.

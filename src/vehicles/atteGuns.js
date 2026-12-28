@@ -40,8 +40,8 @@ function house(h,m) {
   const cheek=[.42,.3,1.66],eave=[.68,.5,.3],tail=[.6,.5,-.78];
   const hem=[[.46,.1,1.4],[.74,.06,.34],[.64,.16,-1.05]];
   const sheet=(w,points,o={})=>slab(w,o.mat??m.skin,shrink(outlineOf(points.map(p=>at(...p)),at(o.x??-.4,-.6,.3)),u(.008)),{depth:u(o.k??.055),bevel:u(.02),back:true});
-  sheet(g,[nose,ridge,[-ridge[0],ridge[1],ridge[2]],[-nose[0],nose[1],nose[2]]],{x:0,mat:m.band});
-  sheet(g,[ridge,back,[-back[0],back[1],back[2]],[-ridge[0],ridge[1],ridge[2]]],{x:0,mat:m.band});
+  sheet(g,[nose,ridge,[-ridge[0],ridge[1],ridge[2]],[-nose[0],nose[1],nose[2]]],{x:0,mat:m.line});
+  sheet(g,[ridge,back,[-back[0],back[1],back[2]],[-ridge[0],ridge[1],ridge[2]]],{x:0,mat:m.line});
   for(const s of sides) {
     const w=group(g,'Hood sheet');w.scale.x=s;
     sheet(w,[nose,ridge,eave,cheek]);

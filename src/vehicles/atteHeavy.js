@@ -21,6 +21,6 @@ export function atteHeavy(g,m,c) {
   cab(front,m);
   casemates(front,rear,m,c);
   const gun=battery(front,m,c);
-  heavyWeather(hull,walkerMeters,m);
+  heavyWeather(g,hull,walkerMeters,m);
   return gun;
 }

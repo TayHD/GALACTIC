@@ -31,7 +31,7 @@ function divide(rows,limit) {
   return out;
 }
 
-// Large soft smudges and grime toward the lower edge of each plate, stored as
+// Grime toward the lower edge of each plate and rubbed red, stored as
 // a color factor on the vertices. `tint(p,low)` receives metres in the space
 // of `root` and the height within the part from 0 to 1.
 export function weather(root,meters,rules,limit=.42) {
@@ -77,15 +77,13 @@ const toward=(from,to)=>{
 };
 const blend=(f,k)=>f.map(v=>1+(v-1)*k);
 
-// Bone paint: broad cloudy stains, finer dirt inside them, and a dark hem.
-export function soiled(base,stain,strength=1) {
+// Dirt that follows the shape: a broken dark hem along the foot of each
+// plate. Broad smudges and dust belong to the paint of the game.
+export function soiled(base,stain) {
   const f=toward(base,stain);
   return ([x,y,z],low,tall)=>{
-    const wide=cloud(x*.62+31,y*.8+7,z*.62+13),fine=cloud(x*1.9+3,y*1.5,z*1.9+41);
-    const spots=ramp(.43,.66,wide*.62+fine*.38);
-    const hem=tall>.4?ramp(.42,0,low)*(.25+.55*fine):0;
-    const ground=ramp(4.6,2.6,y)*.3;
-    return blend(f,Math.min(.9,spots*.86+hem+ground)*strength);
+    const fine=cloud(x*1.9+3,y*1.5,z*1.9+41);
+    return blend(f,tall>.4?ramp(.45,0,low)*(.2+.7*fine):0);
   };
 }
 // Thin red paint: rubbed lighter in broad patches, dirty in others.

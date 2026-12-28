@@ -114,7 +114,7 @@ export function forward(g,m) {
   // The slope runs out over the slot as a thick brow.
   brow(nose,m,599,852,346,72,.43);
   // Armored intake, the one large feature of the blunt face.
-  armor(nose,m.panel,[[92,406,872],[62,480,882],[-62,480,882],[-92,406,872]],[0,450,700],{depth:7});
+  armor(nose,m.band,[[92,406,872],[62,480,882],[-62,480,882],[-92,406,872]],[0,450,700],{depth:7});
   for(const s of sides)lamps(nose,m,s,[s*132,460,884]);
   studs(nose,m,[-160,414,874],[-108,414,874],3,'z');studs(nose,m,[108,414,874],[160,414,874],3,'z');
   return h;

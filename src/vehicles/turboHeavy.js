@@ -21,7 +21,7 @@ export function turboHeavy(g,m,c) {
   heavyPaint(m);
   m.tread=metal('Dusted rubber tread',0x40392f,.93,.02,1.05);
   // Everything below the hull is bare grey steel.
-  m.keel=m.shin;m.rib=m.frame;m.scuffed=m.rubbed;m.panel=m.band;m.oxide=m.band;
+  m.keel=m.shin;m.rib=m.frame;m.scuffed=m.rubbed;m.panel=m.line;m.oxide=m.line;
   displayScale(g,turboMeters,display);
   const root=group(g,'Juggernaut');
   root.scale.setScalar(display);
@@ -53,7 +53,7 @@ export function turboHeavy(g,m,c) {
   cupola(top,m,[0,696,-694],c,true);
   mast(top,m,c);
   flat(top);
-  heavyWeather(h,turboMeters,m,.3);
+  heavyWeather(g,h,turboMeters,m);
   working(h,'Recessed port','Aerial','Relay dish');
   return {head,weapon};
 }
