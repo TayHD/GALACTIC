@@ -46,8 +46,7 @@ function cover(g,m,open,fine,plain=false) {
       groove.push(face(s*mix(x,p[0],j/9),mix(y,p[1],j/9)));
     }
     groove.push(face(0,-.736));
-    if(plain)tube(door,m.under,groove.filter((_,i)=>i%3===0||i===groove.length-1),1.1,false,5,1);
-    else tube(door,m.under,groove,.88);
+    if(!plain)tube(door,m.under,groove,.88);
     if(!plain)for(const t of [.44,.74,.93]) {
       const [x,y,z]=face(s*.273,t);
       rivet(door,m,[x,y,z],1.6,'z',m.edge);
@@ -59,6 +58,12 @@ function cover(g,m,open,fine,plain=false) {
   edge.tile(m.edge,.001,.999,0,.085,6,60,2,11);
   edge.tile(m.black,.001,.999,.088,.13,1.2,60,1);
   if(!plain)for(const [a,b] of [[-.115,.115],[.135,.335],[.665,.865]])edge.tile(m.skin,a,b,.145,.62,7,12,6,8);
+  // Seen from above, the smooth dome is the largest disc of the vehicle: five
+  // shell plates round a hub leave joints as wide as those of the hull.
+  if(plain) {
+    for(let i=0;i<5;i++)edge.tile(i===2?m.facet:m.skin,i/5+.011,(i+1)/5-.011,.16,.63,3.2,fine?7:4,fine?4:2,3.6);
+    edge.tile(m.black,.001,.999,.64,.675,.8,fine?36:20,1,0);
+  }
   if(!plain)edge.tile(m.plate,-.06,.06,.66,.86,6,8,4,7);
   if(!plain)for(const a of [-.2,-.125,.125,.2,.31,-.31]){
     const lug=edge.at('Door dog',a,.055,5);

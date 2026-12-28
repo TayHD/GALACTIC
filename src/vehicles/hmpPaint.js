@@ -19,13 +19,8 @@ function chippedLine(g,m,at,{n,seed,r,long=.05}) {
 // The shell of one side. Bearings run from the bow (0) to the stern (PI).
 export function dishWear(h,m,{dish,onTop,polar,well,R,corner,gap},s,fine) {
   const seed=s*40;
-  const panel=(mat,r0,r1,a0,a1)=>dish(h,mat,Math.ceil((r1-r0)/18),Math.ceil((a1-a0)/.055),(u,v)=>polar(mix(r0,r1,u),mix(a0,a1,v)),{},fine?.9:7);
-  panel(m.navy,612,741,.922,1.318);
-  panel(m.navy,612,741,1.822,2.198);
-  panel(m.navy,547,712,2.452,2.898);
-  panel(m.charcoal,346,543,1.062,1.32);
   if(!fine)return;
-  const skin=(u,v)=>down(onTop(...polar(v*metre,u)));
+  const skin=(u,v)=>down(onTop(...polar(v*metre,u),7.5));
   // Chips crowd at the rim, the mouth of the slot and the well.
   const more={unit:metre,lift:.012};
   scatter(h,m,(u,v)=>skin(-u,v),{n:34,seed:seed+3,u:[-Math.PI,-1.82],v:[4.62,4.8],size:.12,bare:.75,...more});

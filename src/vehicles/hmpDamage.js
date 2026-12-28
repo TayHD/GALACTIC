@@ -30,10 +30,10 @@ export function crash(h,m,c) {
   m.copper=metal('Oxidised line',0x5a4234,.5,.48,1.1);
   for(const key of ['gun','bare','steel'])m[key].color.multiplyScalar(.42);
   for(const key of ['ruby','line','exhaust'])if(m[key]){m[key].color.set(0x0d0c0c);m[key].emissive.set(0);m[key].emissiveIntensity=0;}
-  const hull=h.getObjectByName('Repulsor hull'),paints=[m.skin,m.navy,m.charcoal,m.belly,m.edge,m.shell,m.sand];
+  const hull=h.getObjectByName('Repulsor hull'),paints=[m.skin,m.navy,m.pale,m.charcoal,m.belly,m.edge,m.shell,m.sand];
   for(const q of hits) {
     const k=hit(q),s=group(h,'Torn opening'),o={metre:M,fine};
-    const edges=bite(h,[hull],k,{...o,lips:[m.skin,m.navy,m.charcoal]});
+    const edges=bite(h,[hull],k,{...o,lips:[m.skin,m.navy,m.pale,m.charcoal]});
     cavity(s,m.char,k,under,o);
     curl(s,m,k,edges,{...o,peel:q.peel,size:.27});
     if(fine)innards(s,m,k,{...o,out:q.out,along:q.along,n:5,depth:under});

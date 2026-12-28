@@ -8,7 +8,7 @@ import {onHead,wing} from './mttWide.js';
 import {stowedB1} from './stowedB1.js';
 import {transportRack} from './transportRack.js';
 import {paintAll} from './vertexPaint.js';
-import {sootOn} from './weather.js';
+import {scorchOn,sootOn} from './weather.js';
 
 // Hits on the wide MTT. `damaged` still hovers and unloads. `wreck` lies in
 // the sand with its door off and its droids spilled. Both keep every joint.
@@ -33,7 +33,8 @@ const list={
 const smoke={
   damaged:[[3.1,7.7,4.8,2.2,[0,.35,-1],2.6],[-7,3.8,-8.6,2.1,[0,.4,-1],2],[-1.7,12.9,3,1.5,[0,.3,-1],2.4]],
   wreck:[[6.6,4.2,-6.4,4.6,[-.5,.8,-.4],1.6],[2.7,9.2,4.4,2.8,[-.2,.9,-.6],1.8],[.5,13.2,3,2.9,[0,.4,-1],2],
-    [-5.4,7.4,-9.8,2.7,[.2,.7,-.8],1.7],[-3,7.2,5.2,2.2,[0,.8,-.7],1.7],[0,6.5,14,3.4,[0,1,-.35],1.6],[3.9,2.4,4,3.2],[-3.9,2.4,4,3]]
+    [-5.4,7.4,-9.8,2.7,[.2,.7,-.8],1.7],[-3,7.2,5.2,2.2,[0,.8,-.7],1.7],[0,6.5,14,3.4,[0,1,-.35],1.6],[3.9,2.4,4,3.2],[-3.9,2.4,4,3],
+    [0,8.2,-14.4,4.6],[0,10.2,-8,3.2,[0,.4,-1],1.6]]
 };
 
 // Depth below the skin of each part of the hull.
@@ -69,7 +70,7 @@ export function hurtMtt(g,h,m,c,K) {
   for(const q of list[c.condition]) {
     const big=q.r[2]>3,s=q.s??1,at=[q.at[0]*s,q.at[1],q.at[2]],flip=v=>[v[0]*s,v[1],v[2]];
     const wound=hit({...q,at}),part=group(h,'Torn opening'),inside=depth[q.part];
-    const edges=bite(h,roots,wound,{...o,lips:[m.skin,m.facet],limit:big?fine?.24:.4:fine?.11:.2});
+    const edges=bite(h,roots,wound,{...o,lips:[m.skin,m.facet,m.lid],limit:big?fine?.24:.4:fine?.11:.2});
     cavity(part,m.char,wound,inside,o);
     // The teeth of a torn rim alone would use up the budget far away.
     if(fine)curl(part,m,wound,edges,{...o,peel:flip(q.peel),size:wreck?.55:.34});
@@ -77,8 +78,8 @@ export function hurtMtt(g,h,m,c,K) {
     else if(fine)innards(part,m,wound,{...o,out:flip(q.out),along:[0,0,1],n:4,depth:inside});
   }
   // Fire takes the brown out before it blackens.
-  const burnt=f=>{const b=1-f;return [f*(1-.1*b),f,f*(1+.8*b)];},k=sootOn(smoke[c.condition],wreck?.7:0);
-  paintAll(h,[m.skin,m.facet,m.edge],K,p=>burnt(k([p.x,p.y,p.z])));
+  const burnt=f=>{const b=1-f;return [f*(1-.1*b),f,f*(1+.8*b)];},k=(wreck?scorchOn:sootOn)(smoke[c.condition],wreck?.55:0);
+  paintAll(h,[m.skin,m.facet,m.lid,m.edge],K,p=>burnt(k([p.x,p.y,p.z])));
   if(wreck)fall(g,h,m,c,K,fine);
 }
 
