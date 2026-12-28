@@ -10,41 +10,86 @@ import {cloud} from './weather.js';
 // with the cab torn open and one leg sheared off. Both keep every joint.
 const rnd=(i,k)=>cloud(i*7.31+k*3.7,k*5.13+.4,i*.77+.2);
 
-// Holes as [u, v, radius in metres, seed] on the side of each half.
+// Holes as [u, v, radius in metres, seed, way, stretch] on the side of each
+// half. `way` turns the long axis from straight aft toward straight up.
 export function hits(c,end,s) {
   const wreck=c.condition==='wreck';
-  if(c.condition==='damaged')return end==='front'?(s>0?[[.6,.47,.42,3]]:[]):s<0?[[.88,.5,.46,5]]:[];
+  if(c.condition==='damaged')return end==='front'?(s>0?[[.64,.43,.4,3,.3,1.6]]:[]):s<0?[[.86,.48,.44,5,.5,1.6]]:[];
   if(!wreck)return [];
-  return end==='front'?[[.6,.47,s>0?.44:.38,s>0?7:9]]:s>0?[[.9,.5,.52,11]]:[[.88,.46,.36,13]];
+  return end==='front'?[s>0?[.66,.47,.46,8,.8,1.3]:[.62,.44,.4,9,.6,1.4]]:s>0?[[.88,.42,.42,11,.95,1.5]]:[[.87,.46,.33,13,.3,1.5]];
 }
-// Soot around the hits, as [x, y, z, reach] in metres in the hull's space.
+// Soot around the hits, as [x, y, z, reach, drag, length] in metres in the
+// hull's space. Smoke leaves a walking tank aft and a still wreck upward.
 export function burns(c) {
-  if(c.condition==='damaged')return [[2.2,4.7,3.8,1.5],[-2.3,4.9,-5.1,1.6],[-2.2,3.6,4.5,1.1],[0,6.4,-5.4,1.0]];
-  if(c.condition==='wreck')return [[.4,5.2,5.8,2.6],[2.2,4.7,3.8,1.9],[-2.2,4.7,3.8,1.6],[2.3,4.9,-5.1,2.0],[0,6.5,-3.4,2.3],[-2.3,4.9,-5,1.4]];
+  const walk=[0,.5,-1],still=[-.1,1,-.45];
+  if(c.condition==='damaged')return [[2.1,4.6,3.6,1.0,walk,3.4],[-2.3,4.8,-4.95,1.05,[0,.5,-1],3],[-2.2,3.6,4.5,.7,walk,2.6],[0,6.4,-5.4,1.0]];
+  if(c.condition==='wreck')return [[.4,5.2,5.8,2.6],[2.1,4.6,3.75,1.3,still,2.4],[-2.1,4.5,3.6,1.1,[.1,1,-.7],2.4],[2.3,4.8,-4.9,1.4,[-.1,1,-.6],2.4],[0,6.5,-3.4,2.3],[-2.3,4.8,-4.95,1.0,[.1,.8,-1],2.4]];
   return [];
 }
 
-// Ragged outline on a face.
-export const tornRing=(s,[a,b,r,seed])=>Array.from({length:13},(_,i)=>{
-  const t=i/13*Math.PI*2,q=u(r)*mix(.62,1.12,rnd(i,seed));
-  return s.at(a+Math.cos(t)*q/s.wide,b+Math.sin(t)*q/s.tall,0);
-});
+// Aft and up on a face, as steps of one metre in its own u and v.
+function lay(s,a,b) {
+  const o=new Vector3(...s.at(a,b,0)),ex=new Vector3(...s.at(a+.01,b,0)).sub(o);
+  const k=u(1)/s.wide*(ex.z<0?1:-1);
+  return (aft,up,z=0)=>s.at(a+aft*k,b+up*u(1)/s.tall,z);
+}
+// Ragged outline on a face. A dragged hit is a long gash with a blunt lip
+// where the shot came in.
+export function tornRing(s,[a,b,r,seed,way,stretch]) {
+  if(way===undefined)return Array.from({length:13},(_,i)=>{
+    const t=i/13*Math.PI*2,q=u(r)*mix(.62,1.12,rnd(i,seed));
+    return s.at(a+Math.cos(t)*q/s.wide,b+Math.sin(t)*q/s.tall,0);
+  });
+  const on=lay(s,a,b),[c,d]=[Math.cos(way),Math.sin(way)];
+  return Array.from({length:15},(_,i)=>{
+    const t=(i+.6*(rnd(i,seed+2)-.5))/15*Math.PI*2,q=r*mix(.6,1.1,rnd(i,seed));
+    const x=Math.cos(t)*q*(Math.cos(t)>0?stretch:.75),y=Math.sin(t)*q*.72;
+    return on(x*c-y*d,x*d+y*c);
+  });
+}
+
+// One strip of skin still hangs on the lower lip, rolled outward. The rest
+// of the rim has only short bent splinters.
+function peel(h,m,ring,mid,out,r,seed) {
+  const n=ring.length,behind=mid.clone().addScaledVector(out,-40).toArray(),low=ring.reduce((k,p,i)=>p.y<ring[k].y?i:k,0);
+  const root=[-2,-1,0,1,2].map(i=>ring[(low+i+n)%n]);
+  const down=root[2].clone().sub(mid).normalize(),across=root[4].clone().sub(root[0]).normalize();
+  const row=(fall,lift,k)=>root.map((p,i)=>p.clone().addScaledVector(across,(i-2)*k*u(r)*.1)
+    .addScaledVector(down,u(r)*fall*(1+.5*(rnd(i,seed+31)-.5))).addScaledVector(out,u(r)*lift*(1+.35*(rnd(i,seed+37)-.5))));
+  const rows=[root,row(.2,.2,-.3),row(.6,.27,-1),row(1.02,.12,-1.7)];
+  for(let j=0;j<3;j++)for(let i=0;i<4;i++) {
+    // The far end is torn away on one side.
+    if(j===2&&i===(seed%2?0:3))continue;
+    slab(h,j?m.edge:m.scorch,outlineOf([rows[j][i],rows[j][i+1],rows[j+1][i+1],rows[j+1][i]].map(p=>p.toArray()),behind),{depth:3,bevel:.5,back:true});
+  }
+  for(let i=0;i<n;i++) {
+    const away=Math.min((i-low+n)%n,(low-i+n)%n);
+    if(away<4||rnd(i,seed+20)<.55)continue;
+    const p=ring[i],q=ring[(i+1)%n],c=p.clone().lerp(q,.2+.6*rnd(i,seed+4)),reach=u(r)*mix(.12,.34,rnd(i,seed+8));
+    const tip=c.clone().sub(mid).normalize().multiplyScalar(reach*.3).add(c).addScaledVector(out,reach);
+    slab(h,m.char,outlineOf([p.toArray(),q.toArray(),tip.toArray()],behind),{depth:2.4,bevel:.5,back:true});
+  }
+}
 
 // Skin peeled out along the rim, a bent frame and loose cables inside.
 export function tear(g,m,s,hit) {
-  const h=group(g,'Torn opening'),[a,b,r,seed]=hit,ring=tornRing(s,hit).map(p=>new Vector3(...p));
+  const h=group(g,'Torn opening'),[a,b,r,seed,way,stretch=1]=hit,ring=tornRing(s,hit).map(p=>new Vector3(...p));
   const mid=new Vector3(...s.at(a,b,0)),out=new Vector3(...s.at(a,b,10)).sub(mid).normalize();
-  ring.forEach((p,i)=>{
+  if(way===undefined)ring.forEach((p,i)=>{
     if(rnd(i,seed+20)<.36)return;
     const q=ring[(i+1)%ring.length],c=p.clone().lerp(q,.35+.3*rnd(i,seed+4));
     const reach=u(r)*mix(.35,.75,rnd(i,seed+8));
     const tip=c.clone().sub(mid).normalize().multiplyScalar(reach*.55).add(c).addScaledVector(out,reach*.7);
     slab(h,i%3?m.char:m.scorch,outlineOf([p.toArray(),q.toArray(),tip.toArray()],mid.clone().addScaledVector(out,-40).toArray()),{depth:2.4,bevel:.5,back:true});
   });
-  const on=(x,y,z)=>s.at(a+x*u(r)/s.wide,b+y*u(r)/s.tall,z);
+  else peel(h,m,ring,mid,out,r,seed);
+  const flatOn=(x,y,z)=>s.at(a+x*u(r)/s.wide,b+y*u(r)/s.tall,z),lie=way===undefined?null:lay(s,a,b);
+  const [c,d]=[Math.cos(way??0),Math.sin(way??0)];
+  // Inside a gash everything follows its long axis.
+  const on=lie?(x,y,z)=>{const p=x*r*(x>0?stretch:.75),q=y*r*.72;return lie(p*c-q*d,p*d+q*c,z);}:flatOn;
   bar(h,m.char,on(-1.1,-.4,-9),on(1.05,.35,-6),u(.07),u(.06),1);
   bar(h,m.char,on(.3,-1,-11),on(.1,1,-10),u(.06),u(.05),1);
-  for(let i=0;i<3;i++)tube(h,i?m.gun:m.copper,[on(-.6+i*.5,.8,-12),on(-.5+i*.45,.2,-3),on(-.35+i*.4,-.4,4+i*2),on(-.3+i*.35,-.8-.2*i,1)],u(.022),false,6);
+  for(let i=0;i<3;i++)tube(h,i?m.gun:m.copper,[on(-.6+i*.5,.8,-12),on(-.5+i*.45,.2,-3),on(-.35+i*.4,-.4,lie?-1:4+i*2),on(-.3+i*.35,-.8-.2*i,lie?-8:1)],u(.022),false,6);
   return h;
 }
 
