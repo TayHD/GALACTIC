@@ -102,6 +102,8 @@ section and looks narrower than `b1Rigged`. The head is unchanged.
 
 ## B2 super battle droid
 
+The [later rebuild](sw-droids.md#b2-rebuild) replaces the shells described here.
+
 Studies: `b2Scort`, `b2Smooth`, `b2Polished`. The chest, hood, back plates
 and the small red lamp were already close and are unchanged. No shield or
 extra light was added.
@@ -127,8 +129,8 @@ The wrist blaster keeps its seat, bore and muzzle. The bind pose is 26 mm
 wider on the gun side. The game's hit radius does not come from this mesh.
 
 Still open: the upper arm stays slimmer than `b2Polished` to clear the chest
-yoke. The fixed shoulder shield overlaps the arm slightly at full raise. The
-thigh is unchanged.
+yoke. The rebuild settles
+the shoulder shield and the thigh.
 
 ## Droideka
 
@@ -149,3 +151,64 @@ and direction that the game uses to retract them.
 
 Still open: the array holes are dark insets, not through-holes. The head,
 cannons and shell plates are unchanged. The sphere stays at its measured size.
+
+## Detail pass against the LAAT/i
+
+The gunship sets the bar for construction. Compare in the game's own bake and
+finish, at 1 m of view height, next to a 2.4 m crop of its side.
+
+### Clone and squad leader
+
+| What the gunship has | What the clone lacked | Change |
+| --- | --- | --- |
+| Raised plates with an upright step | One smooth shell per limb | Laid-on guards at shoulder, bicep, forearm, flank, lumbar, thigh, shin and nape |
+| Recessed joints | Pale lines that belonged to no plate | Every joint is marked as relief, so the bake shades a groove |
+| Bolts at plate corners | None | Fasteners on every guard and both hems |
+| Latches and hinges | Halves met with no fixing | Over-center latches on flank, bicep, forearm, thigh and greave |
+| Fitted equipment | Plain belt boxes | Flaps, turn studs, gussets, bound web belt, knurled detonator with straps, pack ribs and lifting bar |
+| Tone changes from panel to panel | One tone | Separate plates take their own tone in the bake |
+
+`plates.js` holds the parts: `raised`, `groove`, `studs` and `latch` sit on any
+form or finished loft. Grooves and fasteners exist in the near version only.
+The source mesh grew from 183k to 227k triangles. The reduced versions stay
+within the same limits, at 67.2k, 14.8k and 3.8k.
+
+Phase I armor is smoother than this in all three clone studies. The guards,
+latches and fasteners are our design for the game, not evidence of the kit.
+No unit markings were added: the armor stays plain white, as this repository
+asks.
+
+### DC-15A
+
+Already the closest to the gunship. Added: joints and pins in the receiver
+side plates, a data plate, selector, charging handle, clamp lugs, a feed line
+from the power pack, focus grips on the optic, vent slots between the barrel
+vanes, a sling ring and a ribbed recoil pad. Source 36k to 48k triangles,
+bake 14.2k, 2.7k and 0.8k as before. Grip, support and muzzle are unchanged.
+
+### B1
+
+| What the gunship has | What the B1 lacked | Change |
+| --- | --- | --- |
+| Plates over a structure | Bare castings | Guards on thigh and shin quarters, flank plates with louvers, pack hatches |
+| Recessed joints | A few hairlines | Bands around every link and drum, closing joints behind thigh and calf, split crown |
+| Fasteners | None | Bolt circles on shoulder, hip, knee and ankle, screws on every plate |
+| Lines and hoses | None on the limbs | Leads behind the knee, along the forearm and from the pack to the chest |
+| Latches | None | Thigh, calf, chest flank and pack lid |
+
+Four dark bars that stood off each thigh are gone. Source 117k to 147k
+triangles, bake 46.5k, 11.9k and 3.8k as before.
+
+### Droideka
+
+| What the gunship has | What the droideka lacked | Change |
+| --- | --- | --- |
+| Riveted plate courses | One smooth shell | Six raised plates outboard of the crown, a crown joint, rivets down every tine, ribs inside the arch |
+| Panel joints | One seam on the sphere | Lines of latitude and closing segments, four hatches, a round lip where the neck seats |
+| Fitted equipment | A plain center block | Split covers, louvers, side plates and cable ports |
+| Fasteners | None | Screws on beams, link arms, forearms, shields, arrays, brow and ankle collars, bolt circles on hip and knee |
+| Lines and hoses | Two main hoses | Leads on beams, arms, thighs, ankles, cradle and neck |
+
+Raised plates stay off the center line, which touches the ground in wheel
+form. The pins that carry the shell sit deeper, so they no longer show through
+it. Joints, fold data and overall size are unchanged.

@@ -1,6 +1,6 @@
 import {group,box,cylinder,panel,sides,tau} from '../model/geometry.js';
 import {bar} from '../machines/hardware.js';
-import {depotMaterials,fastener,indicator,outline,plate,rim,up} from './fabrication.js';
+import {cutPlate,depotMaterials,fastener,indicator,outline,plate,rim,up} from './fabrication.js';
 
 // The two cases use the same 900 mm stations, end caps and lifting sockets.
 // Each face has its own plane. Local +Z points out through the armor.
@@ -41,7 +41,12 @@ function quadrant(g,m,x,s,t,top=false) {
   const corner=top?[[412,30],[412,385],[385,412],[30,412]]:
     [[421,30],[421,379],[30,379]];
   const path=[...relief,...corner].map(([a,b])=>[x+s*a,t*b]);
-  panel(g,m.blue,path,20,5,[0,0,top?-15:-18]);
+  // Openings stay clear of the diagonal rib and of the stacking pads.
+  const at=([a,b,w,h])=>[x+s*a,t*b,w,h];
+  const vents=(top?[0,1,2]:[0,1,2,3]).map(i=>at(top?[184,48+i*26,78,13]:[322,55+i*31,146,16]));
+  const pocket=at(top?[82,184,62,78]:[113,240,102,88]);
+  cutPlate(g,m.blue,path,[...vents,pocket],20,5,[0,0,top?-15:-18]);
+  recess(g,m,vents,pocket,top?0:-3,s*t>0);
   if(!top) {
     bar(g,m.trim,[x+s*93,t*91,-3],[x+s*409,t*372,-3],3.4,1.05,.38);
     box(g,m.band,[x+s*226,t*344,-2.76],[389,54,1.5],.65);
@@ -49,11 +54,40 @@ function quadrant(g,m,x,s,t,top=false) {
   }
 }
 
+// Fill the openings of one panel. Slats lean inside the vents. The
+// pocket holds a pull bar on one diagonal and a stock plate on the other.
+function recess(g,m,vents,[x,y,w,h],face,pull) {
+  const k=group(g,'Panel recess',[0,0,face]);
+  for(const [u,v,a,b] of vents) {
+    box(k,m.black,[u,v,-14],[a+12,b+10,2]);
+    box(k,m.rim,[u,v,-8],[a+4,3.2,9],.8,[.5,0,0]);
+  }
+  box(k,pull?m.black:m.trim,[x,y,-14],[w+12,h+12,2]);
+  if(pull) {
+    cylinder(k,m.bearing,[x,y,-6.5],4.6,h+8,'y',4.6,14);
+    box(k,m.band,[x,y,-6.5],[11.5,h*.5,11.5],2).name='Pull grip';
+  } else {
+    box(k,m.ceramic,[x,y,-10.5],[w*.74,h*.7,5],1);
+    for(let i=0;i<3;i++)box(k,m.trim,[x-w*.05,y+(i-1)*h*.18,-7.8],[w*(i?.5:.36),h*.06,1]);
+    box(k,m.signal,[x+w*.27,y+h*.18,-7.8],[w*.1,h*.12,1.2]);
+  }
+}
+
 function middle(g,m,t,top=false) {
   const line=relief.map(([x,y])=>[x-450,y*t]);
   const path=[...line,...[...line].reverse().map(([x,y])=>[-x,y]),
     [420,t*(top?412:379)],[-420,t*(top?412:379)]];
-  panel(g,m.blue,path,20,5,[0,0,top?-15:-18]);
+  // A service hatch sits in its own opening between the two locks.
+  const hatch=[0,t*(top?172:122),top?300:250,top?108:122],[,y,w,h]=hatch,face=top?0:-3;
+  cutPlate(g,m.blue,path,[hatch],20,5,[0,0,face-15]);
+  const door=group(g,'Service hatch',[0,y,face]);
+  box(door,m.black,[0,0,-14],[w+12,h+12,2]);
+  box(door,m.cap,[0,0,-9],[w-12,h-12,10],2);
+  box(door,m.trim,[-w*.2,0,-3.4],[w*.38,h*.62,1.6],.6);
+  for(let i=-2;i<=2;i++)box(door,m.rim,[-w*.2,i*h*.11,-2.4],[w*.33,h*.045,2],.6);
+  box(door,m.ceramic,[w*.24,h*.16,-3.4],[w*.3,h*.24,1.4],.5);
+  box(door,m.band,[w*.24,-h*.2,-3.4],[w*.3,h*.12,1.4],.5).name='Hatch label';
+  for(const a of sides)for(const b of sides)fastener(door,m,a*(w/2-16),b*(h/2-16),-3.6,5.5);
   if(!top) {
     for(const s of sides) {
       bar(g,m.trim,[s*357,t*91,-3],[s*41,t*372,-3],3.4,1.05,.38);

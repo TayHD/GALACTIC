@@ -35,8 +35,8 @@ function arm(rig,part,suffix) {
   const fore=child(part,'Weapon mount'),hand=child(fore,'Manipulator');
   const upper=rig.add('shoulder'+suffix,'chest',socket);
   const elbow=rig.add('elbow'+suffix,upper,hinge);
-  // The shield stays on the yoke. Flexion takes place at the cross pin,
-  // while roll follows the long axis of the replaceable forearm.
+  // The bearing stays on the yoke and the shield turns with the arm.
+  // Flexion takes place at the cross pin, while roll follows the long axis of the replaceable forearm.
   rig.attach(socket,'chest');
   rig.attach(child(part,'Upper arm'),upper);
   rig.attach(hinge,elbow);

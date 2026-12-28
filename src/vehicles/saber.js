@@ -10,6 +10,8 @@ export function saber(root,m,c) {
   republicFinish(tooling(m,0xcac7bd,0x99998e,0x434547,.337));
   // Bolt heads wear bright. Dark heads turn into dots at play distance.
   m.bolt=m.edge;
+  m.patch=metal('Grey service panel',0x8f918d,.47,.21,1.2);
+  m.webbing=metal('Load webbing',0x776b51,.94,0,.9);
   m.light=metal('Chin lamps',0xd9e2e7,.187,.218,.073,0xd0e0ed);
   m.readout=metal('Cabin instruments',0xf7844c,.245,.271,.117,0xff5614);
   m.readout.emissiveIntensity=1.65;

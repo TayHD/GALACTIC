@@ -4,6 +4,7 @@ import {thermalVest} from './thermal.js';
 import {marineVest} from './marineKit.js';
 import {scoutTorso} from './scoutArmor.js';
 import {flightTorso} from './flightSuit.js';
+import {groove,latch,over,raised,seat,studs} from './plates.js';
 import {group,loft,box,panel,cylinder,ring,tube,surface,sides,tau,insetScrew,bell,clamp,mix,signedPow} from './geometry.js';
 
 // The breastplate is a single continuous shell between the neck opening
@@ -27,16 +28,26 @@ function breastplate(g,m) {
     const socket=11*bell(t-.65,.4)*side**6;
     return [x-socket*s,y,z];
   };
-  surface(g,m.armor,120,sections.length-1,(u,v,i,j)=>vertex(u*tau,j),{wrap:true});
+  const plastron=over(surface(g,m.armor,120,sections.length-1,(u,v,i,j)=>vertex(u*tau,j),{wrap:true}),120);
   // The front and back halves close along the flank.
   for(const s of sides)tube(g,m.gasket,[1,2,3,4,5,6].map(j=>vertex(s*1.66,j,.3)),1.15,false,6,2);
   // Fine dark join along the folded central ridge.
-  tube(g,m.inlay,sections.slice(2,11).map((_,j)=>vertex(0,j+2,.62)),.56);
+  tube(g,m.gasket,sections.slice(2,11).map((_,j)=>vertex(0,j+2,.2)),.8,false,5,1);
+  // A joint follows the hem, front and back, and a stiff band rings the
+  // neck. The band stops where the shoulder bridges cross it.
+  groove(g,m,plastron,t=>[-1.42+2.84*t,4.05],36);
+  groove(g,m,plastron,t=>[Math.PI-1.3+2.6*t,4.05],22);
+  for(const [from,to] of [[-.72,.72],[Math.PI-.72,Math.PI+.72]])
+    raised(g,m.armor,plastron,[from,to],[8.7,10.4],{height:2,nu:18,nv:2,bevel:.16,cut:.2});
+  studs(g,m,plastron,[[-1.12,3.7],[1.12,3.7],[-.98,7.2],[.98,7.2],[2.3,3.7],[-2.3,3.7]],2.4);
+  for(const s of sides)for(const row of [3.6,5.1])latch(g,m,plastron,s*1.66,row,{w:19,h:9.5});
   for (const s of sides) {
     const strap=group(g,'Shoulder bridge',[s*62,919,-1],[0,0,-s*.12]);
     loft(strap,m.edging,[[-13,15,40],[0,16,47],[5,16,43],[7,14,39]],null,44);
     box(strap,m.armor,[0,4,-2],[24,6,72],2.5);
-    for (const z of [-28,27]) box(strap,m.inlay,[0,7,z],[21,1.3,4],.4);
+    for (const z of [-28,27]) box(strap,m.gasket,[0,7,z],[21,1.3,4],.4);
+    box(strap,m.edging,[0,7,0],[18,3,20],1);
+    box(strap,m.gasket,[0,8.4,0],[12,1.4,7],.4);
   }
   for (let k=0;k<2;k++) {
     const p=vertex(-.748,4);
@@ -87,7 +98,20 @@ function backPlate(g,m,config) {
   };
   draw(bottom,top,m.armor);
   draw(top,inside,m.edging);
-  draw(inside,rim(58,36,17),m.inlay);
+  draw(inside,rim(58,36,17),m.gasket);
+  // Corner bolts, two stiffeners down each cheek and a lifting bar on top.
+  for(const x of sides) {
+    for(const y of sides)cylinder(unit,m.graphite,[x*60.4,y*38.4,20.6],2,2.4,'z',1.8,8);
+    for(const y of [-30,0,30]) {
+      const rib=group(unit,'Cheek rib',[x*(69.6+(y<0?1:0)*2),y-3,6.4],[0,x*.52,0]);
+      box(rib,m.armor,[0,0,0],[24,9,4],1.2);
+      box(rib,m.gasket,[0,0,2],[15,2.2,1],.3);
+    }
+    cylinder(unit,m.edging,[x*24,51.5,9],3.4,9,'y',3.4,12);
+  }
+  cylinder(unit,m.edging,[0,56,10],3,54,'x',3,14);
+  box(unit,m.edging,[0,-62,1.6],[62,12,5],1.4,[-.62,0,0]);
+  for(let i=-3;i<=3;i++)box(unit,m.gasket,[i*8,-61,4.6],[4,8,1.4],.4,[-.62,0,0]);
   if(config.backplate==='disc')return discInsert(unit,m);
   const slots=config.backplate==='slots';
   const plate=group(unit,'Four-port insert',[0,0,17]);
@@ -127,7 +151,7 @@ function backPlate(g,m,config) {
 function abdomen(g,m) {
   const ab=group(g,'Abdominal plates');
   loft(ab,m.gasket,[[614,92,63],[653,88,57],[681,88,58],[728,96,66],[761,102,73]]);
-  loft(ab,m.armor,[
+  const waistPlate=loft(ab,m.armor,[
     [638,92,65],[660,93,65.5],[681,94,66.5],[702,96,68],[722,100,73],[742,104,78],[758,105,79]
   ],([x,y,z],{c})=>[x,y,z+clamp(c)*(-2*bell(x,15)+4*bell(Math.abs(x)-25,15))],80);
   for (const s of sides) {
@@ -147,6 +171,10 @@ function abdomen(g,m) {
       box(half,m.gasket,[91.5+k*.5,y,-1],[5,6,40],1.2);
     }
   }
+  // Side lames over the undersuit.
+  const waistForm=over(waistPlate,80);
+  for(const s of sides)for(const row of [1.15,2.1,3.05,3.95])
+    groove(ab,m,waistForm,t=>[s*(.66+.86*t),row],10,.95);
   loft(ab,m.edging,[[653,90,63],[659,92.5,64.5],[665,93,65]],null,68);
   for (const y of [663,678]) box(ab,m.inlay,[0,y,66],[20,2.4,3],.6);
   // Main wraparound cuirass, with a concave hem at the sides.
@@ -162,6 +190,14 @@ function abdomen(g,m) {
     const relief=clamp((rear-.54)*3)*clamp((805-y)/32);
     return [x,y+lip*(arch-9*s*s),z+3*c+8*relief];
   },108);
+  // Layered flanks: a guard over each side, a joint above the hem.
+  const trunk=over(cuirass,108);
+  groove(g,m,trunk,t=>[-1.36+2.72*t,2.9],34);
+  for(const s of sides) {
+    raised(g,m.armor,trunk,[s<0?-1.5:1.1,s<0?-1.1:1.5],[3.15,4.95],{height:2.2,nu:8,nv:7,bevel:.13,cut:.16});
+    studs(g,m,trunk,[[s*1.17,3.34],[s*1.43,3.34],[s*1.17,4.76],[s*1.43,4.76],[s*.62,3.15]],2.3);
+    for(const row of [3.5,4.6])latch(g,m,trunk,s*1.63,row,{w:18,h:9});
+  }
   const shell=cuirass.geometry.attributes.position;
   for(const i of [28,80])tube(g,m.gasket,[2,3,4,5,6,7].map(j=>{
     const k=j*108+i;
@@ -173,6 +209,12 @@ function abdomen(g,m) {
     const bottom=697+92*clamp((c-.3)*1.54)**.82;
     return [(107+5*v)*s,mix(bottom,810,v),-(86+16*v)*c-4*(1-v)*c];
   },{reverse:true});
+  // Two lapped lumbar plates under the life support unit.
+  for(const s of sides) {
+    const at=x=>Math.PI-s*x;
+    raised(g,m.armor,trunk,s>0?[at(.72),at(.045)]:[at(.045),at(.72)],[3.05,4.5],{height:2.2,nu:12,nv:5,bevel:.09,cut:.16});
+    studs(g,m,trunk,[[at(.62),3.25],[at(.15),3.25],[at(.62),4.25],[at(.15),4.25],[at(1),3.3]],2.3);
+  }
   const tabs=group(g,'Torso controls',[82,743,66],[0,.82,0]);
   for (let j=0;j<2;j++) {
     box(tabs,m.inlay,[j*11,0,0],[5,25,3],.8);
@@ -183,7 +225,9 @@ function abdomen(g,m) {
 function belt(g,m) {
   const waist=group(g,'Equipment belt',[0,642,0]);
   loft(waist,m.edging,[[-21,100,75,0,0,.85],[-19,103,78,0,0,.85],[19,103,78,0,0,.85],[21,100,75,0,0,.85]]);
-  for (const y of [-13,12]) loft(waist,m.inlay,[[y,104,79,0,0,.85],[y+2,104,79,0,0,.85]]);
+  // Bound edges and a stitched center line on the web belt.
+  for (const y of [-17,15]) loft(waist,m.armor,[[y,103.6,78.6,0,0,.85],[y+.5,105,80,0,0,.85],[y+2.5,105,80,0,0,.85],[y+3,103.6,78.6,0,0,.85]],null,44);
+  for (const y of [-9,8]) loft(waist,m.gasket,[[y,103,78,0,0,.85],[y+.4,103.7,78.7,0,0,.85],[y+1,103.7,78.7,0,0,.85],[y+1.4,103,78,0,0,.85]],null,44);
   box(waist,m.armor,[0,0,80],[78,33,9],1.4);
   box(waist,m.edging,[0,0,85],[27,23,4],1);
   for(const s of sides) {
@@ -191,6 +235,11 @@ function belt(g,m) {
     half.scale.x=s;
     box(half,m.armor,[23,0,87],[22,48,11],1.3);
     box(half,m.gasket,[12,0,90],[2.6,30,5],.4);
+    // Lid, pull tab and hinge screws on the two buckle cells.
+    box(half,m.armor,[23,14,92.4],[19,16,3],1);
+    box(half,m.gasket,[23,5.2,92.6],[18,1.3,1.6],.3);
+    box(half,m.edging,[23,-9,93],[11,9,3],.8);
+    for(const x of [16.5,29.5])cylinder(half,m.graphite,[x,-19,92.4],2,2,'z',1.7,8);
     const pouch=group(half,'Utility case',[70,-2,70],[0,.5,0]);
     box(pouch,m.edging,[0,-7,-3],[50,75,23],2);
     box(pouch,m.armor,[0,1,7],[48,59,16],1.6);
@@ -200,12 +249,24 @@ function belt(g,m) {
     box(pouch,m.armor,[0,27,15],[43,7,8],.75);
     box(pouch,m.armor,[0,-17,17],[30,4,5],.65);
     box(pouch,m.graphite,[0,-22,17],[22,2,1],.32);
+    // Flap with a turn stud, side gusset and two belt loops.
+    box(pouch,m.armor,[0,22,17.6],[41,15,3.4],1.1);
+    box(pouch,m.gasket,[0,13.8,17.6],[40,1.2,2],.3);
+    cylinder(pouch,m.graphite,[0,19,19.6],3.4,2,'z',3,10);
+    for(const x of [-25.4,25.4]) {
+      box(pouch,m.gasket,[x,-3,0],[1.6,44,8],.5);
+      for(const y of [-24,18])cylinder(pouch,m.graphite,[x*.86,y,15.6],1.9,1.8,'z',1.6,8);
+    }
+    for(const x of [-15,15])box(pouch,m.gasket,[x,30,-3],[7,6,13],1.6);
     for(let i=0;i<3;i++) {
       const a=1.38+i*.39;
       const mag=group(half,'Belt capsule',[Math.sin(a)*104,0,Math.cos(a)*81],[0,a,0]);
       box(mag,m.armor,[0,0,4],[27,52,17],1.7);
       box(mag,m.gasket,[0,0,12.6],[21,41,3],.74);
       box(mag,m.armor,[0,4,14],[15,29,4],.9);
+      box(mag,m.armor,[0,24,6],[29,8,19],1.3);
+      box(mag,m.gasket,[0,19.4,13.4],[28,1.2,2],.3);
+      for(const y of [-20,-15])box(mag,m.graphite,[0,y,13.6],[13,2,1.4],.4);
     }
   }
   const canister=group(waist,'Thermal detonator',[0,3,-91],[0,Math.PI,0]);
@@ -216,6 +277,14 @@ function belt(g,m) {
     cylinder(canister,m.armor,[s*49,0,0],23.5,13,'x');
     cylinder(canister,m.edging,[s*56,0,0],18,3,'x');
     ring(canister,m.graphite,[s*40,0,0],22,1,'x');
+    // Knurled caps and the two straps that hold the cylinder.
+    for(let i=0;i<14;i++) {
+      const a=i*tau/14;
+      box(canister,m.gasket,[s*49,Math.sin(a)*23.6,Math.cos(a)*23.6],[9,2.2,1.6],.4,[-a,0,0]);
+    }
+    cylinder(canister,m.gasket,[s*33.5,0,0],23.4,6,'x',23.4,28);
+    box(canister,m.alloy,[s*33.5,6,22.6],[8,10,3],.8);
+    cylinder(canister,m.recess,[s*58,0,0],9,1.6,'x',9,20);
   }
 }
 
@@ -223,23 +292,31 @@ function pelvis(parent,m) {
   const hips=group(parent,'Hip protection');
   loft(hips,m.fabric,[[472,9,16],[483,29,32],[515,68,48],[552,87,55],[580,92,59],[622,95,64]]);
   // Taper the front lower half independently of the rear plate.
-  loft(hips,m.armor,[
+  const codpiece=loft(hips,m.armor,[
     [500,18,18,0,46],[505,23,26,0,43],[520,30,35,0,39],[545,47,53,0,28],
     [575,69,68,0,11],[594,87,72,0,4],[612,96,73],[631,94,72]
   ],([x,y,z],{c,j})=>[x,y,z+(j<5?3*clamp(c):0)]);
-  loft(hips,m.edging,[
+  const seatPlate=loft(hips,m.edging,[
     [505,40,24,0,-34],[509,52,33,0,-34],[533,77,46,0,-31],
     [559,92,54,0,-23],[593,101,65,0,-12],[622,96,68,0,-6]
   ],([x,y,z],{s,j,c})=>[x,y+clamp(1-j/4)*s**4*30,z-2*bell(x,9)*Math.min(0,c)]);
+  const guardForm=over(codpiece,56);
+  groove(hips,m,guardForm,t=>[-1.15+2.3*t,5.1],20,.9);
+  studs(hips,m,guardForm,[[-.8,5.7],[.8,5.7],[-.55,3.6],[.55,3.6]],2.3);
+  const seatForm=over(seatPlate,56);
+  groove(hips,m,seatForm,t=>[Math.PI,1.3+3.4*t],8,.9);
+  groove(hips,m,seatForm,t=>[Math.PI-1.25+2.5*t,3.6],22,.9);
+  studs(hips,m,seatForm,[[Math.PI-.9,4.3],[Math.PI+.9,4.3],[Math.PI-.5,1.6],[Math.PI+.5,1.6]],2.3);
   const outline=[[0,546,82.8],[16,545,80.1],[28,536,70.2],[21,519,67.2],[15,512,69.8],[0,509,73]];
   for(const side of sides) tube(hips,m.inlay,outline.map(([x,y,z])=>[x*side,y,z]),.7);
   for (const s of sides) {
     const boot=group(hips,'Flexible hip coupling',[s*54,544,0],[0,0,-s*.66]);
-    // One sleeve with shallow ribs. Separate rings read as a coil spring.
-    loft(boot,m.gasket,Array.from({length:35},(_,j)=>{
-      const h=-46+j*2.8,r=39.4-5*Math.pow(h/56,2)-(j%2)*1.25;
+    // One woven sleeve with three soft folds. Close ribs broke up into a
+    // saw edge once the mesh was reduced.
+    loft(boot,m.fabric,Array.from({length:15},(_,j)=>{
+      const h=-46+j*7,r=39.2-5*Math.pow(h/56,2)-.9*Math.cos(j*tau/4.6);
       return [h,r*.97,r*1.24];
-    }),null,32);
+    }),null,36);
   }
 }
 

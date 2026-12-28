@@ -4,7 +4,7 @@
 // tag the type follows from the flags, the name and the metallic value.
 //
 // The ids are stored in shipped vertex data. Add to the end, never reorder.
-export const MATTER=['auto','armor','paint','alloy','steel','cast','rubber','cloth','leather','glass','lamp','recess','bronze'];
+export const MATTER=['auto','armor','paint','alloy','steel','cast','rubber','cloth','leather','glass','lamp','recess','bronze','coat'];
 export const matterId=Object.fromEntries(MATTER.map((name,i)=>[name,i]));
 
 // rough: the range the authored roughness is moved into. metal: the metallic
@@ -24,6 +24,9 @@ const RESPONSE={
   lamp:   {},
   recess: {rough:[.80,.92],metal:0},
   bronze: {rough:[.28,.42],metal:1,floor:.12},
+  // Thin second paint, such as a red panel on a bone hull. A game rubs it
+  // back at its borders to the undercoat, see `finishOf`.
+  coat:   {rough:[.40,.60],metal:0},
 };
 
 const names=[
@@ -79,6 +82,22 @@ export function response(mat) {
   return {type,id:matterId[type],color,roughness,metalness:r.metal??mat.metalness};
 }
 
+// How a whole vehicle is painted, from `model.userData.finish`.
+//   undercoat  colour below every 'coat' part, '#efded1'
+//   cloud      0 to 1, broad grey-brown smudges on pale paint
+//   satin      0 to 1, a soft broad highlight on paint
+// Nothing set means a plain finish.
+const plain={undercoat:'#ffffff',cloud:0,satin:0};
+export function finishOf(model) {
+  const own=model.userData.finish;
+  if(!own)return null;
+  for(const key of Object.keys(own))if(!(key in plain))throw new Error('Unknown finish '+key);
+  const f={...plain,...own};
+  for(const key of ['cloud','satin'])if(!(f[key]>=0&&f[key]<=1))throw new Error(key+' goes from 0 to 1');
+  if(!/^#[0-9a-f]{6}$/i.test(f.undercoat))throw new Error('undercoat is a colour such as #efded1');
+  return f;
+}
+
 // Shallow joints and fasteners are modelled as thin dark tubes and buttons.
 // They belong to the plate below them. A game can shade them as relief in
 // that plate, and leave them out where they are smaller than a pixel.
@@ -95,6 +114,9 @@ export function reliefOf(o) {
 // Where wear comes from, read from the names of a part and its assemblies.
 // soot: hot gas and carbon. scuff: boots, hands, hinges and ground contact.
 // The nearest name that says something decides. `userData.cause` overrides.
+// Soot can be dragged: {soot:1,drag:[0,.3,-1],reach:2.2} on the group of a port
+// draws one long soft stroke from it, 2.2 m along that direction of the model,
+// lying on whatever surface it passes. Optional `width` is in metres.
 const causes=[
   [/muzzle|\bbarrel|laser barrel|slotted jacket|long cannon|heavy laser$|light blaster|cheek blaster|chin cannon|tail cannon|wing gun|rear gun|twin blaster|paired wrist|weapon spar/i,{soot:1,tip:true}],
   // A Vulture walks on the ends of its wing blades.

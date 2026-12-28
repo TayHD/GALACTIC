@@ -523,6 +523,13 @@ define('j1',artillery,'J-1',['Proton','cannon'],['Overview','Gunner','Breech'],{
   [.96,.173,0,1.031,-.092,1.961,1.347,.156]][i],{vehicle:true,keywords:'J 1 proton cannon anti aircraft Separatist artillery Ryloth Nabat'});
 unit('j1','J-1 proton cannon');
 
+define('fieldGun',artillery,'Dug-in J-1',['Field','gun'],['Overview','Crew station','Loading drum'],{
+  aim:option('Aim',['level','Level'],['high','Elevated'],['low','Depressed'],['slew','Traversed'])
+},(s,i)=>[[.838,.258,0,.78,0,3.7,2.4,.25],
+  [2.45,.42,0,.7,-.9,1.9,1.5,.15],
+  [1.2,.2,.3,1.1,0,1.4,1.1,.12]][i],{vehicle:true,keywords:'Separatist CIS droid field gun emplacement cannon turret artillery B1 crew J 1 proton'});
+unit('fieldGun','CIS field gun');
+
 define('geonosian',special,'Geonosian',['Hive','warrior'],['Full body','Head','Weapon'],{
   weapon:option('Weapon',['sonic','Sonic blaster'],['pike','Pike'],['none','Unarmed']),
   wings:option('Wings',['open','Spread'],['fold','Folded back'],['high','Raised'],['none','Wingless']),

@@ -2,6 +2,7 @@ import {box,cylinder,group,mix,ring,sides,surface,tube} from '../model/geometry.
 import {bar,port,vent} from '../machines/hardware.js';
 import {formed} from '../machines/sheet.js';
 import {facet,inset,rect,sheet} from './turboPlate.js';
+import {runnerDress} from './saberDress.js';
 import {fasteners,flange,rivet} from './chassis.js';
 
 // Each plate is described in plan. The upper face follows the same
@@ -65,10 +66,6 @@ function forefoot(g,m) {
   plated(foot,m,'Wedge toe',[at(609),at(778)]);
   plated(foot,m,'Toe cap',[at(782),at(834.5)],{crown:m.panel,slope:m.panel});
   const y=z=>mix(114,53,(z-398)/436.5),tilt=Math.atan2(61,436.5);
-  // Inset access plate, with its own step, on the broad outer slope.
-  const {h:pad}=facet(bow,'Slope hatch',[[478,107,425],[590,74,425],[543,60,560],[455,90,560]],[1,2,0]);
-  inset(pad,m.edge,[[-56,-58],[45,-58],[57,-42],[37,59],[-45,59]],3,1,[0,0,2]);
-  inset(pad,m.skin,[[-49,-51],[42,-51],[49,-39],[32,52],[-39,52]],3,1.1,[0,0,4]);
   // Towing loops lie in shallow pans, one aft of the seam, one ahead.
   for(const z of [452,742]) {
     const mount=group(bow,'Runner latch',[z>600?352:392,y(z)+1,z],[tilt,0,0]);
@@ -76,7 +73,7 @@ function forefoot(g,m) {
     box(mount,m.edge,[0,2,0],[45,3,34],1.3);
     for(const x of [-10,10])tube(mount,m.bearing,[[x,2,-13],[x,13,-9],[x,14,5],[x,2,11]],3.1);
   }
-  for(const z of [430,520])box(bow,m.under,[303,y(z)+.6,z],[41,3,9],.9,[tilt,0,0]);
+  runnerDress(g,m,at);
   return bow;
 }
 
@@ -112,8 +109,6 @@ function channel(g,m) {
   const deck=(x0,x1,z0,z1,mat,y=116)=>inset(bay,mat,rect(x0,x1,-z1,-z0),2.4,.8,[0,y,0],[-Math.PI/2,0,0]);
   deck(318,430,-86,38,m.edge);
   deck(326,422,-78,30,m.skin,117.6);
-  for(const z of [214,247])box(bay,m.under,[393,115,z],[56,4,11],1);
-  deck(276,292,-90,288,m.edge);
   fasteners(bay,m,[341,119.5,-65],[407,119.5,-65],3,3.2,'y');
   fasteners(bay,m,[341,119.5,18],[407,119.5,18],3,3.2,'y');
 }

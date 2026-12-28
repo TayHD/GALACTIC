@@ -1,4 +1,4 @@
-import {group,box,panel,cylinder,sides} from '../model/geometry.js';
+import {group,box,panel,cylinder,sides,tube} from '../model/geometry.js';
 import {bar} from '../machines/hardware.js';
 import {hinge,inventoryTag,liftMark,screw} from './hardware.js';
 
@@ -154,6 +154,40 @@ export function barricade(g,m,c) {
     box(body,m.cover,[s*678,452,-218],[298,617,34],2.41);
     box(body,m.cover,[s*392,914,-196],[133,37,42],2.39);
   }
+  // Crown strip between the grips. This is what the high camera sees.
+  const crown=group(body,'Crown strip',[0,938,-70]);
+  for(const s of sides) {
+    box(crown,m.paint,[s*238,3,0],[452,8,150],2.2);
+    box(crown,m.dark,[s*300,8,0],[190,3,64],1);
+    for(let i=-3;i<=3;i++)box(crown,m.frame,[s*300+i*25,10,0],[9,5,60],1);
+    box(crown,m.caution,[s*62,8,0],[22,2.4,128],.8);
+    for(const x of [34,442])for(const z of sides)cylinder(crown,m.edge,[s*x,8,z*58],9,5,'y',8,12);
+    box(crown,m.edge,[s*130,8,0],[70,3,96],1);
+    box(crown,m.brick,[s*130,10,0],[44,3,20],.8);
+  }
+  // Field stores on the sheltered side. A radio and its lead on the left,
+  // a vented power pack and spare cells on the right.
+  const kit=group(body,'Sheltered stores',[0,452,-236],[0,Math.PI,0]);
+  const radio=group(kit,'Field radio',[-678,70,0]);
+  box(radio,m.dark,[0,0,6],[236,276,18],2.4);
+  box(radio,m.cover,[0,0,26],[214,254,38],2.5);
+  box(radio,m.dark,[-34,58,46],[112,84,5],1.6);
+  for(let i=0;i<4;i++)box(radio,m.frame,[-34,30+i*18,49],[98,6,4],1);
+  for(const y of [92,46])cylinder(radio,m.edge,[66,y,50],17,12,'z',15,20);
+  box(radio,m.caution,[66,8,46],[36,12,4],1);
+  for(let i=-2;i<=2;i++)box(radio,m.dark,[i*34,-56,46],[18,58,4],1);
+  for(const x of sides)for(const y of sides)screw(radio,m,[x*94,y*114,45.4],7,.4*x);
+  tube(radio,m.seal,[[66,-20,46],[96,-66,62],[70,-150,48],[120,-196,24],[196,-206,14]],8,false,8);
+  const pack=group(kit,'Power pack',[678,70,0]);
+  box(pack,m.frame,[0,0,8],[244,276,22],2.4);
+  box(pack,m.dark,[0,66,20],[204,116,4],1.6);
+  for(let i=-3;i<=3;i++)box(pack,m.edge,[0,66+i*15,24],[196,7,9],1.2,[.5,0,0]);
+  for(let i=-1;i<=1;i++) {
+    cylinder(pack,m.cover,[i*66,-66,42],25,108,'y',25,20);
+    for(const y of [-108,-24])cylinder(pack,m.frame,[i*66,y,42],27,15,'y',27,20);
+    box(pack,m.brick,[i*66,-66,66],[16,42,5],1.4);
+  }
+  for(const y of [-206,-232])box(pack,m.paint,[0,y,-4],[210,12,6],1.4);
   const back=group(body,'Inner panel',[0,494,-207],[0,Math.PI,0]);
   box(back,m.dark,[0,0,0],[956,720,42],2.32);
   box(back,m.edge,[0,0,16],[877,667,49],2.48);
