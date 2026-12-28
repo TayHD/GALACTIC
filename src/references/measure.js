@@ -433,7 +433,7 @@ function machineChecks({model,config,exportScale=1}) {
   if(machine==='atap')return podChecks(model,config,extent);
   if(machine==='atrt')return reconChecks(model,config,extent);
   if(machine==='barc')return barcChecks(model,config,extent);
-  if(machine==='fieldGun')return fieldGunChecks(model,config,extent);
+  if(machine==='fieldGun'||machine==='fieldGunHeavy')return fieldGunChecks(model,config,extent);
   if(machine==='av7Heavy')return howitzerChecks(model,config,extent);
   if(machine==='turbo'||machine==='turboHeavy')return turboChecks(model,config,extent);
   if(machine==='saber')return saberChecks(model,config,extent);
