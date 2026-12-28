@@ -3,7 +3,7 @@ import {axial,metal} from '../machines/hardware.js';
 import {services} from './mttAft.js';
 import {aperture,blasters,bore,lip} from './mttBay.js';
 import {rub} from './aatLowPaint.js';
-import {armour,roundVent,shellPlates} from './mttPlates.js';
+import {armour,ladder,shellPlates} from './mttPlates.js';
 import {driveDetail,flankDetail,fresh,old,plane,prowDetail,second} from './mttFit.js';
 
 // Wide MTT hull: two broad wings that spread outward and down behind a round
@@ -26,8 +26,6 @@ export function wideCoat(m) {
   m.plate=m.trim=m.skin;
   // The diagonal plates of the flanks are one clear step lighter.
   m.facet=as(metal('Light hull paint',0xb09f7c,.86,.05,1),'paint');
-  // Covers are a shade darker than the plate they close.
-  m.lid=as(metal('Hull cover',0x5a4f3b,.86,.05,1),'paint');
   m.edge=as(metal('Worn hull edge',0x4d4437,.6,.12,1),'paint');
   m.under=as(metal('Dark lining',0x1f1810,.84,.05,.5),'recess');
   m.black=m.recess=as(metal('Dark opening',0x0b0906,.9,0,.2),'recess');
@@ -57,7 +55,7 @@ export function wideProw(g,m,raised,fine,s) {
   S(g,m.skin,fine?8:5,nv,(u,v)=>skin(u*.4,v));
   S(g,m.groove,9,fine?30:nv,(u,v)=>skin(mix(.4,1,u),v));
   // Cast plates over the shoulder of the nose. Their joints stay open.
-  shellPlates(g,m,skin,[[.41,.62,.02,.33],[.41,.62,.35,.64],[.41,.62,.66,.985],[.64,.83,.1,.3],[.64,.83,.32,.6],[.64,.83,.62,.985]],fine,{1:m.facet});
+  shellPlates(g,m,skin,[[.41,.62,.02,.33],[.41,.62,.35,.64],[.41,.62,.66,.985],[.64,.83,.1,.3],[.64,.83,.32,.6],[.64,.83,.62,.985]],fine);
   T(g,m.edge,[...Array(33)].map((_,i)=>{const [a,b]=mouth(i/32,1.012);return [a,b,lip(aperture(i/32)[1])/K+.03];}),.055,6);
   bore(g,m,true);
   const h=group(g,'Cheek housing');
@@ -77,14 +75,14 @@ const stern=(x,y)=>[x,y,rake(y)];
 export const wing=[
   [[1.9,10.95,2.1],[5.25,3.1,2.1],[6.85,2.75,2.1],[7.05,2.05,2.1],[6.5,.75,2.35]],
   [[2.25,10.0,-5.5],[3.25,7.8,-5.5],[5.7,6.25,-5.5],[7.1,2.2,-5.5],[6.6,.75,-5.5]],
-  [[2.2,9.55,-11.0],[3.25,7.75,-11.0],[5.72,6.22,-11.0],[7.35,2.2,-10.6],[6.85,.85,-10.6]],
-  [stern(2.15,9.42),stern(3.25,7.75),stern(5.72,6.2),stern(7.5,2.15),stern(6.95,.95)]
+  [[2.2,9.55,-11.0],[3.25,7.75,-11.0],[5.72,6.22,-11.0],[7.35,2.2,-12.2],[6.85,.8,-12.2]],
+  [stern(2.15,9.42),stern(3.25,7.75),stern(5.72,6.2),stern(7.3,3.2),stern(7.0,2.15)]
 ];
 // Fields of the deck between bridge and stern, from its edge to the middle.
 const roof=[
-  {cols:[[.5],[.62],[]],kinds:{'1,1':['grille',1.9,1.0]},tones:{'0,1':'facet'}},
-  {cols:[[.4],[.52],[]],kinds:{'1,0':['works',2.3,.95],'1,1':['grille',2.1,.95]},tones:{'0,0':'facet','2,0':'edge'}},
-  {cols:[[],[],[]],kinds:{'1,0':['hatch',1.3,.95]},tones:{}}
+  {cols:[[.5],[.62],[]],kinds:{'1,1':['grille',1.9,1.0]}},
+  {cols:[[.4],[.52],[]],kinds:{'1,0':['works',2.3,.95],'1,1':['grille',2.1,.95]},tones:{'2,0':'edge'}},
+  {cols:[[],[],[]]}
 ];
 const face=(g,mat,a,b,c,d,nu=2,nv=2,o={})=>S(g,mat,nu,nv,(u,v)=>a.map((n,i)=>mix(mix(n,b[i],u),mix(c[i],d[i],u),v)),o);
 
@@ -93,9 +91,12 @@ function flank(g,m,s,fine) {
   const top=[2.42,8.75,9.7],low=[3.12,4.95,8.3],[t,l]=wing[0];
   // Plates on these planes need a mesh that follows their slight twist.
   const N=(a,b)=>fine?a:b;
-  armour(g,m,plane(g,low,l,top,t),[0,.3,.62,1],[[.3,.72],[.27,.72],[.3,.62]],{fine,twist:2,
-    kinds:{'1,1':['works',2.6,1.0],'0,1':['hatch',1.5,.9,.3],'2,1':['grille',1.6,.8,.5,.3],'0,0':['grille',1.1,.7,.6,.6]},
-    tones:{'0,1':old,'1,0':second,'2,2':m.facet}});
+  // As on the studies: a pair of windows, a bank of openings and the ladder of
+  // slots that climbs the rear edge.
+  const nose=plane(g,low,l,top,t);
+  armour(g,m,nose,[0,.3,.62,1],[[.34,.76],[.26,.76],[.3,.76]],{fine,twist:2,
+    kinds:{'1,0':['windows',.6,.5],'1,1':['bank',.5,.55,6,2]},tones:{'0,1':old,'1,0':second,'2,1':second}});
+  ladder(m,nose,.87,.14,.92,11);
   face(g,m.skin,top,[0,top[1]+.2,top[2]],t,[0,t[1]+.2,t[2]],2,2,{reverse:true});
   // Overhang and dark wall of the open bay below it.
   const inner=p=>[2.5,p[1]-.35,p[2]];
@@ -106,12 +107,12 @@ function flank(g,m,s,fine) {
     // The deck is what the play camera sees: covers, a row of vents and a spine.
     const mid=p=>[0,p[1]+.2,p[2]],on=(i,...o)=>armour(g,m,plane(g,a[i],b[i],a[i-1],b[i-1]),...o);
     armour(g,m,plane(g,a[0],b[0],mid(a[0]),mid(b[0])),[0,.3,.86,1],roof[j-1].cols,{fine,...roof[j-1]});
-    if(j===1)on(1,[0,.42,1],[[.55],[.3,.72]],{fine,twist:2,kinds:{'1,1':['hatch',1.3,.9]},tones:{'0,1':second,'1,0':old}});
+    if(j===1)on(1,[0,.42,1],[[.55],[.55]],{fine,twist:2,kinds:{'1,1':['bank',.6,.6,7,3]},tones:{'0,1':second,'1,0':old}});
     else on(1,[0,1],[[.5]],{fine});
-    on(2,[0,1],[[[.45],[.36,.7],[.5]][j-1]],{fine,twist:2,mat:j===1?m.facet:m.skin,
-      kinds:j===2?{'0,1':['grille',1.5,1.5]}:{},tones:[{},{'0,0':m.facet},{'0,1':second}][j-1]});
+    // The first plate of the wing is the light diagonal, whole on every study.
+    on(2,[0,1],[[[],[.5],[.5]][j-1]],{fine,twist:2,mat:j===1?m.facet:m.skin,tones:[{},{},{'0,1':second}][j-1]});
     on(3,j===1?[0,.5,1]:[0,.36,.7,1],[[[.5],[.6]],[[.64],[.5],[.3]],[[.34],[.6],[.4]]][j-1],{fine,twist:2,
-      kinds:[{'0,1':['hatch',1.5,1.1]},{'0,1':['grille',1.5,.8],'1,0':['hatch',1.4,1.0]},{'1,1':['hatch',1.1,1]}][j-1],
+      kinds:[{},{'2,1':['bank',.3,.5,5,1]},{'2,1':['bank',.4,.5,5,1]}][j-1],
       tones:[{'1,1':second},{'1,1':old},{'2,0':second,'0,1':s>0?fresh:old}][j-1]});
     for(let i=4;i<5;i++)face(g,i===4?m.edge:i===2&&j===1?m.facet:m.skin,a[i],a[i-1],b[i],b[i-1],N([0,6,6,10,3][i],3),N(i===3?j===1?18:10:8,j===2?5:3),{reverse:true});
     face(g,m.under,a[4],[0,.9,a[4][2]],b[4],[0,.9,b[4][2]],1,1);
@@ -122,9 +123,8 @@ function flank(g,m,s,fine) {
   const a=wing[0],z=wing.at(-1),w=1.77;
   for(let i=2;i<5;i++)face(g,i===2?m.skin:m.under,[2.45,a[i][1],2.12],a[i],[2.45,a[i-1][1],2.12],a[i-1],2,1);
   for(let i=1;i<5;i++)face(g,m.skin,z[i],stern(w,z[i][1]),z[i-1],stern(w,z[i-1][1]),3,2);
-  // The upper stern above the service well: two plates beside an exhaust.
-  armour(g,m,plane(g,stern(w,6.5),stern(0,6.5),stern(2.15,9.42),stern(0,9.6)),[0,.6,1],[[.45],[.4]],{fine,
-    kinds:{'0,1':['grille',.9,1.6]},tones:{'1,0':'facet','1,1':second}});
+  // The upper stern above the service well: four plain plates.
+  armour(g,m,plane(g,stern(w,6.5),stern(0,6.5),stern(2.15,9.42),stern(0,9.6)),[0,.6,1],[[.45],[.4]],{fine,tones:{'1,1':second}});
   // Soft edges along every crease.
   for(let i=0;i<5;i++)edges(g,i===4?m.edge:m.skin,wing.map(p=>p[i]),.06);
   edges(g,m.skin,[top,t],.06);edges(g,m.skin,[low,l,a[2],a[3],a[4]],.06);
@@ -164,11 +164,9 @@ function tower(g,m,fine) {
   for(const s of sides)S(g,m.black,1,8,(u,v)=>{
     const y=mix(12.0,13.2,v),p=onHead(s*(.075-.012*v+(s>0?u-.5:.5-u)*.026*Math.sin(Math.PI*mix(.12,1,v))),y);p[2]+=.06;p[1]+=.03;return p;
   });
-  // Side plates of the bridge above the roof.
-  for(const d of sides) {
-    const cells=[[.14,.24,10.15,10.98],[.25,.35,10.15,10.98],[.14,.235,11.8,12.6],[.245,.34,11.8,12.6]];
-    shellPlates(g,m,onHead,cells.map(([a,b,y,e])=>d>0?[a,b,y,e]:[-b,-a,y,e]),fine,{2:m.facet});
-  }
+  // Seams of the crown: one along each side, one across and one to the brow.
+  for(const s of sides)for(const [[u0,y0],[u1,y1]] of [[[.135,12.15],[.4,12.15]],[[.29,10.95],[.29,13.3]],[[.135,11.7],[.2,12.15]]])
+    T(g,m.groove,[...Array(9)].map((_,i)=>{const p=onHead(s*mix(u0,u1,i/8),mix(y0,y1,i/8));p[0]*=1.004;return p;}),.05,5);
   if(fine){
     // Bare metal along the brow and its corners.
     rub(g,m,(u,v)=>{const p=onHead(mix(.15,-.15,u),11.72+v);p[2]+=.01;return p;},4.4,{clusters:15,seed:811,spread:.22,size:.1,lift:.012,unit:K,flip:true});
@@ -176,7 +174,8 @@ function tower(g,m,fine) {
   }
   // Round cap on the sloping back.
   const cap=group(g,'Bridge rear lens',m3([0,11.7,-.72]),[.56,Math.PI,0]);
-  roundVent(cap,m,1.16,1.26,fine);
+  axial(cap,m.edge,[[-.4,1.2,1.3],[.1,1.2,1.3],[.14,1.12,1.22]].map(r=>r.map(n=>n*K)),fine?40:24);
+  axial(cap,m.skin,[[.1,1.08,1.18],[.2,1.0,1.1],[.27,.68,.76],[.3,.05,.06]].map(r=>r.map(n=>n*K)),fine?40:24);
 }
 
 // Round drive in the open bay between nose and wing.
