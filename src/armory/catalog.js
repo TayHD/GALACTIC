@@ -52,7 +52,8 @@ export const equipment = {
     ['tech','Communications rig','rcTech'],['demo','Demolitions rig','rcDemo'],['jet','Twin-cylinder pack','jet'],['lift','Rounded jetpack','jetShell'],
     ['marshal','Low-profile jetpack','officer2'],['heavy','Infantry pack','heavy'],['medic','Medical kit','medic'],['bomb','EOD pack','eod'],
     ['snow','Survival pack','snow'],['sand','Desert pack','sand'],['scuba','Dive thrusters','scuba'],['marine','Marine pack','marine'],
-    ['radio','Scout radio','scoutLead'],['cells','Twin cell magazines','kitHeavy'],['rockets','Rocket quiver','kitArmor']
+    ['radio','Scout radio','scoutLead'],['cells','Twin cell magazines','kitHeavy'],['rockets','Rocket quiver','kitArmor'],
+    ['stretcher','Stretcher and bacta case','kitMedic'],['tools','Tool chest and lamp arm','kitEngineer']
   ],
   backplate:[
     ['ports','Four vents','p2'],['disc','Disc and bars','arf'],['slots','Slotted vents','arf2']
@@ -122,6 +123,8 @@ add('heavy2','Heavy trooper · Phase II','Infantry',{...heavy,helmet:'p2',body:'
 add('rps','Rocket trooper','Infantry',{weapon:'rps6',backplate:'disc'});
 add('kitHeavy','Heavy · squad kit','Infantry',{pack:'cells',weapon:'rotary'});
 add('kitArmor','Anti-armor · squad kit','Infantry',{pack:'rockets',weapon:'carbine'});
+add('kitMedic','Medic · squad kit','Infantry',{pack:'stretcher',weapon:'carbine'});
+add('kitEngineer','Engineer · squad kit','Infantry',{pack:'tools',weapon:'carbine'});
 add('eod','Bomb disposal','Specialists',{color:orange,pack:'bomb',weapon:'carbine'});
 add('medic','Combat medic','Specialists',{...p2,backplate:'slots',color:'#b84d40',extras:'insignia',pack:'medic',weapon:'carbine'});
 add('specops','Special operations','Specialists',{helmet:'spec',backplate:'disc',weapon:'carbine'});

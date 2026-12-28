@@ -1,8 +1,10 @@
 import {Matrix4,Quaternion,Vector3} from 'three';
 import {armament,sidearm} from '../model/rifle.js';
 import {fieldPack} from '../model/packs.js';
-import {slungLauncher} from '../model/kitPacks.js';
+import {kitLoads,slungLauncher,slungTurn} from '../model/kitPacks.js';
 import {launcherGrip} from '../model/specialWeapons.js';
+import {kitItem,kitItems} from '../model/kitItems.js';
+import {configuration} from '../armory/catalog.js';
 import {landmark} from './mannequin.js';
 import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
@@ -142,10 +144,11 @@ export function canDetach(config) {
 
 // Back equipment on its own, so a game can hang any load on one trooper mesh.
 // The origin is the chest joint in the bind pose, in meters, with +Y up and
-// +Z forward. `slung` places a detached launcher on the empty cradle.
+// +Z forward. `slung` places a detached launcher on the empty cradle, and
+// `slung.cabin` holds it upright inside a gunship.
 export const packJoint='spine_05';
 export function detachedPack(config) {
-  if(config.machine||!['cells','rockets'].includes(config.pack))throw Error('No detachable pack');
+  if(config.machine||!kitLoads.includes(config.pack))throw Error('No detachable pack');
   const model=group(null,'Back equipment');
   const m=makeMaterials(config);
   const pack=fieldPack(model,m,config.pack,{...config,stow:false});
@@ -154,15 +157,41 @@ export function detachedPack(config) {
   model.updateMatrixWorld(true);
   let slung;
   if(config.pack==='rockets') {
-    const {position,slope,lean,center}=slungLauncher,[x,y,z]=launcherGrip;
-    const at=new Matrix4().makeRotationZ(slope).multiply(new Matrix4().makeRotationY(lean)).setPosition(...position)
-      .multiply(new Matrix4().makeTranslation(x-center,y,z)).premultiply(pack.matrixWorld);
-    const place=new Vector3(),turn=new Quaternion();
-    at.decompose(place,turn,new Vector3());
-    slung={position:place.toArray(),quaternion:turn.toArray()};
+    const {position,bore,center,cabin}=slungLauncher,[x,y,z]=launcherGrip;
+    const mount=(at,axis)=>{
+      const place=new Vector3(),turn=new Quaternion();
+      new Matrix4().makeRotationFromQuaternion(slungTurn(axis)).setPosition(...at)
+        .multiply(new Matrix4().makeTranslation(x-center,y,z)).premultiply(pack.matrixWorld)
+        .decompose(place,turn,new Vector3());
+      return {position:place.toArray(),quaternion:turn.toArray()};
+    };
+    slung={...mount(position,bore),cabin:mount(cabin.position,cabin.bore)};
   }
   return {model,pack,m,config,joint:packJoint,slung,exportScale:1};
 }
+
+// One hand tool, canister or charge, in meters about its own origin. See
+// kitItems.js for where a hand or a surface meets it.
+export function detachedItem(key,config=configuration('kitEngineer')) {
+  if(!kitItems.includes(key))throw Error('No kit item '+key);
+  const model=group(null,'Kit equipment'),m=makeMaterials(config);
+  kitItem(model,m,key);
+  model.scale.setScalar(UNIT);
+  model.updateMatrixWorld(true);
+  return {model,m,config,exportScale:1};
+}
+
+// Where the other hand, the shoulder and the shot meet a detached weapon, in
+// meters from its grip. The right hand closes on the origin with one pose for
+// all but the Z-6, whose rear handle leans forward. A `cradle` rests on an
+// upturned palm. The `bar` of the Z-6 runs across the bore along Z and is
+// held from above.
+export const weaponHolds={
+  rifle:{support:{kind:'cradle',at:[.307,-.0305,0]},muzzle:[.805,.067,0]},
+  carbine:{support:{kind:'cradle',at:[.307,-.0118,0]},muzzle:[.511,.067,0]},
+  rotary:{support:{kind:'bar',at:[.3009,.1233,0],radius:.0176},muzzle:[.974,-.008,0]},
+  rps6:{support:{kind:'cradle',at:[.286,.0995,0]},rest:[-.1825,.092,0],muzzle:[.509,.148,0]}
+};
 
 // The grip is the origin. Keep the local bore axis along positive X and
 // export one sidearm, so it can be instanced at either hand socket.
@@ -199,5 +228,5 @@ export function detachedWeapon(config) {
   model.updateMatrixWorld(true);
   // The B1 and BX share the very same blaster dimensions.
   const owner=config.machine&&Object.hasOwn(grips,config.weapon)?'b1':config.machine;
-  return {model,weapon,m,config,exportScale:chassisScale(owner)};
+  return {model,weapon,m,config,exportScale:chassisScale(owner),hold:config.machine?undefined:weaponHolds[config.weapon]};
 }

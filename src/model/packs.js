@@ -1,5 +1,5 @@
 import {liftPack} from './jetPack.js';
-import {cellPack,rocketPack} from './kitPacks.js';
+import {cellPack,rocketPack,medicPack,engineerPack} from './kitPacks.js';
 import {rescuePack} from './rescueGear.js';
 import {scoutRadio} from './scoutArmor.js';
 import {group,box,loft,panel,patch,cylinder,ring,tube,surface,through,sides,tau,insetScrew,mix,clamp,signedPow} from './geometry.js';
@@ -443,6 +443,8 @@ export function fieldPack(root,m,type,config) {
   else if(type==='arc'||type==='earlyArc') arcPack(p,m,type==='earlyArc');
   else if(type==='medic'||type==='bomb')rescuePack(p,m,type,root);
   else if(type==='cells')cellPack(p,m);
+  else if(type==='stretcher')medicPack(p,m);
+  else if(type==='tools')engineerPack(p,m);
   else if(type==='rockets')rocketPack(p,m,config);
   else supply(p,m);
   return p;

@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {Box3,Matrix4,Quaternion,Vector3} from 'three';
+import {Box3,Group,Matrix4,Quaternion,Triangle,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {createTrooper} from '../src/model/index.js';
 import {UNIT} from '../src/model/materials.js';
-import {canDetach,detachedPack,detachedWeapon,packJoint,riggedSubject} from '../src/rig/index.js';
+import {canDetach,detachedItem,detachedPack,detachedWeapon,packJoint,riggedSubject,weaponHolds} from '../src/rig/index.js';
+import {kitItems} from '../src/model/kitItems.js';
 import {landmark} from '../src/rig/mannequin.js';
 import {facingAway} from './facing.mjs';
 
-const kits=['kitHeavy','kitArmor'];
+const kits=['kitHeavy','kitArmor','kitMedic','kitEngineer'];
 const bounds=o=>{o.updateWorldMatrix(true,true);return new Box3().setFromObject(o,true);};
 const near=(a,b,limit,label)=>assert.ok(a.distanceTo(b)<limit,label+' '+a.distanceTo(b));
 
@@ -32,21 +33,77 @@ test('a detached load fits the chest joint of the plain trooper',()=>{
       for(let i=0;i<p.count;i++)
         assert.ok(!helmet.containsPoint(v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld)),id+' touches the helmet');
     });
-    assert.ok(b.max.z>-.21&&b.min.z>-.5,id+' stands off the back');
+    assert.ok(b.max.z>-.21&&b.min.z>-.53,id+' stands off the back');
   }
   assert.throws(()=>detachedPack(configuration('p1')));
 });
 
 test('the loads differ in outline from above',()=>{
-  const [drums,rockets]=kits.map(id=>bounds(detachedPack(configuration(id)).model));
-  // Magazines pass the shoulders on both sides. Rockets rise on the left.
-  assert.ok(drums.max.x>.3&&drums.min.x<-.3);
-  assert.ok(Math.abs(drums.max.x+drums.min.x)<.01);
-  assert.ok(rockets.max.x>.24&&rockets.min.x>-.2);
-  const model=createTrooper(configuration('kitArmor')).model;
-  const tube=bounds(model.getObjectByName('Slung launcher'));
-  assert.ok(tube.max.x-tube.min.x>.95,'the launcher spans the back');
-  assert.ok(tube.max.y>1.75&&tube.min.y>.75,'the launcher clears the ground');
+  const [drums,rockets,roll,tools]=kits.map(id=>bounds(detachedPack(configuration(id)).model));
+  // Magazines pass both shoulders. The stretcher reaches further and higher.
+  assert.ok(drums.max.x>.3&&Math.abs(drums.max.x+drums.min.x)<.01);
+  assert.ok(roll.max.x>drums.max.x+.05&&Math.abs(roll.max.x+roll.min.x)<.01);
+  // Rockets rise on the right, the lamp arm stands over the left shoulder.
+  assert.ok(rockets.min.x<-.24&&rockets.max.x<.2);
+  assert.ok(tools.max.x>.35&&tools.min.x>-.26&&tools.max.y>.33);
+  const tube=bounds(createTrooper(configuration('kitArmor')).model.getObjectByName('Slung launcher'));
+  assert.ok(tube.max.x-tube.min.x>.75&&tube.max.z-tube.min.z>.55,'the launcher shows from every side');
+  assert.ok(tube.max.y>1.75&&tube.min.y>.65,'the launcher clears the ground');
+});
+
+test('a slung launcher folds against the back for a cabin',()=>{
+  const {slung}=detachedPack(configuration('kitArmor'));
+  const prop=detachedWeapon({...configuration('kitArmor'),weapon:'rps6'}).model;
+  const span=({position,quaternion})=>{
+    const holder=new Group();
+    holder.add(prop);
+    holder.position.fromArray(position);
+    holder.quaternion.fromArray(quaternion);
+    return bounds(holder);
+  };
+  assert.ok(span(slung).min.z<-.6);
+  assert.ok(span(slung.cabin).min.z>-.5);
+  assert.ok(span(slung.cabin).min.y>-1.1);
+});
+
+test('hand tools and charges stand alone at a usable size',()=>{
+  for(const key of kitItems) {
+    const {model}=detachedItem(key),size=bounds(model).getSize(new Vector3());
+    assert.ok(Math.max(...size)>.1&&Math.max(...size)<.45,key);
+    assert.equal(facingAway(model).size,0,key);
+  }
+  // A placed charge rests on its feet.
+  assert.ok(Math.abs(bounds(detachedItem('detpack').model).min.y)<.001);
+  assert.throws(()=>detachedItem('spoon'));
+});
+
+test('support points lie on the weapon they belong to',()=>{
+  const a=new Vector3(),b=new Vector3(),c=new Vector3(),near=new Vector3(),face=new Triangle();
+  for(const [weapon,hold] of Object.entries(weaponHolds)) {
+    const prop=detachedWeapon({...configuration('p1'),weapon});
+    assert.equal(prop.hold,hold);
+    const reach=at=>{
+      const p=new Vector3(...at);
+      let best=Infinity;
+      prop.model.traverse(o=>{
+        if(!o.isMesh)return;
+        const {position}=o.geometry.attributes,index=o.geometry.index;
+        const at=i=>index?index.getX(i):i,count=index?index.count:position.count;
+        for(let i=0;i<count;i+=3) {
+          a.fromBufferAttribute(position,at(i)).applyMatrix4(o.matrixWorld);
+          b.fromBufferAttribute(position,at(i+1)).applyMatrix4(o.matrixWorld);
+          c.fromBufferAttribute(position,at(i+2)).applyMatrix4(o.matrixWorld);
+          face.set(a,b,c).closestPointToPoint(p,near);
+          best=Math.min(best,near.distanceTo(p));
+        }
+      });
+      return best;
+    };
+    const {kind,at,radius}=hold.support;
+    assert.ok(Math.abs(reach(at)-(kind==='bar'?radius:0))<.004,weapon+' support '+reach(at));
+    if(hold.rest)assert.ok(reach(hold.rest)<.006,weapon+' rest '+reach(hold.rest));
+    assert.ok(Math.abs(bounds(prop.model).max.x-hold.muzzle[0])<.012,weapon+' muzzle '+bounds(prop.model).max.x);
+  }
 });
 
 test('the empty cradle takes the detached launcher',()=>{

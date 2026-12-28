@@ -3,10 +3,14 @@
 // two round magazines for the heavy, and a fan of rockets crossed by the
 // launcher for the anti-armor trooper. Local +Z points away from the back
 // and local +X is the wearer's right.
+import {Matrix4,Quaternion} from 'three';
 import {group,box,panel,cylinder,ring,tube,loft,sides,tau,insetScrew,hose,V} from './geometry.js';
 import {bar} from '../machines/hardware.js';
 import {raised,groove,studs,latch,over} from './plates.js';
+import {bacta,kitItem} from './kitItems.js';
 import {rps6} from './specialWeapons.js';
+
+export const kitLoads=['cells','rockets','stretcher','tools'];
 
 // The plate that meets the vented backplate every trooper already wears, with a pad behind it and two hooks over
 // the shoulder line.
@@ -125,6 +129,174 @@ export function cellPack(p,m) {
   }
 }
 
+// A stretcher rolled around its two poles, wider than the shoulders.
+function stretcher(p,m) {
+  const roll=group(p,'Stretcher roll',[0,127,27]);
+  const half=196,r=36;
+  // Cloth slackens between the straps and winds up at each end.
+  loft(roll,m.insulated,[[-half,r-7],[-half+3,r-2],[-half+14,r],[-150,r+1.6],[-112,r-3],[-70,r+1.4],[-30,r+.4],
+    [0,r+1.8],[34,r+.2],[70,r+1.4],[112,r-3],[152,r+1.4],[half-14,r],[half-3,r-2],[half,r-7]].map(([x,q])=>[x,q,q]),
+    ([x,y,z],...rest)=>[x,y,z],40).rotation.z=-Math.PI/2;
+  for(const s of sides) {
+    for(const q of [27,18.5,10])ring(roll,m.duck,[s*(half+.6),0,0],q,1.5,'x',30);
+    for(const x of [112]) {
+      ring(roll,m.duck,[s*x,0,0],r-1.4,3.1,'x',36);
+      for(const d of [-7,7])ring(roll,m.duck,[s*x+d,0,0],r-1.4,2.6,'x',36);
+      const buckle=group(roll,'Roll buckle',[s*x,12,r+1],[-.32,0,0]);
+      box(buckle,m.gun,[0,0,0],[25,19,6],1.8);
+      box(buckle,m.alloy,[0,0,3.4],[15,8,2],.7);
+    }
+    // Pole ends with rubber hand grips.
+    for(const [y,z] of [[9,9],[-9,-9]]) {
+      cylinder(roll,m.metal,[s*(half+12),y,z],6,30,'x',6,14);
+      cylinder(roll,m.stock,[s*(half+36),y,z],8.4,34,'x',8.4,16);
+      for(let i=0;i<4;i++)cylinder(roll,m.graphite,[s*(half+25+i*7.6),y,z],9.2,3,'x',9.2,16);
+      cylinder(roll,m.alloy,[s*(half+54),y,z],7,3,'x',6,14);
+    }
+    const bracket=group(p,'Roll bracket',[s*52,100,6]);
+    panel(bracket,m.gun,[[-22,-24],[14,-24],[34,-9],[52,-9],[58,4],[50,10],[38,-1],[-22,-3]],15,1.8,[0,0,0],[0,-Math.PI/2,0]);
+    insetScrew(bracket,m,[0,-15,16],'z',3);
+  }
+}
+
+function bactaCell(p,m,s) {
+  const cell=group(p,'Bacta cylinder',[s*98,-12,30]);
+  cylinder(cell,bacta(m),[0,-6,0],23,92,'y',23,32);
+  for(const [low,high,turn] of [[41,84,1],[-82,-52,-1]]) {
+    const c=(low+high)/2,h=(high-low)/2;
+    loft(cell,m.armor,[[c-h,24,24],[c-h+3,28,28],[c+h-7,28,28],[c+h,22,22]].map(([y,a,b])=>[y,a,b]),null,36);
+    for(const y of [low+5,high-11])ring(cell,m.gasket,[0,y,0],28,.9,'y',36);
+    if(turn>0)for(let i=0;i<3;i++)for(let k=0;k<5;k++) {
+      const a=s*(Math.PI*.5+(k-2)*.5);
+      box(cell,m.recess,[Math.sin(a)*27.6,52+i*7,Math.cos(a)*27.6],[11,3,2],.6,[0,a,0]);
+    }
+  }
+  for(let i=0;i<3;i++) {
+    const a=i*tau/3+.5;
+    box(cell,m.armor,[Math.sin(a)*25,-6,Math.cos(a)*25],[7,96,4],1.2,[0,a,0]);
+  }
+  cylinder(cell,m.gun,[0,88,0],16,9,'y',13,24);
+  cylinder(cell,m.alloy,[0,95,0],7,7,'y',6,16);
+  const pipe=tube(cell,m.stock,[[0,96,0],[-s*6,111,4],[-s*28,112,10],[-s*46,96,14]],4.6,false,8);
+  pipe.userData.relief=null;
+  for(const y of [-58,38]) {
+    box(cell,m.gun,[-s*28,y,-12],[34,13,16],2);
+    ring(cell,m.gun,[0,y,0],26.4,3,'y',36);
+  }
+}
+
+// Field medic: a pale bar across the shoulders over two lit cylinders.
+export function medicPack(p,m) {
+  p.position.set(0,800,-139);
+  carrier(p,m,146,206);
+  const box1=group(p,'Medical case',[0,-10,38]);
+  const rows=[[-92,46,25,0,0,.36],[-85,54,34,0,0,.33],[-30,58,39,0,0,.3],[40,60,39,0,0,.3],[78,58,34,0,-2,.32],[88,50,24,0,-5,.36]];
+  const shell=loft(box1,m.armor,rows,null,64),skin=over(shell,64);
+  // The lid closes over the case, tied by two latches.
+  groove(box1,m,skin,t=>[(t*2-1)*1.75,2.72],26,1);
+  raised(box1,m.armor,skin,[-.62,.62],[2.84,3.8],{height:2.4,nu:8,nv:5,bevel:.05,cut:.07});
+  studs(box1,m,skin,[[-.72,2.9],[.72,2.9],[-.72,3.75],[.72,3.75]],2.4,[.04,.1]);
+  for(const s of sides)latch(box1,m,skin,s*.42,2.72,{w:12,h:22,options:[.04,.1]});
+  tube(box1,m.gun,[[-21,24,41],[-21,33,49],[-14,36,51],[14,36,51],[21,33,49],[21,24,41]],4.2,false,8).userData.relief=null;
+  // Four injectors in a rack, contents in view.
+  box(box1,m.recess,[0,-45,33],[84,62,16],2);
+  for(const y of [-72,-20])box(box1,m.gun,[0,y,40],[84,7,11],1.6);
+  for(let i=0;i<4;i++)kitItem(box1,m,'injector',[-30+i*20,-45,42]).scale.setScalar(.72);
+  for(const s of sides)bactaCell(p,m,s);
+  for(const s of sides) {
+    kitItem(p,m,'smoke',[s*52,-128,22],[0,0,s*Math.PI/2]);
+    box(p,m.duck,[s*52,-112,22],[9,24,33],1.6);
+  }
+  stretcher(p,m);
+}
+
+// The work arm folds over the left shoulder, clear of the helmet.
+function workArm(p,m) {
+  const arm=group(p,'Work arm');
+  const joints=[[-58,96,26],[-112,214,44],[-196,268,-62],[-200,226,-176]];
+  const base=group(arm,'Arm turntable',joints[0]);
+  cylinder(base,m.gun,[0,0,0],27,14,'y',25,28);
+  cylinder(base,m.armor,[0,10,0],22,12,'y',19,28);
+  ring(base,m.gasket,[0,5,0],24,1.2,'y',28);
+  for(let i=0;i<2;i++) {
+    const a=joints[i],b=joints[i+1],v=V(...b).sub(V(...a)),n=v.clone().normalize();
+    const at=t=>V(...a).addScaledVector(v,t).toArray();
+    const limb=i?19:23;
+    bar(arm,m.armor,at(.1),at(.9),limb,limb+5,3.4);
+    bar(arm,m.gun,at(.3),at(.7),limb+3.4,limb*.5,1.4);
+    // A ram along the outside, on its own pins.
+    const off=V(-1,0,0).addScaledVector(n,n.x).normalize().multiplyScalar(limb*.5+9);
+    const c=t=>V(...at(t)).add(off).toArray();
+    tube(arm,m.metal,[c(.14),c(.5)],6,false,12).userData.relief=null;
+    tube(arm,m.alloy,[c(.5),c(.86)],3.6,false,10).userData.relief=null;
+    for(const t of [.14,.86])box(arm,m.gun,V(...at(t)).add(off.clone().multiplyScalar(.6)).toArray(),[17,13,13],2);
+  }
+  for(const j of [1,2]) {
+    const knuckle=group(arm,'Arm joint',joints[j]);
+    cylinder(knuckle,m.gun,[0,0,0],20,31,'x',20,28);
+    for(const s of sides) {
+      cylinder(knuckle,m.armor,[s*17,0,0],16,5,'x',14,24);
+      insetScrew(knuckle,m,[s*20.4,0,0],'x',5.6);
+    }
+  }
+  bar(arm,m.gun,joints[2],joints[3],15,17,2.4);
+  // Twin lamps and a camera on the wrist.
+  const head=group(arm,'Work lamp',joints[3],[Math.PI-.42,0,0]);
+  box(head,m.armor,[0,0,6],[76,36,34],5);
+  box(head,m.gun,[0,20,2],[50,7,24],2);
+  for(const s of sides) {
+    cylinder(head,m.gun,[s*20,0,24],15.6,8,'z',16.6,26);
+    cylinder(head,m.opticGlow,[s*20,0,28.4],12.6,2,'z',12,24);
+    ring(head,m.alloy,[s*20,0,29],13.6,1.4,'z',26);
+    for(const y of [-12,12])cylinder(head,m.graphite,[s*35,y,23.6],2.3,1.8,'z',2,8);
+  }
+  tube(arm,m.stock,[[-42,92,44],[-78,150,62],[-118,208,72],[-164,256,30],[-188,282,-50],[-198,260,-140],[-200,232,-164]],4.4,false,9).userData.relief=null;
+}
+
+// Combat engineer: square charges at the left, a round bottle at the right
+// and the lamp arm above. Nothing about the outline is symmetric.
+export function engineerPack(p,m) {
+  p.position.set(0,800,-139);
+  carrier(p,m,150,206);
+  const chest=group(p,'Tool chest',[4,-14,36]);
+  const rows=[[-86,44,23,0,0,.3],[-80,51,32,0,0,.26],[70,51,34,0,0,.24],[80,46,28,0,-2,.27],[84,38,20,0,-4,.3]];
+  const shell=loft(chest,m.armor,rows,null,64),skin=over(shell,64);
+  for(const row of [1.24,1.52,1.8])groove(chest,m,skin,t=>[(t*2-1)*1.5,row],24,.95);
+  for(const row of [1.1,1.38,1.66])box(chest,m.gun,[-14,-80+(row-1)*150,35],[36,7,6],2);
+  studs(chest,m,skin,[[-.8,1.12],[.8,1.12],[-.8,1.4],[.8,1.4],[-.8,1.68],[.8,1.68]],2.4,[.04,.1]);
+  latch(chest,m,skin,1.52,1.6,{w:18,h:10,options:[.04,.1]});
+  kitItem(chest,m,'slicer',[-4,42,38]);
+  for(const y of [12,66])box(chest,m.duck,[-4,y,43],[66,8,5],1.4);
+  // Two charges stand on their own shelf outside the left shoulder blade.
+  for(const y of [48,-46]) {
+    const shelf=group(p,'Charge shelf',[-108,y,22],[0,-.16,0]);
+    box(shelf,m.gun,[10,0,-8],[92,20,9],2);
+    box(shelf,m.gun,[4,-46,14],[84,6,40],1.8);
+    kitItem(shelf,m,'detpack',[-2,0,-2],[Math.PI/2,0,0]);
+    box(shelf,m.duck,[-2,0,37],[13,92,3],1);
+    box(shelf,m.alloy,[-2,-40,39],[17,10,4],1.2);
+  }
+  // Cutting gas, with the regulator on top and the line to the tool.
+  const bottle=group(p,'Gas bottle',[108,-6,32]);
+  const wall=loft(bottle,m.armor,[[-98,18,18],[-95,26,26],[-84,34,34],[62,34,34],[78,30,30],[90,20,20],[96,13,13]],null,40),round=over(wall,40);
+  for(const row of [2.14,2.86])groove(bottle,m,round,t=>[t*tau,row],32,.95);
+  for(const y of [-58,38]) {
+    ring(bottle,m.gun,[0,y,0],34,3.6,'y',40);
+    box(bottle,m.gun,[-38,y,-10],[32,13,16],2);
+    box(bottle,m.alloy,[0,y,37],[17,11,5],1.4);
+  }
+  box(bottle,m.bolt,[0,-10,34],[22,36,3],1);
+  cylinder(bottle,m.metal,[0,101,0],11,12,'y',9,18);
+  box(bottle,m.gun,[0,112,0],[24,13,20],2.4);
+  cylinder(bottle,m.gun,[0,112,17],13,8,'z',13,24);
+  cylinder(bottle,m.edging,[0,112,21.4],10.4,1.4,'z',10.4,22);
+  cylinder(bottle,m.red,[17,112,0],10,6,'x',10,20);
+  hose(p,m.stock,[[96,108,34],[74,122,46],[50,104,58],[56,40,76],[58,-40,78],[52,-92,70],[36,-116,52]],6.4,5.4,10).userData.relief=null;
+  kitItem(p,m,'cutter',[-14,-124,34],[0,0,Math.PI/2]);
+  for(const x of [-44,20])box(p,m.gun,[x,-118,18],[13,28,34],2.2);
+  workArm(p,m);
+}
+
 function rocket(parent,m) {
   const r=group(parent,'RPS-6 rocket');
   cylinder(r,m.armor,[0,0,0],17.5,150,'y',17.5,24);
@@ -140,20 +312,28 @@ function rocket(parent,m) {
   return r;
 }
 
-// The launcher rides across the back with its open end over the right
-// shoulder, leaning forward so that its length also shows from the side. The
+// The launcher crosses the back from the right hip to the left shoulder, open
+// end forward past the helmet. It leaves the body at both ends, so its length
+// shows from every side. The slope stays well under the camera's 45 degrees,
+// or the tube would shrink to a ring for a man facing the player. `bore` and `up` are its axes in the pack frame. The
 // game takes the same transform when the weapon is slung.
-export const slungLauncher={position:[0,6,93],slope:.70,lean:.21,center:-184};
+export const slungLauncher={position:[76,17,111],bore:[-.72,.55,-.42],up:[.55,.72,0],center:-184,
+  // Turned nearly upright and level with the back for a seat in a cabin.
+  cabin:{position:[4,-52,92],bore:[-.2,.98,0]}};
+export function slungTurn(bore=slungLauncher.bore) {
+  const x=V(...bore).normalize(),y=V(...slungLauncher.up);
+  y.addScaledVector(x,-x.dot(y)).normalize();
+  return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y)));
+}
 const slungFrame=(p,name)=>{
-  const {position,slope,lean}=slungLauncher,frame=group(p,name,position);
-  frame.rotation.set(0,lean,slope,'ZYX');
+  const frame=group(p,name,slungLauncher.position);
+  frame.quaternion.copy(slungTurn());
   return frame;
 };
 export function sling(p,m,config={}) {
   const frame=slungFrame(p,'Slung launcher');
   const weapon=rps6(frame,m,config);
   weapon.position.set(-slungLauncher.center,0,0);
-  // Grip toward the lower right, sight toward the neck.
   weapon.rotation.set(0,0,0);
   return frame;
 }
@@ -161,16 +341,16 @@ export function sling(p,m,config={}) {
 export function rocketPack(p,m,config={}) {
   p.position.set(0,800,-139);
   carrier(p,m,150,206);
-  const body=group(p,'Fire control case',[38,-22,14]);
+  const body=group(p,'Fire control case',[-36,-24,14]);
   const rows=[[-74,30,15,0,0,.4],[-68,37,22,0,0,.38],[-30,39,25,0,0,.36],[46,39,25,0,0,.36],[66,36,20,0,-2,.4],[72,28,13,0,-3,.5]];
   const shell=loft(body,m.armor,rows,null,48),skin=over(shell,48);
   for(const row of [1.9,3.2])groove(body,m,skin,t=>[(t*2-1)*1.7,row],20,.95);
   studs(body,m,skin,[[-.8,1.6],[.8,1.6],[-.8,3.4],[.8,3.4]],2.4,[.04,.1]);
   latch(body,m,skin,1.5,2.5,{w:18,h:10,options:[.04,.1]});
-  // Quiver: three open sleeves fanned over the left shoulder.
-  const quiver=group(p,'Rocket quiver',[-14,-78,16]);
-  for(const [i,x] of [-74,-28,18].entries()) {
-    const tubeGroup=group(quiver,'Rocket sleeve',[x*.62,0,0],[0,0,[.5,.25,0][i]]);
+  // Quiver: three open sleeves fanned over the right shoulder.
+  const quiver=group(p,'Rocket quiver',[44,-78,16]);
+  for(const [i,x] of [74,28,-18].entries()) {
+    const tubeGroup=group(quiver,'Rocket sleeve',[x*.62,0,0],[0,0,[-.5,-.25,0][i]]);
     const sleeve=[[0,17,17],[4,22.6,22.6],[18,23.4,23.4],[22,22.4,22.4],[128,22.4,22.4],[132,24.4,24.4],[146,24.4,24.4],[149,22.8,22.8],[149,19,19],[120,18.6,18.6]];
     const wall=loft(tubeGroup,m.armor,sleeve,null,32,false),on=over(wall,32);
     for(const row of [3.1,3.9])groove(tubeGroup,m,on,t=>[t*tau,row],26,.9);
@@ -185,13 +365,13 @@ export function rocketPack(p,m,config={}) {
   }
   // Two straps and a rail tie the fan together.
   for(const [y,w] of [[30,118],[96,170]]) {
-    const rail=group(quiver,'Quiver rail',[-26-(y>50?14:0),y,-20]);
+    const rail=group(quiver,'Quiver rail',[26+(y>50?14:0),y,-20]);
     box(rail,m.gun,[0,0,0],[w,13,8],2);
     for(const x of [-w*.42,w*.42])insetScrew(rail,m,[x,0,4.6],'z',2.8);
   }
   // Two open jaws carry the launcher clear of the quiver.
   const cradle=slungFrame(p,'Launcher cradle');
-  for(const [x,r] of [[-146,16],[84,31]]) {
+  for(const [x,r] of [[-60,28],[110,37]]) {
     const jaw=group(cradle,'Launcher jaw',[x,0,0]);
     const arc=Array.from({length:13},(_,i)=>{
       const a=Math.PI*.98+i/12*Math.PI*1.04;
@@ -205,7 +385,7 @@ export function rocketPack(p,m,config={}) {
     }
     // The upper jaw stands on the frame. The lower one hangs outside it, so
     // its arm runs back to the bottom edge, under the sleeves.
-    const base=group(p,'Cradle foot',x>0?[62,58,5]:[-42,-94,5]);
+    const base=group(p,'Cradle foot',x>0?[-50,84,5]:[54,-97,5]);
     cradle.updateWorldMatrix(true,true);
     p.updateWorldMatrix(true,false);
     const from=p.worldToLocal(jaw.localToWorld(V(0,0,-r-8))).toArray();
