@@ -78,3 +78,26 @@ test('recoil runs down the bore and every pose moves the mesh',()=>{
   assert.ok(Math.abs(rest-reach('fire')-.17)<.005);
   for(const pose of ['high','slew'])assert.ok(rest-reach(pose)>.05,pose);
 });
+
+test('damage keeps the gun working and the wreck lies on the ground',()=>{
+  const names=subject().rig.bones.map(b=>b.name+'<'+(b.parent?.name??''));
+  for(const condition of ['damaged','wreck']) {
+    const s=subject({condition}),k=metres(s),batch=poseBatch(s);
+    assert.deepEqual(s.rig.bones.map(b=>b.name+'<'+(b.parent?.name??'')),names);
+    let low=9,high=-9,reach=0;
+    for(const {geometry:{attributes:{position:p}}} of batch.children)for(let i=0;i<p.count;i++) {
+      low=Math.min(low,p.getY(i)*k);high=Math.max(high,p.getY(i)*k);
+      reach=Math.max(reach,Math.hypot(p.getX(i),p.getZ(i))*k);
+    }
+    assert.ok(low>-.12&&low<.01,condition+' floor '+low);
+    const muzzle=s.rig.bone('muzzle').getWorldPosition(new Vector3()).multiplyScalar(k);
+    if(condition==='damaged') {
+      assert.ok(Math.abs(muzzle.y-2.08)<1e-4&&Math.abs(high-2.98)<.03,'top '+high);
+      for(const row of compareProportions(s).rows)assert.ok(row.within,row.label+' '+row.value);
+    } else {
+      assert.ok(high<2.4,'top '+high);
+      assert.ok(muzzle.y>.1&&muzzle.y<.5,'muzzle '+muzzle.y);
+      assert.ok(reach<3,'reach '+reach);
+    }
+  }
+});

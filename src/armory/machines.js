@@ -562,11 +562,14 @@ define('fieldGun',artillery,'Dug-in J-1',['Field','gun'],['Overview','Crew stati
   [1.2,.2,.3,1.1,0,1.4,1.1,.12]][i],{vehicle:true,keywords:'Separatist CIS droid field gun emplacement cannon turret artillery B1 crew J 1 proton'});
 unit('fieldGun','CIS field gun');
 define('fieldGunHeavy',artillery,'J-1 on four legs',['Field','gun'],['Overview','Crew station','Loading drum'],{
-  aim:option('Aim',['level','Level'],['high','Elevated'],['low','Depressed'],['slew','Traversed'])
+  aim:option('Aim',['level','Level'],['high','Elevated'],['low','Depressed'],['slew','Traversed']),
+  condition:option('Condition',['ready','Operational'],['damaged','Battle damage'],['wreck','Burnt out'])
 },(s,i)=>[[.838,.258,0,.78,0,3.7,2.4,.25],
   [2.45,.42,0,.7,-.9,1.9,1.5,.15],
   [1.2,.2,.3,1.1,0,1.4,1.1,.12]][i],{vehicle:true,keywords:'Separatist CIS droid field gun emplacement cannon turret artillery B1 crew J 1 proton'});
 unit('fieldGunHeavy','CIS field gun · new body (in review)');
+unit('fieldGunHeavyDamaged','CIS field gun · new body, battle damage','fieldGunHeavy',{condition:'damaged'});
+unit('fieldGunHeavyWreck','CIS field gun · new body, wreck','fieldGunHeavy',{condition:'wreck'});
 
 define('geonosian',special,'Geonosian',['Hive','warrior'],['Full body','Head','Weapon'],{
   weapon:option('Weapon',['sonic','Sonic blaster'],['pike','Pike'],['none','Unarmed']),

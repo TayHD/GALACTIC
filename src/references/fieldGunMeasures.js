@@ -6,7 +6,8 @@ import {vehicleViews} from './vehicleViews.js';
 export function fieldGunChecks(model,c,extent) {
   const {box,size,pos,scale,rows}=vehicleViews(model,'Gun head',extent);
   const hood=box('Gun hood'),length=box('Gun tube').max.z-hood.min.z;
-  if(c.aim==='high'||c.aim==='low')return {unit:'% of gun length',rows};
+  // A collapsed gun has lost its crest and no longer stands square.
+  if(c.aim==='high'||c.aim==='low'||c.condition==='wreck')return {unit:'% of gun length',rows};
   // CutRex. Stern x=133, brow 798, muzzle 1145. The collar is 115 px
   // deep, the muzzle ring 116, the crest runs x=248-535 and the ring on
   // the flank y=345-548.

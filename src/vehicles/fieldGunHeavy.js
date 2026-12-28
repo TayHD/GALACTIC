@@ -1,3 +1,4 @@
+import {Euler,Quaternion,Vector3} from 'three';
 import {group,box,cylinder,ring,tube,sides,tau,mix} from '../model/geometry.js';
 import {axial,bar,metal,shaft,strut,tooling} from '../machines/hardware.js';
 import {facets} from '../machines/sheet.js';
@@ -6,8 +7,10 @@ import {displayScale} from '../model/vehicleScale.js';
 import {rivet} from './chassis.js';
 import {grille,leaf} from './jugFit.js';
 import {bore,gunMeters} from './fieldGun.js';
+import {walkerMeters} from './atteFrame.js';
 import {onPlane,outlineOf,shrink,slab} from './slab.js';
-import {patch,soiled,rubbed,weather} from './weather.js';
+import {cloud,patch,soiled,sooted,rubbed,weather} from './weather.js';
+import {settle,shear,tear,tornRing} from './atteDamage.js';
 import {faceOf} from './dress.js';
 
 // J-1 proton cannon on its four legs. Points are in metres, in the space of
@@ -18,7 +21,7 @@ export const height=bore.pivot*gunMeters;
 const display=1.9;
 const steel=0x6b7177,plateSteel=0x7b8288,blue=0x37506f;
 
-function materials(m) {
+function materials(m,wreck) {
   tooling(m,steel,plateSteel,0x23262a,.36);
   const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
   const paint=(name,color,wear,matter='paint')=>{
@@ -41,13 +44,26 @@ function materials(m) {
   m.screen=metal('Target screen',0xe58a35,.33,.12,.14,0xf07a1c);
   m.eye=metal('Red optic',0x9c1410,.24,.2,0,0x7a0c06);
   m.bolt=m.bearing;
+  m.char=as(metal('Charred steel',0x1b1918,.93,.14,1.2),'recess');
+  m.scorch=as(metal('Heat scorched steel',0x3b3431,.7,.5,1.1),'cast');
+  if(wreck) {
+    for(const key of ['barrel','bearing','gun','rubbed','copper','deck','pad'])m[key].color.multiplyScalar(.42);
+    m.eye=m.screen=m.amber=as(metal('Burnt out optics',0x0b0a0a,.8,.05,0),'recess');
+  }
 }
+// What a hit took away. Keys are side, strip and segment of the hood.
+const rnd=(i,k)=>cloud(i*7.31+k*3.7,k*5.13+.4,i*.77+.2);
+const losses={
+  ready:{gone:[],torn:[],prongs:[]},
+  damaged:{gone:[],torn:['-1 1 0'],prongs:['-1 1'],gash:'-1 0 2'},
+  wreck:{gone:['0 0 1','0 0 2','1 0 1','1 0 2','1 1 2'],torn:['1 1 1','-1 1 0','0 0 0','1 0 3'],prongs:['-1 1','1 0'],gash:'-1 0 2'}
+};
 
 // One plate in metres with a hairline around it. Holes are cut to its back.
-function plate(g,mat,points,behind,{depth=.05,face=.008,bevel=.006,seam=.003,back=false,holes=[]}={}) {
+function plate(g,mat,points,behind,{depth=.05,face=.008,bevel=.006,seam=.003,back=false,holes=[],cuts=[]}={}) {
   const shape=outlineOf(points.map(p=>at(...p)),at(...behind));
   slab(g,mat,shrink(shape,u(seam)),{depth:u(depth),bevel:u(bevel),lift:u(face-depth),float:.25,back,
-    holes:holes.map(r=>onPlane(shape,r.map(p=>at(...p))))});
+    holes:[...holes.map(r=>r.map(p=>at(...p))),...cuts].map(r=>onPlane(shape,r))});
   return shape;
 }
 const prism=(g,mat,line,x0,x1)=>facets(g,mat,[x0,x1].map(x=>line.map(([z,y])=>at(x,y,z))));
@@ -70,17 +86,32 @@ const lie=(i,x,d)=>{
   const [z,y]=ridge[i],[a,b]=normals[i];
   return [x,y-b*d,z-a*d];
 };
+// The rear part of a plate [front, front, rear, rear], broken off in teeth.
+const broken=([a,b,c,d],seed)=>{
+  const l=(p,q,k)=>p.map((v,i)=>mix(v,q[i],k)),n=6;
+  return [c,d,...Array.from({length:n+1},(_,i)=>{
+    const across=i/n,back=mix(.22,.62,rnd(i*.45,seed))+.12*rnd(i,seed+3),slip=(rnd(i,seed+9)-.5)*.1;
+    return l(l(a,d,back),l(b,c,back),i&&i<n?across+slip:across);
+  })];
+};
 const strips=[[.215,.012,.475,.17],[.485,.215,.615,.46]];
 const width=i=>[1,1,1,.985,.95,.92][i];
 
-function hood(head,m) {
-  const g=group(head,'Gun hood'),core=[0,-.2,-.1];
+function hood(head,m,c) {
+  const g=group(head,'Gun hood'),core=[0,-.2,-.1],loss=losses[c.condition]??losses.ready,wreck=c.condition==='wreck';
+  // Bent hoops show wherever the plates over them are gone.
+  if(wreck)for(const i of [1,2,3])for(const s of sides) {
+    const p=[[0,.07],[.2,.07],[.46,.21],[.59,.48]].map(([x,d])=>{const q=lie(i,x,d);return at(q[0]*s,q[1]-(s>0&&i===2?.05:0),q[2]);});
+    for(let j=0;j<3;j++)bar(g,(i+j)%2?m.char:m.scorch,p[j],p[j+1],8,6,1,[0,0,1]);
+  }
   // Top strip in one width, open over the raised tube. Exhaust below it.
   for(let i=0;i<4;i++) {
     const front=i?ridge[i]:[.60,mix(ridge[0][1],ridge[1][1],.48)];
     const row=(q,j,x,d)=>i||j?lie(j,x*width(j),d):[x,q[1]-d,q[0]];
     const quad=(x,d)=>[row(front,i,x,d),row(front,i,-x,d),lie(i+1,-x*width(i+1),d),lie(i+1,x*width(i+1),d)];
-    plate(g,m.skin,quad(.205,0),core);
+    if(loss.gone.includes('0 0 '+i))continue;
+    const q=quad(.205,0);
+    plate(g,m.skin,loss.torn.includes('0 0 '+i)?broken([q[3],q[2],q[1],q[0]],4):q,core,{back:wreck});
     plate(g,m.under,quad(.23,.055),core,{depth:.02,back:true,seam:0});
   }
   for(const s of sides) {
@@ -89,16 +120,22 @@ function hood(head,m) {
       for(let i=0;i<5-k;i++) {
         // The outer rib stops short, so the stern shows its machinery.
         const q=j=>width(j),a=lie(i,x0*q(i),d0),b=lie(i,x1*q(i),d1),c=lie(i+1,x1*q(i+1),d1),d=lie(i+1,x0*q(i+1),d0);
+        const id=s+' '+k+' '+i,torn=loss.torn.includes(id);
+        if(loss.gone.includes(id))continue;
         const louver=k===0&&i===1,cell=(u0,u1,v0,v1)=>[[u0,v0],[u0,v1],[u1,v1],[u1,v0]].map(([p,r])=>[0,1,2].map(n=>mix(mix(a[n],b[n],r),mix(d[n],c[n],r),p)));
         const hole=louver?cell(.3,.74,.24,.76):null;
-        const shape=plate(w,k?m.edge:m.skin,[a,b,c,d],core,{holes:hole?[hole]:[],depth:louver?.07:.05});
+        const flank=faceOf([b,c,d,a].map(p=>at(...p)),[1,.6,0],0),hit=loss.gash===id&&[.5,.5,wreck?.24:.2,wreck?8:5,.35,1.35];
+        const shape=plate(w,k?m.edge:m.skin,torn?broken([a,b,c,d],i+k*3+s):[a,b,c,d],core,{holes:hole?[hole]:[],cuts:hit?[tornRing(flank,hit)]:[],depth:louver?.07:.05,back:torn});
+        if(hit)tear(w,m,flank,hit);
+        if(torn&&i===0)continue;
         if(hole)grille(w,m,shape,hole.map(p=>at(...p)),7);
         plate(w,m.under,[lie(i,(x0-.03)*q(i),d0+.055),lie(i,(x1-.01)*q(i),d1+.055),lie(i+1,(x1-.01)*q(i+1),d1+.055),lie(i+1,(x0-.03)*q(i+1),d0+.055)],core,{depth:.02,back:true,seam:0});
         const face=faceOf([a,b,c,d].map(p=>at(...p)),[1,.6,0],u(.008));
-        if(!k&&i===0)patch(w,m.band,m.skin,face,[[.0,1,0],[.0,0,0],[.36,0,1],[.36,1,0]],{seed:s>0?3:8,ragged:9,step:5,lift:.5});
+        if(!k&&i===0&&!wreck)patch(w,m.band,m.skin,face,[[.0,1,0],[.0,0,0],[.36,0,1],[.36,1,0]],{seed:s>0?3:8,ragged:9,step:5,lift:.5});
         for(const v of [.12,.88])for(const t of i<3?[.07,.93]:[.12])rivet(w,m,face.at(t,v,.6),1.7,'y');
       }
       // Two prongs run on past the brow, thinner and set under the strip.
+      if(loss.prongs.includes(s+' '+k))return;
       const a=lie(0,x0+.012,d0+.03),b=lie(0,x1-.012,d1+.03),reach=k?.16:.21;
       const tip=p=>[p[0],p[1]-reach*.22,p[2]+reach];
       plate(w,k?m.edge:m.skin,[a.map((v,n)=>n===2?v-.05:v),b.map((v,n)=>n===2?v-.05:v),b.map((v,n)=>n===2?v+.05:v),tip(a)],core,{depth:.026,back:true,face:0});
@@ -108,23 +145,28 @@ function hood(head,m) {
     // Ribs end in a dark foot that is bolted to the casemate.
     for(const [z,y] of [[.35,.18],[-.28,.18]])bar(w,m.gun,at(.47,y,z),at(.57,y+.1,z),10,8,1,[0,0,1]);
   }
-  // Aiming crest: a low wedge with a slotted flank and the sight in its nose.
-  const crest=group(g,'Crest housing'),line=[[-.68,.70],[-.68,.98],[-.62,1.0],[-.18,1.01],[.24,.83],[.24,.77]];
+  if(!wreck)crestOn(g,m);
+}
+// Aiming crest: a low wedge with a slotted flank and the sight in its nose.
+function crestOn(g,m) {
+  const crest=group(g,'Crest housing'),line=[[-.68,.62],[-.68,.88],[-.62,.895],[-.18,.90],[.27,.80],[.27,.75]];
   prism(crest,m.under,inset(line.map(([z,y])=>[0,y,z]),.06).map(([,y,z])=>[z,y]),-.10,.10);
   for(const s of sides) {
     const w=group(crest,'Crest flank');w.scale.x=s;
-    const slot=[[.112,.84,-.56],[.112,.84,-.16],[.112,.94,-.16],[.112,.94,-.56]];
-    const shape=plate(w,m.skin,line.map(([z,y])=>[.112,y,z]),[0,.85,-.3],{depth:.065,holes:[slot]});
-    grille(w,m,shape,slot.map(p=>at(...p)),4);
+    const slot=[[.112,.785,-.56],[.112,.785,-.16],[.112,.855,-.16],[.112,.855,-.56]];
+    const shape=plate(w,m.skin,line.map(([z,y])=>[.112,y,z]),[0,.78,-.3],{depth:.065,holes:[slot]});
+    grille(w,m,shape,slot.map(p=>at(...p)),3);
   }
   for(let i=1;i<4;i++) {
     const [a,b]=[line[i],line[i+1]];
     plate(crest,i===3?m.edge:m.skin,[[.115,a[1],a[0]],[-.115,a[1],a[0]],[-.115,b[1],b[0]],[.115,b[1],b[0]]],[0,.8,-.3],{depth:.03});
   }
-  plate(crest,m.edge,[[.115,.70,-.68],[-.115,.70,-.68],[-.115,.98,-.68],[.115,.98,-.68]],[0,.8,-.3],{depth:.03});
+  plate(crest,m.edge,[[.115,.62,-.68],[-.115,.62,-.68],[-.115,.88,-.68],[.115,.88,-.68]],[0,.8,-.3],{depth:.03});
+  return crest;
 }
 
-function casemate(head,m) {
+function casemate(head,m,c) {
+  const hit=c.condition!=='ready'&&c.condition!==undefined,wreck=c.condition==='wreck';
   const h=group(head,'Gun casemate');
   // Dark box around the breech, open in front for the travel of the tube.
   box(h,m.under,at(0,-.63,-.12),at(.94,.06,1.2),1);
@@ -149,7 +191,7 @@ function casemate(head,m) {
     const e=group(w,'Optic',at(.39,-.44,.52));
     cylinder(e,m.gun,at(0,0,.05),u(.1),u(.14),'z',u(.1),28);
     ring(e,m.bearing,at(0,0,.12),u(.088),u(.014),'z',30);
-    cylinder(e,m.eye,at(0,0,.112),u(.078),u(.02),'z',u(.07),28);
+    cylinder(e,hit&&s<0?m.black:m.eye,at(0,0,.112),u(.078),u(.02),'z',u(.07),28);
     box(e,m.gun,at(0,0,.126),at(.012,.15,.012),.6);
     box(e,m.edge,at(0,.09,.09),at(.2,.03,.2),2);
     tube(w,m.gun,[at(.46,-.5,.54),at(.5,-.6,.6),at(.4,-.68,.56),at(.3,-.68,.42)],3.4,false,8);
@@ -164,12 +206,14 @@ function casemate(head,m) {
   for(let i=-2;i<=2;i++)box(e,m.gun,at(0,i*.045,.16),at(.23-Math.abs(i)*.03,.014,.03),.6);
   for(const s of sides)tube(h,s>0?m.copper:m.gun,[at(s*.16,-.34,-.9),at(s*.2,-.46,-.98),at(s*.34,-.5,-.94),at(s*.42,-.5,-.78)],5,false,10);
   plate(h,m.edge,[[-.42,-.66,-.91],[.42,-.66,-.91],[.42,-.34,-.91],[-.42,-.34,-.91]],[0,-.4,0],{depth:.03});
-  loader(h,m);
+  loader(h,m,wreck);
   charger(h,m);
+  // Loose cables hang from the shot side.
+  if(hit)for(let i=0;i<3;i++)tube(h,i%2?m.copper:m.gun,[at(-.44,.3-i*.03,.42-i*.1),at(-.58,.2,.46-i*.12),at(-.62-i*.02,-.05-i*.08,.44-i*.13),at(-.57,-.22-i*.1,.47-i*.15)],2.4,false,7);
 }
 
 // Dished loading wheel on the port flank with its crank arm.
-function loader(h,m) {
+function loader(h,m,wreck) {
   const g=group(h,'Drum rim',at(.52,-.2,-.07),[0,0,-Math.PI/2]),r=.345;
   const row=list=>list.map(([q,x])=>[u(q),u(x)]);
   turned(g,m.edge,row([[r,0],[r,.09],[r-.04,.13],[r-.09,.135]]),56);
@@ -184,7 +228,7 @@ function loader(h,m) {
     const f=group(g,'Wheel slot',[0,0,0],[0,i*tau/12,0]);
     box(f,m.black,at(.215,.107,0),at(.075,.012,.03),.6,[0,0,-.42]);
   }
-  const a=[.70,.17,-.40],b=[.70,-.15,.10];
+  const a=[.70,.17,-.40],b=wreck?[.72,-.42,-.32]:[.70,-.15,.10];
   bar(h,m.skin,at(...a),at(...b),u(.1),u(.05),3,[1,0,0]);
   bar(h,m.edge,at(a[0]+.02,a[1]-.05,a[2]+.08),at(b[0]+.02,b[1]+.05,b[2]-.08),u(.045),u(.03),1.5,[1,0,0]);
   for(const p of [a,b]) {
@@ -192,7 +236,7 @@ function loader(h,m) {
     cylinder(h,m.gun,at(p[0]+.046,p[1],p[2]),u(.03),u(.02),'x',u(.026),6);
   }
   shaft(h,m.gun,at(.5,a[1],a[2]),at(...a),u(.045),u(.045),20);
-  shaft(h,m.gun,at(.6,b[1],b[2]),at(...b),u(.035),u(.035),20);
+  if(!wreck)shaft(h,m.gun,at(.6,b[1],b[2]),at(...b),u(.035),u(.035),20);
   tube(h,m.gun,[at(.64,.16,-.44),at(.62,.10,-.58),at(.61,-.2,-.60),at(.58,-.38,-.64),at(.5,-.42,-.72)],5.5,false,10);
   tube(h,m.copper,[at(.54,.0,-.52),at(.57,-.2,-.54),at(.56,-.5,-.5),at(.52,-.62,-.4)],3,false,8);
 }
@@ -248,20 +292,22 @@ function gunTube(head,m) {
 // One leg along local +Z. A cast housing, a slim arm, a split greave over
 // the knee and a foot with four toes.
 export const legs={hip:.40,knee:[1.62,1.09],ankle:[1.70,.17],angle:tau/8,top:1.28};
-function leg(root,m,angle) {
-  const g=group(root,'Mount leg',[0,0,0],[0,angle,0]),[kz,ky]=legs.knee,[az,ay]=legs.ankle;
-  const block=(mat,rows)=>facets(g,mat,rows.map(([z,y,w,t,c=.03])=>[[w-c,t],[w,t-c],[w,-t+c],[w-c,-t],[-w+c,-t],[-w,-t+c],[-w,t-c],[-w+c,t]].map(([x,k])=>at(x,y+k,z))));
+function leg(root,m,angle,{bare=false,sheared=false,hip,tilt=0}={}) {
+  const base=group(root,'Mount leg',[0,0,0],[0,angle,0]),[kz,ky]=legs.knee,[az,ay]=legs.ankle;
+  // The arm swings at the hip and the rest of the leg at the knee.
+  const arm=group(base,'Leg arm'),g=group(base,'Lower leg');
+  const block=(mat,rows)=>facets(arm,mat,rows.map(([z,y,w,t,c=.03])=>[[w-c,t],[w,t-c],[w,-t+c],[w-c,-t],[-w+c,-t],[-w,-t+c],[-w,t-c],[-w+c,t]].map(([x,k])=>at(x,y+k,z))));
   block(m.skin,[[.36,1.13,.14,.115],[.98,1.10,.14,.13],[1.07,1.10,.115,.10]]);
   block(m.gun,[[1.0,1.10,.08,.07,.015],[1.36,1.10,.075,.065,.015]]);
   block(m.edge,[[1.32,1.10,.08,.075,.02],[1.58,1.09,.075,.07,.02]]);
   for(const s of sides) {
     // Sunk panel and pivot cap on each cheek of the housing.
-    const w=group(g,'Housing cheek');w.scale.x=s;
+    const w=group(arm,'Housing cheek');w.scale.x=s;
     plate(w,m.edge,[[.14,1.05,.46],[.14,1.05,.80],[.14,1.18,.80],[.14,1.2,.46]],[0,1.1,.6],{depth:.02,face:.012});
     cylinder(w,m.bearing,at(.145,1.10,.94),u(.095),u(.03),'x',u(.08),28);
     cylinder(w,m.gun,at(.165,1.10,.94),u(.05),u(.02),'x',u(.04),6);
   }
-  tube(g,m.copper,[at(.05,1.21,.5),at(.05,1.25,.7),at(.04,1.22,1.0),at(.05,1.17,1.3)],2.8,false,8);
+  tube(arm,m.copper,[at(.05,1.21,.5),at(.05,1.25,.7),at(.04,1.22,1.0),at(.05,1.17,1.3)],2.8,false,8);
   // Knee, shin and ankle.
   cylinder(g,m.bearing,at(0,ky,kz),u(.085),u(.32),'x',u(.085),32);
   bar(g,m.gun,at(0,ky,kz),at(0,.74,kz+.03),u(.13),u(.12),3,[0,0,1]);
@@ -271,10 +317,11 @@ function leg(root,m,angle) {
   cylinder(g,m.bearing,at(0,ay+.03,az),u(.065),u(.17),'x',u(.065),28);
   bar(g,m.gun,at(0,.34,kz+.07),at(0,ay,az),u(.09),u(.09),2,[0,0,1]);
   // Ram from the arm to the shin and two rods down to the toes.
-  strut(g,m,at(0,1.05,1.12),at(0,.52,kz-.05),u(.026),.42,m.gun);
+  if(!hip)strut(base,m,at(0,1.05,1.12),at(0,.52,kz-.05),u(.026),.42,m.gun);
   for(const s of sides)shaft(g,m.rubbed,at(s*.075,.46,kz+.12),at(s*.12,.1,az+.12),u(.011),u(.011),10);
   // Split greave. Each half has a ridge from its shoulder down both faces.
   for(const s of sides) {
+    if(bare&&s>0)continue;
     const h=group(g,'Split greave');h.scale.x=s;
     const cut=(y,x0,x1,z0,z1)=>[[x0,z0],[x1,z0-.0],[x1,mix(z0,z1,.45)],[mix(x0,x1,.42),z1],[x0,z1-.01]].map(([x,z])=>at(x,y,z));
     facets(h,m.under,[cut(legs.top-.02,.037,.105,kz-.06,kz+.0),cut(1.03,.037,.215,kz-.01,kz+.195),cut(.62,.037,.11,kz+.05,kz+.145)]);
@@ -292,10 +339,32 @@ function leg(root,m,angle) {
     facets(toe,m.skin,[cut(.07,.055,.095),cut(.17,.062,.085),cut(.31,.018,.02)]);
     rivet(toe,m,at(0,.088,.13*k),2.4,'y');
   }
+  if(hip)collapse(base,arm,g,m,{hip,tilt,sheared});
+}
+// Lay a leg down: the hip has dropped to [z, y], the foot stays flat on the
+// ground and the knee stands up. A sheared leg ends in a stub at the knee.
+const swing=(part,[z,y],to,angle)=>{
+  const q=new Quaternion().setFromEuler(new Euler(angle,0,0));
+  part.quaternion.copy(q);
+  part.position.set(...at(0,to[1],to[0])).sub(new Vector3(...at(0,y,z)).applyQuaternion(q));
+};
+function collapse(base,arm,lower,m,{hip,tilt,sheared}) {
+  const root=[.36,1.13],[kz,ky]=legs.knee,span=Math.hypot(kz-root[0],ky-root[1]),rest=Math.atan2(ky-root[1],kz-root[0]);
+  const high=sheared?.36:ky*Math.cos(tilt)+.03,lift=Math.asin(Math.max(-1,Math.min(1,(high-hip[1])/span)));
+  const knee=[hip[0]+Math.cos(lift)*span,high];
+  swing(arm,root,hip,rest-lift);
+  if(!sheared)return swing(lower,[kz,ky],knee,tilt);
+  // Off at the knee. It lies on its side a little way out.
+  lower.position.set(...at(0,0,0));
+  const from=at(0,ky,kz),h=group(base,'Broken leg');
+  shear(base.parent,h,m,[lower],from,[.55,.4,2.05].map(v=>v*walkerMeters/gunMeters),.9);
+  h.getObjectByName('Sheared stub').position.set(...at(0,knee[1],knee[0]));
 }
 
-function mount(root,m) {
-  const g=group(root,'Gun mount');
+// The wreck rests on its hub, nose down and leaning to the lost leg.
+export const slump={pitch:.15,roll:-.13};
+function mount(root,m,c) {
+  const mounted=group(root,'Gun mount'),g=group(mounted,'Gun hub'),wreck=c.condition==='wreck';
   const plan=(r,y,c=.16)=>[[r-c,r],[r,r-c],[r,-r+c],[r-c,-r],[-r+c,-r],[-r,-r+c],[-r,r-c],[-r+c,r]].map(([x,z])=>at(x,y,z));
   facets(g,m.under,[plan(.40,.94),plan(.48,1.0),plan(.48,1.26),plan(.44,1.28)]);
   for(let i=0;i<4;i++) {
@@ -310,7 +379,6 @@ function mount(root,m) {
     const f=group(g,'Turning gear',[0,0,0],[0,i*tau/40,0]);
     box(f,m.bearing,at(0,1.355,.455),at(.035,.045,.03),.8);
   }
-  for(let i=0;i<4;i++)leg(g,m,legs.angle+i*tau/4);
   // Paired charge cylinders under the chin.
   for(const s of sides)for(const y of [1.0,1.16]) {
     cylinder(g,m.gun,at(s*.13,y,.58),u(.075),u(.22),'z',u(.075),28);
@@ -318,7 +386,26 @@ function mount(root,m) {
     cylinder(g,m.black,at(s*.13,y,.688),u(.056),u(.01),'z',u(.05),24);
     cylinder(g,m.bearing,at(s*.13,y,.695),u(.022),u(.02),'z',u(.018),12);
   }
-  station(g,m);
+  const place=new Quaternion();
+  if(wreck) {
+    g.rotation.set(slump.pitch,0,slump.roll);
+    settle(root,g,u(.04));
+    place.copy(g.quaternion);
+  }
+  for(let i=0;i<4;i++) {
+    const a=legs.angle+i*tau/4;
+    if(!wreck){leg(mounted,m,a,{bare:c.condition==='damaged'&&i===3});continue;}
+    const p=new Vector3(...at(Math.sin(a)*.36,1.13,Math.cos(a)*.36)).applyQuaternion(place).add(g.position).multiplyScalar(gunMeters);
+    leg(mounted,m,a,{bare:i===3,sheared:i===0,hip:[p.x*Math.sin(a)+p.z*Math.cos(a),p.y],tilt:[0,.12,-.1,.16][i]});
+  }
+  const deck=station(mounted,m);
+  // The tail jacks still stand while the booms have gone down with the hub.
+  if(wreck) {
+    const q=new Quaternion().setFromEuler(new Euler(.37,0,-.05)),back=new Vector3(...at(0,0,-2.24));
+    deck.quaternion.copy(q);
+    deck.position.copy(back).sub(back.clone().applyQuaternion(q));
+  }
+  return g;
 }
 
 // Gunner's deck on two booms, with the seat and the fire control where the
@@ -366,21 +453,48 @@ function station(root,m) {
   box(g,m.screen,at(-.09,1.69,-1.70),at(.24,.14,.008),.6);
   for(let i=0;i<4;i++)for(let j=0;j<2;j++)box(g,(i+j)%3?m.bearing:m.amber,at(.085+i*.04,1.65+j*.065,-1.70),at(.025,.035,.01),.6);
   for(const s of sides)tube(g,m.gun,[at(s*.24,.9,-1.42),at(s*.2,.84,-1.2),at(s*.17,.98,-.8),at(s*.16,1.1,-.46)],5,false,9);
+  return g;
+}
+
+// Soot, as [x, y, z, reach, drag, length] in metres over the ground.
+const burns={
+  damaged:[[-.4,2.66,-.5,.5,[0,.4,-1],2.2],[-.6,2.35,.5,.6,[0,.35,-1],2.2],[-.5,1.6,.5,.42,[0,1,-.4],2.2]],
+  wreck:[[.2,1.75,.1,.7,[0,1,-.5],1.6],[.55,1.2,.2,.5,[0,1,-.3],1.8],[-.4,1.7,-.4,.5,[0,1,-.6],1.8],[1.0,.4,1.0,.6]]
+};
+// Plates that were blown off lie around the wreck.
+function litter(root,m) {
+  const g=group(root.getObjectByName('Gun mount'),'Loose plates');
+  const crest=crestOn(group(g,'Lost crest'),m).parent;
+  crest.rotation.set(.2,.9,1.45);crest.position.set(...at(1.5,0,-.55));settle(root,crest,u(.02));
+  const list=[[1.75,.35,.5,[.12,.5,.1],.34,.5],[-1.05,1.75,1.1,[-.2,1.1,.12],.28,.3],[.5,-1.05,.2,[.1,2.2,-.16],.3,.42]];
+  for(const [i,[x,z,,turn,w,l]] of list.entries()) {
+    const h=group(g,'Lost plate',at(x,.5,z),turn);
+    plate(h,i%2?m.edge:m.skin,broken([[w/2,0,l/2],[-w/2,0,l/2],[-w/2,.03,-l/2],[w/2,.03,-l/2]],i+20),[0,-1,0],{depth:.03,back:true});
+    settle(root,h,u(.01));
+  }
 }
 
 export function fieldGunHeavy(model,m,c) {
-  materials(m);
+  const {condition}=c,wreck=condition==='wreck';
+  materials(m,wreck);
   const root=group(model,'Gun emplacement');
   root.scale.setScalar(display);
   displayScale(model,gunMeters,display);
-  mount(root,m);
+  const hub=mount(root,m,c);
   const head=group(root,'Gun head',[0,bore.pivot,0]);
-  casemate(head,m);hood(head,m);
+  casemate(head,m,c);hood(head,m,c);
   const barrel=gunTube(head,m);
-  model.userData.finish={undercoat:'#'+steel.toString(16),cloud:.5,satin:.3};
-  const dust=0x9a8c78;
-  weather(root,gunMeters,new Map([[m.skin,soiled(steel,dust)],[m.edge,soiled(plateSteel,dust)],[m.band,rubbed(blue,0x5b7088,0x26364a)]]),.24);
   head.rotation.y=c.aim==='slew'?-.62:0;
   barrel.rotation.x=c.aim==='high'?-.45:c.aim==='low'?.31:0;
+  if(wreck) {
+    head.position.applyQuaternion(hub.quaternion).add(hub.position);
+    head.quaternion.copy(hub.quaternion).multiply(new Quaternion().setFromEuler(new Euler(0,-.22,0)));
+    barrel.rotation.x=.3;
+    litter(root,m);
+  }
+  model.userData.finish={undercoat:'#'+steel.toString(16),cloud:.5,satin:.3};
+  const dust=0x9a8c78,spots=burns[condition]??[],char=wreck?.46:0;
+  const burnt=tint=>spots.length?sooted(tint,spots,char):tint;
+  weather(root,gunMeters,new Map([[m.skin,burnt(soiled(steel,dust))],[m.edge,burnt(soiled(plateSteel,dust))],[m.band,burnt(rubbed(blue,0x5b7088,0x26364a))]]),.24);
   return {head,weapon:barrel};
 }
