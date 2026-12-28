@@ -185,7 +185,7 @@ export const machines={
     "A new body in review. It stands on four open legs under a tall hood, as in all three studies. Ribs nest over the back and end in forked prongs above the tube. A dished wheel with a crank arm sits on one flank, the greaves are split with a ridge, the collar is fluted, the nut is octagonal and red optics flank the casemate. The finish is plain worn steel.",
     "Provisional: the gunner's deck, its booms and the fire control are our design, because no study seats a gunner behind the gun. The turning ring, the starboard hatch and charge bottle and the small blue field on the brow are ours too. Heights come from one broadside."],
   fieldGunHeavyDamaged:["jOneShell jOneArma jOneField",
-    "The intact gun is measured with its hits in place. One prong and half a rib are shot away, a gash smokes over the back, half a greave is gone and one optic is dark.",
+    "The intact gun is measured with its hits in place. The right shoulder of the hood is torn open so that light falls through it, a prong is bent up, half a greave is gone and one optic hangs from its lead.",
     "Provisional: the studies show an intact gun only. The placement and look of the hits are our design."],
   fieldGunHeavyWreck:["jOneShell jOneArma jOneField",
     "The parts are those of the intact gun. The hub lies on the ground with the muzzle down, one leg is sheared at the knee and the blown plates show the hoops of the hood.",

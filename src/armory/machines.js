@@ -615,6 +615,7 @@ define('hmp','Air support','HMP',['Droid','gunship'],['Overview','Sensors','Payl
   aim:option('Battery',['level','Forward'],['down','Depressed'],['spread','Split arcs']),
   wings:option('Outriggers',['swept','Swept'],['level','Extended']),
   hull:option('Hull',['ribbed','Current'],['smooth','New smooth hull']),
+  condition:option('Condition',['ready','Operational'],['wreck','Shot down']),
   detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>[
   s.bay==='none'?[-.643,.464,0,.648,.031,3.29,2.2,.31]:
