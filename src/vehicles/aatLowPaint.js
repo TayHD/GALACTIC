@@ -6,13 +6,14 @@ import {plating} from './panels.js';
 // Field finish of the low AAT hull: one worn mustard yellow, with bare steel
 // guns and pods. No second paint and no markings.
 const K=1669.05/9.19,m3=p=>p.map(n=>n*K);
-const paint=0xc2903e,carbon=0x1d120c,oxide=0x6d3517;
+const paint=0xe2952b,carbon=0x1d120c,oxide=0x6d3517;
 const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
 
 export function lowFinish(m) {
-  m.skin=as(metal('Hull paint',paint,.46,.12,.9),'paint');
+  m.skin=as(metal('Hull paint',paint,.32,.12,1.05),'paint');
   // Shared parts of the cupola draw on the same paint.
   m.plate=m.top=m.trim=m.skin;
+  m.strut=as(metal('Pale strut plate',0xf0b866,.36,.12,.95),'paint');
   m.edge=as(metal('Worn hull edge',0x7e5325,.5,.16,1),'paint');
   m.rust=as(metal('Heat-browned collar',0x5a3a26,.55,.3,.8),'cast');
   // Openings and undersides are dark. Tagged as steel they would shine.
@@ -45,7 +46,7 @@ function stroke(g,p,tones,{a,v,width,length,lean,seed,s,fine}) {
     const t=k/used.length,L=length*(1-t*.5),W=width*(1-t*.62);
     surface(g,mat,2,rows,(x,y,i,j)=>{
       const body=(1-y**1.5)*.9+.1*(1-y),rag=1+.3*(noise(seed+k*7+j*3+i)-.5),side=(2*x-1)*W*body*rag;
-      return p.sample(s*(a+lean*y*L)+side,v+L*y*(1+.05*noise(seed+i+k)*Math.abs(2*x-1)),(.004+k*(fine?.0036:.009)+(fine?0:.008))*K);
+      return p.sample(s*(a+lean*y*L)+side,Math.min(.99,v+L*y*(1+.05*noise(seed+i+k)*Math.abs(2*x-1))),(.004+k*(fine?.0036:.009)+(fine?0:.008))*K);
     });
   });
 }
@@ -56,16 +57,17 @@ export function deckWear(h,m,deck,{ports,cell},fine) {
   for(const s of sides)ports.forEach((a,i)=>{
     const seed=11+i*17+(s>0?90:0),top=cell(.5)[1];
     // A broad stroke with thinner ones beside it.
-    stroke(h,p,m.soot,{a:a+.004,v:top+.005,width:.056,length:.61-.04*i,lean:.1,seed,s,fine});
+    stroke(h,p,m.soot,{a:a+.004,v:top+.005,width:.066,length:.61-.04*i,lean:.1,seed,s,fine});
     if(fine) {
-      for(const [da,w,l,q] of [[-.04,.012,.36,1],[.038,.015,.47,2],[-.016,.01,.5,4],[.016,.011,.62-.03*i,3]])
+      for(const [da,w,l,q] of [[-.05,.013,.36,1],[.048,.016,.47,2],[-.016,.01,.5,4],[.016,.011,.62-.03*i,3]])
         stroke(h,p,m.soot.slice(0,3),{a:a+da,v:top-.005,width:w,length:l,lean:.11,seed:seed+q*31,s,fine});
       // Soot and bright chips round the mouth.
-      const n=28,at=(t,k)=>{const [x,y]=cell(t),c=cell.mid;return [s*(a+x*k),c+(y-c)*k];};
+      const n=28,at=(t,k)=>{const [x,y]=cell(t),c=cell.mid;return [s*(a+x*k),Math.max(.004,c+(y-c)*k)];};
       for(const [k,out,lift] of [[0,1.3,.0022],[1,1.16,.0034]])surface(h,m.soot[k],n,1,(t,f)=>p.sample(...at(t,f?out+.16*(noise(seed+Math.round(t*n)%n+k*50)-.5):1.02),lift*K),{wrap:true,reverse:s>0});
-      for(let j=0;j<9;j++) {
-        const t=(j+.7*noise(seed+j))/9,d=.03+.07*noise(seed+j+40);
-        tube(h,m.bare,[0,.5,1].map(q=>p.sample(...at(t+d*q,1),.002*K)),.0205*K,false,6,2);
+      for(let j=0;j<5;j++) {
+        // Paint that still holds on the bright lip.
+        const t=(j+.8*noise(seed+j))/5,d=.02+.06*noise(seed+j+40);
+        tube(h,m.skin,[0,.5,1].map(q=>p.sample(...at(t+d*q,1),.002*K)),.0245*K,false,6,2);
       }
       for(let j=0;j<16;j++) {
         const t=noise(seed+j*3),k=1.09+.2*noise(seed+j*5)**2,d=.004+.012*noise(seed+j+80);
@@ -82,7 +84,7 @@ export function deckWear(h,m,deck,{ports,cell},fine) {
     }
     for(let j=0;j<46;j++) {
       const a=noise(j*3+s)*.97+.01,v=.035+noise(j*5+s*2)*.1;
-      if(ports.some(q=>Math.abs(q-a)<.066))continue;
+      if(ports.some(q=>Math.abs(q-a)<.08))continue;
       quad(h,m.bare,p,[s*a,v],[.002+.012*noise(j+s*3),.004+.012*noise(j+s*4)],.003,j+s*200);
     }
     // Rust pits on the dish and by the seams.
@@ -103,7 +105,7 @@ export function hullWear(h,m,shell,strut) {
   for(const s of sides) {
     const p=plating(h,(u,v)=>m3(shell(s>0?.3-u:.7+u,v))),q=s>0?1:-1;
     [.62,.3,-.02].forEach((z,j)=>[-.018,.012].forEach((d,i)=>{
-      const L=.05+.045*noise(j*3+i+s),w=.02+.012*noise(j+i*5);
+      const L=.08+.07*noise(j*3+i+s),w=.03+.016*noise(j+i*5);
       const u0=.13,top=.015;
       surface(h,m.rusty[1],1,5,(x,y)=>p.sample(u0+L*y+top,z+d*q+(q>0?x-.5:.5-x)*w*(1-y*.8),.003*K));
     }));

@@ -88,8 +88,8 @@ function dish(g,mat,nu,nv,param,o={}) {
   });
   return mesh;
 }
-const ports=[.235,.425,.61],reach=.07,low=.045,high=.42;
-const mouth=t=>[Math.sin(t*tau)*.76,.5-Math.cos(t*tau)*.31];
+const ports=[.235,.425,.61],reach=.084,low=.045,high=.42;
+const mouth=t=>[Math.sin(t*tau)*.8,.5-Math.cos(t*tau)*.345];
 
 function port(h,m,a0,s) {
   // A large oval mouth in the rolled edge. It is dark a hand inside the rim.
@@ -102,7 +102,7 @@ function port(h,m,a0,s) {
   const rim=[...Array(n)].map((_,i)=>V(...deck(...at(mouth(i/n)))));
   const mid=rim.reduce((p,q)=>p.add(q),V()).divideScalar(n),out=V(...deck(...at([0,.5]))).sub(V(...deck(...at([0,1])))).setY(.12).normalize();
   const wall=(t,d,k)=>rim[Math.round(t*n)%n].clone().sub(mid).multiplyScalar(k).add(mid).addScaledVector(out,-d).toArray();
-  T(h,m.skin,rim.filter((_,i)=>i%2===0).map(p=>p.toArray()),.02,6,2,true);
+  T(h,m.bare,rim.filter((_,i)=>i%2===0).map(p=>p.toArray()),.023,6,2,true);
   S(h,m.steel,n,1,(t,f)=>wall(t,f*.05,1),{wrap:true,reverse:s<0});
   S(h,m.black,n,2,(t,f)=>wall(t,mix(.05,.5,f),mix(.97,.8,f)),{wrap:true,reverse:s<0,caps:[false,true]});
   const tubeAt=mid.clone().addScaledVector(out,-.4).add(V(0,-.05,0));
@@ -148,12 +148,12 @@ const cap=[
   [1.18,.03,2.3,2.44],[1.12,.24,2.25,2.52],[.95,.45,2.2,2.65],[.65,.63,2.2,2.79],[.2,.77,2.2,2.89],[-.5,.84,2.2,2.94],
   [-1.2,.83,2.2,2.91],[-1.65,.74,2.2,2.8],[-1.98,.55,2.2,2.65],[-2.16,.3,2.25,2.54],[-2.26,.03,2.3,2.46]
 ];
-const HE=.74,CE=.68;
+const HE=.62,CE=.68;
 const heightOn=(x,z)=>{const [,w,b,t]=between(shell,z);return b+(t-b)*Math.max(0,1-Math.min(1,Math.abs(x)/w)**(2/HE))**(HE/2);};
 
 function hull(g,m,fine) {
   const h=G(g,'Sloped casemate'),at=swell(shell,HE,true),capAt=swell(cap,CE,true);
-  body(h,m.skin,shell,{e:HE,half:true,nu:36,nv:34});
+  body(h,m.skin,shell,{e:HE,half:true,nu:32,nv:28});
   // Underside behind the skirt, and the closed stern.
   const z1=shell.at(-1)[0];
   S(h,m.under,2,16,(u,v)=>{const z=mix(z1,2,v),[,w,b]=between(shell,z);return [w*(1-2*u),b,z];},{reverse:true});
@@ -172,17 +172,19 @@ function hull(g,m,fine) {
   turned(dome,m.edge,[[0,.46,.63],[.13,.46,.63],[.15,.43,.6],[.1,.41,.58]],32,null,false);
   ellipsoid(dome,m.skin,[0,0,.08*K],m3([.42,.59,.24]),undefined,28);
   // A flat plate strut runs from the dome to the skirt and ends in a fork.
-  const line=[[2.56,.2],[2.75,.19],[2.95,.18],[3.12,.18],[3.25,.2],[3.35,.23]].map(([z,w])=>[z,heightOn(0,z)+.05,w]);
-  const strut=[...line.slice(0,-1),[3.42,1.0,.24]];
-  const slab=(rows,mat,t=.09)=>{
+  const line=[[2.6,.25],[2.78,.24],[2.95,.235],[3.12,.24],[3.25,.26],[3.35,.29]].map(([z,w])=>[z,heightOn(0,z)+.07,w]);
+  const strut=[...line.slice(0,-1),[3.42,1.05,.3]];
+  const slab=(rows,mat,t=.12)=>{
     const n=rows.length-1,p=(i,x,d)=>{const [z,y,w,c=0]=rows[i];return [c+x*w,y-d,z-d*.45];};
     S(h,mat,1,n,(u,v,i,j)=>p(j,1-2*u,0));
-    for(const s of sides)S(h,m.edge,1,n,(u,v,i,j)=>p(j,s,u?0:t),{reverse:s<0});
-    S(h,m.edge,1,1,(u,v)=>p(n,1-2*u,v?t:0));
+    for(const s of sides)S(h,mat,1,n,(u,v,i,j)=>p(j,s,u?0:t),{reverse:s<0});
+    S(h,mat,1,1,(u,v)=>p(n,1-2*u,v?t:0));
+    // A raised rim follows both long edges.
+    for(const s of sides)T(h,mat,rows.map((r,i)=>p(i,s*.9,-.006)),.02,6,2);
   };
-  slab(strut,m.skin);
+  slab(strut,m.strut);
   const floor=(x,z)=>deck(x/3.2,1-Math.min(1,Math.max(0,(z-3.25)/1.42))*.58)[1];
-  for(const s of sides)slab([[3.34,1.03,.13,s*.1],[3.5,floor(.2,3.5)+.055,.12,s*.2],[3.72,floor(.36,3.72)+.045,.1,s*.36]],m.skin,.07);
+  for(const s of sides)slab([[3.32,1.07,.17,s*.12],[3.52,floor(.24,3.52)+.11,.155,s*.25],[3.8,floor(.42,3.8)+.095,.13,s*.43]],m.strut,.13);
   for(const s of sides) {
     // Short guns in teardrop fairings low on the nose.
     const gun=G(h,'Hull blaster',[s*.86,1.06,2.92],[0,s*.06,0]);
@@ -223,8 +225,9 @@ function chassis(g,m,fine) {
 }
 
 // A slim barrel with an open bore, a collar and a muzzle sleeve.
-function lightBarrel(g,m,mat,len,r,n=12) {
-  turned(g,mat,[[0,r*1.25,r*1.25],[len*.16,r*1.25,r*1.25],[len*.17,r,r],[len*.8,r*.8,r*.8],[len*.81,r*1.1,r*1.1],[len,r*1.1,r*1.1],[len,r*.7,r*.7],[len*.95,r*.65,r*.65]],n);
+function lightBarrel(g,m,mat,len,r,n=12,tip=mat) {
+  turned(g,mat,[[0,r*1.25,r*1.25],[len*.16,r*1.25,r*1.25],[len*.17,r,r],[len*.8,r*.8,r*.8]],n);
+  turned(g,tip,[[len*.79,r*.8,r*.8],[len*.8,r*1.1,r*1.1],[len,r*1.1,r*1.1],[len,r*.7,r*.7],[len*.95,r*.65,r*.65]],n);
   C(g,m.black,[0,0,len*.957],r*.66,len*.012,'z',r*.66,n);
 }
 
@@ -242,12 +245,13 @@ function sideGun(g,m,s) {
   C(fixed,m.gun,[L-.02,ty-ay,tz-az],.11,.1,'x',.11,18);
   const spin=G(yoke,'Sponson',[s*L,ty-ay,tz-az]),pod=G(spin,'Repeater housing',[s*.17,0,0]);
   // Rounded pod with bare steel ends.
-  body(pod,m.skin,[[.36,.115,-.2,.19],[.3,.135,-.22,.21],[-.4,.135,-.22,.21],[-.46,.115,-.2,.19]],{e:.5,nu:28,nv:8});
+  body(pod,m.steel,[[.36,.115,-.2,.19],[.3,.13,-.215,.205],[-.4,.13,-.215,.205],[-.46,.115,-.2,.19]],{e:.5,nu:28,nv:6});
+  body(pod,m.skin,[[.14,.12,-.2,.19],[.12,.139,-.224,.214],[-.26,.139,-.224,.214],[-.28,.12,-.2,.19]],{e:.5,nu:28,nv:4});
   for(const [a,b] of [[.44,.35],[-.45,-.54]])body(pod,m.steel,[[a,.1,-.18,.17],[a-.02,.122,-.205,.195],[b+.02,.122,-.205,.195],[b,.105,-.19,.18]],{e:.5,nu:24,nv:5});
   for(const [x,y,r,len,z] of [[0,.09,.036,1.4,.41],[.055,-.11,.024,.8,.31],[-.055,-.11,.024,.8,.31]]) {
     const gun=G(pod,'Light blaster',[x,y,z]);
     C(gun,m.gun,[0,0,.1],r*1.7,.24,'z',r*1.45,12);
-    lightBarrel(gun,m,m.alloy,len,r);
+    lightBarrel(gun,m,m.alloy,len,r,12,m.muzzle);
   }
 }
 
