@@ -65,7 +65,7 @@ function store(g,m,point,offset,fine,plain) {
   // Turn back into the tail so the annular nozzle has a deep open lip.
   axial(pod,m.bearing,[[-93,10],[-118,12],[-118,19],[-111,25],[-90,25],[-86,19]],18,null,false);
   cylinder(pod,m.recess,[0,0,-94],12,2,'z',12,18);
-  ring(pod,m.edge,[0,0,-111],25,1.65,'z',18);
+  if(!plain)ring(pod,m.edge,[0,0,-111],25,1.65,'z',18);
   cylinder(pod,m.indigo,[0,0,40],25.4,9,'z',25.4,18);
   axial(pod,m.bearing,[[82,21],[92,19],[116,9],[118,6]],12);
   if(fine)storeDetail(pod,m);
