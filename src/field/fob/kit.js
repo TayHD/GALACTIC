@@ -1,6 +1,8 @@
 import {BufferGeometry,Float32BufferAttribute,Matrix4,Vector3} from 'three';
-import {box,cylinder,group,mesh,panel,tau,tube} from '../../model/geometry.js';
+import {Color} from 'three';
+import {box,cylinder,ellipsoid,group,mesh,panel,tau,tube} from '../../model/geometry.js';
 import {metal} from '../../machines/hardware.js';
+import {blend,cloud,paintAll,step,toward} from '../../vehicles/vertexPaint.js';
 import {screw,turned} from '../hardware.js';
 
 // Forward base equipment is built four times from one set of dimensions.
@@ -64,6 +66,14 @@ export function fobFinish(m,state) {
   m.char=metal('Burnt enamel',0x35322f,.83,.14,1.4);
   m.ash=metal('Scorched alloy',0x57514b,.71,.42,1.4);
   m.primer=metal('Bare primer',0x8d8f88,.62,.2,.7);
+  // Coated castings. Bare metal would only mirror the dark ground here.
+  const coat=(name,color,rough)=>{const mat=metal(name,color,rough,.1,.9);mat.userData.matter='paint';return mat;};
+  m.frame=coat('Field grey coat',0x83867f,.62);
+  m.dark=coat('Dark grey coat',0x4a4d4e,.68);
+  m.canvas=metal('Sandbag canvas',0xc4a87c,.95,0,.8);
+  m.canvas.userData.matter='cloth';
+  m.glass=metal('Display glass',0x0d151b,.3,.1,.1);
+  m.glass.userData.matter='paint';
   m.dead=metal('Dark emitter',0x1b2731,.34,.3,.4);
   m.beam=live?metal('Ray emitter',0x3f9fe0,.24,.12,.06,0x1583e6):m.dead;
   m.lamp=state==='work'?metal('Ready lamp',0x57b4ee,.25,.2,.1,0x1b8be4):
@@ -85,7 +95,7 @@ export function kit(m,c) {
     // Parts worth keeping at this level: 0 studio only, 1 near, 2 mid.
     fine:(level,build)=>{if(lod<=level)build();},
     box(g,mat,p,d,b=0,rot,taper){
-      if(!taper&&(!b||lod===3||(lod===2&&Math.min(...d)<60)))return box(g,mat,p,d,0,rot);
+      if(!taper&&(!b||lod===3||(lod===2&&Math.min(...d)<90)||(lod===1&&Math.min(...d)<32)))return box(g,mat,p,d,0,rot);
       if(taper&&(lod===3||(lod===2&&Math.min(...d)<200))){
         // Small tapered parts drop their chamfer at a distance.
         const o=box(g,mat,p,d,0,rot),v=o.geometry.attributes.position;
@@ -120,7 +130,7 @@ export function kit(m,c) {
     },
     // A rectangular band around Y, in place of a torus.
     hoop(g,mat,y,r,w,h=w,n=36,sides){
-      const count=sides??seg(n);
+      const count=sides||seg(n);
       return turned(g,mat,[[y-h/2,r],[y-h/2,r+w],[y+h/2,r+w],[y+h/2,r]],count,true);
     },
     slab:(g,mat,points,t,b,p,rot)=>panel(g,mat,points,t,lod===0?b:0,p,rot),
@@ -183,3 +193,34 @@ export function debris(g,k,list) {
 }
 
 export const around=(n,build,offset=0)=>{for(let i=0;i<n;i++)build(i,(i+offset)*tau/n);};
+
+// Field dust on the enamel. It lies on what faces up and splashes on whatever
+// stands near the ground. A game adds its own chalky patches to all paint.
+// The frame of ROOT is in millimetres with the ground at zero.
+export function weather(root,m,amount=1) {
+  const dust=new Color(0xb98f63),mud=new Color(0x5e402a);
+  const tones=new Map([m.paint,m.cover,m.frame].map(mat=>[mat,[dust,mud].map(c=>toward(mat.color,c))]));
+  paintAll(root,[...tones.keys()],1,(p,n,o)=>{
+    const [d,s]=tones.get(o.material),x=p.x/1000,y=p.y/1000,z=p.z/1000;
+    const broad=cloud(x*1.7+3,y*1.7,z*1.7),fine=cloud(x*7,y*7+2,z*7);
+    const lies=step(.35,.95,n.y)*(.35+.5*step(.35,.7,broad*.6+fine*.4));
+    const splash=step(.75,.02,y)*(.25+.6*step(.35,.7,fine*.6+broad*.4));
+    return blend(blend([1,1,1],s,splash*(1-lies)*amount),d,lies*amount);
+  });
+}
+
+// Filled sandbags along a line of [x, y, z, turn] rows.
+export function sandbags(g,k,rows,size=[215,82,118]) {
+  const pile=group(g,'Sandbags');
+  for(const [i,[x,y,z,a]] of rows.entries()){
+    if(k.lod===3){box(pile,k.m.canvas,[x,y,z],size.map((n,i)=>n*[1.85,1.35,1.6][i]),0,[0,a,0]);continue;}
+    const bag=ellipsoid(pile,k.m.canvas,[x,y,z],size,[.05*(i%3-1),a,.06*(i%2?1:-1)],[14,8,6][k.lod]);
+    // Filled cloth is square at its ends and flat where it lies.
+    const v=bag.geometry.attributes.position;
+    for(let j=0;j<v.count;j++){const t=v.getX(j)/size[0];v.setX(j,Math.sign(t)*Math.abs(t)**.8*size[0]);v.setZ(j,v.getZ(j)*(1+1.1*t*t));v.setY(j,Math.max(-size[1]*.62,Math.min(size[1]*.8,v.getY(j)*(1+.5*t*t))));}
+    bag.geometry.computeVertexNormals();
+    // Spare points at the two poles belong to no face. They face out as well.
+    const n=bag.geometry.attributes.normal;
+    for(let j=0;j<n.count;j++)if(Math.hypot(n.getX(j),n.getY(j),n.getZ(j))<.5)n.setXYZ(j,0,v.getY(j)<0?-1:1,0);
+  }
+}

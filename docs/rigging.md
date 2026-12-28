@@ -955,13 +955,16 @@ one kit in `src/field/fob`. Two settings apply to all of them.
 | `rayShield` | 6.0k | 2.9k | 1.6k | five petals, collar, five stays, rotor, bail |
 | `shieldField` dome | 3.6k | 3.1k | 2.0k | none |
 | `shieldField` wall | 0.9k | 0.8k | 0.5k | none |
-| `spawnBeacon` | 5.3k | 2.4k | 1.4k | four legs and level pads, two mast stages, halo, three wings |
+| `spawnBeacon` | 6.8k | 3.0k | 1.8k | four legs and level pads, two mast stages, halo, three wings |
 | `gnkStation` | 6.6k | 3.0k | 1.9k | two lids, two drawers, droid hips, ankles and lamp |
-| `ewebNest` | 5.7k | 2.7k | 1.8k | yaw, pitch, recoil, grips, triggers, four legs, two wings |
+| `ewebNest` | 6.8k | 3.2k | 1.9k | yaw, pitch, recoil, grips, triggers, four legs, two wings |
 
 - The petals drive the collar and stays as one linkage. For angles between the
   poses call `umbrella(degrees)` in `rayShield.js`. Interpolating the poses
   directly leaves the stays slightly off their pins.
+- Export `spawnBeacon` with `signal: 'off'` and draw the light beam in the
+  game, from `beacon_halo` upward. A renderer that sorts whole models by
+  transparency would otherwise put the opaque beacon on its glass material.
 - The ray field is a separate translucent mesh centered on the generator, with
   a 5 m radius. The wall is 6.4 by 2.5 m and stands across +Z.
 - Attach the gunner's palms at `eweb_grip_l` and `eweb_grip_r`. +Y runs up the
