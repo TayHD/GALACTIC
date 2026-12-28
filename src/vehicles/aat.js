@@ -117,18 +117,18 @@ function mainGun(g,m,fine) {
 
 // Leave the coaming open around the operator. A blind disk at the
 // rim would cut through both the waist and the arms.
-function station(g,m,c) {
+function station(g,m,c,n=64) {
   const cup=group(g,'Cupola');
   const open=c.hatch==='open',r=94;
-  loft(cup,m.edge,[[-19,110],[-3,112],[6,109],[12,103],[12,88],[5,85],[-19,85]],null,64,false);
-  loft(cup,m.black,[[-18,86],[-58,86],[-66,69]],null,64,[false,true]);
-  ring(cup,m.edge,[0,12,0],96,7);
-  ring(cup,m.bearing,[0,9,0],88,3.4);
+  loft(cup,m.edge,[[-19,110],[-3,112],[6,109],[12,103],[12,88],[5,85],[-19,85]],null,n,false);
+  loft(cup,m.black,[[-18,86],[-58,86],[-66,69]],null,n,[false,true]);
+  ring(cup,m.edge,[0,12,0],96,7,'y',Math.min(n,52));
+  ring(cup,m.bearing,[0,9,0],88,3.4,'y',Math.min(n,52));
   for(let j=0;j<16;j++) {
     const a=j*Math.PI/8;
     rivet(cup,m,[Math.sin(a)*106,9,Math.cos(a)*106],2.67,'y',m.bearing);
   }
-  domeLid(cup,m,r,open);
+  domeLid(cup,m,r,open,n);
   if(open)b1Commander(g,c,chassisScale('b1')/chassisScale('aat'));
 }
 
