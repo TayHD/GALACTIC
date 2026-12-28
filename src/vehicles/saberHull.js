@@ -2,8 +2,9 @@ import {box,cylinder,group,loft,mix,panel,ring,sides,tube} from '../model/geomet
 import {bar,port,vent} from '../machines/hardware.js';
 import {chine,fasteners,flange,opening,rivet} from './chassis.js';
 import {deckPlate} from './saberSkid.js';
-import {facet,inset,rect} from './turboPlate.js';
-import {cabinDress,deckDress} from './saberDress.js';
+import {inset,rect} from './turboPlate.js';
+import {cabinDress,sideDeck} from './saberDress.js';
+import {armorPlate,cell} from './saberFit.js';
 
 function wings(g,m,s) {
   const side=group(g,'Wing saddle');
@@ -15,23 +16,7 @@ function wings(g,m,s) {
   const y=(x,z)=>153-.044*z-.017*(x-76);
   const offset=d=>(x,z)=>y(x,z)+d;
   deckPlate(side,m.under,shape,offset(-13),15);
-  deckPlate(side,m.panel,shape,y,13);
-  // A bevelled lip, an open groove and the raised field inside it.
-  const rim=[[91,291],[253,428],[321,425],[320,-541],[270,-622],[170,-630],[170,-255],[56,-203],[56,255]];
-  const field=[[100,288],[256,420],[314,417],[313,-536],[266,-614],[177,-621],[177,-249],[63,-198],[63,252]];
-  deckPlate(side,m.black,rim,offset(3),2);
-  deckPlate(side,m.panel,field,offset(9),7);
-  // One pale recognition band crosses the wide end of the deck.
-  deckPlate(side,m.trim,[[143,307],[205,357],[313,348],[313,300]],offset(12),2.4);
-  for(const z of [118,-92])deckPlate(side,m.under,[[z>0?68:68,z],[313,z+5],[313,z+9],[68,z+4]],offset(12.6),1.6);
-  for(const z of [-216,-52,194])rivet(side,m,[299,y(299,z)+13,z],3.4,'y');
-  deckDress(side,m,y);
-  for(const z of [-302,-428,-530]) {
-    const latch=group(side,'Deck catch',[303,y(303,z)+10,z],[.044,0,0]);
-    box(latch,m.under,[0,0,0],[29,4,39],1.6);
-    box(latch,m.edge,[0,3,0],[23,6,34],1.46);
-    box(latch,m.bearing,[0,6,0],[5,3,23],1.02);
-  }
+  sideDeck(side,m,y);
   for(const z of [-548,-360,-178,-31,171]){
     const rib=group(side,'Wing stay',[0,0,z]);
     panel(rib,m.under,[[164,61],[276,82],[314,125],[265,140],[149,122]],34,2.15);
@@ -79,9 +64,9 @@ function glacis(g,m) {
   const slope=(x,z)=>240-.286*z;
   deckPlate(spar,m.under,[[86,-119],[66,304],[-66,304],[-86,-119]],
     (x,z)=>slope(x,z)-7,27);
-  deckPlate(spar,m.oxide,[[75,-112],[13,205],[-13,205],[-75,-112]],
+  deckPlate(spar,m.under,[[75,-112],[13,205],[-13,205],[-75,-112]],
     (x,z)=>slope(x,z)+7,2);
-  deckPlate(spar,m.panel,[[64,-106],[9,183],[-9,183],[-64,-106]],
+  deckPlate(spar,m.edge,[[64,-106],[9,183],[-9,183],[-64,-106]],
     (x,z)=>slope(x,z)+9,2.5);
   for(const s of sides) {
     const rail=group(spar,'Glacis rail');
@@ -95,7 +80,6 @@ function glacis(g,m) {
     side.scale.x=s;
     bar(side,m.edge,[187,263,-140],[149,158,104],9,7,1.32,[0,1,0]);
     bar(side,m.trim,[184,261,-134],[150,162,101],4,9,1.07,[0,1,0]);
-    fasteners(side,m,[112,269,-148],[113,164,87],7,2.94,'y');
   }
 }
 
@@ -105,27 +89,18 @@ function applique(g,m) {
   const h=group(g,'Hull applique');
   for(const s of sides) {
     const side=group(h,'Hull armor');side.scale.x=s;
-    const field=(name,corners,out,mat=m.skin)=>{
-      const {h:face,points}=facet(side,name,corners,out);
-      const cut=k=>points.map(([x,y])=>{const r=Math.hypot(x,y);return [x-x/r*k,y-y/r*k];});
-      inset(face,m.edge,cut(7),5,1.5,[0,0,2]);
-      inset(face,mat,cut(13),4,1.4,[0,0,5.5]);
-      for(const [x,y] of cut(21))rivet(face,m,[x,y,8.5],3.1);
-      return face;
-    };
-    // Two stepped plates run down each shoulder of the nose.
-    const upper=field('Shoulder plate',[[111,271,-140],[187,271,-140],[182,238,-61],[106,238,-61]],[0,1,0]);
-    box(upper,m.under,[0,0,8],[37,24,3],1);
-    for(let i=0;i<4;i++)box(upper,m.bearing,[0,-8+i*5.4,10],[33,3,5],.7,[.4,0,0]);
-    field('Bow plate',[[104,231,-46],[181,231,-46],[155,187,44],[96,187,44]],[0,1,0],m.panel);
-    field('Cheek plate',[[222,139,-141],[222,234,-141],[213,203,-59],[213,139,-59]],[1,0,0]);
-    field('Lower cheek',[[212,139,-49],[212,200,-49],[183,156,44],[183,139,44]],[1,0,0]);
+    const field=(name,corners,{mat=m.skin,cuts=[]}={})=>armorPlate(group(side,name),m,mat,corners,[90,130,-120],
+      {depth:5,face:4.5,sink:4.6,seam:1,cuts:cuts.map(([k,at,n])=>[k,cell(corners,at),n])});
+    // Two plates run down each shoulder of the nose, two along the cheek.
+    field('Shoulder plate',[[108,271,-146],[190,271,-146],[186,236,-57],[102,236,-57]],{cuts:[['vent',[.16,.84,.22,.72],5]]});
+    field('Bow plate',[[102,235,-55],[186,235,-55],[157,184,50],[94,184,50]],{cuts:[['hatch',[.2,.8,.2,.74]]]});
+    field('Cheek plate',[[222,137,-144],[222,238,-144],[213,206,-57],[213,137,-57]]);
+    field('Lower cheek',[[213,137,-55],[213,204,-55],[182,154,48],[182,137,48]]);
     // Grab rail and hose along the join with the cabin.
     tube(side,m.bearing,[[198,262,-128],[207,274,-120],[203,250,-72],[194,241,-66]],3.4,false,8);
     tube(side,m.black,[[118,276,-160],[108,284,-120],[104,262,-70],[101,247,-52]],5,false,8);
     // Cabin flank behind the forward service panel.
-    const flank=field('Cabin flank',[[214,166,-420],[214,322,-420],[219,316,-346],[219,166,-346]],[1,0,0]);
-    for(let i=0;i<3;i++)box(flank,m.under,[0,-34+i*13,8],[27,6,3],.9);
+    field('Cabin flank',[[215,162,-424],[215,326,-424],[219,318,-342],[219,162,-342]],{cuts:[['vent',[.3,.62,.2,.8],5]]});
     // Roof corners carry a tie rail, a smoke tube pair and a tool bin.
     const roof=group(side,'Roof fittings',[151,362,-388]);
     inset(roof,m.edge,rect(-32,24,-22,45),4,1.2,[0,0,0],[-Math.PI/2,0,0]);
@@ -183,15 +158,15 @@ function afterbody(g,m,open) {
     const shape=[[54,351],[161,351],[204,262],[197,166],[90,165],[121,233],[121,284],[71,331]];
     panel(h,m.skin,shape,86,3.21,[0,0,-636]);
     panel(h,m.under,[[83,333],[151,333],[194,259],[126,259],[126,285]],6,1.39,[0,0,-682]);
-    panel(h,m.panel,[[96,327],[147,327],[184,266],[132,266],[132,286]],5,1.57,[0,0,-687]);
-    panel(h,m.oxide,[[125,249],[192,249],[187,176],[97,176]],9,1.92,[0,0,-681]);
-    panel(h,m.panel,[[129,243],[184,243],[181,182],[106,182]],6,1.44,[0,0,-688]);
+    panel(h,m.line,[[96,327],[147,327],[184,266],[132,266],[132,286]],5,1.57,[0,0,-687]);
+    panel(h,m.line,[[125,249],[192,249],[187,176],[97,176]],9,1.92,[0,0,-681]);
+    panel(h,m.line,[[129,243],[184,243],[181,182],[106,182]],6,1.44,[0,0,-688]);
     bar(h,m.edge,[126,253,-684],[191,253,-684],5,7,1.32,[0,0,1]);
     for(const p of [[137,271],[175,271],[143,319],[136,192],[175,192],[177,233]])rivet(h,m,[...p,-692],2.7);
   }
   box(hull,m.under,[0,333,-651],[139,37,88],4.61);
   box(hull,m.edge,[0,351,-657],[135,12,68],2.53);
-  box(hull,m.panel,[0,349,-691],[119,7,17],1.24);
+  box(hull,m.line,[0,349,-691],[119,7,17],1.24);
   box(hull,m.under,[0,95,-679],[188,42,36],3.8);
   for(const s of sides) {
     cylinder(hull,m.edge,[s*79,117,-716],12,21,'x');
@@ -238,17 +213,14 @@ function bridge(g,m) {
     box(louver,m.under,[0,-3,0],[108,37,21],2.67);
     vent(louver,m,[0,-2,11],102,33,5,undefined,m.edge);
     box(wall,m.skin,[140,301,-296],[119,73,139],4.26);
-    const side=group(wall,'Side panel',[220,228,-267],[0,Math.PI/2,0]);
-    box(side,m.edge,[0,0,0],[137,134,12],2.5);
-    box(side,m.trim,[0,0,6],[127,120,5],2.04);
-    vent(side,m,[0,-29,10],99,31,6);
-    for(const x of [-53,53])fasteners(side,m,[x,-48,10],[x,51,10],5,2.5);
+    const panelAt=[[219.5,162,-338],[219.5,300,-338],[219.5,286,-200],[219.5,162,-200]];
+    armorPlate(group(wall,'Side panel'),m,m.skin,panelAt,[100,220,-270],{depth:5,face:4.5,sink:4.6,seam:1,cuts:[['hatch',cell(panelAt,[.14,.86,.14,.86])]]});
   }
   chine(h,m.trim,[[-364,0,315,348,193,16,8],[-266,0,272,325,200,19,9],[-236,0,239,321,202,12,17],
     [-151,0,251,310,201,11,13]]);
   chine(h,m.skin,[[-360,0,307,359,99,11,10],[-274,0,308,342,89,12,8],[-148,0,292,314,75,6,7]]);
-  box(h,m.panel,[0,290,-141],[97,51,41],2.08);
-  box(h,m.oxide,[0,288,-120],[76,42,4],1.56);
+  box(h,m.line,[0,290,-141],[97,51,41],2.08);
+  box(h,m.line,[0,288,-120],[76,42,4],1.56);
   const roof=group(h,'Turret race',[0,359,-500]);
   // Annular ceiling and deck share the machined opening through the roof.
   opening(roof,m.skin,(x,z)=>[x,0,-z],-181,181,-145,145,98,98);
