@@ -186,8 +186,9 @@ export function fieldEquipment(define,unit,option) {
     set:option('Block',['fifteen','3 x 5'],['four','2 x 2']),...levels
   },(s,i)=>[[.5,.5,0,.1,0,4.4,2.6,1.6],[.3,.95,0,.3,0,2.4,1.5,1.0],[.2,.15,0,.15,.6,1.6,1.1,.5]][i],building);
   unit('baseBarracks','Barracks block');
-  define('baseArch',camp,'Building',['Hangar','arch'],['Overview','Crown','Sill'],levels,
-    (s,i)=>[[.5,.3,0,.75,0,4.6,2.8,1.4],[.4,.6,0,1.4,0,2.2,1.4,.6],[.3,.3,1.3,.2,0,1.6,1.1,.5]][i],building);
+  define('baseArch',camp,'Building',['Hangar','arch'],['Overview','Crown','Sill'],{
+    span:option('Span',['one','14 m'],['wide','19 m']),...levels
+  },(s,i)=>[[.5,.3,0,.65,0,4.6,2.8,1.4],[.4,.6,0,1.15,0,2.2,1.4,.6],[.3,.3,1.1,.18,0,1.6,1.1,.5]][i],building);
   unit('baseArch','Hangar arch');
   define('baseLamp',camp,'Street',['Lamp','post'],['Overview','Head','Foot'],levels,
     (s,i)=>[[.4,.2,0,1.05,0,4.6,2.8,1.4],[.3,.4,0,2.0,0,1.3,.9,.4],[.3,.3,0,.3,0,1.5,1,.4]][i],building);
@@ -200,6 +201,17 @@ export function fieldEquipment(define,unit,option) {
     set:option('Opening',['wide','26 m'],['narrow','14 m']),...levels
   },(s,i)=>[[.4,.35,0,.45,0,4.4,2.6,1.5],[.3,.7,.7,.85,0,2.0,1.3,.6],[.5,.2,1.3,.5,0,1.9,1.2,.6]][i],building);
   unit('baseLightFrame','Light-wall frame');
+  define('basePad',camp,'Yard',['Landing','pad'],['Overview','Hub','Rim'],{
+    size:option('Size',['gunship','21 m'],['fighter','9 m']),...levels
+  },(s,i)=>[[.5,.75,0,.02,0,4.6,2.8,1.6],[.4,1.0,0,.04,0,1.8,1.2,.6],[.2,.25,0,.05,1.4,1.5,1,.5]][i],building);
+  unit('basePad','Landing pad');
+  define('baseHut',camp,'Street',['Control','hut'],['Overview','Roof','Barrier'],{
+    arm:option('Barrier',['closed','Down'],['open','Up']),...levels
+  },(s,i)=>[[.35,.35,.5,.3,0,4.2,2.6,1.4],[.4,.8,0,.5,0,1.9,1.3,.5],[.2,.2,.6,.18,.1,1.8,1.2,.6]][i],building);
+  unit('baseHut','Control hut');
+  define('baseBowser',camp,'Yard',['Fuel','bowser'],['Overview','Pump','Drawbar'],levels,
+    (s,i)=>[[.7,.35,0,.6,0,4.6,2.8,1.5],[2.7,.25,0,.65,-1.1,2.2,1.4,.6],[.5,.2,0,.35,1.3,1.9,1.2,.6]][i],building);
+  unit('baseBowser','Fuel bowser');
 
   define('spawnBeacon',base,'Command',['Spawn','beacon'],['Overview','Halo','Console'],{
     mast:option('Mast',['raise','Raised'],['half','Half raised'],['stow','Stowed']),

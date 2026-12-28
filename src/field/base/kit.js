@@ -29,6 +29,13 @@ export function baseFinish(m) {
   // Light that climbs a wall from below, in four steps. No lamp casts it.
   m.wash=[.85,.5,.24,.09].map((e,i)=>{const mat=metal('Lit wall '+(i+1),0xf1efe9,.62,.04,.05,0xffedd2);mat.emissiveIntensity=e;return as(mat,'paint');});
   m.blue=metal('Field emitter',0x9fd6ff,.3,.05,.05,0x58b4ff);m.blue.emissiveIntensity=2;
+  // Bluer than they should look, because the low sun lifts them to brown.
+  m.deck=as(metal('Pad plate',0x3d4650,.8,.1,.6),'cast');
+  m.slab=as(metal('Dark pad plate',0x2f3740,.84,.08,.6),'cast');
+  m.lane=as(metal('Worn yellow line',0xb8923e,.72,.05,.9),'paint');
+  m.yellow=metal('Yellow lamp',0xffd268,.4,.05,.05,0xffc030);m.yellow.emissiveIntensity=2;
+  m.pane=metal('Window glass',0x1b2c31,.22,.1,.05,0x7fd8cd);m.pane.emissiveIntensity=.22;
+  m.tyre=as(metal('Tyre rubber',0x2b2a28,.92,0,.3),'coat');
   m.amber=metal('Amber ring',0xffb04a,.4,.05,.05,0xffa02e);m.amber.emissiveIntensity=2.2;
   m.white=metal('White lamp',0xf2f7ff,.4,.05,.05,0xdcebff);m.white.emissiveIntensity=1.8;
   m.teal=metal('Teal slit',0xb9efe6,.4,.05,.05,0x7fd8cd);m.teal.emissiveIntensity=1.4;
