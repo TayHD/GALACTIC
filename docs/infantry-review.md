@@ -212,3 +212,48 @@ triangles, bake 46.5k, 11.9k and 3.8k as before.
 Raised plates stay off the center line, which touches the ground in wheel
 form. The pins that carry the shell sit deeper, so they no longer show through
 it. Joints, fold data and overall size are unchanged.
+
+## Squad kits
+
+Six roles share one plain white trooper. The play camera sees him from 26 to
+36 m at 45°, where he is about 60 to 100 pixels tall, so each load is built
+as an outline first. `src/model/kitPacks.js` holds the loads and
+`detachedPack` in `src/rig/index.js` exports one on its own: origin at the
+`spine_05` joint in the bind pose, meters, +Y up, +Z forward.
+
+| Kit | In the hands | On the back | Outline from above |
+| --- | --- | --- | --- |
+| Heavy, `kitHeavy` | Z-6 | Two round magazines, feed housing, parked feed | Two pale discs outside the shoulders |
+| Anti-armor, `kitArmor` | DC-15S or RPS-6 | Slung RPS-6, three rockets | A dark bar from right hip to left shoulder, a fan at the right |
+| Medic, `kitMedic` | DC-15S | Rolled stretcher, two bacta cylinders, case, injectors, smoke | A pale bar wider than the shoulders, two lit columns |
+| Officer, `kitOfficer` | DC-15S, DC-17 pair or optics | Field radio, ring antenna, short whip, folded beacon | A ring beside the helmet |
+| Rifleman, `kitRifle` | DC-15A | Two square ammunition packs, ground sheet | A small square inside the shoulders, the long rifle |
+| Engineer, `kitEngineer` | DC-15S | Lamp arm, two charges, tool chest, gas bottle, cutter | An arm over the left shoulder, square left, round right |
+
+The launcher is its own weapon. `detachedPack(...).slung` gives the position
+and rotation of the detached RPS-6 on the empty cradle, so a game can move it
+from the back to the hands, and `slung.cabin` holds it upright for a ride.
+`detachedItem` exports the cutter, charge, injector, slicer, smoke, EMP,
+thermal detonator, optics, ammunition pack and standing beacon on their own.
+The DC-17 holsters of other troopers hang on the thighs and are not part of
+any load. `detachedWeapon(...).hold` gives the support point, shoulder rest
+and muzzle of each weapon. All loads bolt to the vented backplate that every
+trooper wears and leave room for the helmet to turn.
+
+Studies: a trooper with a slanted launcher (`rocketCarry`), a game rocket
+trooper with a square pack (`rocketSoldier`), three field packs
+(`fieldGroup`), a round pack with low feeds (`drumFeed`), a pack with a roll
+(`packRoll`), a lit cylinder (`chargeCan`) and two cutters, next to the
+weapon studies. None shows a Phase I trooper with these exact loads. The
+magazines, cradle, rockets, lamp arm and charges are our design and stay **provisional**.
+
+Checked on the game's skeleton through idle, aim, fire, run, turn and both
+reloads: every load clears the upper arms by at least 18 mm and the helmet by
+at least 89 mm. The ring antenna grazes the door frame by a few centimeters on
+the jump out. In the gunship cabin the packs clear the hull. The slung
+launcher meets the side wall, so it takes `slung.cabin` there. Two men with
+magazines or tools in neighboring places brush arms by up to 21 mm.
+
+Open: the feed parks on the frame and does not reach the Z-6. With the rifle
+pose the support palm floats 19 mm under the DC-15S. The Z-6 needs an overhand
+grip and the RPS-6 a shoulder pose of its own.

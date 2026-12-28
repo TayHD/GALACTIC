@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {Box3,Group,Matrix4,Quaternion,Triangle,Vector3} from 'three';
+import {configuration} from '../src/armory/catalog.js';
+import {createTrooper} from '../src/model/index.js';
+import {UNIT} from '../src/model/materials.js';
+import {canDetach,detachedItem,detachedPack,detachedWeapon,packJoint,riggedSubject,weaponHolds} from '../src/rig/index.js';
+import {kitItems} from '../src/model/kitItems.js';
+import {landmark} from '../src/rig/mannequin.js';
+import {facingAway} from './facing.mjs';
+
+const kits=['kitHeavy','kitArmor','kitMedic','kitEngineer','kitOfficer','kitRifle'];
+const bounds=o=>{o.updateWorldMatrix(true,true);return new Box3().setFromObject(o,true);};
+const near=(a,b,limit,label)=>assert.ok(a.distanceTo(b)<limit,label+' '+a.distanceTo(b));
+
+test('a detached load fits the chest joint of the plain trooper',()=>{
+  for(const id of kits) {
+    const config=configuration(id),{model,joint,exportScale}=detachedPack(config);
+    assert.equal(joint,packJoint);
+    assert.equal(exportScale,1);
+    const {model:body,rig,head}=riggedSubject({...config,weapon:'rps6'});
+    const worn=body.getObjectByName('Backpack • '+config.pack);
+    const at=rig.bone(packJoint).getWorldPosition(new Vector3());
+    near(at,landmark(packJoint).multiplyScalar(UNIT),1e-5,'joint');
+    const a=bounds(model).translate(at),b=bounds(worn);
+    near(a.min,b.min,1e-4,id+' low corner');
+    near(a.max,b.max,1e-4,id+' high corner');
+    // Clear of the helmet, and seated on the vented backplate.
+    const helmet=bounds(head),v=new Vector3();
+    worn.traverse(o=>{
+      if(!o.isMesh)return;
+      const p=o.geometry.attributes.position;
+      for(let i=0;i<p.count;i++)
+        assert.ok(!helmet.containsPoint(v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld)),id+' touches the helmet');
+    });
+    assert.ok(b.max.z>-.21&&b.min.z>-.53,id+' stands off the back');
+  }
+  assert.throws(()=>detachedPack(configuration('p1')));
+});
+
+test('the loads differ in outline from above',()=>{
+  const [drums,rockets,roll,tools,signal,cells]=kits.map(id=>bounds(detachedPack(configuration(id)).model));
+  // Magazines pass both shoulders. The stretcher reaches further and higher.
+  assert.ok(drums.max.x>.3&&Math.abs(drums.max.x+drums.min.x)<.01);
+  assert.ok(roll.max.x>drums.max.x+.05&&Math.abs(roll.max.x+roll.min.x)<.01);
+  // Rockets rise on the right, the lamp arm stands over the left shoulder.
+  assert.ok(rockets.min.x<-.24&&rockets.max.x<.2);
+  assert.ok(tools.max.x>.35&&tools.min.x>-.26&&tools.max.y>.33);
+  // The ring stands beside the helmet. The rifleman's load stays narrow.
+  assert.ok(signal.max.x>.33&&signal.min.x>-.26&&signal.max.y>.4&&signal.max.y<.52);
+  assert.ok(cells.max.x<.16&&cells.min.x>-.16);
+  const tube=bounds(createTrooper(configuration('kitArmor')).model.getObjectByName('Slung launcher'));
+  assert.ok(tube.max.x-tube.min.x>.75&&tube.max.z-tube.min.z>.55,'the launcher shows from every side');
+  assert.ok(tube.max.y>1.75&&tube.min.y>.65,'the launcher clears the ground');
+});
+
+test('a slung launcher folds against the back for a cabin',()=>{
+  const {slung}=detachedPack(configuration('kitArmor'));
+  const prop=detachedWeapon({...configuration('kitArmor'),weapon:'rps6'}).model;
+  const span=({position,quaternion})=>{
+    const holder=new Group();
+    holder.add(prop);
+    holder.position.fromArray(position);
+    holder.quaternion.fromArray(quaternion);
+    return bounds(holder);
+  };
+  assert.ok(span(slung).min.z<-.6);
+  assert.ok(span(slung.cabin).min.z>-.5);
+  assert.ok(span(slung.cabin).min.y>-1.1);
+});
+
+test('hand tools and charges stand alone at a usable size',()=>{
+  for(const key of kitItems) {
+    const {model}=detachedItem(key),size=bounds(model).getSize(new Vector3());
+    assert.ok(Math.max(...size)>.075&&Math.max(...size)<(key==='beacon'?.8:.45),key);
+    assert.equal(facingAway(model).size,0,key);
+  }
+  // Placed equipment rests on the ground.
+  for(const key of ['detpack','ammoPack','beacon'])
+    assert.ok(Math.abs(bounds(detachedItem(key).model).min.y)<.012,key+' '+bounds(detachedItem(key).model).min.y);
+  assert.throws(()=>detachedItem('spoon'));
+});
+
+test('support points lie on the weapon they belong to',()=>{
+  const a=new Vector3(),b=new Vector3(),c=new Vector3(),near=new Vector3(),face=new Triangle();
+  for(const [weapon,hold] of Object.entries(weaponHolds)) {
+    const prop=detachedWeapon({...configuration('p1'),weapon});
+    assert.equal(prop.hold,hold);
+    const reach=at=>{
+      const p=new Vector3(...at);
+      let best=Infinity;
+      prop.model.traverse(o=>{
+        if(!o.isMesh)return;
+        const {position}=o.geometry.attributes,index=o.geometry.index;
+        const at=i=>index?index.getX(i):i,count=index?index.count:position.count;
+        for(let i=0;i<count;i+=3) {
+          a.fromBufferAttribute(position,at(i)).applyMatrix4(o.matrixWorld);
+          b.fromBufferAttribute(position,at(i+1)).applyMatrix4(o.matrixWorld);
+          c.fromBufferAttribute(position,at(i+2)).applyMatrix4(o.matrixWorld);
+          face.set(a,b,c).closestPointToPoint(p,near);
+          best=Math.min(best,near.distanceTo(p));
+        }
+      });
+      return best;
+    };
+    const {kind,at,radius}=hold.support;
+    assert.ok(Math.abs(reach(at)-(kind==='bar'?radius:0))<.004,weapon+' support '+reach(at));
+    if(hold.rest)assert.ok(reach(hold.rest)<.006,weapon+' rest '+reach(hold.rest));
+    assert.ok(Math.abs(bounds(prop.model).max.x-hold.muzzle[0])<.012,weapon+' muzzle '+bounds(prop.model).max.x);
+  }
+});
+
+test('the empty cradle takes the detached launcher',()=>{
+  const config=configuration('kitArmor');
+  const {slung}=detachedPack(config);
+  const prop=detachedWeapon({...config,weapon:'rps6'}).model;
+  const posed=createTrooper(config).model;
+  const carried=posed.getObjectByName('Slung launcher'),pack=carried.parent;
+  // Undo the display stance: the pack frame alone sets the relation.
+  const frame=new Matrix4().makeTranslation(pack.position.clone().sub(landmark(packJoint)).multiplyScalar(UNIT))
+    .multiply(new Matrix4().makeRotationFromEuler(pack.rotation)).multiply(new Matrix4().makeScale(UNIT,UNIT,UNIT));
+  const sample=(root,name,m)=>{
+    const o=root.getObjectByName(name);
+    root.updateWorldMatrix(true,true);
+    return o.getWorldPosition(new Vector3()).applyMatrix4(m);
+  };
+  const place=new Matrix4().compose(new Vector3(...slung.position),new Quaternion(...slung.quaternion),new Vector3(1,1,1));
+  pack.updateWorldMatrix(true,true);
+  const local=frame.multiply(pack.matrixWorld.clone().invert());
+  for(const name of ['Vented tail','Launcher sight','Pistol grip'])
+    near(sample(prop,name,place),sample(carried,name,local),1e-4,name);
+});
+
+test('the kit weapons and loads face outward',()=>{
+  for(const id of kits) {
+    const config=configuration(id);
+    assert.ok(canDetach(config));
+    assert.equal(facingAway(detachedPack(config).model).size,0,id);
+  }
+});
