@@ -47,7 +47,8 @@ function prop(display) {
       baseArch:'arch',baseLamp:'lamp',baseWall:'gate_wall',baseLightFrame:'light_frame',
       basePad:'pad',baseHut:'hut',baseBowser:'bowser',
       baseComms:'comms',baseGenerator:'generator',baseDock:'dock',basePallet:'hover_pallet',
-      sepTower:'control_tower',sepHall:'hall',sepPerch:'perch',sepShield:'ray_generator'}[c.machine]??c.machine;
+      sepTower:'control_tower',sepHall:'hall',sepPerch:'perch',sepShield:'ray_generator',
+      sepCrate:'braced_crate',sepHologram:'hologram',sepLander:'lander'}[c.machine]??c.machine;
     const body=place(root,m,c,id);
     return {head:body,weapon:body};
   };

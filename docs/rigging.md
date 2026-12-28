@@ -1138,6 +1138,12 @@ boxes are in `boxes.js` there.
 | `sepHall` | `doors: 'open'` or `'closed'` | 26 x 20.2 m, Z -16.8 to 3.4 | 8.0 m, hangar 6 m | 28,449 / 6,033 / 1,761 |
 | `sepPerch` | | 21.2 x 6.5 m | 11.3 m with aerials | 11,176 / 5,440 / 1,896 |
 | `sepShield` | | 8.5 x 7.1 m | 8 m, ray to 13 m | 14,316 / 5,400 / 2,652 |
+| `sepLander` | | 370 x 205.7 m, foot 34.4 x 70 m | 61 m | 26,534 / 12,060 / 2,782 |
+| `sepCrate` | `form: 'stack'` | 4.6 x 2.7 m | 2.4 m | 6,960 / 1,800 / 1,656 |
+| `sepCrate` | `form: 'cube'` | 1.2 x 1.2 m | 1.2 m | 1,136 / 276 / 252 |
+| `sepCrate` | `form: 'long'` | 2.4 x 1.1 m | .9 m | 1,184 / 324 / 300 |
+| `sepCrate` | `form: 'flat'` | 2.4 x .9 m | .6 m | 1,232 / 372 / 348 |
+| `sepHologram` | | 1.4 m, cable to X 1.1 | .47 m | 1,934 / 750 / 378 |
 
 - `control_tower_bowl` turns the bowl about Y at (0, 5.05, 0).
 - `hall_door_l` (at +X) and `hall_door_r` slide along X. Each leaf travels
@@ -1146,3 +1152,12 @@ boxes are in `boxes.js` there.
 - A closed hangar body stands behind the front of the hall. The room behind
   the gate is 3 m deep and ends in a dark wall.
 - The ray of the shield generator is 5 m long. A game may carry it on.
+- The landing craft stands with its ramp foot at (0, 0, 78) and the ramp top at
+  Z = 54. The deck is .9 m high and runs back to Z = -16, through a door 19 m
+  wide and 15.5 m high. A wide MTT drives straight out. Sources give the span
+  as 370 m and as 149 m. The hangar needs the larger one, and the height
+  follows the ratio of the smaller set.
+- `hologram_emblem` at (0, 1.75, 0) is an empty joint. It carries a picture up
+  to 1.9 m wide, upright and facing +Z. None is included here.
+- `node tools/outlines.mjs tools/outlines/droid-base.json scratch/base.png`
+  draws the set and the outlines of planned pieces to one scale.

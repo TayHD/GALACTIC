@@ -5,6 +5,7 @@ import {configuration} from '../src/armory/catalog.js';
 import {references} from '../src/armory/sources.js';
 import {baseBoxes as republic} from '../src/field/base/boxes.js';
 import {droidBoxes} from '../src/field/separatist/boxes.js';
+import {lander} from '../src/field/separatist/lander.js';
 import {createMachine} from '../src/machines/index.js';
 import {batchModel} from '../src/model/batch.js';
 import {createTrooper} from '../src/model/index.js';
@@ -24,6 +25,9 @@ const pieces={
   baseGenerator:{key:'part',one:[6000,2700,1400]},
   baseDock:{key:'part',one:[3900,2800,600]},
   basePallet:{key:'load',full:[1900,850,400],empty:[750,550,350]},
+  sepLander:{key:'part',one:[60000,20000,5000]},
+  sepCrate:{key:'form',stack:[7000,1850,1700],cube:[1200,300,260],long:[1250,350,310],flat:[1300,400,360]},
+  sepHologram:{key:'part',one:[2200,800,400]},
   sepTower:{key:'part',one:[26500,9000,2900]},
   sepHall:{key:'doors',open:[29000,6300,1800],closed:[29000,6300,1800]},
   sepPerch:{key:'part',one:[11800,5700,2000]},
@@ -116,4 +120,17 @@ test('Droids march through the open hall, and two Vultures fit the perch',()=>{
     assert.ok(!sepPerch.one.some(b=>Math.abs(b[0]-x)<b[3]/2+3&&b[1]-b[4]/2<6.5&&Math.abs(b[0])>1),'perch box');
     for(const p of near)assert.ok(!(Math.abs(p.x-x)<3&&Math.abs(p.z)<1.5&&p.y>.25&&p.y<6.45),'perch '+p.toArray());
   }
+});
+
+test('Two MTTs drive out of the landing craft side walls clear, and wings hang high',()=>{
+  const {deck,rampFoot}=lander,near=points({...configuration('sepLander'),detail:'near'});
+  // The MTT is 15.1 m wide and 13.3 m high. It drives level on the deck.
+  for(const p of near)if(p.z>-15&&p.z<120)assert.ok(!(Math.abs(p.x)<7.75&&p.y>deck+.35&&p.y<deck+13.8),'way out '+p.toArray());
+  for(const b of droidBoxes.sepLander.one) {
+    const open=b[1]-b[4]/2>16||b[1]+b[4]/2<=deck+.01||Math.abs(b[0])-b[3]/2>8.5||b[2]+b[5]/2<=-15;
+    assert.ok(open,'box '+b);
+  }
+  for(const p of near)if(Math.abs(p.x)>36||p.z< -45||p.z>rampFoot+1)assert.ok(p.y>26,'wing '+p.toArray());
+  const range2=a=>range(near,a),[x0,x1]=range2('x'),[,y1]=range2('y'),[z0,z1]=range2('z');
+  assert.ok(Math.abs(x1-x0-370)<.5&&Math.abs(y1-61)<.5&&Math.abs(z1-z0-210)<6,[x1-x0,y1,z1-z0].join(' '));
 });
