@@ -230,6 +230,6 @@ export function cabFittings(h,m,torn=false) {
 // Dark collar and one bright ring around a ball gun, in the seat's own frame.
 export function ballCollar(seat,m,r) {
   const g=group(seat,'Ball collar');
-  ring(g,m.under,[0,0,-u(.03)],u(r*1.05),u(.075),'z',40);
-  ring(g,m.rubbed,[0,0,u(.07)],u(r*1.005),u(.02),'z',40);
+  ring(g,m.edge,[0,0,-u(.03)],u(r*1.07),u(.07),'z',40);
+  ring(g,m.black,[0,0,u(.03)],u(r*1.005),u(.02),'z',40);
 }

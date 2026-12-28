@@ -13,20 +13,21 @@ import {crash} from './hmpDamage.js';
 // weapons.
 function baseCoat(m) {
   const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
-  m.navy=as(metal('Navy panel',0x33445a,.38,.12,.9),'paint');
-  m.charcoal=as(metal('Charcoal panel',0x363a3f,.46,.12,.9),'paint');
+  m.navy=as(metal('Navy panel',0x3f618e,.44,.12,.9),'paint');
+  m.charcoal=as(metal('Charcoal panel',0x455668,.48,.12,.9),'paint');
   m.belly=as(metal('Belly plating',0x565d65,.7,.08,.7),'paint');
   m.sand=as(metal('Settled sand',0x85715a,.95,0,.6),'paint');
   m.bare=as(metal('Chipped bright metal',0xb3b8bd,.34,.8,.5),'steel');
   m.rusty=[.2,.5].map((t,i)=>as(metal('Worn primer '+(i+1),i?0x4d3328:0x5c5552,.75,.05,.6),'paint'));
   m.soot=as(metal('Rocket soot',0x17181a,.9,0,.3),'paint');
-  m.skin=as(metal('Hull paint',0x6d7a86,.36,.12,.9),'paint');
+  m.skin=as(metal('Hull paint',0x70869a,.44,.12,.9),'paint');
+  m.pale=as(metal('Light hull paint',0x8497a8,.44,.12,.9),'paint');
   m.plate=m.blue=m.indigo=m.trim=m.skin;
   m.edge=as(metal('Worn hull edge',0x3b4957,.5,.16,.9),'paint');
   m.shell=as(metal('Pod casing',0x5a656f,.4,.2,.8),'paint');
   m.under=as(metal('Dark belly',0x23282d,.84,.05,.5),'recess');
   m.black=m.recess=as(metal('Dark opening',0x0a0b0d,.9,0,.2),'recess');
-  m.groove=as(metal('Panel grooves',0x2a323a,.85,0,.2),'recess');
+  m.groove=as(metal('Panel grooves',0x10141a,.85,0,.2),'recess');
   m.gun=as(metal('Gun steel',0x84888d,.34,.8,.7),'steel');
   m.bearing=m.metal=m.gun;
 }
