@@ -297,3 +297,10 @@ the other hand tools. `detachedItem('toolCase')` hangs from the origin with its
 The clothes are **provisional**. Three work vests, two tool belts, a pair of
 headphones, a marshalling wand and three tool cases were compared, but no game
 model of a clone ground crew was found.
+
+Checked on the game's skeleton at rest, crouched and in its walk clip, with the
+arms set by hand to work a panel, wave both wands and carry the case, because
+the game has no clips for these. The vest follows the chest and nothing cuts
+through its back or sides. In a forward lean its front hem slips behind the
+belt cases of the armor. The pouches follow the pelvis, with a quarter of the
+thigh, and stay on the belt in a stride.

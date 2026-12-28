@@ -114,6 +114,8 @@ const mechanical={
     'Four legs fold up against the column while their pads stay level. Two mast stages rise together and three wings open into the halo.'),
   gnkStation:fieldRig('GNK station',[['shut','Close bays'],['serve','Serve'],['walk','Step']],
     'Bay lids and issue drawers open for resupply. The droid has separate hips and ankles, and a turning lamp.'),
+  gnkDroid:fieldRig('GNK power droid',[['stand','Stand'],['step','Left foot'],['pass','Swing right'],['other','Right foot']],
+    'No knees. Each foot is drawn up along its bellows for the swing while the hull rocks over the other. Use gait() in gnkDroid.js for a smooth walk.'),
   astromech:fieldRig('R-series astromech',[['stand','Two legs'],['roll','Three legs'],['look','Turn dome']],
     'Both outer feet stay on the floor. The legs turn on the ankles and the body on the shoulders, then the middle leg slides out of the skirt. The dome turns alone.'),
   ewebNest:fieldRig('E-Web nest',[['ready','Ready'],['sweep','Traverse'],['fire','Recoil'],['fold','Fold wings']],

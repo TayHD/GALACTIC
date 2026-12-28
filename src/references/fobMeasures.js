@@ -84,4 +84,4 @@ function astromech({one,box,size,parts,scale,rows},c) {
   return {unit,rows};
 }
 
-export const fobChecks={astromech,rayShield,shieldField,spawnBeacon,gnkStation,ewebNest};
+export const fobChecks={astromech,gnkDroid:(parts,c)=>gnkStation(parts,{...c,state:'work'}),rayShield,shieldField,spawnBeacon,gnkStation,ewebNest};

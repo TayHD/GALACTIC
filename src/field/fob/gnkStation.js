@@ -9,7 +9,7 @@ const hip=[118,262];
 const step={shut:0,serve:0,walk:16};
 const lidOpen={shut:0,serve:104,walk:104},trayOut={shut:0,serve:250,walk:250};
 
-function gonk(g,k) {
+export function gonk(g,k) {
   const {m}=k,hurt=k.state==='hurt',bare=k.state==='build';
   const skin=k.state==='wreck'?m.char:m.paint;
   // Upper body, equator band and tapered hull are three castings.
@@ -66,18 +66,26 @@ function gonk(g,k) {
   if(bare)k.box(g,m.dark,[70,1112,-90],[230,20,250],3);
 }
 
-function gonkLeg(g,k,s) {
+// Bellows of one leg, down from the hip, and the foot below its ankle.
+export function gonkSleeve(leg,k) {
   const {m}=k;
-  const leg=hinge(g,'Droid leg',[s*hip[0],hip[1],0],s>0?'droid_leg_l':'droid_leg_r','x',0,
-    {shut:0,serve:0,walk:s*step.walk});
   k.fine(2,()=>k.hoop(leg,m.seal,-14,66,22,24,20));
   k.cyl(leg,m.dark,[0,-90,0],72,216,'y',72,20);
   k.fine(1,()=>{for(let i=0;i<(k.lod?2:4);i++)k.hoop(leg,m.frame,-46-i*(k.lod?66:33),66,20,k.lod?20:9,18);});
-  const foot=hinge(leg,'Droid foot',[0,-211,0],s>0?'droid_foot_l':'droid_foot_r','x',0,
-    {shut:0,serve:0,walk:-s*step.walk});
+}
+export function gonkFoot(foot,k) {
+  const {m}=k;
   k.box(foot,m.paint,[0,-2,-10],[196,70,270],10,undefined,[.84,.84]);
   k.box(foot,m.frame,[0,-37,-6],[204,28,292],4);
   k.fine(2,()=>{for(const x of [-60,0,60])k.box(foot,m.paint,[x,-18,152],[52,58,106],8,undefined,[.9,.6]);});
+}
+
+function gonkLeg(g,k,s) {
+  const leg=hinge(g,'Droid leg',[s*hip[0],hip[1],0],s>0?'droid_leg_l':'droid_leg_r','x',0,
+    {shut:0,serve:0,walk:s*step.walk});
+  gonkSleeve(leg,k);
+  gonkFoot(hinge(leg,'Droid foot',[0,-211,0],s>0?'droid_foot_l':'droid_foot_r','x',0,
+    {shut:0,serve:0,walk:-s*step.walk}),k);
 }
 
 function cell(g,k,p,used=false) {

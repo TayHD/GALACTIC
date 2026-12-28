@@ -34,7 +34,7 @@ function fabricKama(p) {
 }
 
 function bindGear(rig,model,config) {
-  const beltCases=['Holster','Paratrooper satchel','Reserve case','Field belt case','Suspended thigh pouch','Tool pouch'];
+  const beltCases=['Holster','Paratrooper satchel','Reserve case','Field belt case','Suspended thigh pouch'];
   const sling=p=>blend('pelvis','spine_05',smooth(p.y,612,815));
   const gear=child(model,'Equipment');
   rig.attach(gear,'spine_05');
@@ -83,6 +83,10 @@ function bindGear(rig,model,config) {
       }
       case 'Work vest':
         rig.attach(part,p=>blend('spine_03','spine_05',smooth(p.y,692,772)));
+        break;
+      case 'Tool pouch':
+        // Behind the hip. Hung from the belt, it only follows a stride a little.
+        rig.attach(part,()=>blend('pelvis','thigh_'+(origin(part).x<0?'r':'l'),.25));
         break;
       case 'Tool belt':
       case 'Hip webbing':
