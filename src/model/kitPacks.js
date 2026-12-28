@@ -131,15 +131,15 @@ export function cellPack(p,m) {
 
 // A stretcher rolled around its two poles, wider than the shoulders.
 function stretcher(p,m) {
-  const roll=group(p,'Stretcher roll',[0,127,27]);
-  const half=196,r=36;
+  const roll=group(p,'Stretcher roll',[0,133,31]);
+  const half=226,r=44;
   // Cloth slackens between the straps and winds up at each end.
-  loft(roll,m.insulated,[[-half,r-7],[-half+3,r-2],[-half+14,r],[-150,r+1.6],[-112,r-3],[-70,r+1.4],[-30,r+.4],
-    [0,r+1.8],[34,r+.2],[70,r+1.4],[112,r-3],[152,r+1.4],[half-14,r],[half-3,r-2],[half,r-7]].map(([x,q])=>[x,q,q]),
+  loft(roll,m.insulated,[[-half,r-7],[-half+3,r-2],[-half+14,r],[-165,r+1.6],[-122,r-3],[-70,r+1.4],[-30,r+.4],
+    [0,r+1.8],[34,r+.2],[70,r+1.4],[122,r-3],[167,r+1.4],[half-14,r],[half-3,r-2],[half,r-7]].map(([x,q])=>[x,q,q]),
     ([x,y,z],...rest)=>[x,y,z],40).rotation.z=-Math.PI/2;
   for(const s of sides) {
-    for(const q of [27,18.5,10])ring(roll,m.duck,[s*(half+.6),0,0],q,1.5,'x',30);
-    for(const x of [112]) {
+    for(const q of [35,26,17.5,9.5])ring(roll,m.duck,[s*(half+.6),0,0],q,1.5,'x',30);
+    for(const x of [122]) {
       ring(roll,m.duck,[s*x,0,0],r-1.4,3.1,'x',36);
       for(const d of [-7,7])ring(roll,m.duck,[s*x+d,0,0],r-1.4,2.6,'x',36);
       const buckle=group(roll,'Roll buckle',[s*x,12,r+1],[-.32,0,0]);

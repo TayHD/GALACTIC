@@ -34,7 +34,10 @@ function kama(g,m,{waist:style,shoulder,helmet,body}) {
     const ease=arc?Math.sin(t*Math.PI):0;
     const rx=support?109+34*(1-Math.exp(-20*t))+lift+pleats:para?109+42*(1-Math.exp(-19*t))+lift+pleats:arc?111+38*(1-Math.exp(-14*t))+6*ease+lift+pleats:
       long?111+44*(1-Math.exp(-24*t))+12*t+pleats+lift:106+54*flare+pleats+lift;
-    const rz=89+(arc?26:20)*flare+pleats+lift+6*ease;
+    // The plain drape stands off the seat plates, which turn out behind it in
+    // a stride or a crouch.
+    const seat=style==='kama'?28*clamp(-c*1.5)*Math.sin(Math.PI*clamp(t*1.25+.12)):0;
+    const rz=89+(arc?26:20)*flare+pleats+lift+6*ease+seat;
     const hem=split?clamp(1-x*6)*(tight?55:32)*clamp(-c):0;
     const cut=long?284:support?126:assault?113:para?144:field?48:insulated?-15:tight?41:arc?42:15;
     return [rx*signedPow(s,.8),634-t*(265+cut-hem+7*Math.sin(a*2)-13*c),rz*signedPow(c,.66)+10*flare];

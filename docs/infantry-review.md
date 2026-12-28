@@ -262,6 +262,10 @@ door frame on the jump out. The folded one clears it. In the gunship cabin the p
 launcher meets the side wall, so it takes `slung.cabin` there. Two men with
 magazines or tools in neighboring places brush arms by up to 21 mm.
 
+The kama was posed with the game's jog, sprint, crouch, drag, revive and downed
+clips. Its back stands 28 units further off the seat plates, which used to come
+through in a long stride, and it swings with both thighs.
+
 Open: the feed parks on the frame and does not reach the Z-6. With the rifle
 pose the support palm floats 19 mm under the DC-15S. The Z-6 needs an overhand
 grip and the RPS-6 a shoulder pose of its own.
