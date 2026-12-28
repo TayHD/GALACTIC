@@ -1,3 +1,5 @@
+import {Matrix4} from 'three';
+import {sidearm} from './rifle.js';
 import {airLines} from './dive.js';
 import {sandPanels} from './desert.js';
 import {thermalCoat} from './thermal.js';
@@ -8,7 +10,7 @@ import {pauldron} from './pauldrons.js';
 import {fieldPack} from './packs.js';
 import {medallion} from './rescueGear.js';
 import {katarnAttachments} from './commandoKit.js';
-import {group,loft,box,panel,patch,cylinder,ring,tube,surface,sides,tau,insetScrew,bell,clamp,mix,signedPow,through} from './geometry.js';
+import {group,loft,box,panel,patch,cylinder,ring,tube,surface,sides,tau,insetScrew,bell,clamp,mix,signedPow,through,V} from './geometry.js';
 
 // The kama hangs from the belt and flares over the splayed thighs.
 // Cut and piping follow the same parameterized cloth surface.
@@ -32,7 +34,10 @@ function kama(g,m,{waist:style,shoulder,helmet,body}) {
     const ease=arc?Math.sin(t*Math.PI):0;
     const rx=support?109+34*(1-Math.exp(-20*t))+lift+pleats:para?109+42*(1-Math.exp(-19*t))+lift+pleats:arc?111+38*(1-Math.exp(-14*t))+6*ease+lift+pleats:
       long?111+44*(1-Math.exp(-24*t))+12*t+pleats+lift:106+54*flare+pleats+lift;
-    const rz=89+(arc?26:20)*flare+pleats+lift+6*ease;
+    // The plain drape stands off the seat plates, which turn out behind it in
+    // a stride or a crouch.
+    const seat=style==='kama'?28*clamp(-c*1.5)*Math.sin(Math.PI*clamp(t*1.25+.12)):0;
+    const rz=89+(arc?26:20)*flare+pleats+lift+6*ease+seat;
     const hem=split?clamp(1-x*6)*(tight?55:32)*clamp(-c):0;
     const cut=long?284:support?126:assault?113:para?144:field?48:insulated?-15:tight?41:arc?42:15;
     return [rx*signedPow(s,.8),634-t*(265+cut-hem+7*Math.sin(a*2)-13*c),rz*signedPow(c,.66)+10*flare];
@@ -92,7 +97,7 @@ function kama(g,m,{waist:style,shoulder,helmet,body}) {
       const back=coord(0,long?.17:para?.22:.29);
       const route=[[-.08,491,68],[26,500,83],[68,525,103],[95,535,104],back];
       const brace=field&&!para?m.insulated:m.lining;
-      patch(half,brace,route.map(([x,y,z])=>[[x,y-7,z],[x,y+8,z+1]]),.58,5);
+      patch(half,brace,route.map(([x,y,z])=>[[x,y-7,z],[x,y+8,z+1]]),.58,5,true);
       const fitting=group(half,'Kama buckle',[78,529,106],[0,.09,.36]);
       box(fitting,m.alloy,[0,0,0],[13,19,3],1.25);
       box(fitting,brace,[0,0,1.7],[8,14,1.8],.58);
@@ -176,6 +181,34 @@ function pistolHolder(g,m,s,guard) {
   box(holster,m.gasket,[0,56,22],[20,26,46],3,[-.42,0,0]);
 }
 
+// An open holster outside the kama. The pistol stands muzzle down with the
+// grip behind it. Without one the dark throat shows.
+function sidearmHolster(g,m,s,loaded) {
+  const side=group(g,'Holster');side.scale.x=s;
+  const h=group(side,'Hip mount',[182,492,-12],[.06,.12,.07]);
+  // Hanger from the belt and the wide plate against the cloth.
+  panel(h,m.duck,[[-19,-20],[19,-20],[16,70],[11,134],[-11,134],[-16,70]],6,1.6,[-20,0,13],[0,Math.PI/2,0]);
+  for(const y of [42,82])box(h,m.gun,[-16,y,13],[4,10,26],1.2);
+  panel(h,m.gun,[[-36,22],[36,22],[33,-58],[24,-70],[-24,-70],[-33,-58]],6,1.6,[-17,0,13],[0,Math.PI/2,0]);
+  // White outer shell with its own rim, lower than the back plate.
+  const outline=[[-34,6],[-14,14],[34,14],[31,-58],[22,-68],[-22,-68],[-31,-58]];
+  panel(h,m.armor,outline,7,2.4,[19,0,13],[0,Math.PI/2,0]);
+  panel(h,m.edging,[[-22,-12],[22,-12],[19,-50],[-19,-50]],3,1.1,[23.4,0,13],[0,Math.PI/2,0]);
+  for(const [y,z] of [[0,-14],[4,40],[-56,-9],[-56,35]])cylinder(h,m.graphite,[23,y,z],2.6,1.8,'x',2.2,8);
+  for(const z of [-19,45])box(h,m.stock,[1,-24,z],[33,74,6],1.8);
+  box(h,m.stock,[1,-65,13],[32,9,48],2.4);
+  box(h,m.recess,[1,-33,13],[30,54,56],1);
+  // Retaining strap, buttoned on the shell.
+  tube(h,m.duck,loaded?[[-14,20,30],[-4,32,32],[12,30,32],[22,8,31]]:[[-14,20,30],[-22,34,34],[-24,46,40]],4,false,8).userData.relief=null;
+  cylinder(h,m.alloy,[23.6,3,31],4.6,3,'x',4,14);
+  // The leg strap closes under the cloth.
+  box(h,m.duck,[-22,-44,13],[7,14,74],2);
+  if(!loaded)return;
+  const gun=group(h,'Holstered sidearm',[1,30,0]);
+  gun.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(V(0,-1,0),V(0,0,1),V(-1,0,0)));
+  sidearm(gun,m);
+}
+
 export function equipment(root,m,config,head) {
   const {waist,pack,shoulder,extras}=config;
   const add=key=>extras.includes(key);
@@ -201,7 +234,9 @@ export function equipment(root,m,config,head) {
       }
     } else bandolier(g,m);
   }
-  if(add('holsters')) for(const s of sides) pistolHolder(g,m,s,waist==='patrol');
+  // Open and closed holsters share a place on the thigh. The open pair wins.
+  if(add('holsters')&&!add('sidearms')) for(const s of sides) pistolHolder(g,m,s,waist==='patrol');
+  if(add('sidearms')) for(const s of sides) sidearmHolster(g,m,s,config.sidearms!=='drawn');
   if(add('fieldCases')) {
     for(const s of sides) {
       const support=group(g,'Field belt case',[142*s,541,15],[.069,s*.17,s*.19]);

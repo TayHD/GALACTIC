@@ -444,7 +444,7 @@ export function fieldPack(root,m,type,config) {
   else if(type==='medic'||type==='bomb')rescuePack(p,m,type,root);
   else if(type==='cells')cellPack(p,m);
   else if(type==='stretcher')medicPack(p,m);
-  else if(type==='signal')signalPack(p,m);
+  else if(type==='signal')signalPack(p,m,config.antenna==='folded');
   else if(type==='ammunition')ammunitionPack(p,m);
   else if(type==='tools')engineerPack(p,m);
   else if(type==='rockets')rocketPack(p,m,config);

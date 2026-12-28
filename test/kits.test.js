@@ -3,9 +3,9 @@ import test from 'node:test';
 import {Box3,Group,Matrix4,Quaternion,Triangle,Vector3} from 'three';
 import {configuration} from '../src/armory/catalog.js';
 import {createTrooper} from '../src/model/index.js';
+import {batchModel} from '../src/model/batch.js';
 import {UNIT} from '../src/model/materials.js';
-import {canDetach,detachedItem,detachedPack,detachedWeapon,packJoint,riggedSubject,weaponHolds} from '../src/rig/index.js';
-import {kitItems} from '../src/model/kitItems.js';
+import {canDetach,detachedItem,detachedPack,detachedWeapon,looseItems,packJoint,riggedSubject,weaponHolds} from '../src/rig/index.js';
 import {landmark} from '../src/rig/mannequin.js';
 import {facingAway} from './facing.mjs';
 
@@ -36,6 +36,25 @@ test('a detached load fits the chest joint of the plain trooper',()=>{
     assert.ok(b.max.z>-.21&&b.min.z>-.53,id+' stands off the back');
   }
   assert.throws(()=>detachedPack(configuration('p1')));
+});
+
+// A game may draw body and load as one skinned mesh away from the camera.
+test('a load bound into the body mesh follows the chest alone',()=>{
+  for(const id of kits) {
+    const subject=riggedSubject(configuration(id)),{model,rig}=subject;
+    const load=model.getObjectByName('Backpack • '+configuration(id).pack);
+    const own=new Set();
+    load.traverse(o=>own.add(o));
+    model.traverse(o=>{if(o.isMesh&&!own.has(o))o.visible=false;});
+    const chest=rig.bones.findIndex(b=>b.name===packJoint);
+    let count=0;
+    for(const {geometry} of batchModel(model,true,rig).children) {
+      const {skinIndex,skinWeight}=geometry.attributes;
+      for(let i=0;i<skinIndex.count;i++)for(let k=0;k<4;k++)
+        if(skinWeight.getComponent(i,k)>0){count++;assert.equal(skinIndex.getComponent(i,k),chest,id);}
+    }
+    assert.ok(count>5000,id+' '+count);
+  }
 });
 
 test('the loads differ in outline from above',()=>{
@@ -70,7 +89,7 @@ test('a slung launcher folds against the back for a cabin',()=>{
 });
 
 test('hand tools and charges stand alone at a usable size',()=>{
-  for(const key of kitItems) {
+  for(const key of looseItems) {
     const {model}=detachedItem(key),size=bounds(model).getSize(new Vector3());
     assert.ok(Math.max(...size)>.075&&Math.max(...size)<(key==='beacon'?.8:.45),key);
     assert.equal(facingAway(model).size,0,key);
@@ -79,6 +98,19 @@ test('hand tools and charges stand alone at a usable size',()=>{
   for(const key of ['detpack','ammoPack','beacon'])
     assert.ok(Math.abs(bounds(detachedItem(key).model).min.y)<.012,key+' '+bounds(detachedItem(key).model).min.y);
   assert.throws(()=>detachedItem('spoon'));
+});
+
+test('the officer folds his antenna and empties his holsters',()=>{
+  const config=configuration('kitOfficer');
+  const up=bounds(detachedPack(config).model),down=bounds(detachedPack({...config,antenna:'folded'}).model);
+  // Folded, everything ends below the helmet, 1.41 + .3 m from the ground.
+  assert.ok(up.max.y>.4&&down.max.y<.2);
+  assert.ok(down.max.x<.26&&down.min.z>-.47);
+  const body=sidearms=>riggedSubject({...config,pack:'none',sidearms}).model;
+  const count=o=>{let n=0;o.traverse(x=>{if(x.name==='DC-17 sidearm')n++;});return n;};
+  assert.equal(count(body()),2);
+  assert.equal(count(body('drawn')),0);
+  for(const model of [detachedPack({...config,antenna:'folded'}).model,body(),body('drawn')])assert.equal(facingAway(model).size,0);
 });
 
 test('support points lie on the weapon they belong to',()=>{
@@ -108,6 +140,20 @@ test('support points lie on the weapon they belong to',()=>{
     if(hold.rest)assert.ok(reach(hold.rest)<.006,weapon+' rest '+reach(hold.rest));
     assert.ok(Math.abs(bounds(prop.model).max.x-hold.muzzle[0])<.012,weapon+' muzzle '+bounds(prop.model).max.x);
   }
+});
+
+test('the Z-6 comes apart at the barrel cluster',()=>{
+  const config={...configuration('kitHeavy')};
+  const [whole,body,spin]=[undefined,'body','spin'].map(part=>detachedWeapon(config,part).model);
+  const at=new Vector3(...weaponHolds.rotary.spin.at),turning=bounds(spin);
+  near(new Vector3(turning.max.x,0,0).add(new Vector3(at.x,0,0)),new Vector3(bounds(whole).max.x,0,0),1e-3,'reach');
+  // Six barrels about a true axis, so any turn of 60 degrees looks the same.
+  assert.ok(Math.abs(turning.max.y+turning.min.y)<1e-3&&Math.abs(turning.max.z+turning.min.z)<1e-3);
+  const rotor=whole.getObjectByName('Rotary cluster').getWorldPosition(new Vector3());
+  near(rotor,at,1e-3,'axis');
+  const faces=o=>{let n=0;o.traverse(x=>{if(x.isMesh)n+=(x.geometry.index??x.geometry.attributes.position).count;});return n;};
+  assert.equal(faces(body)+faces(spin),faces(whole));
+  assert.throws(()=>detachedWeapon(configuration('p1'),'spin'));
 });
 
 test('the empty cradle takes the detached launcher',()=>{

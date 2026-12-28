@@ -32,8 +32,8 @@ function carrier(p,m,w,h) {
 // Eight cells turn around a core between two end plates. The cells stay in
 // view from the side and their contacts show in the top plate.
 const reach=129;
-function magazine(p,m,s) {
-  const drum=group(p,'Cell magazine',[s*reach,0,31]);
+function magazine(p,m,s,loose=false) {
+  const drum=group(p,'Cell magazine',loose?[0,0,0]:[s*reach,0,31]);
   const r=73,half=95;
   cylinder(drum,m.gun,[0,0,0],25,half*2,'y',25,24);
   for(let i=0;i<8;i++) {
@@ -74,7 +74,7 @@ function magazine(p,m,s) {
   }
   ring(drum,m.gun,[0,0,0],r-8,4.6,'y',48);
   // The arm that carries the drum on the frame.
-  for(const y of [-52,52]) {
+  if(!loose)for(const y of [-52,52]) {
     const arm=group(drum,'Drum arm',[-s*68,y,-18]);
     box(arm,m.gun,[0,0,0],[58,19,17],2.4);
     box(arm,m.edging,[-s*4,0,9],[32,13,3],1);
@@ -131,15 +131,15 @@ export function cellPack(p,m) {
 
 // A stretcher rolled around its two poles, wider than the shoulders.
 function stretcher(p,m) {
-  const roll=group(p,'Stretcher roll',[0,127,27]);
-  const half=196,r=36;
+  const roll=group(p,'Stretcher roll',[0,133,31]);
+  const half=226,r=44;
   // Cloth slackens between the straps and winds up at each end.
-  loft(roll,m.insulated,[[-half,r-7],[-half+3,r-2],[-half+14,r],[-150,r+1.6],[-112,r-3],[-70,r+1.4],[-30,r+.4],
-    [0,r+1.8],[34,r+.2],[70,r+1.4],[112,r-3],[152,r+1.4],[half-14,r],[half-3,r-2],[half,r-7]].map(([x,q])=>[x,q,q]),
+  loft(roll,m.insulated,[[-half,r-7],[-half+3,r-2],[-half+14,r],[-165,r+1.6],[-122,r-3],[-70,r+1.4],[-30,r+.4],
+    [0,r+1.8],[34,r+.2],[70,r+1.4],[122,r-3],[167,r+1.4],[half-14,r],[half-3,r-2],[half,r-7]].map(([x,q])=>[x,q,q]),
     ([x,y,z],...rest)=>[x,y,z],40).rotation.z=-Math.PI/2;
   for(const s of sides) {
-    for(const q of [27,18.5,10])ring(roll,m.duck,[s*(half+.6),0,0],q,1.5,'x',30);
-    for(const x of [112]) {
+    for(const q of [35,26,17.5,9.5])ring(roll,m.duck,[s*(half+.6),0,0],q,1.5,'x',30);
+    for(const x of [122]) {
       ring(roll,m.duck,[s*x,0,0],r-1.4,3.1,'x',36);
       for(const d of [-7,7])ring(roll,m.duck,[s*x+d,0,0],r-1.4,2.6,'x',36);
       const buckle=group(roll,'Roll buckle',[s*x,12,r+1],[-.32,0,0]);
@@ -299,7 +299,9 @@ export function engineerPack(p,m) {
 
 // Squad leader: a ring antenna stands behind the left shoulder, taller than
 // the helmet, with a whip aerial on the other side.
-export function signalPack(p,m) {
+// `folded` lays the ring over the radio and bends the whip down, for a cabin
+// seat and the jump out. Everything then stays below the helmet's crown.
+export function signalPack(p,m,folded=false) {
   p.position.set(0,800,-139);
   carrier(p,m,150,206);
   const radio=group(p,'Field radio',[0,12,38]);
@@ -328,7 +330,8 @@ export function signalPack(p,m) {
   const mast=group(p,'Ring antenna',[-126,-60,36]);
   cylinder(mast,m.gun,[0,8,0],19,60,'y',19,26);
   for(const y of [-14,30])ring(mast,m.alloy,[0,y,0],19,1.6,'y',28);
-  for(const [low,high,r,mat] of [[34,150,13,m.armor],[150,262,10,m.metal],[262,352,7.6,m.alloy]]) {
+  const stages=folded?[[34,142,13,m.armor],[142,160,10,m.metal]]:[[34,150,13,m.armor],[150,262,10,m.metal],[262,352,7.6,m.alloy]];
+  for(const [low,high,r,mat] of stages) {
     cylinder(mast,mat,[0,(low+high)/2,0],r,high-low,'y',r,22);
     cylinder(mast,m.gun,[0,high,0],r+3.4,11,'y',r+1.6,22);
   }
@@ -336,7 +339,14 @@ export function signalPack(p,m) {
     box(mast,m.gun,[42,y,-14],[74,15,17],2);
     ring(mast,m.gun,[0,y,0],17,4.2,'y',28);
   }
-  const halo=group(mast,'Split ring',[0,366,0],[.22,0,.1]);
+  const halo=folded?group(mast,'Split ring',[108,74,82],[Math.PI/2,0,0]):group(mast,'Split ring',[0,366,0],[.22,0,.1]);
+  if(folded) {
+    // The top stage swings back on an elbow and carries the ring flat.
+    cylinder(mast,m.gun,[0,160,0],14,30,'x',14,20);
+    bar(mast,m.metal,[0,160,0],[24,150,64],13,15,2);
+    bar(mast,m.metal,[24,150,64],[100,82,72],11,13,2);
+    cylinder(mast,m.gun,[24,150,64],10,18,'z',10,16);
+  }
   const arc=(a,b,r)=>Array.from({length:25},(_,i)=>{
     const t=a+(b-a)*i/24;
     return [Math.sin(t)*r,0,Math.cos(t)*r];
@@ -360,8 +370,10 @@ export function signalPack(p,m) {
   const whip=group(p,'Whip aerial',[66,96,20],[0,0,-.13]);
   cylinder(whip,m.gun,[0,0,0],11,22,'y',9,20);
   for(let i=0;i<5;i++)ring(whip,m.alloy,[0,15+i*5,0],6,2,'y',18);
-  tube(whip,m.stock,[[0,36,0],[1,100,0],[4,165,-2],[11,226,-6]],4.4,false,8).userData.relief=null;
-  cylinder(whip,m.bolt,[11,229,-6],6,9,'y',5,14);
+  const bend=folded?[[0,36,0],[-8,56,0],[-34,64,-2],[-84,50,-6],[-150,34,-8]]:[[0,36,0],[1,100,0],[4,165,-2],[11,226,-6]];
+  tube(whip,m.stock,bend,4.4,false,8).userData.relief=null;
+  const end=bend.at(-1);
+  cylinder(whip,m.bolt,[end[0]-(folded?3:0),end[1]+(folded?0:3),end[2]],6,9,folded?'x':'y',5,14);
   // The beacon rides upright at the right, ready to be planted.
   const stowed=group(p,'Stowed beacon',[104,-112,28]);
   beacon(stowed,m,true);
@@ -422,6 +434,23 @@ function rocket(parent,m) {
   }
   return r;
 }
+
+// Loads for a reloading hand, about the point where the palm closes. The
+// rocket points along +X like the bore. The magazine hangs from its handle.
+export const kitRounds={
+  rocket(g,m) {
+    const round=rocket(group(g,'Loose round',[0,0,0],[0,0,-Math.PI/2]),m);
+    round.position.y=-18;
+  },
+  magazine(g,m) {
+    const drum=magazine(group(g,'Loose magazine',[0,-142,0]),m,1,true);
+    const bail=group(drum,'Magazine handle',[0,142,0]);
+    tube(bail,m.gun,[[-40,-40,0],[-40,-14,0],[-31,-2,0],[31,-2,0],[40,-14,0],[40,-40,0]],6,false,10).userData.relief=null;
+    cylinder(bail,m.stock,[0,-2,0],9.6,50,'x',9.6,18);
+    for(let i=-2;i<=2;i++)cylinder(bail,m.graphite,[i*9.6,-2,0],10.6,3,'x',10.6,18);
+    for(const s of sides)box(bail,m.gun,[s*40,-34,0],[15,13,19],2);
+  }
+};
 
 // The launcher crosses the back from the right hip to the left shoulder, open
 // end forward past the helmet. It leaves the body at both ends, so its length
