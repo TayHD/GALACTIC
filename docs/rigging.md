@@ -970,7 +970,9 @@ one kit in `src/field/fob`. Two settings apply to all of them.
 - Attach the gunner's palms at `eweb_grip_l` and `eweb_grip_r`. +Y runs up the
   bar and +Z points to the muzzle, with an 8° cant. The bore is 0.96 m above
   ground. A level barrel clears every cover plate through the full traverse.
-  Depressing it over the plates has not been checked.
+  The muzzle ends short of the plates and touches nothing down to 39°. Shots
+  clear the cover down to 11° within 18° of straight ahead. Further round they
+  clear it down to 3°. Limit the aim to that, or let shots pass own cover.
 - The wrecks stand 0.7 to 1.0 m high. Keep some collision or use them as cover.
 
 The closed and open supply crates are the existing `cube` and `cargo` presets.
