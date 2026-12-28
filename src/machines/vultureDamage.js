@@ -50,7 +50,7 @@ export function hurtPaint(m,wreck) {
  * point below the skin of the disc. */
 export function hurtVulture(root,frame,m,c,body) {
   const wreck=c.condition==='wreck',fine=c.detail!=='light',list=frame.getObjectsByProperty('name','Blade');
-  const paints=[m.plate,m.blue,m.dark,m.pale],disc=frame.getObjectByName('Crescent hull');
+  const paints=[m.plate,m.blue,m.grey,m.slate,m.dark,m.pale],disc=frame.getObjectByName('Crescent hull');
   // The long actuators are torn out, where a cut would show an empty pipe.
   if(wreck)for(const blade of list){
     const g=blade.getObjectByName('Blade shell');

@@ -8,7 +8,7 @@ import {fittings} from '../vehicles/fittings.js';
 import {paintAll} from '../vehicles/vertexPaint.js';
 import {sootOn} from '../vehicles/weather.js';
 import {hurtPaint,hurtVulture} from './vultureDamage.js';
-import {band,chipped,flake,splinter,stroke} from './splinter.js';
+import {band,chipped,flake,splinter} from './splinter.js';
 
 // Vulture droid in millimetres, +Z forward. Each side carries a stacked pair
 // of long bowed blades on one shoulder. The same joints reach every stance:
@@ -76,7 +76,7 @@ const bow=(y,z)=>455-350*Math.max(0,y/1000)**1.9-430*((z-300)/3600)**2;
 
 // Paint and joints of one blade in millimetres: X from the inner to the outer
 // edge, Y from the aft tip forward. Large splinters of near black and grey lie
-// over slate blue. The pale zigzag is a stroke of even width, not a tooth.
+// over slate blue. A row of pale triangles crosses each blade.
 const sheet=[900,6194];
 const field=(m,...p)=>({m,p});
 function bladePaint(m,light,upper) {
@@ -91,8 +91,13 @@ function bladePaint(m,light,upper) {
     field(m.blue,[-10,4080+q],[910,3560+q],[910,4130+q],[-10,4560+q]),
     field(m.dark,[-10,4560+q],[620,4270+q],[910,4900],[910,5200],[-10,5290]),
     field(m.blue,[300,5250],[910,5080],[910,6200],[520,6200])];
-  const zig=(y,w)=>stroke([[-20,y+90],[190,y+330],[390,y],[600,y+330],[790,y],[920,y+205]],w,m.pale);
-  const pale=upper?[...zig(1790,86),...zig(2070,86),...zig(2330,48)]:[...zig(2110,86),...zig(2380,48)];
+  // One row of pale triangles, point beside point. The blue left between them
+  // is the zigzag.
+  const lo=upper?1800:2080,hi=lo+(upper?680:560),pale=[field(m.blue,[-10,lo-90],[910,lo-90],[910,hi+90],[-10,hi+90])];
+  for(let i=-1;i<4;i++) {
+    const [a,b]=i%2?[hi,lo]:[lo,hi],x=i*230,mid=[x+230,(2*a+b)/3],tri=[[x,a],[x+460,a],[x+230,b]].map(q=>q.map((n,k)=>mix(mid[k],n,.8)));
+    pale.push(field(m.pale,...(i%2?tri.reverse():tri)));
+  }
   if(light)return [...patches,...pale];
   const rows=[835,1340,1715,2770,3420,4100,4660,5360];
   const seams=[...rows.map(y=>band([-10,y],[910,y],10,m.seam)),
@@ -119,7 +124,7 @@ function bladePaint(m,light,upper) {
 // Hot gas darkens the paint. Spots are in metres in the space of the part.
 function sooty(g,m,spots) {
   const k=sootOn(spots,0);
-  paintAll(g,[m.plate,m.blue,m.dark,m.pale],1000,p=>{const f=k([p.x,p.y,p.z]);return [f,f,f];});
+  paintAll(g,[m.plate,m.blue,m.dark,m.pale,m.grey,m.slate],1000,p=>{const f=k([p.x,p.y,p.z]);return [f,f,f];});
 }
 
 // Machinery in the hollow. It stays level with the frames.
@@ -313,19 +318,20 @@ function discPaint(m,light) {
   // X runs from the right hip to the left, Y from the tail to the nose.
   const both=list=>list.flatMap(({p,...o})=>[{...o,p},{...o,p:p.map(([x,y])=>[bodyWidth-x,y])}]);
   const patches=both([
-    field(m.dark,[-10,-10],[420,-10],[640,700],[-10,980]),
-    field(m.blue,[420,-10],[900,-10],[1010,560],[640,700]),
-    field(m.blue,[-10,980],[470,775],[700,1510],[-10,1510]),
-    field(m.dark,[760,1510],[900,820],[1210,700],[1190,1510]),
-    field(m.dark,[1080,-10],[1521,-10],[1521,420],[1240,520]),
-    field(m.blue,[1290,620],[1521,560],[1521,1510],[1330,1510])]);
-  const pale=both(stroke([[210,600],[430,1120],[620,540],[840,1040],[1010,560]],74,m.pale));
+    field(m.slate,[-10,-10],[420,-10],[640,700],[-10,980]),
+    field(m.grey,[420,-10],[900,-10],[1010,560],[640,700]),
+    field(m.grey,[-10,980],[470,775],[700,1510],[-10,1510]),
+    field(m.slate,[760,1510],[900,820],[1210,700],[1190,1510]),
+    field(m.slate,[1080,-10],[1521,-10],[1521,420],[1240,520]),
+    field(m.grey,[1290,620],[1521,560],[1521,1510],[1330,1510])]);
+  // Two pale triangles sit at the rear edge beside the head, as on the study.
+  const pale=both([field(m.pale,[330,250],[560,250],[445,560]),field(m.pale,[520,590],[750,590],[640,290])]);
   if(light)return [...patches,...pale];
   const seams=both([band([700,-10],[790,1510],9,m.seam),band([1130,-10],[1190,1510],9,m.seam),band([300,-10],[330,1510],8,m.seam),
     band([-10,1330],[1530,1330],8,m.seam),band([-10,330],[1130,330],8,m.seam),band([790,1130],[1190,1130],7,m.seam)]);
   const cut=both([...[0,1,2,3].map(i=>({...band([560+i*48,1180],[545+i*48,1290],22,m.black),sink:12})),
     ...[0,1,2].map(i=>({...band([150,180+i*48],[270,180+i*48],22,m.black),sink:9})),
-    {...band([1050,700],[1050,1330],104,m.black),sink:44}]);
+    ]);
   const wear=[...chipped(patches,m.bare,61,{each:5,r:13}),
     ...chipped([field(0,[20,12],[3020,12],[3020,1488],[20,1488])],m.bare,71,{each:46,r:20})];
   const rust=Array.from({length:8},(_,n)=>flake([120+(n*733)%2800,[330,1330,1130][n%3]+(n*37)%50-12],13+(n*17)%22,n+90,m.rust,1.5,1.3));
@@ -353,10 +359,10 @@ function hull(g,m,c,light) {
   }
   const lay=x=>{const [z0,z1,t]=plan(x);return [120*(1-(x/half)**2)+7+t*(1-Math.abs(2*(430-z1)/(z0-z1)-1)**2.1)**.85,z0];};
   for(const s of sides) {
-    // Two launch tubes lie sunk in long slots of the body.
+    // Two short slim gun tubes lie on the plate in front of the head.
     const [y]=lay(470);
-    axial(h,m.spar,[[150,20,20,s*470,y-16],[160,30,30,s*470,y-16],[640,30,30,s*470,y-20],[650,21,21,s*470,y-20],
-      [830,21,21,s*470,y-34],[840,27,27,s*470,y-34],[890,27,27,s*470,y-38]],light?6:16);
+    axial(h,m.spar,[[170,8,6,s*470,y+12],[250,40,30,s*470,y+24],[430,40,30,s*470,y+26],[540,21,21,s*470,y+26],
+      [790,16,16,s*470,y+22],[800,22,22,s*470,y+22],[880,22,22,s*470,y+20]],light?6:16);
     // Drive slots sit in the trailing edge.
     const [,z1]=plan(900),lift=120*(1-(900/half)**2);
     const drive=group(h,'Drive slot',[s*900,lift,z1+42],[0,-s*.335,0]);
@@ -408,16 +414,21 @@ function eggPaint(m,light) {
   const patches=[...both([field(m.dark,[-10,-10],[751,-10],[751,190],[-10,120]),field(m.blue,[-10,520],[400,860],[-10,1330]),
     field(m.dark,[400,860],[560,1060],[330,1560],[-10,1330])]),
     field(m.blue,[620,930],[880,930],[960,1480],[540,1480]),field(m.dark,[-10,1690],[1510,1690],[1510,1910],[-10,1910])];
-  // A long narrow slit on each side of the brow, wider in the middle.
-  const slit=(x,w,mat,sink)=>({m:mat,sink,p:[[x+12-w*.4,205-w],[x+58+w,215-w],[x+122+w,470],[x+126+w,700+w],[x+92,1010+w],[x+16-w,700+w],[x-w,440]]});
-  const eyes=both([slit(800,22,m.black),slit(800,0,m.eye)]);
+  // Two narrow slits run side by side down the face, sharp at both ends, with
+  // a small step in the outer edge. X is the real distance from the middle, so
+  // they stay parallel although the head narrows.
+  const spot=(x,y)=>[1500*(.5+Math.asin(Math.min(.98,x/(1.11*through(capsule,y/egg[1],.9)[1])))/Math.PI),y];
+  const slit=(e,mat)=>[
+    {m:mat,p:[[32,300-e*2.4],[66+e,500],[72+e,740],[24-e,740]]},
+    {m:mat,p:[[24-e,740],[92+e,740],[86+e,960],[52,1150+e*2.4],[24-e,960]]}].map(q=>({...q,p:q.p.map(([x,y])=>spot(x,y))}));
+  const eyes=both([...slit(12,m.black),...slit(0,m.eye)]);
   if(light)return [...patches,...eyes];
   const seams=[...[190,1500].map(y=>band([-10,y],[1510,y],8,m.seam)),
     ...both([band([1010,190],[1010,1500],8,m.seam),band([1010,900],[1510,900],8,m.seam)])];
   const cut=both([0,1,2,3].map(i=>({...band([1150,1180+i*46],[1300,1180+i*46],20,m.black),sink:9})));
   const wear=chipped(patches,m.bare,83,{each:5,r:10});
   const rust=Array.from({length:4},(_,n)=>flake([90+(n*521)%1330,[190,900,1500][n%3]+(n*37)%40-10],9+(n*7)%14,n+140,m.rust,1.5,1.3));
-  return [...patches,...rust,...seams,...cut,...wear,...eyes.map(e=>e.m===m.eye?{...e,sink:5,wall:m.black}:e)];
+  return [...patches,...rust,...seams,...cut,...wear,...eyes];
 }
 function head(g,m,c,light) {
   const neck=hinge(g,'Neck',[0,90,-60],'neck','x',travel.neck[c.stance],travel.neck);
@@ -468,6 +479,9 @@ export function vulture(g,m,c) {
   m.plate=metal('Second hull course',0x3c5577,.66,.16,1.2);
   m.blue=metal('Hull blue',0x264a8a,.68,.14,1.2);
   m.dark=metal('Dark hull course',0x082548,.8,.1,1.2);
+  // The body plate is divided into dark and light grey, leaning to blue.
+  m.grey=metal('Light hull grey',0x687d97,.66,.12,1.2);
+  m.slate=metal('Dark hull grey',0x1d2c41,.76,.1,1.2);
   m.pale=metal('Worn white',0xbdd0e8,.6,.08,.6);
   m.seam=metal('Hull joint',0x0a0d13,.7,.2,.3);
   m.rust=metal('Rust bloom',0x43302a,.86,.08,.6);
