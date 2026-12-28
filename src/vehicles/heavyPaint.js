@@ -45,7 +45,7 @@ export function heavyPaint(m,condition='ready') {
   m.char=metal('Charred steel',0x1b1918,.93,.14,1.2);
   m.char.userData.matter='recess';
   if(condition==='wreck') {
-    for(const key of ['bearing','shin','foot','ball','barrel','frame','rubbed','copper'])m[key].color.multiplyScalar(.36);
+    for(const key of ['bearing','shin','foot','ball','barrel','frame','rubbed','copper'])m[key].color.multiplyScalar(.2);
     m.window=metal('Burnt out optics',0x0b0a0a,.8,.05,0);
   }
 }
@@ -53,7 +53,7 @@ export function heavyPaint(m,condition='ready') {
 // Shared by the vehicle in the viewer and the paint of a game.
 export function heavyWeather(model,root,meters,m,{burns=[],char=0,extra=[]}={}) {
   // The coat below is burnt as well, or it would frame each red field in white.
-  model.userData.finish={undercoat:char?'#3d332b':'#'+bone.toString(16),cloud:.6,satin:.3};
+  model.userData.finish={undercoat:char?'#3d332b':'#'+bone.toString(16),cloud:.6,satin:char?0:.3};
   const red=rubbed(oxblood,0x97594b,0x4a261f);
   const burnt=tint=>burns.length||char?scorched(tint,burns,char):tint;
   weather(root,meters,new Map([

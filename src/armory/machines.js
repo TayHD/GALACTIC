@@ -497,7 +497,8 @@ unit('arc170','ARC-170 starfighter');
 
 define('torrent','Aircraft','V-19',['Torrent','starfighter'],['Overview','Flight deck','Engines'],{
   wings:option('Wings',['down','Deployed'],['up','Folded']),
-  crew:option('Pilot',['pilot','Seated'],['empty','Empty station']),drive:ionDrive
+  crew:option('Pilot',['pilot','Seated'],['empty','Empty station']),drive:ionDrive,
+  detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>{
   const y=s.wings==='up'?0:1.141;
   return [[-.59,.266,0,s.wings==='up'?.68:.906,0,3.041,1.74,.218],

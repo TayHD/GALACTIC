@@ -3,6 +3,7 @@ import {tooling} from '../machines/hardware.js';
 import {displayScale} from '../model/vehicleScale.js';
 import {republicFinish} from './chassis.js';
 import {heavyPaint,heavyWeather} from './heavyPaint.js';
+import {cloud,paintAll} from './vertexPaint.js';
 import {burns,settle} from './atteDamage.js';
 import {u,walkerMeters} from './atteFrame.js';
 import {cab,frontHull,rearHull,sleeve} from './atteHull.js';
@@ -28,5 +29,8 @@ export function atteHeavy(g,m,c) {
     settle(g,hull,u(.16));
   }
   suspension(g,m,c,hull);
+  // The legs burnt with the hull. They have no soot of their own.
+  if(c.condition==='wreck')for(const truck of g.children)if(truck!==hull)
+    paintAll(truck,[m.skin,m.edge,m.low,m.band,m.line,m.worn],1/walkerMeters,p=>{const f=.13+.12*cloud(p.x*2,p.y*2,p.z*2);return [f,f*.97,f*.93];});
   return gun;
 }
