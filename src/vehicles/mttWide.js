@@ -70,7 +70,7 @@ export function wideProw(g,m,raised,fine,s) {
 // --- Hull --------------------------------------------------------------------
 // Corners of a section: deck edge, shoulder, widest crease, foot and keel.
 const stern=(x,y)=>[x,y,rake(y)];
-const wing=[
+export const wing=[
   [[1.9,10.95,2.1],[5.25,3.1,2.1],[6.85,2.75,2.1],[7.05,2.05,2.1],[6.5,.75,2.35]],
   [[2.25,10.0,-5.5],[3.25,7.8,-5.5],[5.7,6.25,-5.5],[7.1,2.2,-5.5],[6.6,.75,-5.5]],
   [[2.2,9.55,-11.0],[3.25,7.75,-11.0],[5.72,6.22,-11.0],[7.35,2.2,-10.6],[6.85,.85,-10.6]],
@@ -122,7 +122,7 @@ function flank(g,m,s,fine) {
 // flanks, and its back falls in one slope to the rear deck. Rows are
 // [height, front, back, half width], each a rounded oblong seen from above.
 const head=[[8.2,11.75,-2.5,2.6],[9.4,11.1,-1.9,2.24],[10.4,10.55,-1.38,1.98],[11.1,10.2,-1.0,1.85],[11.18,10.19,-.96,1.84],[11.58,10.13,-.72,1.79],[11.66,10.12,-.68,1.78],[12.2,10.04,-.32,1.7],[12.75,9.9,.12,1.56],[13.12,9.5,.6,1.34],[13.38,8.85,1.2,1.02],[13.5,7.7,2.1,.62],[13.55,5.6,4.4,.03]];
-const onHead=(u,y)=>{
+export const onHead=(u,y)=>{
   let i=1;while(i<head.length-1&&head[i][0]<y)i++;
   const [a,b]=[head[i-1],head[i]],t=(y-a[0])/(b[0]-a[0]),[,f,r,w]=a.map((n,k)=>mix(n,b[k],t)),q=u*tau;
   // The visor is a recess at the front only. It runs out along the sides.

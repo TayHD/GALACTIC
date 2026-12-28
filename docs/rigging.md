@@ -1053,3 +1053,17 @@ stand closer together there. Here they keep the muzzle stations of the rig.
 
 The roof of the turret is 8 cm lower than before and the hatch 6 cm. All
 joints and the main muzzle are where they were.
+
+## Wide MTT
+
+`mtt` with `hull: 'wide'` takes `condition`: `ready`, `damaged` or `wreck`.
+
+- `damaged` hovers, opens its doors and unloads. Its joints rest where those of
+  the intact vehicle do.
+- `wreck` has sunk 0.82 m and leans a little to one side. It keeps every joint by name,
+  but the upper door rests in the sand to its left. Do not play door poses.
+- The wreck reaches wider than the vehicle: x -7.50 to 13.39, z -22.35 to 17.54
+  and 12.80 m high, in metres, with the door and the spilled droids.
+- The breach is on the left wing. A person can walk in 2 m deep between the
+  frames. A solid collision box over the wing would close it.
+- Distant levels of the wreck should be made from `detail: 'light'`.
