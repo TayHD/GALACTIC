@@ -955,7 +955,7 @@ one kit in `src/field/fob`. Two settings apply to all of them.
 | Preset | Near | Mid | Far | Moving parts |
 | --- | ---: | ---: | ---: | --- |
 | `rayShield` | 4.9k | 3.0k | 1.7k | five petals, collar, five stays, rotor, bail |
-| `shieldField` dome | 3.8k | 2.2k | 1.6k | none |
+| `shieldField` dome | 3.8k | 2.2k | 2.0k | none |
 | `shieldField` wall | 1.1k | 0.7k | 0.5k | none |
 | `spawnBeacon` | 6.8k | 3.0k | 1.8k | four legs and level pads, two mast stages, halo, three wings |
 | `gnkStation` | 6.5k | 3.2k | 1.9k | two lids, two drawers, droid hips, ankles and lamp |

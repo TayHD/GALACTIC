@@ -1,6 +1,6 @@
 import {group,sides,tau} from '../../model/geometry.js';
 import {hinge,inventoryTag,slide} from '../hardware.js';
-import {around,buildSite,burst,debris,flake,fobFinish,kit,rest,weather} from './kit.js';
+import {around,buildSite,burst,debris,flake,fobFinish,kit,rest,shard,weather} from './kit.js';
 
 // A GNK walks onto the charging plate and feeds the cabinet behind it.
 // Power cells stand in the bay on its right hand, ammunition in the other.
@@ -138,6 +138,14 @@ function cabinet(g,k,pose) {
       const angle=pose==='shut'?0:104;
       const lid=hinge(bay,'Bay lid',[0,800,-222],s>0?'lid_l':'lid_r','x',-angle,
         Object.fromEntries(Object.entries(lidOpen).map(([p,a])=>[p,-a])));
+      if(state==='hurt'&&s>0){
+        // Shot in half. The hinge side stands, buckled, with a ragged edge.
+        const torn=group(lid,'Torn lid',undefined,[tau/4,0,0]);
+        shard(torn,k,m.frame,590,300,26,[0,0,-6]);
+        shard(torn,k,m.paint,560,270,14,[0,0,-28]);
+        burst(torn,k,[-90,120,12],[0,0,0],190,{on:m.frame,hole:0});
+        k.fine(1,()=>{for(const x of sides)k.cyl(lid,m.edge,[x*210,0,0],22,90,'x',22,14);});
+      }else{
       // A pressed lid: a deep rim, a sunken middle and a ribbed lining.
       k.box(lid,m.frame,[0,14,226],[534,24,378]);
       for(const x of sides)k.box(lid,m.paint,[x*290,12,226],[44,62,456],10);
@@ -145,13 +153,10 @@ function cabinet(g,k,pose) {
       k.box(lid,m.paint,[0,30,226],[430,26,290],8);
       k.fine(2,()=>{for(const x of [-150,0,150])k.box(lid,m.edge,[x,-4,226],[34,18,380]);});
       k.fine(1,()=>k.box(lid,m.seal,[0,-18,404],[180,26,24]));
-      if(state==='hurt'&&s>0){
-        burst(lid,k,[60,44,250],[-tau/4,0,0],170);
-        burst(lid,k,[60,0,250],[tau/4,0,0],210,{on:m.frame});
-      }
       k.fine(2,()=>k.box(lid,m.brick,[0,44,436],[210,8,24]));
       k.fine(1,()=>{for(const x of sides)k.cyl(lid,m.edge,[x*210,0,0],22,90,'x',22,14);});
       k.fine(0,()=>{for(const x of [-90,0,90])k.box(lid,m.frame,[x,45,226],[50,8,220],2);});
+      }
     }
     if(!bare){
       const out=wreck?90:trayOut[pose];
@@ -268,6 +273,11 @@ export function gnkStation(g,m,c) {
   for(const s of sides)gonkLeg(droid,k,s);
   if(state!=='build'){leads(droid,k);stores(g,k);}
   if(state==='build')buildSite(g,k,1230,900);
+  if(state==='hurt'){
+    const half=group(g,'Shed lid',[430,30,1290],[.08,.35,.05]);
+    shard(half,k,m.paint,560,300,26,[0,0,0],[-tau/4,0,0]);
+    rest(half);
+  }
   if(state==='hurt')debris(g,k,[[700,820,150,110,.4],[420,960,100,130,1.1],[-880,840,90,100,.3]]);
   weather(g,m);
 }

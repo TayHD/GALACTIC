@@ -92,12 +92,45 @@ function petal(g,k,{torn=false,bare=false}={}) {
   return leaf;
 }
 
+// A petal shot off beyond its stay. The hinge half keeps the joint and the
+// pin of the stay. Two bent ribs reach out of the tear.
+function stump(g,k) {
+  const {m}=k,leaf=group(g,'Petal leaf');
+  const tear=(w,y,j)=>[[-w,28],[w,28],[w+20,330],[w+4,470+j],[w*.62,410],[w*.3,520+j],[-w*.1,430],[-w*.45,560-j],[-w*.8,455],[-w-14,500]]
+    .map(([x,v])=>[x,v+(v>340?y:0)]);
+  k.slab(leaf,m.frame,tear(206,0,0),30,0,[0,0,2]);
+  k.slab(leaf,m.paint,tear(182,-38,20),20,0,[0,0,24]);
+  k.slab(leaf,m.paint,tear(188,-24,30),12,0,[0,0,-19]);
+  burst(leaf,k,[20,290,-27],[0,tau/2,0],250,{hole:0,seed:7});
+  for(const [x,h,a] of [[-150,250,.34],[128,330,-.2]])k.box(leaf,m.edge,[x,430+h/2,-4],[34,h,22],k.lod?0:4,[a,0,a*.5]);
+  k.fine(1,()=>{for(const [x,e] of [[-40,90],[30,-60]])k.tube(leaf,m.seal,[[x,400,-26],[x+e*.3,520,-60],[x+e,600,-20],[x+e*1.3,660,6]],10,6,3);});
+  k.fine(2,()=>{
+    k.cyl(leaf,m.edge,[0,0,0],25,356,'x',25,14);
+    k.box(leaf,m.edge,[0,stayAt,-stayIn+12],[84,54,34],6);
+  });
+}
+// The part that came off, tip and all, face up on the ground.
+function shed(g,k,p,turn) {
+  const {m}=k,tip=group(g,'Shed petal tip',p,[tau/4+.13,0,turn]);
+  const rag=(f,lo)=>[[-214*f,lo+90],[-120*f,lo+10],[-40*f,lo+110],[60*f,lo],[130*f,lo+80],[214*f,lo+30],[214*f,300],[142*f,470],[-142*f,470],[-214*f,300]];
+  k.slab(tip,m.frame,rag(1,0),30,0,[0,0,2]);
+  k.slab(tip,m.paint,rag(.93,30),12,0,[0,0,-19]);
+  k.box(tip,m.brick,[0,420,-28],[258,42,8]);
+  k.box(tip,m.dark,[0,250,-30],[124,240,14]);
+  k.fine(2,()=>k.box(tip,m.dead,[0,250,-40],[22,210,6]));
+  burst(tip,k,[90,140,-27],[0,tau/2,0],150,{hole:0,seed:9});
+  rest(tip);
+}
+
 function mast(g,k,h=1080) {
   const {m}=k,rods=group(g,'Core cage');
   around(petals,(i,a)=>{
+    // The two rods over the lost petal have snapped.
+    const top=h;h=k.state==='hurt'&&(i===0||i===4)?[620,0,0,0,760][i]:top;
     const rod=group(rods,'Cage rod',undefined,[0,a,0]);
     k.cyl(rod,m.dark,[0,(330+h)/2,254],21,h-330,'y',21,12);
     k.fine(0,()=>{for(const y of [372,h-40])k.cyl(rod,m.edge,[0,y,254],30,40,'y',30,12);});
+    h=top;
   },.5);
 }
 
@@ -167,7 +200,7 @@ export function rayShield(g,m,c) {
   base(g,k);
   mast(g,k);
   core(g,k);
-  const top=group(g,'Crown seat',[0,1080,0],state==='hurt'?[.09,0,-.13]:undefined);
+  const top=group(g,'Crown seat',[0,1080,0],state==='hurt'?[.2,0,-.16]:undefined);
   crown(top,k,state==='build',pose);
   const link=each(umbrella);
   const collar=slide(g,'Stay collar',[0,0,0],'collar','y',link[pose].collar,
@@ -177,7 +210,8 @@ export function rayShield(g,m,c) {
     const spoke=group(g,'Petal station',undefined,[0,a,0]);
     const leaf=hinge(spoke,'Petal',[0,pin[1],pin[0]],'petal_'+(i+1),'x',petalAngles[pose],
       {...petalAngles,run:petalAngles.deploy});
-    petal(leaf,k,{torn:state==='hurt'&&(i===0||i===3),bare:state==='build'&&i%2===1});
+    if(state==='hurt'&&i===0)stump(leaf,k);
+    else petal(leaf,k,{torn:state==='hurt'&&i===3,bare:state==='build'&&i%2===1});
     const arm=group(collar,'Stay station',undefined,[0,a,0]);
     const stay=hinge(arm,'Stay',[0,0,collarR],'stay_'+(i+1),'x',link[pose].stay,
       {...each(a=>umbrella(a).stay),run:link.deploy.stay});
@@ -186,6 +220,7 @@ export function rayShield(g,m,c) {
     k.fine(0,()=>{for(const y of [0,stayLength])k.cyl(stay,m.edge,[0,y,0],22,76,'x',22,12);});
   });
   if(state==='build')buildSite(g,k,1120,1120);
+  if(state==='hurt')shed(g,k,[-330,40,900],.75);
   if(state==='hurt')debris(g,k,[[760,620,150,90,.4],[-820,300,110,140,1.1],[640,-760,90,120,.2]]);
   weather(g,m);
 }

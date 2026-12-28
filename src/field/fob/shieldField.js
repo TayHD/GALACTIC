@@ -145,7 +145,7 @@ export function shieldField(g,m,c) {
       else {
         // Farther away one cell draws the whole line of each shared edge.
         const id=a.clone().add(b).toArray().map(v=>Math.round(v*(dome?1e3:1))).join();
-        if(!drawn.has(id)&&!(lod===3&&dome&&h>.55)){drawn.add(id);strip(list,a,b,scale-half*2,scale,0);}
+        if(!drawn.has(id)&&!(lod===3&&dome&&h>(state==='hurt'?.7:.9))){drawn.add(id);strip(list,a,b,scale-half*2,scale,0);}
       }
       if(lod===0)strip(list,a,b,inner,scale,-9);
     }
