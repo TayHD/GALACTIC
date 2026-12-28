@@ -43,7 +43,7 @@ export function hurtPaint(m,wreck) {
   if(!wreck)return;
   m.eye=metal('Burnt out optics',0x0b0a0a,.8,.05,0);
   m.exhaust=m.black;
-  for(const key of ['bare','steel','edge','bearing','lining','under'])m[key].color.multiplyScalar(.42);
+  for(const key of ['bare','steel','spar','edge','bearing','lining','under'])m[key].color.multiplyScalar(.42);
 }
 
 /** Cut the hits into the finished droid. BODY gives the depth in metres of a
