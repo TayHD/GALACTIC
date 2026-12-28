@@ -38,7 +38,7 @@ function outline(g,m,s,[u0,u1,v0,v1],w,seed) {
   red(g,m,s,[[u1-a,v0+b],[u1,v0+b,1],[u1,v1-b],[u1-a,v1-b,1]],{...o,seed:seed+3});
 }
 // Our own round crest: a thin ring and three rising bars, half worn away.
-function crest(g,m,s,u,v,r) {
+export function crest(g,m,s,u,v,r) {
   const h=group(g,'Unit crest'),lay=(mat,up,points)=>slab(h,mat,outlineOf(points.map(([x,y])=>s.at(u+x*r/s.wide,v+y*r/s.tall,up)),s.at(u,v,-40)),{depth:.4,bevel:.1});
   const disc=(k,x=0,y=0,n=28,e=0)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,q=k*(1+e*(cloud(i*1.7,x*9,y*9)-.5));return [x+Math.cos(a)*q,y+Math.sin(a)*q];});
   lay(m.crest,1,disc(1));lay(m.skin,1.5,disc(.925));

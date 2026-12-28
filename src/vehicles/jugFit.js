@@ -3,9 +3,13 @@ import {bar,port} from '../machines/hardware.js';
 import {hatch,rivet} from './chassis.js';
 import {sheet} from './turboPlate.js';
 import {flat,onPlane,shrink,slab} from './slab.js';
+import {crest} from './atteFit.js';
+import {faceOf} from './dress.js';
+import {patch} from './weather.js';
 
 // Corners of an opening as [x, y, z] rows, given as a cell on a plate.
-const inside=(shape,ring)=>({...shape,p:onPlane(shape,ring)});
+// Fittings of an opening sit 12 units in, well behind the face.
+const inside=(shape,ring)=>({...shape,p:onPlane(shape,ring).map(q=>q.addScaledVector(shape.normal,-12))});
 const at=(shape,a,b,t,lift)=>a.clone().lerp(b,t).addScaledVector(shape.normal,lift).toArray();
 
 // A hatch leaf set back into its plate, with a grip and two hinges.
@@ -95,4 +99,22 @@ export function lamps(g,m,s,p) {
   box(g,m.under,p,[58,24,10],2.5);
   for(const x of [-16,0,16])port(g,m,[p[0]+x,p[1],p[2]+5],6.5,m.lamp,'z',m.edge);
   cylinder(g,m.edge,[p[0]+s*38,p[1],p[2]+1],5,8,'z',5,14);
+}
+
+// Worn oxblood on the flanks: one long band low on the hull that steps up
+// toward the bow, a short bar at the stern and our crest. `wall(L,y,z)`
+// gives a point on the hull.
+export function flankPaint(h,m,wall,M,S) {
+  for(const x of sides) {
+    const w=group(h,'Flank paint');w.scale.x=x;
+    const face=(L,z0,z1)=>faceOf([[500,z0],[500,z1],[630,z1],[630,z0]].map(([y,z])=>wall(L,y,z)),[1,.03,0],1.8);
+    const lay=(L,z0,z1,corners,o)=>{
+      const s=face(L,z0,z1);
+      patch(w,m.band,m.skin,s,corners.map(([y,z,rough])=>[(z-z0)/(z1-z0),(y-500)/130,rough]),{ragged:4,step:7,chips:.6,wear:.35,lift:.5,...o});
+    };
+    lay(M,190,640,[[506,196],[506,556,1],[600,556,1],[600,512,1],[556,472,1],[556,196]],{seed:3+x});
+    lay(M,-315,-56,[[506,-308],[506,-156,1],[556,-156,1],[556,-308]],{seed:9+x});
+    lay(S,-700,-516,[[506,-624,1],[506,-522],[556,-522,1],[556,-624,1]],{seed:15+x});
+    crest(w,m,face(M,190,640),(430-190)/450,.82,24);
+  }
 }

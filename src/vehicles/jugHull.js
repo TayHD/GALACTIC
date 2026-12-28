@@ -11,16 +11,16 @@ import {along,armor,flat,outlineOf,shrink,slab} from './slab.js';
 // in below it to the hem. The bow is one long falling slope that ends in a
 // deep blunt face. The stern is a shorter block with a face that leans back.
 export const M={
-  roof:[[215.5,676,-315],[208,790,-72],[208,790,392],[213.7,682,640],[160,592,848]],
-  fold:[[235.6,630,-315],[232,735,-72],[232,735,392],[235.5,632,640],[186,540,858]],
-  sill:[[240,500,-315],[240,500,640],[192,486,870]],
-  hem:[[227,398,-315],[227,398,640],[183,398,858]]
+  roof:[[221,684,-315],[214,798,-72],[214,798,392],[220,690,640],[164,600,850]],
+  fold:[[243.4,634,-315],[240,740,-72],[240,740,392],[243.3,638,640],[192,546,862]],
+  sill:[[248,500,-315],[248,500,640],[199,488,874]],
+  hem:[[235,398,-315],[235,398,640],[190,398,862]]
 };
 export const S={
-  roof:[[193,679,-516],[189,679,-842]],
-  fold:[[230,630,-516],[230,630,-700],[209,624,-852]],
-  sill:[[238,500,-516],[238,500,-700],[217,492,-874]],
-  hem:[[226,398,-516],[226,398,-700],[205,398,-866]]
+  roof:[[200,687,-516],[196,687,-844]],
+  fold:[[238,636,-516],[238,636,-700],[216,630,-856]],
+  sill:[[246,500,-516],[246,500,-700],[224,492,-878]],
+  hem:[[234,398,-516],[234,398,-700],[212,398,-870]]
 };
 const door={z0:-56,z1:190,top:592};
 const flip=([x,y,z])=>[-x,y,z];
@@ -36,15 +36,15 @@ export function wall(L,y,z) {
 function strakeLow(g,m,L,a,b,back) {
   const p=(z,y)=>wall(L,y,z),low=z=>wheelbase.some(w=>Math.abs(z-w)<=92)?430:399;
   const cuts=wheelbase.flatMap(w=>[w-112,w-92,w+92,w+112]).filter(z=>z>a+6&&z<b-6).sort((x,y)=>y-x);
-  armor(g,m.skin,[along(L.sill,a),along(L.sill,b),p(b,low(b)),...cuts.map(z=>p(z,low(z))),p(a,low(a))],back,{depth:13,bevel:3,back:true});
+  armor(g,m.skin,[along(L.sill,a),along(L.sill,b),p(b,low(b)),...cuts.map(z=>p(z,low(z))),p(a,low(a))],back,{depth:15,bevel:1.6,face:4,back:true});
   const n=Math.round((b-a)/44),y=486;
-  studs(g,m,[p(a+16,y)[0]+15,y,a+16],[p(b-16,y)[0]+15,y,b-16],n);
+  studs(g,m,[p(a+16,y)[0]+4.5,y,a+16],[p(b-16,y)[0]+4.5,y,b-16],n);
 }
 const cell=(L,z0,z1,y0,y1)=>[wall(L,y0,z0),wall(L,y0,z1),wall(L,y1,z1),wall(L,y1,z0)];
 
 function core(g,m,name,L,stations,half=999) {
   facets(g,m.under,stations.map(z=>{
-    const p=['roof','fold','sill','hem'].map(k=>along(L[k],z)).map(([x,y],i)=>[Math.min(half,x-10),y-(i<2?9:0),z]);
+    const p=['roof','fold','sill','hem'].map(k=>along(L[k],z)).map(([x,y],i)=>[Math.min(half,x-28),y-(i<2?26:0),z]);
     return [...p,...p.toReversed().map(flip)];
   })).name=name;
 }
@@ -71,10 +71,10 @@ function brow(parent,m,y,z,width,depth,tilt) {
 }
 
 // A deep hooded sight slot. Glass stays narrow and dark under a thick brow.
-function sight(g,m,shape,rim=9) {
-  slab(g,m.edge,shape,{depth:9,bevel:2,lift:9});
-  slab(g,m.black,shrink(shape,rim),{depth:1.5,bevel:.5,lift:18});
-  slab(g,m.window,shrink(shape,rim+5),{depth:1.5,bevel:.5,lift:19});
+function sight(g,m,shape,rim=9,up=0) {
+  slab(g,m.edge,shape,{depth:9,bevel:1.6,lift:up,float:.25});
+  slab(g,m.black,shrink(shape,rim),{depth:1.2,bevel:.4,lift:up+8.4});
+  slab(g,m.window,shrink(shape,rim+5),{depth:1.2,bevel:.4,lift:up+9.2,float:.25});
 }
 
 export function forward(g,m) {
@@ -92,12 +92,12 @@ export function forward(g,m) {
     // The wall breaks along one falling line. The part below it is thicker.
     const p=(y,z)=>wall(M,y,z),back=[0,560,520],bay=cell(M,566,624,520,570);
     armor(w,m.skin,[along(M.fold,404),along(M.fold,640),along(M.sill,404)],back,{depth:9});
-    const lower=armor(w,m.skin,[along(M.fold,640),along(M.sill,640),along(M.sill,404)],back,{depth:14,bevel:3,holes:[bay]});
+    const lower=armor(w,m.skin,[along(M.fold,640),along(M.sill,640),along(M.sill,404)],back,{depth:12,holes:[bay]});
     grille(w,m,lower,bay,6);
     strake(w,m.skin,M,640,860,'fold','sill',{depth:11});
     strakeLow(w,m,M,640,856,[0,560,740]);
     // The sight of the bow runs on around the corner of the cheek.
-    sight(w,m,strip(M,704,846,[30,66],[22,50]),7);
+    sight(w,m,strip(M,704,846,[30,66],[22,50]),7,4);
     // Repeater in a cast socket at the corner of the bow.
     const gun=group(h,'Forward repeater mount',[s*210,446,800],[0,s*.38,0]);
     cylinder(gun,m.edge,[0,0,2],34,40,'z',27,28);
@@ -107,12 +107,12 @@ export function forward(g,m) {
   }
   const [r,f,q,b]=[M.roof.at(-1),M.fold.at(-1),M.sill.at(-1),M.hem.at(-1)];
   const nose=group(h,'Bow plate');
-  armor(nose,m.skin,[q,b,flip(b),flip(q)],[0,450,700],{depth:14,bevel:3});
-  const visor=armor(nose,m.under,[r,f,q,flip(q),flip(f),flip(r)],[0,540,700],{depth:4});
-  armor(nose,m.skin,[[183,522,863],q,flip(q),[-183,522,863]],[0,500,700],{depth:11});
-  sight(nose,m,outlineOf([[168,574,852],[184,532,861],[-184,532,861],[-168,574,852]],[0,540,700]),8);
+  armor(nose,m.skin,[q,b,flip(b),flip(q)],[0,450,700],{depth:12});
+  const visor=armor(nose,m.under,[r,f,q,flip(q),flip(f),flip(r)],[0,540,700],{depth:4,face:-6});
+  armor(nose,m.skin,[[190,526,866],q,flip(q),[-190,526,866]],[0,500,700],{depth:11});
+  sight(nose,m,outlineOf([[172,580,855],[186,536,864],[-186,536,864],[-172,580,855]],[0,540,700]),8);
   // The slope runs out over the slot as a thick brow.
-  brow(nose,m,599,852,346,72,.43);
+  brow(nose,m,604,854,352,72,.43);
   // Armored intake, the one large feature of the blunt face.
   armor(nose,m.band,[[92,406,872],[62,480,882],[-62,480,882],[-92,406,872]],[0,450,700],{depth:7});
   for(const s of sides)lamps(nose,m,s,[s*132,460,884]);
@@ -142,7 +142,7 @@ export function middle(g,m) {
     const hatch=cell(M,-262,-198,572,634),bay=cell(M,-146,-72,514,560);
     const upper=armor(w,m.skin,[along(M.fold,-112),p(door.top,-112),along(M.sill,-315),along(M.fold,-315)],back,{depth:9,holes:[hatch]});
     leaf(w,m,upper,hatch);
-    const lower=armor(w,m.skin,[p(door.top,-112),p(door.top,door.z0),along(M.sill,door.z0),along(M.sill,-315)],back,{depth:14,bevel:3,holes:[bay]});
+    const lower=armor(w,m.skin,[p(door.top,-112),p(door.top,door.z0),along(M.sill,door.z0),along(M.sill,-315)],back,{depth:12,holes:[bay]});
     serviceBay(w,m,lower,bay);
     armor(w,m.skin,[along(M.fold,door.z1+6),along(M.fold,-112),p(door.top,-112),p(door.top,door.z1+6)],back,{depth:11});
     armor(w,m.skin,[p(578,door.z1),p(578,404),along(M.sill,404),along(M.sill,door.z1)],back,{depth:11});
@@ -171,17 +171,17 @@ export function reverse(g,m) {
     strake(w,m.skin,S,-848,-516,'roof','fold');
     const bay=cell(S,-690,-636,514,566),back=[0,560,-608];
     armor(w,m.skin,[along(S.fold,-516),along(S.fold,-700),along(S.sill,-516)],back,{depth:9});
-    const lower=armor(w,m.skin,[along(S.fold,-700),along(S.sill,-700),along(S.sill,-516)],back,{depth:14,bevel:3,holes:[bay]});
+    const lower=armor(w,m.skin,[along(S.fold,-700),along(S.sill,-700),along(S.sill,-516)],back,{depth:12,holes:[bay]});
     leaf(w,m,lower,bay);
     strake(w,m.skin,S,-862,-700,'fold','sill',{depth:11});
     strakeLow(w,m,S,-862,-516,back);
     sight(w,m,strip(S,-846,-724,[62,100],[62,100]),7);
   }
   const at=k=>S[k].at(-1),rear=group(h,'Stern plate');
-  armor(rear,m.skin,[at('sill'),at('hem'),flip(at('hem')),flip(at('sill'))],[0,500,-700],{depth:14,bevel:3});
+  armor(rear,m.skin,[at('sill'),at('hem'),flip(at('hem')),flip(at('sill'))],[0,500,-700],{depth:12});
   armor(rear,m.skin,[at('roof'),at('fold'),at('sill'),flip(at('sill')),flip(at('fold')),flip(at('roof'))],[0,560,-700],{depth:9});
-  sight(rear,m,outlineOf([[190,646,-849],[208,598,-856],[-208,598,-856],[-190,646,-849]],[0,600,-700]),9);
-  brow(rear,m,676,-848,400,58,-.12);
+  sight(rear,m,outlineOf([[196,654,-851],[210,606,-859],[-210,606,-859],[-196,654,-851]],[0,600,-700]),9);
+  brow(rear,m,683,-850,408,58,-.12);
   return h;
 }
 
