@@ -273,3 +273,27 @@ that single mesh and keep the detached load for the near view and for swaps.
 Open: the feed parks on the frame and does not reach the Z-6. With the rifle
 pose the support palm floats 19 mm under the DC-15S. The Z-6 needs an overhand
 grip and the RPS-6 a shoulder pose of its own.
+
+## Hangar deck crew
+
+Two clones who service gunships, on the plain Phase I body. The armor stays
+white and unmarked, and everything they wear is an option on that body, so
+skeleton, hands and proportions are those of `p1`.
+
+| Preset | Worn | In the hands |
+| --- | --- | --- |
+| Mechanic, `deckMechanic` | Grey vest with pockets, radio and hand tools, belt with an open tool pouch, coil and case, headset, work gloves | Empty, or the tool case |
+| Marshaller, `deckMarshal` | The same vest with pale light tape, belt with two empty wand loops, headset, work gloves | Two amber signal wands, extra `wands` |
+
+`src/model/deckCrew.js` builds the vest, belt, headset, gloves, wand and case.
+The vest hangs from the chest joint and eases to the lower spine at its hem.
+The belt follows the pelvis and its pouches the thighs. The headset turns with
+the head.
+
+`detachedItem('wand')` has the grip at the origin and the lamp along +Y, like
+the other hand tools. `detachedItem('toolCase')` hangs from the origin with its
+0.55 m length along Z.
+
+The clothes are **provisional**. Three work vests, two tool belts, a pair of
+headphones, a marshalling wand and three tool cases were compared, but no game
+model of a clone ground crew was found.

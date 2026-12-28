@@ -178,8 +178,9 @@ test('a mixed configuration and extreme combinations build cleanly',()=>{
     Object.assign(spec,{
       waist:i===1?'canvas':'split',shoulder:i===2?'poncho':'arc',optic:'binocs',helmet:i===1?'katarn':'arf',
       body:i===0?'scout':'katarn',pack:i===1?'scuba':'jet',weapon:['unarmed','pistols','rotary'][i],
-      // The open holsters replace the closed pair on the same thigh.
-      extras:equipment.extras.map(([v])=>v).filter(v=>v!=='sidearms'),backplate:i===0?'disc':'slots'
+      // The open holsters replace the closed pair on the same thigh, and
+      // the lit vest replaces the plain one. The tool belt hangs in their place.
+      extras:equipment.extras.map(([v])=>v).filter(v=>!['sidearms','lightVest','toolBelt'].includes(v)),backplate:i===0?'disc':'slots'
     });
     validateModel(spec,'combination '+i);
   }

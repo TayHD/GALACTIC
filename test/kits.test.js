@@ -91,7 +91,7 @@ test('a slung launcher folds against the back for a cabin',()=>{
 test('hand tools and charges stand alone at a usable size',()=>{
   for(const key of looseItems) {
     const {model}=detachedItem(key),size=bounds(model).getSize(new Vector3());
-    assert.ok(Math.max(...size)>.075&&Math.max(...size)<(key==='beacon'?.8:.45),key);
+    assert.ok(Math.max(...size)>.075&&Math.max(...size)<({beacon:.8,toolCase:.56,wand:.55}[key]??.45),key);
     assert.equal(facingAway(model).size,0,key);
   }
   // Placed equipment rests on the ground.

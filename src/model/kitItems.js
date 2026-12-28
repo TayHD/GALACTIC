@@ -1,5 +1,6 @@
 // Small equipment that leaves the pack: hand tools, thrown canisters and
 // charges. Each one is built around the point where a game holds or sets it.
+import {toolCase,wand} from './deckCrew.js';
 import {group,box,panel,cylinder,ring,tube,loft,sides,tau,insetScrew} from './geometry.js';
 
 // A faint lamp in the fluid. The display material is far too bright for a
@@ -213,7 +214,7 @@ function thermal(g,m) {
   cylinder(g,m.red,[0,19,16],4.2,3,'y',3.6,14);
 }
 
-const builders={ammoPack,beacon,binoculars,thermal,cutter,detpack,injector,slicer,smoke:(g,m)=>canister(g,m),emp:(g,m)=>canister(g,m,true)};
+const builders={toolCase,wand,ammoPack,beacon,binoculars,thermal,cutter,detpack,injector,slicer,smoke:(g,m)=>canister(g,m),emp:(g,m)=>canister(g,m,true)};
 export const kitItems=Object.keys(builders);
 export function kitItem(parent,m,key,position,rotation) {
   const g=group(parent,'Kit item • '+key,position,rotation);

@@ -982,6 +982,14 @@ one kit in `src/field/fob`. Two settings apply to all of them.
   pass their own cover. The plates still protect the crew.
 - The wrecks stand 0.7 to 1.0 m high. Keep some collision or use them as cover.
 
+`astromech` uses the same kit and `detail` levels (near 8.3k, mid 3.6k, far
+2.0k) but has no condition. `stance` is `roll`, on three legs, or `stand`. The
+outer feet stay fixed at the root. `astro_legs` turns at the ankles, `astro_body`
+at the shoulders, `astro_dome` about the neck, `astro_leg` slides along the body
+and `astro_foot` keeps the middle sole level. From three legs to two, turn
+`astro_legs` by -18°, `astro_body` by +36° and `astro_foot` by -18° about X
+while the middle leg slides home. +Z is the front.
+
 The closed and open supply crates are the existing `cube` and `cargo` presets.
 
 ## Vulture droid

@@ -9,6 +9,7 @@ import {pilotSupport} from './pilot.js';
 import {pauldron} from './pauldrons.js';
 import {fieldPack} from './packs.js';
 import {medallion} from './rescueGear.js';
+import {toolBelt,workVest} from './deckCrew.js';
 import {katarnAttachments} from './commandoKit.js';
 import {group,loft,box,panel,patch,cylinder,ring,tube,surface,sides,tau,insetScrew,bell,clamp,mix,signedPow,through,V} from './geometry.js';
 
@@ -237,6 +238,8 @@ export function equipment(root,m,config,head) {
   // Open and closed holsters share a place on the thigh. The open pair wins.
   if(add('holsters')&&!add('sidearms')) for(const s of sides) pistolHolder(g,m,s,waist==='patrol');
   if(add('sidearms')) for(const s of sides) sidearmHolster(g,m,s,config.sidearms!=='drawn');
+  if(add('workVest')||add('lightVest'))workVest(g,m,add('lightVest'));
+  if(add('toolBelt'))toolBelt(g,m,add('lightVest'));
   if(add('fieldCases')) {
     for(const s of sides) {
       const support=group(g,'Field belt case',[142*s,541,15],[.069,s*.17,s*.19]);

@@ -1,3 +1,4 @@
+import {headset} from './deckCrew.js';
 import {techComlink} from './commandoKit.js';
 import {commando} from './katarnHelmet.js';
 import {phaseTwo} from './phaseTwo.js';
@@ -14,6 +15,7 @@ import {environmentHelmet} from './environment.js';
 
 function headAccessory(g,m,key,helmet) {
   if(key==='dual')techComlink(g,m);
+  if(key==='headset')headset(g,m);
   if(key==='finder'||key==='aerial') {
     const stalk=group(g,'Helmet rangefinder',[-77,104,-1],[.01,-.02,.094]);
     cylinder(stalk,m.gun,[0,0,0],14,15,'x');

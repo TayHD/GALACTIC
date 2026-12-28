@@ -241,4 +241,13 @@ export function fieldEquipment(define,unit,option) {
     [2.75,.35,0,.95,-.45,1.05,.8,.5]
   ][i],{...prop,keywords:'Republic EWEB heavy repeating blaster emplacement tripod turret gun nest FOB cover'});
   unit('ewebNest','E-Web nest');
+
+  define('astromech',category,'Command',['Astromech','droid'],['Overview','Dome','Legs'],{
+    stance:option('Stance',['roll','Three legs'],['stand','Two legs']),detail:option('Detail',...detailRows)
+  },(s,i)=>[
+    [.55,.2,0,.55,0,2.0,1.35,.55],
+    [.3,.2,0,.92,0,1.1,.75,.35],
+    [1.1,.1,0,.3,.05,1.3,.95,.45]
+  ][i],{...prop,keywords:'Republic astromech R2 R-series droid hangar maintenance dome blue white'});
+  unit('astromech','R-series astromech');
 }

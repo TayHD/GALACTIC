@@ -109,6 +109,8 @@ const mechanical={
     'Four legs fold up against the column while their pads stay level. Two mast stages rise together and three wings open into the halo.'),
   gnkStation:fieldRig('GNK station',[['shut','Close bays'],['serve','Serve'],['walk','Step']],
     'Bay lids and issue drawers open for resupply. The droid has separate hips and ankles, and a turning lamp.'),
+  astromech:fieldRig('R-series astromech',[['stand','Two legs'],['roll','Three legs'],['look','Turn dome']],
+    'Both outer feet stay on the floor. The legs turn on the ankles and the body on the shoulders, then the middle leg slides out of the skirt. The dome turns alone.'),
   ewebNest:fieldRig('E-Web nest',[['ready','Ready'],['sweep','Traverse'],['fire','Recoil'],['fold','Fold wings']],
     'Yaw carries pitch, and pitch carries the barrel slide and both grips. Attach palms at grip_l and grip_r: +Y runs up the bar and +Z to the muzzle.'),
   vulture:fieldRig('Vulture droid',[['flight','Flight'],['walk','Walk'],['rack','Rack']],
