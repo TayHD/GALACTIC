@@ -212,3 +212,30 @@ triangles, bake 46.5k, 11.9k and 3.8k as before.
 Raised plates stay off the center line, which touches the ground in wheel
 form. The pins that carry the shell sit deeper, so they no longer show through
 it. Joints, fold data and overall size are unchanged.
+
+## Squad kits
+
+Six roles share one plain white trooper. The play camera sees him from 26 to
+36 m at 45°, where he is about 60 to 100 pixels tall, so each load is built
+as an outline first. `src/model/kitPacks.js` holds the loads and
+`detachedPack` in `src/rig/index.js` exports one on its own: origin at the
+`spine_05` joint in the bind pose, meters, +Y up, +Z forward.
+
+| Kit | In the hands | On the back | Outline from above |
+| --- | --- | --- | --- |
+| Heavy, `kitHeavy` | Z-6 | Two round magazines, feed housing, parked feed | Two pale discs outside the shoulders |
+| Anti-armor, `kitArmor` | DC-15S or RPS-6 | Slung RPS-6, three rockets | A dark bar across the back, a fan at the left |
+
+The launcher is its own weapon. `detachedPack(...).slung` gives the position
+and rotation of the detached RPS-6 on the empty cradle, so a game can move it
+from the back to the hands. Both loads bolt to the vented backplate that every
+trooper wears and leave room for the helmet to turn.
+
+Studies: a trooper with a slanted launcher (`rocketCarry`), a game rocket
+trooper with a square pack (`rocketSoldier`), three field packs
+(`fieldGroup`) and a round pack with low feeds (`drumFeed`), next to the
+weapon studies. None shows a Phase I trooper with these exact loads. The
+magazines, cradle and rockets are our design and stay **provisional**.
+
+Open: the feed parks on the frame and does not reach the Z-6. The low end of
+the slung launcher needs a check against the left arm in each clip.

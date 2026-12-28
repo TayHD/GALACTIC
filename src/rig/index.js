@@ -1,4 +1,9 @@
+import {Matrix4,Quaternion,Vector3} from 'three';
 import {armament,sidearm} from '../model/rifle.js';
+import {fieldPack} from '../model/packs.js';
+import {slungLauncher} from '../model/kitPacks.js';
+import {launcherGrip} from '../model/specialWeapons.js';
+import {landmark} from './mannequin.js';
 import {group} from '../model/geometry.js';
 import {makeMaterials,UNIT} from '../model/materials.js';
 import {fieldRig} from './field.js';
@@ -133,6 +138,30 @@ export function canDetach(config) {
   if(config.machine==='tactical')return config.weapon==='pistol';
   if(config.machine==='superTac')return ['pistol','staff'].includes(config.weapon);
   return ['b1','bx'].includes(config.machine)&&Object.hasOwn(grips,config.weapon);
+}
+
+// Back equipment on its own, so a game can hang any load on one trooper mesh.
+// The origin is the chest joint in the bind pose, in meters, with +Y up and
+// +Z forward. `slung` places a detached launcher on the empty cradle.
+export const packJoint='spine_05';
+export function detachedPack(config) {
+  if(config.machine||!['cells','rockets'].includes(config.pack))throw Error('No detachable pack');
+  const model=group(null,'Back equipment');
+  const m=makeMaterials(config);
+  const pack=fieldPack(model,m,config.pack,{...config,stow:false});
+  pack.position.sub(landmark(packJoint));
+  model.scale.setScalar(UNIT);
+  model.updateMatrixWorld(true);
+  let slung;
+  if(config.pack==='rockets') {
+    const {position,slope,lean,center}=slungLauncher,[x,y,z]=launcherGrip;
+    const at=new Matrix4().makeRotationZ(slope).multiply(new Matrix4().makeRotationY(lean)).setPosition(...position)
+      .multiply(new Matrix4().makeTranslation(x-center,y,z)).premultiply(pack.matrixWorld);
+    const place=new Vector3(),turn=new Quaternion();
+    at.decompose(place,turn,new Vector3());
+    slung={position:place.toArray(),quaternion:turn.toArray()};
+  }
+  return {model,pack,m,config,joint:packJoint,slung,exportScale:1};
 }
 
 // The grip is the origin. Keep the local bore axis along positive X and

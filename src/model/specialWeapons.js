@@ -97,6 +97,7 @@ function controlBox(h,m) {
   box(sight,m.metal,[26,3,20],[19,17,11],1.54);
 }
 
+export const launcherGrip=[-64,-90,0];
 export function rps6(root,m,c) {
   const raised=c.body==='katarn'||!['none','recon','airborne'].includes(c.shoulder);
   const wide=c.helmet==='katarn'||c.body==='katarn'||['finder','aerial'].includes(c.optic);
@@ -104,7 +105,7 @@ export function rps6(root,m,c) {
   h.rotation.set(0,-1.426,.012,'YXZ');
   h.userData.pose='shoulder';
   h.userData.trigger=[-31,-49,0];
-  h.userData.grip=[-64,-90,0];
+  h.userData.grip=[...launcherGrip];
   rear(h,m);
   opening(h,m);
   controlBox(h,m);
