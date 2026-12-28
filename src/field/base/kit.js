@@ -1,5 +1,5 @@
-import {Color} from 'three';
-import {surface,tau,tube} from '../../model/geometry.js';
+import {BufferGeometry,Color,Float32BufferAttribute} from 'three';
+import {box as rounded,mesh,surface,tau,tube} from '../../model/geometry.js';
 import {metal} from '../../machines/hardware.js';
 import {blend,cloud,paintAll,step,toward} from '../../vehicles/vertexPaint.js';
 import {kit} from '../fob/kit.js';
@@ -25,6 +25,10 @@ export function baseFinish(m) {
   m.frame=as(metal('Grey steel frame',0xa2a8ae,.6,.4,.5),'cast');
   m.dark=as(metal('Dark steel',0x4b4e51,.66,.2,.5),'cast');
   m.void=as(metal('Dark opening',0x0d0e10,.9,0,.2),'recess');
+  m.rust=as(metal('Rust-red steel',0x5e2b20,.7,.15,.7),'paint');
+  // Light that climbs a wall from below, in four steps. No lamp casts it.
+  m.wash=[.85,.5,.24,.09].map((e,i)=>{const mat=metal('Lit wall '+(i+1),0xf1efe9,.62,.04,.05,0xffedd2);mat.emissiveIntensity=e;return as(mat,'paint');});
+  m.blue=metal('Field emitter',0x9fd6ff,.3,.05,.05,0x58b4ff);m.blue.emissiveIntensity=2;
   m.amber=metal('Amber ring',0xffb04a,.4,.05,.05,0xffa02e);m.amber.emissiveIntensity=2.2;
   m.white=metal('White lamp',0xf2f7ff,.4,.05,.05,0xdcebff);m.white.emissiveIntensity=1.8;
   m.teal=metal('Teal slit',0xb9efe6,.4,.05,.05,0x7fd8cd);m.teal.emissiveIntensity=1.4;
@@ -44,13 +48,36 @@ function heal(o) {
   return o;
 }
 
+// Flat plates from a list of corners, four for each plate. Every plate keeps
+// its own normal, as folded sheet does.
+function plates(g,mat,quads) {
+  const p=[],flat=(a,b,c)=>{
+    const [x,y,z]=[0,1,2].map(i=>b[i]-a[i]),[u,v,w]=[0,1,2].map(i=>c[i]-a[i]);
+    if(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)>1e-9)p.push(...mm(a),...mm(b),...mm(c));
+  };
+  for(const [a,b,c,d] of quads){flat(a,b,c);flat(c,b,d);}
+  const geo=new BufferGeometry().setAttribute('position',new Float32BufferAttribute(p,3));
+  geo.computeVertexNormals();
+  geo.setAttribute('cut',new Float32BufferAttribute(new Float32Array(p.length/3*2).fill(32),2));
+  return mesh(g,geo,mat);
+}
+// A casing with cut corners. Rows are [height, half X, half Z, corner cut].
+// It runs up the outside, over the top and down into a well.
+function casing(g,mat,rows) {
+  const at=([y,x,z,c],i)=>[[c-x,y,z],[x-c,y,z],[x,y,z-c],[x,y,c-z],[x-c,y,-z],[c-x,y,-z],[-x,y,c-z],[-x,y,z-c]][i%8];
+  return plates(g,mat,rows.slice(1).flatMap((r,j)=>[...Array(8)].map((_,i)=>[at(rows[j],i),at(rows[j],i+1),at(r,i),at(r,i+1)])));
+}
+// A strip from X0 to X1 folded over points [height, Z], from front to back.
+const folded=(g,mat,pts,x0,x1)=>plates(g,mat,pts.slice(1).map((q,j)=>[[x0,...pts[j]],[x1,...pts[j]],[x0,...q],[x1,...q]]));
+
 /** The parts kit of the forward base, taken in metres. */
 export function parts(m,c) {
   const k=kit(m,c),S=(g,mat,nu,nv,fn,o)=>heal(surface(g,mat,nu,nv,(u,v,i,j)=>mm(fn(u,v,i,j)),o));
-  return {k,lod:k.lod,fine:k.fine,S,
+  return {k,lod:k.lod,fine:k.fine,S,plates,casing,folded,
     // One count for each level, from studio to far.
     n:(...list)=>list[Math.min(k.lod,list.length-1)],
-    box:(g,mat,p,d,b=0,rot,taper)=>k.box(g,mat,mm(p),mm(d),b*M,rot,taper),
+    // The studio build is the bake source. Its edges are round, not cut.
+    box:(g,mat,p,d,b=0,rot,taper)=>k.lod||!b||taper?k.box(g,mat,mm(p),mm(d),b*M,rot,taper):rounded(g,mat,mm(p),mm(d),Math.min(b,Math.min(...d)*.36)*M,rot),
     cyl:(g,mat,p,r,h,axis='y',r2=r,n=28)=>k.cyl(g,mat,mm(p),r*M,h*M,axis,r2*M,n),
     // N is the final count. The caller picks it for the level. A row on the
     // axis keeps a hair of radius, or its normals would vanish.

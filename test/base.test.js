@@ -13,7 +13,12 @@ import {facingAway} from './facing.mjs';
 // Triangles of the near, mid and far level for each size of each building.
 const pieces={
   baseTower:{key:'size',full:[8800,3500,1400],small:[8800,3500,1400]},
-  baseDomes:{key:'set',ten:[24500,7000,3200],three:[8400,2400,1100]}
+  baseDomes:{key:'set',ten:[24500,7000,3200],three:[8400,2400,1100]},
+  baseBarracks:{key:'set',fifteen:[29500,13200,5900],four:[11000,5600,2200]},
+  baseArch:{key:'part',one:[7200,2100,700]},
+  baseLamp:{key:'part',one:[1100,500,260]},
+  baseWall:{key:'part',run:[1400,500,100],end:[520,300,100]},
+  baseLightFrame:{key:'set',wide:[3700,1300,350],narrow:[3200,1300,350]}
 };
 const each=run=>{for(const [id,{key,...sizes}] of Object.entries(pieces))for(const [size,limits] of Object.entries(sizes))run(id,{...configuration(id),[key]:size},size,limits);};
 const points=(config,skip)=>{
@@ -64,6 +69,17 @@ test('Base buildings show no face from behind, name three studies and glow by ma
     assert.ok(references(id,config).keys.length>=3,id);
     const {model}=createMachine(config);let light=0;const glow=new Set();
     model.traverse(o=>{if(o.isLight)light++;if(o.isMesh&&o.material.emissive.getHex())glow.add(o.material.name);});
-    assert.equal(light,0);assert.ok(glow.has('Amber ring'),id);
+    assert.equal(light,0);assert.ok(glow.size,id);
   });
+});
+
+test('A squad can walk through the barracks and under the hangar arch',()=>{
+  const free=(boxes,x,z)=>!boxes.some(b=>Math.abs(x-b[0])<b[3]/2+.35&&Math.abs(z-b[2])<b[5]/2&&b[1]-b[4]/2<2.2);
+  for(const [set,x] of [['fifteen',0],['four',-4]])for(let z=-14;z<=14;z+=.5)
+    assert.ok(free(baseBoxes.baseBarracks[set],x,z)&&!free(baseBoxes.baseBarracks[set],x+3,0),set+' '+z);
+  for(let x=-6;x<=6;x+=.5)assert.ok(free(baseBoxes.baseArch.one,x,0),'arch '+x);
+  // Nothing in the model fills the passage above the sill either.
+  for(const [set,x] of [['fifteen',0],['four',-4]])for(const detail of ['near','far'])
+    for(const p of points({...configuration('baseBarracks'),set,detail}))
+      assert.ok(!(Math.abs(p.x-x)<1.3&&p.y>.15&&p.y<2.8),set+' '+p.toArray());
 });

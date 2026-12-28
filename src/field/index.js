@@ -42,7 +42,8 @@ function prop(display) {
     // Keep the original joint names when migrating legacy GAR stores.
     const id={garDrum:'drum',garPallet:'pallet',rayShield:'ray_shield',shieldField:'ray_field',
       spawnBeacon:'beacon',gnkStation:'gnk',ewebNest:'eweb',
-      baseTower:'tower',baseDomes:'domes'}[c.machine]??c.machine;
+      baseTower:'tower',baseDomes:'domes',baseBarracks:'barracks',
+      baseArch:'arch',baseLamp:'lamp',baseWall:'gate_wall',baseLightFrame:'light_frame'}[c.machine]??c.machine;
     const body=place(root,m,c,id);
     return {head:body,weapon:body};
   };
