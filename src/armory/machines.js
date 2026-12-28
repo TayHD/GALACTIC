@@ -227,6 +227,7 @@ const armor='Armor',speeders='Speeders',artillery='Artillery',transports='Transp
 define('aat',armor,'Trade Federation',['AAT'],['Overview','Turret','Launchers'],{
   hatch:option('Cupola',['closed','Sealed'],['open','B1 commander']),
   bearing:option('Main cannon',['center','Traversing forward'],['slew','Starboard'],['rise','Elevated']),
+  hull:option('Hull',['tall','Current'],['low','New low hull']),
   detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>[
   [s.bearing==='slew'?.419:-.678,.267,0,.862,.039,3.28,2.25,.243],

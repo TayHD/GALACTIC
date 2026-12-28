@@ -7,6 +7,7 @@ import {loftMap,plating} from './panels.js';
 import {b1Commander} from './droidCrew.js';
 import {bow,repulsors,driver} from './aatHull.js';
 import {defoliator} from './ddt.js';
+import {lowAat} from './aatBody.js';
 import {gunDetail,repeaterDetail,turretDetail} from './aatDetail.js';
 
 // All three barrels on a side elevate together. The tapered axle ends
@@ -161,6 +162,8 @@ export function aat(g,m,c) {
   if(specialist)m.trim=metal('Hatch trim',0xaaa796,.442,.36,1.11);
   // Distant levels come from a build without the small fittings, which would
   // turn into dark holes when the mesh is simplified.
+  // The new low hull. The earlier one stays the default until this is approved.
+  if(c.hull==='low')return lowAat(g,m,c,station);
   const fine=c.detail!=='light';
   bow(g,m,fine);
   repulsors(g,m,fine);
