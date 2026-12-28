@@ -200,5 +200,5 @@ rings stand at 22 % of the blade, between two studies (18 % and 25 %).
 
 Later pass, against the renders of `vultureWing`, `vultureSpar` and
 `vultureStand`: the weapon spars are bare metal instead of hull blue, the eyes
-are twice as wide, and the two guns that lay on the body are now launch tubes
-sunk in its slots. The head stays one long capsule, as on all three studies.
+are two parallel slits, and the gun tubes on the body are shorter and bare. Each
+wing wears one row of pale triangles. The head stays one long capsule, as on all three studies.
