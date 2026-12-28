@@ -34,7 +34,7 @@ function glove(root,m,s,rc) {
     const thumb=digit==='thumb';
     const names=(thumb?['01','02','03']:['metacarpal','01','02','03']).map(k=>digit+'_'+k+end);
     const points=names.map(landmark);
-    const r=thumb?7.7:digit==='pinky'?5.95:6.95;
+    const r=(thumb?7.7:digit==='pinky'?5.95:6.95)*(m.bulk??1);
     points.push(points.at(-1).clone().add(V(s*(thumb?13.5:11),0,0).applyQuaternion(basis(names.at(-1)))));
     for(let i=0;i<names.length;i++) {
       const from=points[i],to=points[i+1];

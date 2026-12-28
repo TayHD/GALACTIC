@@ -1,6 +1,7 @@
 import {scoutBell,scoutSleeve,scoutGlove} from './scoutArmor.js';
 import {katarnBell,katarnBicep,katarnForearm} from './katarnArms.js';
 import {sidearm} from './rifle.js';
+import {gauntletCuff,wand,workGloves} from './deckCrew.js';
 import {groove,latch,over,raised,studs} from './plates.js';
 import {group,loft,box,ellipsoid,panel,patch,cylinder,ring,tube,surface,span,sides,bell,clamp,signedPow,mix,insetScrew,V,tau} from './geometry.js';
 
@@ -97,7 +98,8 @@ export function forearm(elbow,wrist,root,m,detailed) {
     ([x,y,z],{c,j})=>[x,y+c*(j<2?-6:2),z+2],48);
 }
 
-export function finger(g,m,pts,r) {
+export function finger(g,m,pts,size) {
+  const r=size*(m.bulk??1);
   const joint=group(g,'Finger');
   tube(joint,m.glove,pts,r,true,12);
   for(let j=1;j<pts.length-1;j++) {
@@ -183,9 +185,10 @@ function relaxed(g,m) {
 }
 
 export function arms(root,m,weapon,config,bindPose=null) {
-  const pistols=config.weapon==='pistols',bare=config.weapon==='unarmed', free=pistols||bare;
+  const wands=config.weapon==='unarmed'&&config.extras.includes('wands'),pistols=config.weapon==='pistols'||wands,bare=config.weapon==='unarmed', free=pistols||bare;
   const rc=config.body==='katarn',scout=config.body==='scout',modular=['dc17m','dc17mSniper'].includes(config.weapon);
-  const gloves=scout?{...m,armor:m.glove}:m;
+  const work=config.extras.includes('workGloves');
+  const gloves=work?workGloves(m):scout?{...m,armor:m.glove}:m;
   const {pose,trigger}=weapon.userData;
   const launcher=pose==='shoulder',rotary=config.weapon==='rotary';
   const grip=(x,y,z)=>V(x,y,z).applyQuaternion(weapon.quaternion).add(weapon.position).toArray();
@@ -217,11 +220,12 @@ export function arms(root,m,weapon,config,bindPose=null) {
       if(!pistols) relaxed(pose,gloves);
       else {
         const aim=group(pose,'Sidearm angle');
-        aim.rotation.set(0,-1.06,-.895,'YXZ');
+        aim.rotation.set(0,wands?-1.42:-1.06,-.895,'YXZ');
         const grip=group(aim,'Grip',[72,50,0]);
         grip.scale.z=-1;
         triggerHand(grip,gloves);
-        sidearm(grip,m);
+        if(wands)wand(group(grip,'Signal wand',[-32,-44,0],[0,0,-.33]),m);
+        else sidearm(grip,m);
       }
     }
     const g=group(root,s<0?'Right arm':'Left arm');
@@ -238,6 +242,7 @@ export function arms(root,m,weapon,config,bindPose=null) {
     if(rc)katarnForearm(g,m,wrist,elbow,s);
     else if(scout)scoutGlove(g,m,wrist,elbow,s);
     else forearm(elbow,wrist,g,m,s<0);
+    if(work)gauntletCuff(g.getObjectByName('Forearm'),gloves);
   }
   if(bindPose||free) return;
   const hands=group(root,'Gloves');

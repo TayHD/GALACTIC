@@ -27,7 +27,7 @@ export const equipment = {
   optic:[
     ['none','None','p1'],['finder','Rangefinder','arc1'],['binocs','Macrobinoculars','visor'],
     ['visor','Command visor','officer2'],['scope','Specialist visor','special'],['aerial','Antenna','arf2'],
-    ['dual','Dual commlink','rcTech']
+    ['dual','Dual commlink','rcTech'],['headset','Headset and boom','deckMechanic']
   ],
   shoulder:[
     ['none','None','p1'],['arc','ARC pauldron','arc1'],['double','Split pauldron','arcPhase'],['white','White pauldron','kitOfficer'],
@@ -66,7 +66,9 @@ export const equipment = {
     ['hoses','Life support','pilot1'],['beacon','Shoulder antenna','officer2'],
     ['insignia','Medical insignia','medic'],['canisters','Shoulder rounds','heavy'],
     ['sniperKit','Marksman kit','rcSniper'],['charges','Thigh pods','rcDemo'],
-    ['bossPad','Command shell','rcLeader'],['pair','Twin ammo case','arcCaptain'],['band','Cartridge band','airborne']
+    ['bossPad','Command shell','rcLeader'],['pair','Twin ammo case','arcCaptain'],['band','Cartridge band','airborne'],
+    ['workVest','Work vest','deckMechanic'],['lightVest','Work vest, light strips','deckMarshal'],
+    ['toolBelt','Tool belt','deckMechanic'],['workGloves','Work gloves','deckMechanic'],['wands','Signal wands','deckMarshal']
   ]
 };
 // Retain the white finish fields in the export format for older builds.
@@ -128,6 +130,8 @@ add('kitMedic','Medic · squad kit','Infantry',{pack:'stretcher',weapon:'carbine
 add('kitOfficer','Officer · squad kit','Infantry',{pack:'signal',weapon:'carbine',shoulder:'white',waist:'kama',extras:'sidearms',color:ivory});
 add('kitRifle','Rifleman · squad kit','Infantry',{pack:'ammunition',weapon:'rifle'});
 add('kitEngineer','Engineer · squad kit','Infantry',{pack:'tools',weapon:'carbine'});
+add('deckMechanic','Deck crew · mechanic','Specialists',{color:ivory,optic:'headset',weapon:'unarmed',extras:'workVest toolBelt workGloves'});
+add('deckMarshal','Deck crew · marshaller','Specialists',{color:ivory,optic:'headset',weapon:'unarmed',extras:'lightVest toolBelt workGloves wands'});
 add('eod','Bomb disposal','Specialists',{color:orange,pack:'bomb',weapon:'carbine'});
 add('medic','Combat medic','Specialists',{...p2,backplate:'slots',color:'#b84d40',extras:'insignia',pack:'medic',weapon:'carbine'});
 add('specops','Special operations','Specialists',{helmet:'spec',backplate:'disc',weapon:'carbine'});

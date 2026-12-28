@@ -10,7 +10,7 @@ const shipped=['p1','b1','b2','droideka','laat','atte','saber','saberDamaged','s
   'barricade','supplyCrate','cargoBox','powerCell','charger','drum','cube','wall',
   'laatc','fieldGun','fieldGunHeavy','fieldGunHeavyDamaged','fieldGunHeavyWreck','av7Heavy','atteHeavy','atteHeavyDamaged','atteHeavyWreck','turbo','turboHeavy','turboHeavyDamaged','turboHeavyWreck','turboDamaged','turboWreck',
   'kitOfficer','kitHeavy','kitArmor','kitMedic','kitRifle','kitEngineer',
-  'rayShield','shieldField','spawnBeacon','gnkStation','ewebNest','baseTower','baseDomes',
+  'deckMechanic','deckMarshal','astromech','rayShield','shieldField','spawnBeacon','gnkStation','ewebNest','baseTower','baseDomes',
   'baseBarracks','baseArch','baseLamp','baseWall','baseLightFrame',
   'basePad','baseHut','baseBowser',
   'baseComms','baseGenerator','baseDock','basePallet'];

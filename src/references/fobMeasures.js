@@ -71,4 +71,17 @@ function ewebNest({one,box,size,pos,scale,rows,parts},c) {
   return {unit,rows};
 }
 
-export const fobChecks={rayShield,shieldField,spawnBeacon,gnkStation,ewebNest};
+function astromech({one,box,size,parts,scale,rows},c) {
+  const unit='% of droid height';
+  rows.push({label:'Feet',value:parts('Droid foot shell').length,target:3,spread:0,study:'astroLean',unit:'feet'});
+  if(c.stance!=='stand')return {unit,rows};
+  const top=one('Dome shell').max.y,check=scale(top,385,'astroClean',unit);
+  check('Barrel width',size('Droid barrel').x,150,16);
+  check('Shoulder width',size('Shoulder casting').x,232,14);
+  check('Dome height',top-box('Droid barrel').max.y,91,8);
+  check('Top of shoulders',box('Shoulder casting').max.y,287,10);
+  check('Skirt clearance',box('Droid barrel').min.y-box('Droid foot shell').min.y,85,18);
+  return {unit,rows};
+}
+
+export const fobChecks={astromech,rayShield,shieldField,spawnBeacon,gnkStation,ewebNest};
