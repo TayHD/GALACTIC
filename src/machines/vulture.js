@@ -5,6 +5,8 @@ import {hinge,slide} from '../field/hardware.js';
 import {plating} from '../vehicles/panels.js';
 import {rivet} from '../vehicles/chassis.js';
 import {fittings} from '../vehicles/fittings.js';
+import {paintAll} from '../vehicles/vertexPaint.js';
+import {sootOn} from '../vehicles/weather.js';
 import {band,chipped,flake,splinter,stroke} from './splinter.js';
 
 // Vulture droid in millimetres, +Z forward. Each side carries a stacked pair
@@ -80,14 +82,14 @@ function bladePaint(m,light,upper) {
   const q=upper?0:260;
   const patches=[
     field(m.dark,[-10,-10],[910,-10],[910,520],[-10,900]),
-    field(m.plate,[-10,900],[910,520],[910,820],[420,1190],[-10,1330]),
-    field(m.plate,[910,1500+q],[910,2560+q],[330,2050+q]),
+    field(m.blue,[-10,900],[910,520],[910,820],[420,1190],[-10,1330]),
+    field(m.blue,[910,1500+q],[910,2560+q],[330,2050+q]),
     field(m.dark,[-10,1720+q],[430,2290+q],[-10,2980+q]),
-    field(m.plate,[-10,2980+q],[330,2510+q],[620,3180+q],[-10,3560+q]),
+    field(m.blue,[-10,2980+q],[330,2510+q],[620,3180+q],[-10,3560+q]),
     field(m.dark,[910,2700+q],[910,3900+q],[560,3620+q],[390,3010+q]),
-    field(m.plate,[-10,4080+q],[910,3560+q],[910,4130+q],[-10,4560+q]),
+    field(m.blue,[-10,4080+q],[910,3560+q],[910,4130+q],[-10,4560+q]),
     field(m.dark,[-10,4560+q],[620,4270+q],[910,4900],[910,5200],[-10,5290]),
-    field(m.plate,[300,5250],[910,5080],[910,6200],[520,6200])];
+    field(m.blue,[300,5250],[910,5080],[910,6200],[520,6200])];
   const zig=(y,w)=>stroke([[-20,y+90],[190,y+330],[390,y],[600,y+330],[790,y],[920,y+205]],w,m.pale);
   const pale=upper?[...zig(1790,86),...zig(2070,86),...zig(2330,48)]:[...zig(2110,86),...zig(2380,48)];
   if(light)return [...patches,...pale];
@@ -106,11 +108,17 @@ function bladePaint(m,light,upper) {
   const wear=chipped(patches,m.bare,upper?3:9,{each:4,r:15});
   wear.push(...chipped(rows.map(y=>field(0,[20,y],[880,y+1],[880,y+2])),m.bare,upper?21:27,{each:4,r:17}));
   wear.push(...chipped([field(0,[4,300],[896,300],[896,6100],[4,6100])],m.bare,upper?41:47,{each:18,r:26}));
-  const rust=rows.flatMap((y,i)=>[0,1,2].map(k=>{
+  const rust=rows.flatMap((y,i)=>[i%3].map(k=>{
     const n=i*3+k+(upper?0:40),x=60+((n*379)%780);
     return flake([x,y+((n*31)%46)-8],16+(n*17)%24,n,m.rust,1.4,1.2);
   }));
   return [...patches,...pale,...rust,...seams,...cut,...wear];
+}
+
+// Hot gas darkens the paint. Spots are in metres in the space of the part.
+function sooty(g,m,spots) {
+  const k=sootOn(spots,0);
+  paintAll(g,[m.plate,m.blue,m.dark,m.pale],1000,p=>{const f=k([p.x,p.y,p.z]);return [f,f,f];});
 }
 
 // Machinery in the hollow. It stays level with the frames.
@@ -153,7 +161,9 @@ function shell(blade,m,light,upper) {
   };
   // One closed sheet at every distance. Only the small marks are left out.
   const n=light?18:48;
-  splinter(g,outer,sheet,light?[6,18]:[12,48],m.blue,bladePaint(m,light,upper));
+  splinter(g,outer,sheet,light?[6,18]:[12,48],m.plate,bladePaint(m,light,upper));
+  // The cannons of the root block fire past the inner edge.
+  sooty(g,m,[[.42,.02,1.15,.3,[0,.25,1],2.4]]);
   surface(g,m.lining,light?4:10,light?12:52,inner,{reverse:true});
   for(const i of [0,1]) {
     surface(g,m.edge,n,light?1:2,(u,v)=>outer(i,u).map((a,j)=>mix(a,inner(i,u)[j],v)),{reverse:i===1});
@@ -198,8 +208,9 @@ function spar(g,m,c,light,reach) {
   surface(h,m.steel,nu,nv,(u,v)=>face(u,v,1));
   surface(h,m.steel,nu,nv,(u,v)=>face(u,v,-1),{reverse:true});
   for(const i of [0,1]) {
-    surface(h,m.edge,nv,1,(u,v)=>face(i,u,1-2*v),{reverse:i===1});
-    surface(h,m.edge,nu,1,(u,v)=>face(u,i,1-2*v),{reverse:i===0});
+    // The ground and the wind keep the narrow edges bright.
+    surface(h,m.bare,nv,1,(u,v)=>face(i,u,1-2*v),{reverse:i===1});
+    surface(h,m.bare,nu,1,(u,v)=>face(u,i,1-2*v),{reverse:i===0});
   }
   const line=z=>{const t=(z-start)/len,p=face(.5,t,0);return [p[0],p[1]];};
   group(h,'Spar tip',[...line(front),front]);
@@ -295,11 +306,11 @@ function discPaint(m,light) {
   const both=list=>list.flatMap(({p,...o})=>[{...o,p},{...o,p:p.map(([x,y])=>[bodyWidth-x,y])}]);
   const patches=both([
     field(m.dark,[-10,-10],[420,-10],[640,700],[-10,980]),
-    field(m.plate,[420,-10],[900,-10],[1010,560],[640,700]),
-    field(m.plate,[-10,980],[470,775],[700,1510],[-10,1510]),
+    field(m.blue,[420,-10],[900,-10],[1010,560],[640,700]),
+    field(m.blue,[-10,980],[470,775],[700,1510],[-10,1510]),
     field(m.dark,[760,1510],[900,820],[1210,700],[1190,1510]),
     field(m.dark,[1080,-10],[1521,-10],[1521,420],[1240,520]),
-    field(m.plate,[1290,620],[1521,560],[1521,1510],[1330,1510])]);
+    field(m.blue,[1290,620],[1521,560],[1521,1510],[1330,1510])]);
   const pale=both(stroke([[210,600],[430,1120],[620,540],[840,1040],[1010,560]],74,m.pale));
   if(light)return [...patches,...pale];
   const seams=both([band([700,-10],[790,1510],9,m.seam),band([1130,-10],[1190,1510],9,m.seam),band([300,-10],[330,1510],8,m.seam),
@@ -309,7 +320,7 @@ function discPaint(m,light) {
     {...band([1000,960],[1060,1240],46,m.black),sink:16}]);
   const wear=[...chipped(patches,m.bare,61,{each:5,r:13}),
     ...chipped([field(0,[20,12],[3020,12],[3020,1488],[20,1488])],m.bare,71,{each:46,r:20})];
-  const rust=Array.from({length:22},(_,n)=>flake([120+(n*733)%2800,[330,1330,1130][n%3]+(n*37)%50-12],13+(n*17)%22,n+90,m.rust,1.5,1.3));
+  const rust=Array.from({length:8},(_,n)=>flake([120+(n*733)%2800,[330,1330,1130][n%3]+(n*37)%50-12],13+(n*17)%22,n+90,m.rust,1.5,1.3));
   return [...patches,...pale,...rust,...seams,...cut,...wear];
 }
 function hull(g,m,c,light) {
@@ -322,7 +333,8 @@ function hull(g,m,c,light) {
   };
   const top=side(true),belly=(u,v)=>side(false)(1-u,v);
   const crowd=n=>Array.from({length:n+1},(_,i)=>.5-.5*Math.cos(Math.PI*i/n));
-  splinter(h,(u,v)=>top(1-u,v),disc,[light?12:30,crowd(light?6:16)],m.blue,discPaint(m,light));
+  splinter(h,(u,v)=>top(1-u,v),disc,[light?12:30,crowd(light?6:16)],m.plate,discPaint(m,light));
+  sooty(h,m,sides.flatMap(s=>[[s*.9,.16,-.42,.42,[0,0,1],1.1],[s*.47,.24,1.0,.2,[0,0,-1],1.6]]));
   surface(h,m.under,light?12:40,light?5:18,belly,{reverse:true});
   for(const i of [0,1]){
     // The rim is a thick band with a machined face, not a knife edge.
@@ -391,9 +403,9 @@ const egg=[1500,1900];
 function eggPaint(m,light) {
   const both=list=>list.flatMap(({p,...o})=>[{...o,p},{...o,p:p.map(([x,y])=>[1500-x,y])}]);
   // Y runs from the snout to the back of the head.
-  const patches=[...both([field(m.dark,[-10,-10],[751,-10],[751,190],[-10,120]),field(m.plate,[-10,520],[400,860],[-10,1330]),
+  const patches=[...both([field(m.dark,[-10,-10],[751,-10],[751,190],[-10,120]),field(m.blue,[-10,520],[400,860],[-10,1330]),
     field(m.dark,[400,860],[560,1060],[330,1560],[-10,1330])]),
-    field(m.plate,[620,930],[880,930],[960,1480],[540,1480]),field(m.dark,[-10,1690],[1510,1690],[1510,1910],[-10,1910])];
+    field(m.blue,[620,930],[880,930],[960,1480],[540,1480]),field(m.dark,[-10,1690],[1510,1690],[1510,1910],[-10,1910])];
   // A long narrow slit on each side of the brow, wider in the middle.
   const slit=(x,w,mat,sink)=>({m:mat,sink,p:[[x+18-w*.25,205-w],[x+34+w,215-w],[x+76+w,470],[x+70+w,700+w],[x+44,980+w],[x-w*.5,700+w],[x-w,440]]});
   const eyes=both([slit(792,17,m.black),slit(792,0,m.eye)]);
@@ -402,7 +414,7 @@ function eggPaint(m,light) {
     ...both([band([1010,190],[1010,1500],8,m.seam),band([1010,900],[1510,900],8,m.seam)])];
   const cut=both([0,1,2,3].map(i=>({...band([1150,1180+i*46],[1300,1180+i*46],20,m.black),sink:9})));
   const wear=chipped(patches,m.bare,83,{each:5,r:10});
-  const rust=Array.from({length:12},(_,n)=>flake([90+(n*521)%1330,[190,900,1500][n%3]+(n*37)%40-10],9+(n*7)%14,n+140,m.rust,1.5,1.3));
+  const rust=Array.from({length:4},(_,n)=>flake([90+(n*521)%1330,[190,900,1500][n%3]+(n*37)%40-10],9+(n*7)%14,n+140,m.rust,1.5,1.3));
   return [...patches,...rust,...seams,...cut,...wear,...eyes.map(e=>e.m===m.eye?{...e,sink:5,wall:m.black}:e)];
 }
 function head(g,m,c,light) {
@@ -434,7 +446,7 @@ function head(g,m,c,light) {
     const a=(.5-u)*Math.PI,[z,w,b,t]=through(capsule,1-v,.9);
     return [-1.11*w*Math.sin(a),b+1.04*(t-b)*Math.max(0,Math.cos(a))**1.02,.95*z];
   };
-  splinter(shape,(u,v)=>dome(u,1-v),egg,[light?10:28,light?10:30],m.blue,eggPaint(m,light));
+  splinter(shape,(u,v)=>dome(u,1-v),egg,[light?10:28,light?10:30],m.plate,eggPaint(m,light));
   // The belly is round as well, so the head is an egg from every side.
   surface(shape,m.dark,light?6:20,light?14:30,(u,v)=>{
     const [x,,z]=dome(u,1-v),[,w,b]=through(capsule,v,.9);return [x,b-Math.min(96,w*.3)*Math.sin(Math.PI*u),z];
@@ -445,24 +457,25 @@ function head(g,m,c,light) {
 }
 
 export function vulture(g,m,c) {
-  tooling(m,0x4b5158,0x363a40,0x1f2226,.4);
+  // All paint leans to blue. The low orange sun of a desert takes that away,
+  // so a neutral grey here would turn to khaki there.
+  tooling(m,0x3b4a5c,0x203b5e,0x10243c,.4);
   Object.assign(m.edge,{metalness:.4,roughness:.52});
-  m.black.color.set(0x121316);
-  m.bearing.color.set(0x383b3f);
-  // Three broad tones carry the splinter scheme.
-  m.blue=metal('Hull blue',0x515d6e,.58,.26,1.45);
-  m.plate=metal('Second hull course',0x5b5f64,.56,.28,1.45);
-  m.dark=metal('Dark hull course',0x1f2227,.52,.3,1.45);
-  m.pale=metal('Worn white',0x9b9b92,.66,.14,1.45);
-  m.seam=metal('Hull joint',0x0d0e11,.7,.2,.3);
-  m.rust=metal('Rust bloom',0x4c2f20,.86,.08,.6);
-  m.steel=metal('Weapon casting',0x3a3d42,.48,.55,1.25);
-  m.lining=metal('Blade lining',0x31353b,.62,.36,1.2);
-  m.bare=metal('Chipped alloy',0x747a80,.44,.7,.5);
+  m.black.color.set(0x0f131a);
+  m.bearing.color.set(0x34404f);
+  m.plate=metal('Second hull course',0x3c5577,.66,.16,1.2);
+  m.blue=metal('Hull blue',0x274a84,.68,.14,1.2);
+  m.dark=metal('Dark hull course',0x082548,.8,.1,1.2);
+  m.pale=metal('Worn white',0xbdd0e8,.6,.08,.6);
+  m.seam=metal('Hull joint',0x0a0d13,.7,.2,.3);
+  m.rust=metal('Rust bloom',0x43302a,.86,.08,.6);
+  m.steel=metal('Weapon casting',0x1f3a5c,.6,.4,1.1);
+  m.lining=metal('Blade lining',0x1a3352,.8,.2,1.1);
+  m.bare=metal('Chipped alloy',0x71879f,.4,.7,.5);
   m.bare.userData.matter='steel';
-  m.eye=metal('Photoreceptor',0xd9281c,.3,.1,.05,0xf0190c);
-  m.eye.emissiveIntensity=1.5;
-  m.steel.userData.matter='steel';
+  m.eye=metal('Photoreceptor',0x7a0000,.3,.1,.05,0xb80000);
+  m.eye.emissiveIntensity=1;
+  m.steel.userData.matter='cast';
   // The drives are only lit in the air.
   m.exhaust=metal('Drive glow',c.stance==='flight'?0xff7d86:0x2a1719,.3,.1,.05,c.stance==='flight'?0xff3b52:0);
   if(c.stance==='flight')m.exhaust.emissiveIntensity=1.7;
