@@ -18,6 +18,40 @@ function skin(g,m) {
   }
 }
 
+// Vents, a stock plate and a power socket on the two plain sides, and
+// a tool hatch low on the back.
+function fittings(face,m,i) {
+  const louver=(x,y,w,h,n)=>{
+    const g=group(face,'Louver bank',[x,y,17]);
+    box(g,m.edge,[0,0,0],[w,h,3],1);
+    box(g,m.dark,[0,0,1.2],[w-9,h-9,1.6]);
+    for(let j=0;j<n;j++)box(g,m.frame,[0,(j-(n-1)/2)*(h-14)/n,3],[w-10,(h-14)/n*.5,4],.7,[.5,0,0]);
+  };
+  const hatch=(x,y,w,h)=>{
+    const g=group(face,'Access panel',[x,y,16.6]);
+    box(g,m.dark,[0,0,0],[w,h,2.4],.8);
+    box(g,m.cover,[0,0,1.8],[w-5,h-5,3],1.1);
+    for(const a of sides)for(const b of sides)screw(g,m,[a*(w/2-9),b*(h/2-9),3.4],3.4,.6*a);
+    box(g,m.dark,[0,0,3.6],[w*.42,15,1.6],.6);
+    cylinder(g,m.edge,[0,0,6],3,w*.36,'x',3,12);
+  };
+  if(i%2) {
+    louver(-205,120,104,92,5);
+    hatch(205,-140,104,116);
+    louver(205,150,96,60,3);
+    const socket=group(face,'Power socket',[-206,-150,16.6]);
+    box(socket,m.dark,[0,0,0],[92,74,3],1.2);
+    for(const d of sides) {
+      cylinder(socket,m.edge,[d*20,4,3],14,5,'z',13,20);
+      cylinder(socket,m.dark,[d*20,4,5.6],9,1.6,'z',9,16);
+    }
+    box(socket,m.caution,[0,-26,2],[64,7,1.6],.4);
+  } else {
+    if(i===0)louver(-205,-150,110,76,4);
+    else { hatch(-205,-150,112,92); louver(205,-150,110,76,4); }
+  }
+}
+
 function grip(w,m,c,front) {
   const g=group(w,'Carry handle',[0,264,39]);
   for(const d of sides) {
@@ -108,9 +142,19 @@ function cover(h,m,c) {
     box(lid,m.edge,[s*235,674,335],[44,6,14],1.77);
     box(lid,m.frame,[s*295,697,0],[14,3.4,420],1.08);
   }
-  box(lid,m.cover,[0,698,0],[503,5,503],2.26);
-  box(lid,m.paint,[0,700,0],[494,4,494],1.53);
-  for(const s of sides)box(lid,m.cover,[s*174,702,0],[12,4,434],1.32);
+  // Four thick quarter plates and a hub follow the side faces. The cap's
+  // own frame is the seam between them.
+  const top=group(lid,'Cap plating',[0,696,0],[-Math.PI/2,0,0]);
+  for(const x of sides)for(const y of sides) {
+    const p=group(top,'Quarter plate');p.scale.set(x,y,1);
+    panel(p,m.paint,quadrant(246,246,93,8),5.4,1.3,[0,0,3]);
+    box(p,m.edge,[176,128,6.8],[9,196,2.4],.8);
+    for(const [u,v] of [[233,233],[22,233],[233,22]])screw(p,m,[u,v,6.4],5,x*.4);
+    box(p,m.caution,[212,206,7],[34,10,1.6],.5);
+  }
+  cylinder(top,m.edge,[0,0,3.5],78,8,'z',75,40);
+  cylinder(top,m.brick,[0,0,6.8],30,2.4,'z',29,6);
+  for(const s of sides)for(let j=-2;j<=2;j++)box(top,m.dark,[s*95,j*13+(s>0?150:-150),7],[72,5,1.4],.4);
   box(lid,m.packing,[0,650.5,0],[576,10,576],2.23);
   for(let j=-4;j<=4;j++)box(lid,m.seal,[j*59,645,0],[43,5,516],1.94);
   for(const s of sides)box(lid,m.edge,[s*283,644,0],[8,11,549],1.53);
@@ -128,6 +172,7 @@ export function supplyCube(g,m,c) {
     const face=group(w,'Cargo face',[0,0,320]);
     skin(face,m);
     if(i===0||i===2)grip(face,m,c,i===0);
+    fittings(face,m,i);
     if(i===0) {
       inventoryTag(face,m,[220,-249,17.42],1.47);
       for(const d of sides)latch(face,m,c.lid==='open',d);

@@ -94,3 +94,22 @@ muzzles and hatches are unchanged.
 Two frames stood out past the leaning reverse face. They lean with it now.
 Panels under a hit are left off in the damaged and burnt tanks. The fittings
 are our own design. Outline, joints, muzzles, doors and wheels are unchanged.
+
+## Field stores against the LAAT/i
+
+These six props stand beside troops in the game: the portable cover and
+supply cube (Republic), and the blast barrier, supply crate, cargo box and
+supply drum (Separatist). Their outlines and measured ratios are unchanged.
+The layouts of the small fittings below are our own design, not taken from
+the credited studies.
+
+| Prop | Lacked | Added |
+| --- | --- | --- |
+| Blast barrier | Two bare arcs, a plain crown, an empty back | Bolted arch segments with open seams, louvers, a shield spine and shoe, a clamped service line, coolant bottles and relay boxes |
+| Crate, cargo box | Flat quarters | Real openings: vents with slats, pull bars, stock plates and service hatches. Stacking pads stay flush |
+| Supply cube | Plain faces and a blank lid | Louvers, access panels and a power socket. Thick lid plates replace two hidden sheets |
+| Portable cover | Plain crown, empty side bays at the back | Vented crown strip, field radio, power pack with spare cells |
+| Supply drum | Nothing in the source | No change |
+
+Thin sheets stacked 1–3 mm apart collapse into dark patches in the far
+version. Use one thick plate, or a real opening with a floor.

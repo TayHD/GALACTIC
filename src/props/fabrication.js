@@ -66,6 +66,19 @@ export function rim(g,m,x,z,cut,y,h,w,b=1.5) {
   return mesh(g,geo.translate(0,0,b-h*.5),m,[0,y,0],up);
 }
 
+// Plate with real rectangular openings, [x, y, width, height]. The bevel
+// grows into a hole, so each opening is cut oversize by the same amount.
+export function cutPlate(g,m,path,holes,h,b,p) {
+  const shape=new Shape(path.map(q=>new Vector2(...q)));
+  for(const [x,y,w,d] of holes) {
+    const u=w/2+b,v=d/2+b;
+    shape.holes.push(new Path([[-u,-v],[-u,v],[u,v],[u,-v]].map(([i,j])=>new Vector2(x+i,y+j))));
+  }
+  const geo=new ExtrudeGeometry(shape,{depth:h,steps:1,bevelEnabled:b>0,
+    bevelSize:b,bevelThickness:b,bevelSegments:2});
+  return mesh(g,geo.translate(0,0,-h/2),m,p);
+}
+
 // Flush captive fastener. The drive and collar share the parent frame.
 export function fastener(g,m,x,y,z,r=6) {
   cylinder(g,m.black,[x,y,z],r,1.2,'z',r,12);

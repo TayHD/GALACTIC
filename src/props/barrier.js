@@ -1,4 +1,4 @@
-import {group,box,cylinder,panel,sides,ring,surface,tau} from '../model/geometry.js';
+import {group,box,cylinder,panel,sides,ring,surface,tube,tau} from '../model/geometry.js';
 import {metal,bar} from '../machines/hardware.js';
 import {depotMaterials,fastener,outline,up} from './fabrication.js';
 
@@ -36,6 +36,69 @@ function bow(x,w0,w1,y0,y1) {
   return points;
 }
 
+// Applique over the outer arch. Each segment runs from the central shield
+// out to the rolled edge, with an open seam on either side.
+function applique(slab,m) {
+  const edge=[...bow(1,1594,913,41,960),...bow(-1,1594,913,41,960).reverse()].map(([x,y])=>[x*.994,y*.985+6]);
+  const reach=a=>{
+    const c=Math.cos(a),s=Math.sin(a),o=34;
+    let r=0;
+    for(const [i,p] of edge.entries()) {
+      const q=edge[(i+1)%edge.length],dx=q[0]-p[0],dy=q[1]-p[1],den=c*dy-s*dx;
+      if(Math.abs(den)<1e-6)continue;
+      const t=(p[0]*dy-(p[1]-o)*dx)/den,u=(p[0]*s-(p[1]-o)*c)/den;
+      if(u>=0&&u<=1&&t>r)r=t;
+    }
+    return r;
+  };
+  const at=(a,r)=>[r*Math.cos(a),34+r*Math.sin(a)];
+  const inside=a=>1/Math.hypot(Math.cos(a)/776,Math.sin(a)/874);
+  const pitch=group(slab,'Arch armor');
+  const cuts=[.15,.46,.83,1.2,Math.PI-1.2,Math.PI-.83,Math.PI-.46,Math.PI-.15];
+  for(let i=0;i<cuts.length-1;i++) {
+    const a=cuts[i]+.014,b=cuts[i+1]-.014,n=8;
+    const arc=[...Array(n+1).keys()].map(j=>a+(b-a)*j/n);
+    const wide=arc.map(t=>at(t,reach(t)-34)),near=arc.map(t=>at(t,inside(t)));
+    if(wide.some((p,j)=>Math.hypot(p[0]-near[j][0],p[1]-near[j][1])<24))continue;
+    front(pitch,i%2?m.shell:m.arc,[...wide,...near.reverse()],208,14,4);
+    const mid=(a+b)/2,rm=(inside(mid)+reach(mid)-34)/2;
+    const post=(t,r)=>{const [x,y]=at(t,r);const f=group(pitch,'Arch bolt',[x,y,223-lean*y],[-Math.atan(lean),0,0]);fastener(f,m,0,0,0,15);};
+    for(const t of [a+.03,b-.03]){post(t,inside(t)+30);post(t,reach(t)-62);}
+    // Every other segment carries a vent or a stock plate.
+    if(i===1||i===5) {
+      const [x,y]=at(mid,rm),v=group(pitch,'Louver bank',[x,y,222-lean*y],[-Math.atan(lean),0,0]);
+      panel(v,m.trim,outline(158,86,20),8,3);
+      panel(v,m.black,outline(138,68,14),3,1,[0,0,7]);
+      for(let j=-2;j<=2;j++)box(v,m.rim,[0,j*27,12],[262,11,14],2,[.5,0,0]);
+    }
+  }
+}
+
+// The shield keeps a clear middle. Its lower half takes a bolted shoe,
+// a spine and the unit's stock plate.
+function shieldFittings(slab,m) {
+  const g=group(slab,'Shield fittings'),tilt=[-Math.atan(lean),0,0];
+  const on=(x,y,z=248)=>group(g,'Shield mount',[x,y,z-lean*y],tilt);
+  const arc=(x,h,a0,a1)=>Array.from({length:21},(_,i)=>{const a=a0+(a1-a0)*i/20;return [x*Math.cos(a),34+h*Math.sin(a)]});
+  for(const [a,b] of [[.1,.98],[1.06,Math.PI-1.06],[Math.PI-.98,Math.PI-.1]])
+    front(g,m.shell,[...arc(640,726,a,b),...arc(560,640,a,b).reverse()],240,16,4);
+  const shoe=on(0,118);
+  panel(shoe,m.cast,outline(430,72,26),12,4);
+  for(const s of sides) {
+    box(shoe,m.band,[s*270,0,9],[190,26,4],1);
+    for(let i=-2;i<=2;i++)box(shoe,m.trim,[s*270+i*36,0,11.5],[12,27,1.6],.4,[0,0,-.4]);
+    for(const t of sides)fastener(shoe,m,s*395,t*42,10,13);
+  }
+  panel(shoe,m.trim,outline(120,50,14),6,2,[0,0,11]);
+  box(shoe,m.ceramic,[-34,14,16],[92,20,3],.8);
+  box(shoe,m.ceramic,[-50,-16,16],[60,12,3],.8);
+  cylinder(shoe,m.amber,[72,0,17],13,7,'z',11,16);
+  const spine=on(0,430);
+  panel(spine,m.cast,outline(46,190,18),10,4);
+  panel(spine,m.black,outline(24,160,9),3,1,[0,0,9]);
+  for(let i=-4;i<=4;i++)box(spine,m.rim,[0,i*34,12],[42,14,9],2);
+}
+
 function armor(wall,m) {
   const slab=group(wall,'Shield casting');
   const shape=[[-1625,48],[-1582,14],[1582,14],[1625,48],[1625,963],
@@ -52,6 +115,8 @@ function armor(wall,m) {
   const dome=(x,h,y)=>Array.from({length:41},(_,i)=>[x*Math.cos(i*Math.PI/40),y+h*Math.sin(i*Math.PI/40)]);
   front(shield,m.trim,dome(742,843,28),200,28,10);
   front(shield,m.arc,dome(727,825,34),218,29,9);
+  applique(slab,m);
+  shieldFittings(slab,m);
   const slope=-Math.atan(lean);
   // Keep the central wear plate clear. The six captive fasteners follow
   // the rolled edge just inside its reveal.
@@ -80,7 +145,13 @@ function armor(wall,m) {
   }
   const rail=group(slab,'Crown rail',[0,1044,-82]);
   box(rail,m.trim,[0,0,0],[3115,38,124],8);
-  box(rail,m.cast,[0,19,0],[2148,34,130],9);
+  box(rail,m.cast,[0,17,0],[2148,30,130],9);
+  // Service line along the crown, held below the two rail locks.
+  for(const z of [-24,12])cylinder(rail,z<0?m.gun:m.rim,[0,z<0?25:23,z],z<0?10:8,2060,'x',z<0?10:8,12);
+  for(let i=-3;i<=3;i++) {
+    const clamp=group(rail,'Line clamp',[i*310,29,-6]);
+    box(clamp,i%3?m.trim:m.band,[0,0,0],[54,14,92],3);
+  }
   for(const s of sides) {
     box(rail,m.shell,[s*1294,14,0],[419,36,135],6);
     const strip=group(rail,'Rail lock',[s*1294,32,0],up);
@@ -184,6 +255,24 @@ function back(wall,m,folded) {
   for(const s of sides)for(const t of sides)fastener(caseBack,m,s*174,t*249,59,14);
   box(caseBack,m.trim,[0,235,58],[178,52,13],5);
   box(caseBack,m.amber,[0,235,65],[113,12,5],1);
+  // Coolant bottles and their lines stand in the bay beside each leg.
+  for(const s of sides) {
+    const cell=group(tray,'Coolant pair',[s*640,0,0]);
+    for(const d of sides) {
+      cylinder(cell,m.rim,[d*62,-150,74],40,250,'y',40,20);
+      cylinder(cell,m.shell,[d*62,-10,74],40,36,'y',22,20);
+      cylinder(cell,m.bearing,[d*62,18,74],13,28,'y',11,12);
+      for(const y of [-235,-90])cylinder(cell,m.trim,[d*62,y,74],44,26,'y',44,20);
+    }
+    box(cell,m.cast,[0,-160,48],[250,60,40],6);
+    tube(cell,m.gun,[[-62,30,74],[-50,86,80],[50,86,80],[62,30,74]],9,false,8);
+    tube(cell,m.bearing,[[0,86,80],[-s*20,150,70],[-s*190,190,56],[-s*330,190,52]],9,false,8);
+    const plateBox=group(tray,'Relay box',[s*560,250,44]);
+    box(plateBox,m.shell,[0,0,0],[210,104,48],8);
+    box(plateBox,m.black,[-34,0,24],[96,56,6],2);
+    for(let i=0;i<3;i++)box(plateBox,i?m.ceramic:m.amber,[-62+i*28,0,28],[14,34,4],1);
+    for(const t of sides)fastener(plateBox,m,82,t*32,24.6,9);
+  }
   for(let i=-2;i<=2;i++) {
     box(caseBack,m.black,[0,i*61,58],[335,39,11],4);
     box(caseBack,m.cast,[0,i*61+6,66],[329,19,27],5,[.21,0,0]);
