@@ -26,7 +26,7 @@ export function deckSeams(h,m,deck,fine) {
     const runs=[[[0,.76],[.33,.76]],[[.33,.76],[.33,.6]],[[.33,.6],[1,.6]],[[.12,.44],[.12,.76]],[[.52,.44],[.52,.6]],[[.8,.6],[.8,.99]],[[.8,.05],[.8,.6]]];
     for(const [[a,b],[c,d]] of runs) {
       const long=Math.max(Math.abs(c-a)*5,Math.abs(d-b)*2.6),n=Math.max(3,Math.round(long*3.2));
-      T(h,m.groove,[...Array(n+1)].map((_,i)=>p.sample(s*mix(a,c,i/n),mix(b,d,i/n),.001*K).map(x=>x/K)),.0085,5,1);
+      T(h,m.groove,[...Array(n+1)].map((_,i)=>p.sample(s*mix(a,c,i/n),mix(b,d,i/n),.001*K).map(x=>x/K)),.0062,5,1);
       if(!fine)continue;
       const flat=b===d,off=flat?[0,.022]:[.011,0],k=Math.round(long*6.2),e=.035;
       for(const q of flat?[1]:[1,-1])bolts(h,m.skin,p,[s*(mix(a,c,e)+off[0]*q),mix(b,d,e)+off[1]*q],[s*(mix(a,c,1-e)+off[0]*q),mix(b,d,1-e)+off[1]*q],k,0,.0095);
@@ -47,7 +47,7 @@ export function flankFittings(h,m,shell,strut,fine) {
     if(!fine)continue;
     // One seam behind the nose and one along the shoulder.
     for(const run of [[...Array(15)].map((_,i)=>shell(u(mix(.02,.4,i/14)),1.55)),[...Array(15)].map((_,i)=>shell(u(.3),mix(1.55,-1.2,i/14)))])
-      T(h,m.groove,run,.0085,5,1);
+      T(h,m.groove,run,.0065,5,1);
     for(let i=0;i<16;i++) {
       const p=shell(u(mix(.03,.39,i/15)),1.5),q=shell(u(mix(.03,.39,i/15)),1.5).map((n,j)=>n+(j===0?s*.006:.006));
       C(h,m.skin,q,.0105,.012,Math.abs(p[0])>1?'x':'y',6);

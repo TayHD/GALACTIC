@@ -1,7 +1,7 @@
 import {box,cylinder,ellipsoid,group,loft,mix,panel,sides,surface,tau,tube,V} from '../model/geometry.js';
 import {axial} from '../machines/hardware.js';
 import {deckSeams,flankFittings,keelFittings,liftFittings} from './aatLowDetail.js';
-import {lowFinish} from './aatLowPaint.js';
+import {deckWear,hullWear,lowFinish} from './aatLowPaint.js';
 import {tankAngles} from './tankJoints.js';
 
 // Low AAT hull: smooth swollen bodies on a wide dish. Every size below is in metres, measured up from the lower
@@ -133,6 +133,9 @@ function skirt(g,m,fine) {
   B(h,m.under,[0,.38,back-.01],[2.3,1.02,.04]);
   S(h,m.under,64,1,(u,v)=>{const p=under(2*u-1,3);return v?[p[0]*.5,-.13,back]:p;},{reverse:true});
   deckSeams(h,m,deck,fine);
+  const cell=t=>{const [x,y]=mouth(t);return [x*reach,mix(low,high,y)];};
+  cell.mid=(low+high)/2;
+  deckWear(h,m,deck,{ports,cell},fine);
   return h;
 }
 
@@ -167,7 +170,7 @@ function hull(g,m,fine) {
   // Pilot's dome, let into the nose.
   const dome=G(h,'Pilot dome',[0,2.1,2.08],[-1.1,0,0]);
   turned(dome,m.edge,[[0,.46,.63],[.13,.46,.63],[.15,.43,.6],[.1,.41,.58]],32,null,false);
-  ellipsoid(dome,m.skin,[0,0,.08*K],m3([.42,.59,.24]),undefined,36);
+  ellipsoid(dome,m.skin,[0,0,.08*K],m3([.42,.59,.24]),undefined,28);
   // A flat plate strut runs from the dome to the skirt and ends in a fork.
   const line=[[2.56,.2],[2.75,.19],[2.95,.18],[3.12,.18],[3.25,.2],[3.35,.23]].map(([z,w])=>[z,heightOn(0,z)+.05,w]);
   const strut=[...line.slice(0,-1),[3.42,1.0,.24]];
@@ -186,7 +189,8 @@ function hull(g,m,fine) {
     turned(gun,m.skin,[[-.75,.01,.01],[-.6,.05,.05],[-.35,.11,.11],[-.08,.145,.145],[.08,.135,.135],[.16,.1,.1],[.17,.07,.07]],16);
     lightBarrel(gun,m,m.gun,.5,.045);
   }
-  flankFittings(h,m,(u,z)=>at(u,z),strut,fine);
+  flankFittings(h,m,at,strut,fine);
+  if(fine)hullWear(h,m,at,strut);
   return h;
 }
 
@@ -198,7 +202,7 @@ function chassis(g,m,fine) {
   for(const s of sides) {
     // A fat round duct leans back. Its open side shows the machinery.
     const e=G(h,'Lift cylinder',[s*1.24,.5,.42],[tilt,0,0]);
-    const ringOf=(mat,list,caps=[true,true])=>loft(e,mat,rows(list.map(([y,r])=>[y,r,r])),null,28,caps);
+    const ringOf=(mat,list,caps=[true,true])=>loft(e,mat,rows(list.map(([y,r])=>[y,r,r])),null,24,caps);
     ringOf(m.skin,[[-.1,.36],[-.04,.42],[.06,.45],[.5,.46],[.6,.45],[.66,.42],[.67,.37]]);
     ringOf(m.skin,[[1.6,.37],[1.61,.42],[1.67,.455],[1.8,.47],[2.2,.48],[2.36,.47],[2.44,.44],[2.46,.4],[2.44,.36],[2.28,.33]],[true,false]);
     C(e,m.black,[0,2.29,0],.34,.03,'y',.34,20);
