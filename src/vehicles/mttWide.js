@@ -2,7 +2,9 @@ import {box,cylinder,group,mix,ring,sides,surface,tau,through,tube} from '../mod
 import {axial,metal} from '../machines/hardware.js';
 import {services} from './mttAft.js';
 import {aperture,blasters,bore,lip} from './mttBay.js';
-import {driveDetail,flankDetail,plane,prowDetail} from './mttFit.js';
+import {rub} from './aatLowPaint.js';
+import {driveDetail,flankDetail,plane,prowDetail,second} from './mttFit.js';
+import {stain} from './vertexPaint.js';
 
 // Wide MTT hull: two broad wings that spread outward and down behind a round
 // nose, under a tall smooth tower. Sizes are in metres up from the ground and
@@ -20,11 +22,11 @@ const rake=y=>(-847.4+Math.max(0,y*K-90)*.863)/K;
 export function wideCoat(m) {
   const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
   // Ochre brown, yellower than it looks: the low sun turns it toward orange.
-  m.skin=as(metal('Hull paint',0x967c4e,.86,.05,1.05),'paint');
+  m.skin=as(metal('Hull paint',0x6f5c3b,.86,.05,1.05),'paint');
   m.plate=m.trim=m.skin;
   // The diagonal plates of the flanks are one clear step lighter.
-  m.facet=as(metal('Light hull paint',0xf0c46c,.86,.05,1),'paint');
-  m.edge=as(metal('Worn hull edge',0x6d5426,.6,.12,1),'paint');
+  m.facet=as(metal('Light hull paint',0xc9a868,.86,.05,1),'paint');
+  m.edge=as(metal('Worn hull edge',0x4c3b20,.6,.12,1),'paint');
   m.under=as(metal('Dark lining',0x1f1810,.84,.05,.5),'recess');
   m.black=m.recess=as(metal('Dark opening',0x0b0906,.9,0,.2),'recess');
   m.groove=as(metal('Panel grooves',0x3a2b14,.85,0,.2),'recess');
@@ -142,6 +144,12 @@ function tower(g,m,fine) {
   // Seams of the crown: one along each side, one across and one to the brow.
   if(fine)for(const s of sides)for(const [[u0,y0],[u1,y1]] of [[[.135,12.15],[.4,12.15]],[[.29,10.95],[.29,13.3]],[[.135,11.7],[.2,12.15]]])
     T(g,m.groove,[...Array(9)].map((_,i)=>{const p=onHead(s*mix(u0,u1,i/8),mix(y0,y1,i/8));p[0]*=1.002;return p;}),.022,5);
+  if(fine){
+    // A second tone on the crown, and bare metal along the brow and its corners.
+    for(const s of sides)stain(g,m.skin,8,4,(u,v)=>{const p=onHead(s*mix(.155,.29,s>0?u:1-u),mix(12.15,12.72,v));p[0]*=1.012;return m3(p);},second,()=>1);
+    rub(g,m,(u,v)=>{const p=onHead(mix(.15,-.15,u),11.72+v);p[2]+=.01;return p;},4.4,{clusters:15,seed:811,spread:.22,size:.1,lift:.012,unit:K,flip:true});
+    for(const s of sides)rub(g,m,(u,v)=>onHead(s*.125+(v-.06)*.12,mix(12.95,11.75,u)),1.4,{clusters:5,seed:830+s*9,spread:.12,size:.09,lift:.014,unit:K});
+  }
   // Round cap on the sloping back.
   const cap=group(g,'Bridge rear lens',m3([0,11.7,-.72]),[.56,Math.PI,0]);
   axial(cap,m.edge,[[-.4,1.2,1.3],[.1,1.2,1.3],[.14,1.12,1.22]].map(r=>r.map(n=>n*K)),fine?40:24);
