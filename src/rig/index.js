@@ -95,7 +95,7 @@ const mechanical={
     'Yaw carries pitch, and pitch carries the barrel slide and both grips. Attach palms at grip_l and grip_r: +Y runs up the bar and +Z to the muzzle.'),
   vulture:fieldRig('Vulture droid',[['flight','Flight'],['walk','Walk'],['rack','Rack']],
     'Shoulder, outrigger, blade carriage, blade hinge and spar slide are separate joints. For the walk, move the hips and outriggers out before the carriages and blade hinges, so that the legs cross without touching.'),
-  laat:gunship,laatc:lifter,atte:enforcer,atap:podRig,atrt:reconRig,saber:saberRig,barc:barcRig,turbo:juggernaut,fieldGun:emplacement,
+  laat:gunship,laatc:lifter,atte:enforcer,atteHeavy:enforcer,atap:podRig,atrt:reconRig,saber:saberRig,barc:barcRig,turbo:juggernaut,fieldGun:emplacement,
   arc170:arcFighter,torrent:torrentRig,btlb:bomberRig
 };
 

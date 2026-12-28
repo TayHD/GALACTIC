@@ -308,6 +308,13 @@ define('atte',field,'AT-TE',['Tactical','enforcer'],['Overview','Cockpit','Canno
   [.577,.17,0,.871,.945,1.78,1.3,.184],
   [-1.054,.209,0,1.269,.58,2.082,1.015,.223]][i],{...republic,keywords:'AT TE All terrain tactical enforcer walker six legs artillery'});
 unit('atte','AT-TE tactical enforcer');
+define('atteHeavy',field,'AT-TE',['Tactical','enforcer'],['Overview','Cockpit','Cannon'],{
+  crew:walkerCrew,stance:heavyStance,
+  turret:option('Mass driver',['center','Forward'],['rise','Elevated'],['turn','Traverse']),fire
+},(s,i)=>[[-.829,.206,0,.77,0,3.6,2.3,.326],
+  [.577,.17,0,.95,.945,1.78,1.3,.184],
+  [-1.054,.209,0,1.45,.58,2.082,1.015,.223]][i],{...republic,keywords:'AT TE All terrain tactical enforcer walker six legs new body'});
+unit('atteHeavy','AT-TE · new body (in review)');
 
 define('atap',field,'AT-AP',['Attack','pod'],['Overview','Turret','Cannons'],{
   crew:walkerCrew,
