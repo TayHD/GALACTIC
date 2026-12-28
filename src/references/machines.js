@@ -219,7 +219,7 @@ export const machines={
     "Set the turret forward to compare the side view including the beam muzzle, lid and shield. Traverse hides those measurements. The gunner uses the model scale of 1.85 m standing. The two access hinges, recoil lengths and interior layout are inferred."],
   barc:["barcGame barcArma barcScout barcForest",
     "The game views set the swept intake, forked drive channel, support spacing and rider reach. All three impellers have an axle and the two aft guns clear their ducts.",
-    "The 5.32 m working length comes from the seated 1.85 m rider. The garage rider uses a different leg pose. Sidecar studies only cover their stated equipment."],
+    "The 5.32 m working length comes from the seated 1.85 m rider. The garage rider uses a different leg pose. Sidecar studies only cover their stated equipment. Panel seams, hatches, beam covers and the wear of the red paint are our design."],
   barcCar:["barcPod",
     "The lower footwell now wraps around a separate seat, pedestal and hand controls. The pilot and gunner share a scale. Only the bike is measured against the game views.",
     "The closed 3D study informs packaging only. The open gunner fit is provisional from an ImageGen front, side and rear concept. It lacks independent 3D evidence. Ignore the sheet’s extra dorsal gun and repeated front intake."],

@@ -53,6 +53,8 @@ function tub(g,m,closed) {
   });
   const hull=surface(g,m.skin,36,rows.length-1,(u,v,i,j)=>stations[j][i],{wrap:true});
   hull.name='Sidecar sill';
+  // Its corners are measured by number, so no pass may divide it.
+  hull.userData.whole=true;
   for(const d of sides) {
     facing(g,m.bearing,hull,36,0,13,u=>d*u*3.5,1,6);
     facing(g,m.panel,hull,36,2,12,(u,v)=>d*(5.2+.42*u-.67*v),1,4);

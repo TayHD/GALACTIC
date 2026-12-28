@@ -2,6 +2,7 @@ import {axial,bar,port,pivot} from '../machines/hardware.js';
 import {box,clamp,cylinder,ellipsoid,group,mix,panel,ring,sides,tau,tube} from '../model/geometry.js';
 import {facing,formed} from '../machines/sheet.js';
 import {rivet} from './chassis.js';
+import {hatchPlate,skinOver,skinPlate,wornBand} from './barcPanels.js';
 
 function stripe(g,mat,shell,start,end,first,last,offset=1.18) {
   const run=typeof first==='function'?first:u=>mix(first,last,u);
@@ -24,12 +25,18 @@ function mouth(h,m,fore) {
     [2,59,59,0,1,.764],[1,57,57,0,1,.76],[-4,56.5,56.5,0,1,.774],
     [-17,55,55,0,1,.807],[-33,54,54,0,1,.885],[-54,54,54]];
   const rows=sizes.map(([z,x,y,a,b,p])=>[d*z,d*x,d*y,a,b,p]);
-  const cowl=axial(h,m.skin,rows,64,bend,false);
+  const cowl=axial(h,m.shell,rows,64,bend,false);
   if(fore)cowl.name='Scoop shell';
   stripe(h,m.trim,cowl,4,7,0,64,.26);
   stripe(h,m.under,cowl,7,11,0,64,.546);
   if(fore)stripe(h,m.oxide,cowl,7,11,-18,18,.973);
-  else stripe(h,m.panel,cowl,0,3,18,46,.72);
+  const at=skinOver(cowl),plates=group(h,'Cowl plates');
+  if(m.plain&&!fore)stripe(h,m.panel,cowl,0,2,20,44,.72);
+  if(!m.plain)for(const [i,[a,b]] of [[4,20],[20,32],[32,44],[44,60]].entries()) {
+    skinPlate(plates,m.skin,at,[a,b,.04,1.45],{lift:1.3,gap:.4});
+    skinPlate(plates,m.skin,at,[a,b,1.45,3.4],{lift:1.3,gap:.4});
+    if(!fore&&i&&i<3)wornBand(plates,m.panel,at,[a,b,.25,1.2],{seed:i+7,rough:.22,lift:1.6});
+  }
   cylinder(h,m.black,[0,0,-53*d],r-2,8,'z');
   cylinder(h,m.bearing,[0,0,-46*d],6,20,'z');
   ring(h,m.under,[0,0,-45*d],r-8,4.23,'z');
@@ -108,13 +115,23 @@ function cheek(g,m) {
 
 export function barcBow(frame,m) {
   const h=group(frame,'Forward pod');
-  const body=axial(h,m.skin,[[331,27,17,0,251,.559],[369,48,33,0,242,.613],
+  const body=axial(h,m.shell,[[331,27,17,0,251,.559],[369,48,33,0,242,.613],
     [412,61,50,0,229,.665],[455,71,63,0,217,.724],[485,74,68,0,211,.755],
     [536,76,70,0,208,.767],[579,73,68,0,207,.779],[622,68,64,0,207,.776],
     [657,63,60,0,205,.782]],64,([x,z,y],{j,c})=>[x,z+(j>0&&j<6?c*22:0),y+clamp(-c)*[24,25,27,21,13,0,0,0,0][j]]);
-  stripe(h,m.panel,body,2,3,0,64);
-  stripe(h,m.panel,body,4,5,0,64);
-  stripe(h,m.edge,body,5,6,(u,v)=>16+32*u,32,.44);
+  const at=skinOver(body),plates=group(h,'Pod plates'),around=[[2,16],[16,26],[26,38],[38,48],[48,62],[62,66]];
+  if(m.plain) {
+    for(const j of [2,4])stripe(h,m.panel,body,j,j+1,0,64);
+    stripe(h,m.edge,body,5,6,26,38,.44);
+  } else for(const [i,[a,b]] of around.entries()) {
+    for(const [c,d] of [[.02,1.5],[1.5,3.5],[3.5,5.2]])skinPlate(plates,m.skin,at,[a,b,c,d]);
+    const flank=i===1||i===3;
+    if(flank)hatchPlate(plates,m,at,[a,b,5.2,6.8],[a+2.4,b-2.4,5.5,6.5]);
+    else skinPlate(plates,i===2?m.edge:m.skin,at,[a,b,5.2,6.8]);
+    skinPlate(plates,m.skin,at,[a,b,6.8,7.98]);
+    wornBand(plates,m.panel,at,[a,b,2,3],{seed:i+1});
+    wornBand(plates,m.panel,at,[a,b,4,5],{seed:i+9});
+  }
   const intake=group(h,'Nose scoop',[0,205,718]);
   mouth(intake,m,true);
   for(const d of sides) {
@@ -133,8 +150,14 @@ export function barcBow(frame,m) {
 
 function nacelle(g,m) {
   const pod=group(g,'Rear compressor',[172,316,-327]);
-  axial(pod,m.skin,[[-307,11,12,0,8],[-280,27,29,0,7],[-201,47,48,0,4,.87],
-    [-146,56,54,0,4,.811],[-86,61,58,0,2,.776],[-70,59,56,0,2,.78]]);
+  const shell=axial(pod,m.shell,[[-307,11,12,0,8],[-280,27,29,0,7],[-201,47,48,0,4,.87],
+    [-146,56,54,0,4,.811],[-86,61,58,0,2,.776],[-70,59,56,0,2,.78]],64);
+  const at=skinOver(shell),plates=group(pod,'Nacelle plates');
+  if(!m.plain)for(const [a,b] of [[2,17],[17,32],[32,47],[47,62],[62,66]]) {
+    skinPlate(plates,m.skin,at,[a,b,.6,2]);
+    if(a===32)hatchPlate(plates,m,at,[a,b,2,4.4],[a+3,b-3,2.5,3.7]);
+    else skinPlate(plates,m.skin,at,[a,b,2,4.4]);
+  }
   mouth(pod,m,false);
   cylinder(pod,m.under,[0,8,-294],21,39,'z',16);
   port(pod,m,[0,8,-313],19,m.black,'-z',m.bearing);
@@ -181,7 +204,7 @@ export function barcStern(frame,m) {
   const tail=group(frame,'Rear fairing');
   // The slanted cut fits the seat instead of carrying a second straight
   // backing plate. Sweep the oxide band around the curved shoulder.
-  const hull=axial(tail,m.skin,[[-844,4,3,0,291],[-825,24,19,0,300],
+  const hull=axial(tail,m.shell,[[-844,4,3,0,291],[-825,24,19,0,300],
     [-771,51,48,0,313,.89],[-708,69,69,0,322,.85],[-606,82,95,0,329,.83],
     [-526,87,108,0,335,.77],[-483,87,115,0,336,.745],
     [-463,88,116,0,337,.735],[-430,86,116,0,335,.704],
@@ -189,13 +212,24 @@ export function barcStern(frame,m) {
     [-276,51,32,0,249,.835]],64,([x,z,y],{c,j})=>[x,z+(j>8?clamp(-c)*-39:j>3?c*41:0),y]);
   stripe(tail,m.black,hull,0,2,5,59,.86);
   stripe(tail,m.trim,hull,0,1,0,64,1.3);
-  stripe(tail,m.panel,hull,5,6,0,64);
-  stripe(tail,m.panel,hull,7,8,0,64);
+  const at=skinOver(hull),plates=group(tail,'Fairing plates');
+  if(m.plain)for(const j of [5,7])stripe(tail,m.panel,hull,j,j+1,0,64);
+  else for(const [i,[a,b]] of [[2,16],[16,26],[26,38],[38,48],[48,62],[62,66]].entries()) {
+    const flank=i===1||i===3,rows=[2,3.35,4.8,6.5,9];
+    for(let j=0;j<4;j++) {
+      const cell=[a,b,rows[j],rows[j+1]];
+      if(flank&&j===1)hatchPlate(plates,m,at,cell,[a+2.2,b-2.2,3.65,4.5]);
+      else skinPlate(plates,m.skin,at,cell);
+    }
+    if(!flank&&i!==2)skinPlate(plates,m.skin,at,[a,b,10,11.95]);
+    wornBand(plates,m.panel,at,[a,b,5,6],{seed:i+3});
+    wornBand(plates,m.panel,at,[a,b,7,8],{seed:i+13,rough:.16});
+  }
   stripe(tail,m.under,hull,9,10,6,58,.95);
   for(const s of sides){
     const side=group(tail,'Rear vector pod');side.scale.x=s;
     const trim=s>0?16:48;
-    stripe(tail,m.panel,hull,2,5,trim-1.1,trim+1.1,.87);
+    for(const [c,d] of [[2.05,3.3],[3.4,4.7]])stripe(tail,m.panel,hull,c<3?2:4,c<3?3:5,trim+(s>0?-1.5:.4),trim+(s>0?-.4:1.5),2.35);
     bar(side,m.edge,[51,277,-542],[179,292,-469],52,111,5.41,[0,1,0]);
     bar(side,m.under,[67,301,-370],[164,302,-426],31,41,3.74);
     tube(side,m.bearing,[[68,310,-357],[99,319,-386],[103,345,-415],[148,351,-473]],5.23);

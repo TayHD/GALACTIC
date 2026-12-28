@@ -2,6 +2,7 @@ import {box,cylinder,ellipsoid,group,panel,ring,sides,tube} from '../model/geome
 import {bar,pivot,strut,vent} from '../machines/hardware.js';
 import {chine,fasteners,rivet} from './chassis.js';
 import {cloneCrew} from './cloneCrew.js';
+import {beamCover} from './barcPanels.js';
 
 // The standing rider defines the scale of the shared bike and sidecar.
 export const riderScale=.512;
@@ -28,6 +29,16 @@ function spar(g,m) {
     chine(s,m.panel,edge.map(([z,x,b,t,w])=>[z,x,b+8,b+16,w+1.24,1.4,1.19]));
     const rail=[[52,46,274,289,4],[335,40,271,285,4],[408,27,270,282,4],[465,3,270,278,4]];
     chine(s,m.edge,rail.map(p=>[...p,1.5,1.37]));
+    // Slotted covers along the beam above the red line, and clamps below it.
+    for(const [a,b] of [[24,96],[112,190],[206,284]]) {
+      const x=z=>70.4-.0165*(z-18),y=z=>.021*(z-18);
+      beamCover(s,m,[[x(a),270-y(a),a],[x(b),270-y(b),b],[x(b)-1,285-y(b),b],[x(a)-1,285-y(a),a]],[20,260,150],7);
+    }
+    for(const z of [40,120,200,280,350]) {
+      box(s,m.bearing,[53,236,z],[8,22,14],1.6);
+      rivet(s,m,[57.6,236,z],2.4,'x',m.under);
+    }
+    tube(s,m.under,[[56,229,20],[57,229,120],[57,229,280],[52,230,372]],3.6,false,8);
     for(const z of [78,106,184,202,277,309])rivet(s,m,[68,271-.027*z,z],2.35,'x');
     tube(s,m.bearing,[[29,276,54],[33,263,126],[31,263,250],[23,257,336],[6,274,433]],3.3);
     bar(s,m.under,[50,289,-161],[43,303,-76],8,12,1.01);

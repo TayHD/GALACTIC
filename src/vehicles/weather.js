@@ -38,7 +38,7 @@ export function weather(root,meters,rules,limit=.42) {
   root.updateWorldMatrix(true,true);
   const inverse=root.matrixWorld.clone().invert(),local=new Matrix4(),p=new Vector3();
   root.traverse(o=>{
-    const tint=o.isMesh&&rules.get(o.material);
+    const tint=o.isMesh&&!o.userData.whole&&rules.get(o.material);
     if(!tint)return;
     local.multiplyMatrices(inverse,o.matrixWorld);
     const scale=new Vector3().setFromMatrixScale(local).x*meters;
