@@ -133,7 +133,7 @@ function cheekGun(g,m,s,c,fine) {
   for(let i=0;i<4;i++)box(aim,m.bearing,[0,5+i*9,97-i*1.78],[11,3,4],.72);
 }
 
-function jaw(g,m,s) {
+export function jaw(g,m,s) {
   const h=group(g,'Lower cheek');
   h.scale.x=s;
   // The two tapered lower blades curve in around the chin socket.
@@ -156,7 +156,7 @@ function jaw(g,m,s) {
   strut(h,m,[93,-181,780],[79,-245,838],5,.6,m.edge);
 }
 
-function chin(g,m,c,fine) {
+export function chin(g,m,c,fine) {
   const angles=hmpAngles(c);
   const turret=group(g,'Chin turret',[0,-226,766],[0,angles.chinYaw,0]);
   cylinder(turret,m.under,[0,13,0],52,81,'y',57,44);

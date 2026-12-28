@@ -50,14 +50,14 @@ export function hatch(g,m,r,open) {
   return h;
 }
 
-export function domeLid(h,m,r,open) {
+export function domeLid(h,m,r,open,n=64) {
   const hinge=group(h,'Lid hinge',[0,14,-r],[open?-1.93:0,0,0]);
   pivot(hinge,m,[0,0,0],r*.107,r*.72,m.edge,1);
   const lid=group(hinge,'Dome lid',[0,0,r]);
-  loft(lid,m.skin,[[0,r],[5,r*1.02],[r*.16,r*.93],[r*.29,r*.74],[r*.38,r*.52],[r*.42,r*.18]],null,64);
-  ring(lid,m.under,[0,3,0],r,1.9);
-  cylinder(lid,m.edge,[0,-2,0],r*.89,8);
-  ring(lid,m.under,[0,-5,0],r*.73,r*.045);
+  loft(lid,m.skin,[[0,r],[5,r*1.02],[r*.16,r*.93],[r*.29,r*.74],[r*.38,r*.52],[r*.42,r*.18]],null,n);
+  ring(lid,m.under,[0,3,0],r,1.9,'y',Math.min(n,52));
+  cylinder(lid,m.edge,[0,-2,0],r*.89,8,'y',r*.89,Math.min(n,40));
+  ring(lid,m.under,[0,-5,0],r*.73,r*.045,'y',Math.min(n,52));
   box(lid,m.bearing,[0,-7,0],[r*.94,9,r*.12],1.55);
   for(const d of sides) {
     bar(lid,m.edge,[d*r*.22,5,-r],[d*r*.22,r*.32,-r*.54],r*.111,r*.126,1.88);

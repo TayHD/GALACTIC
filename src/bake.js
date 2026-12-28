@@ -20,6 +20,9 @@ const vertexShader=`
   varying float ao;
   void main() {
     vLocal=stencil; vMargin=margin; vBox=boxEdge;
+    #ifdef USE_COLOR
+    vPaint=color;
+    #endif
     axis=tangent; ao=ambient;
     p=position; n=normal;
     gl_Position=vec4(uv*2.-1.,0.,1.);
@@ -105,6 +108,7 @@ function bake(batch,studio,config,size,pad) {
   for(const mesh of batch.children) {
     const mat=mesh.material;
     if(!cache.has(mat)) cache.set(mat,new T.ShaderMaterial({
+      vertexColors:mat.vertexColors,
       uniforms:{...finishUniforms(mat,config,map),quick:{value:false}},
       side:T.DoubleSide,vertexShader,fragmentShader,depthWrite:false,depthTest:false
     }));
@@ -171,6 +175,8 @@ export async function exportGLB(trooper,studio,description) {
     mesh.geometry.deleteAttribute('margin');
     mesh.geometry.deleteAttribute('boxEdge');
     mesh.geometry.deleteAttribute('ambient');
+    // Painted into the atlas by now. A viewer would multiply it in twice.
+    mesh.geometry.deleteAttribute('color');
   }
   const field=!rig&&useField(config)?fieldMesh():null;
   if(field) batch.add(field);

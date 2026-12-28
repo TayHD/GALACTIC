@@ -163,7 +163,7 @@ function skirt(g,m,fine) {
 
 // A recessed service bay. Keep all pipe bends behind the two diagonal
 // stays. The internal backplane also closes the end of the rack drive.
-function services(g,m) {
+export function services(g,m) {
   const h=group(g,'Aft service well');
   box(h,m.black,[41,204,-596],[82,212,14]);
   const face=(u,v)=>{

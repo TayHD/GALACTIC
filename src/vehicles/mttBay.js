@@ -3,16 +3,17 @@ import {axial,bar,pivot} from '../machines/hardware.js';
 import {fasteners,rivet} from './chassis.js';
 import {plating} from './panels.js';
 import {cowlDetail,hatchDetail,jambDetail} from './mttDetail.js';
+import {wideProw} from './mttWide.js';
 
 const rake=.587,C=Math.cos(rake),S=Math.sin(rake);
 const rx=111.8,ry=127/C,split=.592;
 const sill=54,center=238,top=365;
-const lip=y=>735-(y-sill)*S/C;
+export const lip=y=>735-(y-sill)*S/C;
 export const lidAngle=open=>open?-1.564:-rake;
 export const rampAngle=open=>open?1.605:-rake;
 export const blasterPitch=raised=>raised?-.239:0;
 
-function cover(g,m,open,fine) {
+function cover(g,m,open,fine,plain=false) {
   const y=top+25*S,z=lip(top)+25*C;
   const hinge=group(g,'Upper hatch',[0,y,z],[lidAngle(open),0,0]);
   pivot(hinge,m,[0,0,0],12,138,m.edge,2);
@@ -34,7 +35,7 @@ function cover(g,m,open,fine) {
   };
   surface(door,m.skin,80,27,dome,{wrap:true,caps:[false,true]});
   const face=(x,y,d=0)=>[x*rx,y*ry,3+d+46*Math.sqrt(Math.max(0,1-x*x-y*y))];
-  for(const s of sides) {
+  if(!plain)for(const s of sides) {
     const path=[[.965,.056],[.655,.047],[.485,-.26],[.263,-.722],[.093,-.736],[0,-.736]];
     const groove=[];
     for(let i=1;i<path.length;i++)for(let j=0;j<9;j++) {
@@ -53,8 +54,8 @@ function cover(g,m,open,fine) {
   // overlaps them below, so the door reads as forged armor and not a cap.
   edge.tile(m.edge,.001,.999,0,.085,6,60,2,11);
   edge.tile(m.black,.001,.999,.088,.13,1.2,60,1);
-  for(const [a,b] of [[-.115,.115],[.135,.335],[.665,.865]])edge.tile(m.skin,a,b,.145,.62,7,12,6,8);
-  edge.tile(m.plate,-.06,.06,.66,.86,6,8,4,7);
+  if(!plain)for(const [a,b] of [[-.115,.115],[.135,.335],[.665,.865]])edge.tile(m.skin,a,b,.145,.62,7,12,6,8);
+  if(!plain)edge.tile(m.plate,-.06,.06,.66,.86,6,8,4,7);
   for(const a of [-.2,-.125,.125,.2,.31,-.31]){
     const lug=edge.at('Door dog',a,.055,5);
     box(lug,m.steel,[0,0,2],[13,17,7],2);
@@ -64,9 +65,9 @@ function cover(g,m,open,fine) {
   const keystone=plating(door,(u,v)=>{
     const y=mix(-.7,.02,v);return face((2*u-1)*half(y)*.95,y);
   });
-  keystone.tile(m.plate,0,1,0,1,13,14,8,15);
-  keystone.tile(m.edge,.36,.64,.1,.24,17,4,2,5);
-  for(const s of [.12,.88])keystone.tile(m.edge,s-.035,s+.035,.55,.9,17,2,4,5);
+  if(!plain)keystone.tile(m.plate,0,1,0,1,13,14,8,15);
+  if(!plain)keystone.tile(m.edge,.36,.64,.1,.24,17,4,2,5);
+  if(!plain)for(const s of [.12,.88])keystone.tile(m.edge,s-.035,s+.035,.55,.9,17,2,4,5);
   if(fine)hatchDetail(door,m,edge,keystone);
   for(const y of [-98,-58,0,58,98]) {
     const width=2*(rx-14)*Math.sqrt(1-y*y/((ry-15)**2));
@@ -120,7 +121,7 @@ function ramp(g,m,open) {
   }
 }
 
-function aperture(v) {
+export function aperture(v) {
   if(v<.3) {
     const a=v/.3;
     return [rx*Math.cos(split)*mix(.894,1,a),mix(sill,center-127*Math.sin(split),a)];
@@ -161,14 +162,18 @@ function jamb(g,m,fine) {
   for(const v of [.24,.4,.56,.72,.88])side.tile(m.steel,.02,.09,v-.012,v+.012,21,1,2,6);
   side.line(m.edge,.063,.32,.995,.485,2.1,1,13);
   if(fine)jambDetail(g,m,side);
+  bore(g,m);
+}
+
+export function bore(g,m) {
   // The bore is continuous past the aft end of the retracted rack.
-  const bore=(u,v)=>{
+  const tunnel=(u,v)=>{
     const [x,y]=aperture(v);
     const z=lip(y);
     return [x*(1-.08*u),y,mix(z,-185,u)];
   };
-  surface(g,m.under,8,64,bore,{reverse:true});
-  const inset=plating(g,(u,v)=>bore(1-u,v));
+  surface(g,m.under,8,64,tunnel,{reverse:true});
+  const inset=plating(g,(u,v)=>tunnel(1-u,v));
   for(const q of [.06,.263,.477,.695,.927]) {
     inset.tile(m.bearing,q,q+.018,.012,.997,2,2,56);
   }
@@ -213,6 +218,10 @@ function guns(g,m,raised,fine) {
     box(dog,m.edge,[0,0,0],[6,13,8],1);
   }
   ring(h,m.bearing,[146.5,84,704],47.5,2.75,'z',48);
+  blasters(g,m,raised);
+}
+
+export function blasters(g,m,raised) {
   const cradle=group(g,'Blaster cradle',[146.5,84,696],[blasterPitch(raised),0,0]);
   axial(cradle,m.bearing,[[-15,41],[0,43],[17,40],[28,32],[34,19]],44);
   box(cradle,m.edge,[0,0,31],[25,53,9],2);
@@ -236,8 +245,11 @@ export function mttBay(h,m,c,fine=true) {
   const bay=group(h,'Deployment bay'),open=c.load!=='closed';
   for(const s of sides) {
     const cheek=group(bay,'Prow');cheek.scale.x=s;
-    jamb(cheek,m,fine);
-    guns(cheek,m,c.aim==='raise',fine);
+    if(c.hull==='wide')wideProw(cheek,m,c.aim==='raise',fine);
+    else {
+      jamb(cheek,m,fine);
+      guns(cheek,m,c.aim==='raise',fine);
+    }
   }
   // Tracks set into the floor leave the center clear for the coupler.
   box(bay,m.bearing,[0,47,265],[161,14,914],1.86);
@@ -250,7 +262,7 @@ export function mttBay(h,m,c,fine=true) {
     box(bay,m.under,[s*65,336,-189],[37,52,8]);
     box(bay,m.black,[0,204+s*103,-189],[94,113,8]);
   }
-  cover(bay,m,open,fine);
+  cover(bay,m,open,fine&&c.hull!=='wide',c.hull==='wide');
   ramp(bay,m,open);
   return bay;
 }

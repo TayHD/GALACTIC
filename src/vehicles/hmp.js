@@ -6,6 +6,21 @@ import {hmpHull} from './hmpHull.js';
 import {hmpProw} from './hmpProw.js';
 import {hmpOutrigger,hmpPod} from './hmpArms.js';
 import {hmpRack} from './hmpRack.js';
+import {hmpSmooth} from './hmpSmooth.js';
+
+// One coat of cool steel grey, dark below, with bare steel weapons.
+function baseCoat(m) {
+  const as=(mat,matter)=>{mat.userData.matter=matter;return mat;};
+  m.skin=as(metal('Hull paint',0x6d7a86,.36,.12,.9),'paint');
+  m.plate=m.blue=m.indigo=m.trim=m.skin;
+  m.edge=as(metal('Worn hull edge',0x3b4957,.5,.16,.9),'paint');
+  m.shell=as(metal('Pod casing',0x5a656f,.4,.2,.8),'paint');
+  m.under=as(metal('Dark belly',0x23282d,.84,.05,.5),'recess');
+  m.black=m.recess=as(metal('Dark opening',0x0a0b0d,.9,0,.2),'recess');
+  m.groove=as(metal('Panel grooves',0x2a323a,.85,0,.2),'recess');
+  m.gun=as(metal('Gun steel',0x84888d,.34,.8,.7),'steel');
+  m.bearing=m.metal=m.gun;
+}
 
 export function hmp(g,m,c) {
   tooling(m,0x969791,0x5f656f,0x2f333c,.46);
@@ -28,11 +43,14 @@ export function hmp(g,m,c) {
   // Distant levels come from a build without the small fittings.
   const fine=c.detail!=='light';
   const h=group(g,'HMP airframe',[0,478,-208.46]);
-  hmpHull(h,m,fine);
-  const parts=hmpProw(h,m,c,fine);
+  // The new smooth hull. The earlier one stays the default until it is approved.
+  const smooth=c.hull==='smooth';
+  if(smooth)baseCoat(m);
+  else hmpHull(h,m,fine);
+  const parts=smooth?hmpSmooth(h,m,c,fine):hmpProw(h,m,c,fine);
   for(const s of sides) {
-    hmpOutrigger(h,m,s,c,fine);
-    hmpPod(h,m,s,c,fine);
+    if(!smooth)hmpOutrigger(h,m,s,c,fine);
+    hmpPod(h,m,s,c,fine&&!smooth,smooth);
   }
   const exportScale=dimensions.hmp.diameter/(1500*UNIT);
   hmpRack(h,m,c,exportScale);
