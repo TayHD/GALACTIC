@@ -76,10 +76,11 @@ export function slab(g,mat,shape,{depth,bevel=depth*.5,lift=0,back=false,float=0
   return mesh(g,geometry,mat);
 }
 
-// One armor plate in the units of the model, with a seam all around it.
-export function armor(g,mat,points,behind,{seam=1.6,depth=9,bevel=2,lift=0,back=false,holes=[]}={}) {
+// One armor plate in the units of the model, with a hairline seam around it.
+// Its face lies `face` above the outline and the thickness goes inward.
+export function armor(g,mat,points,behind,{seam=.4,depth=9,bevel=.6,face=1.5,back=false,holes=[]}={}) {
   const shape=outlineOf(points,behind);
-  slab(g,mat,shrink(shape,seam),{depth,bevel,lift,back,float:.25,holes:holes.map(ring=>onPlane(shape,ring))});
+  slab(g,mat,shrink(shape,seam),{depth,bevel,lift:face-depth,back,float:.25,holes:holes.map(ring=>onPlane(shape,ring))});
   return shape;
 }
 

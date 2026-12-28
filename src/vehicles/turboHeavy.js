@@ -4,10 +4,10 @@ import {flat} from './slab.js';
 import {displayScale} from '../model/vehicleScale.js';
 import {working} from './chassis.js';
 import {heavyPaint,heavyWeather} from './heavyPaint.js';
-import {forward,middle,reverse,shelf,sponson} from './jugHull.js';
+import {forward,middle,M,reverse,S,shelf,sponson,wall} from './jugHull.js';
 import {station} from './jugGear.js';
 import {cupola,flankGun,mainTurret} from './jugGuns.js';
-import {doorFace,podFace,roofFittings} from './jugFit.js';
+import {doorFace,flankPaint,podFace,roofFittings} from './jugFit.js';
 import {steering} from './turboGear.js';
 import {waistline} from './turboHull.js';
 import {keel,rampDoor,sideDoor,troopDeck} from './turboBay.js';
@@ -46,6 +46,7 @@ export function turboHeavy(g,m,c) {
     missilePod(side,m,c.pods==='deploy','ready',podFace);
   }
   roofFittings(h,m);
+  flankPaint(h,m,wall,M,S);
   // The broad roof plates have few corners. Shade baked under a gun ring
   // would spread over a whole plate in the far version.
   const top=group(h,'Roof stations'),weapon=mainTurret(top,m,c);
