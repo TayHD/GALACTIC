@@ -1,7 +1,7 @@
 import {box,cylinder,ellipsoid,group,loft,mix,panel,sides,surface,tau,tube,V} from '../model/geometry.js';
 import {axial} from '../machines/hardware.js';
 import {deckSeams,flankFittings,keelFittings,liftFittings} from './aatLowDetail.js';
-import {deckWear,hullWear,lowFinish} from './aatLowPaint.js';
+import {deckWear,hullWear,lowFinish,scatter} from './aatLowPaint.js';
 import {tankAngles} from './tankJoints.js';
 
 // Low AAT hull: smooth swollen bodies on a wide dish. Every size below is in metres, measured up from the lower
@@ -117,7 +117,8 @@ function skirt(g,m,fine) {
     const patch=(a,b,v0,v1,nu,nv)=>dish(h,m.skin,nu,nv,(u,v)=>[s*mix(a,b,u),mix(v0,v1,v)],{reverse:s<0});
     for(let i=0;i<cuts.length-1;i++) {
       const [a,b]=[cuts[i],cuts[i+1]],open=i%2===1,nu=Math.max(2,Math.round((b-a)*44));
-      patch(a,b,high,1,nu,7);
+      // Behind a port the sheet is dense enough to hold thin soot streaks.
+      patch(a,b,high,1,open?(fine?26:12):nu,open&&fine?10:7);
       if(open){patch(a,b,0,low,nu,1);port(h,m,ports[(i-1)/2],s);}
       else patch(a,b,0,high,nu,9);
     }
@@ -192,7 +193,12 @@ function hull(g,m,fine) {
     lightBarrel(gun,m,m.gun,.5,.045);
   }
   flankFittings(h,m,at,strut,fine);
-  if(fine)hullWear(h,m,at,strut);
+  if(fine) {
+    hullWear(h,m,at,strut);
+    // Paint rubbed off along the foot of the hood and over its crown.
+    scatter(h,m,(u,v)=>capAt(1-u,-v),{n:30,seed:17,u:[.1,.9],v:[-1,2.1],size:.1,bare:.4});
+    for(const s of [0,1])scatter(h,m,(u,v)=>capAt(s?1-u:u,s?-v:v),{n:22,seed:51+s*9,u:[.1,.15],v:s?[-1,1.9]:[-1.9,1],size:.13,bare:.75});
+  }
   return h;
 }
 
@@ -219,7 +225,7 @@ function chassis(g,m,fine) {
   body(rear,m.skin,[[-2.45,.9,1.82,2.4],[-2.62,.97,1.7,2.47],[-3.0,1.0,1.62,2.5],[-3.7,.98,1.68,2.5],[-4.05,.9,1.84,2.46],[-4.22,.76,1.98,2.4],[-4.27,.6,2.06,2.34]],{e:.46,nu:40,nv:14});
   body(rear,m.under,[[-2.75,.55,1.6,1.8],[-2.9,.62,1.5,1.8],[-3.5,.62,1.5,1.8],[-3.75,.5,1.6,1.8]],{e:.4,nu:24,nv:6});
   // Narrow neck in shadow. The turret floats over a real gap.
-  C(h,m.black,[0,2.5,-3.12],.66,.36,'y',.62,28);
+  C(h,m.black,[0,2.42,-3.12],.66,.24,'y',.62,28);
   C(h,m.under,[0,2.49,-3.12],.78,.06,'y',.74,32);
   if(fine)keelFittings(h,m);
 }
@@ -232,7 +238,7 @@ function lightBarrel(g,m,mat,len,r,n=12,tip=mat) {
 }
 
 // --- Side guns -------------------------------------------------------------
-function sideGun(g,m,s) {
+function sideGun(g,m,s,fine) {
   const yoke=G(g,s<0?'Starboard repeater':'Port repeater',[s*layout.arm[0],layout.arm[1],layout.arm[2]]);
   const [ax,ay,az]=layout.arm,[tx,ty,tz]=layout.tip,L=tx-ax;
   const fixed=G(yoke,'Fixed axle');fixed.scale.x=s;
@@ -242,6 +248,10 @@ function sideGun(g,m,s) {
     const [,hy,hz]=between(reachOf.map(([t,...q])=>[-t,...q]),-v),q=u*tau;
     return [mix(-.55,L-.05,v),mix(-.02,ty-ay,v)+hy*Math.sin(q),mix(-.08,tz-az,v)+hz*Math.cos(q)];
   },{wrap:true,caps:[false,true],reverse:true});
+  if(fine)scatter(fixed,m,(u,v)=>{
+    const [,hy,hz]=between(reachOf.map(([t,...q])=>[-t,...q]),-v),q=u*tau;
+    return [mix(-.55,L-.05,v),mix(-.02,ty-ay,v)+hy*Math.sin(q),mix(-.08,tz-az,v)+hz*Math.cos(q)];
+  },{n:20,seed:71+s,u:[-.1,.6],v:[.35,.97],size:.1,bare:.55});
   C(fixed,m.gun,[L-.02,ty-ay,tz-az],.11,.1,'x',.11,18);
   const spin=G(yoke,'Sponson',[s*L,ty-ay,tz-az]),pod=G(spin,'Repeater housing',[s*.17,0,0]);
   // Rounded pod with bare steel ends.
@@ -256,8 +266,8 @@ function sideGun(g,m,s) {
 }
 
 // --- Turret ----------------------------------------------------------------
-const egg=q=>[1.2*pow(Math.sin(q),.92),-.3+(Math.cos(q)>0?1.2*Math.cos(q)**.62:1.25*Math.cos(q))];
-const rise=[[-.28,.58],[-.2,.72],[-.1,.86],[0,.955],[.1,.995],[.2,1],[.3,.985],[.39,.935],[.46,.85],[.51,.73],[.54,.56],[.555,.3],[.56,.03]];
+const egg=q=>[1.2*pow(Math.sin(q),.92),-.3+(Math.cos(q)>0?1.5*Math.cos(q)**.62:1.25*Math.cos(q))];
+const rise=[[-.4,.4],[-.33,.55],[-.24,.7],[-.16,.83],[-.08,.925],[.02,.985],[.14,1],[.28,.99],[.4,.95],[.5,.87],[.57,.76],[.62,.6],[.65,.36],[.66,.03]];
 
 function turret(g,m,c,station) {
   const fine=c.detail!=='light';
@@ -271,15 +281,21 @@ function turret(g,m,c,station) {
     // Rounded cheeks carry a ball at each trunnion.
     body(h,m.skin,[[2.0,.1,.2,.5],[1.92,.14,.12,.55],[1.6,.155,.04,.585],[1.1,.16,-.06,.59],[.6,.16,-.12,.57],[.2,.15,-.12,.5]],{e:.62,nu:24,nv:12,x:s*.545});
     ellipsoid(h,m.gun,m3([s*.69,layout.trunnion[1],layout.trunnion[2]]),m3([.13,.17,.17]),undefined,20);
-    whip(h,m,[s*.2,.5,-1.36],s<0?.62:.78);
+    whip(h,m,[s*.2,.57,-1.3],s<0?.62:.78);
   }
   // Five blisters around the stern.
   for(const d of [-2,-1,0,1,2]) {
     const q=Math.PI+d*.5,[x,z]=egg(q);
-    ellipsoid(h,m.skin,m3([x*.985,.2,-.3+(z+.3)*.985]),m3([.1,.1,.1]),undefined,16);
+    ellipsoid(h,m.skin,m3([x*.985,.16,-.3+(z+.3)*.985]),m3([.1,.1,.1]),undefined,16);
   }
-  if(fine)T(h,m.groove,[...Array(41)].map((_,i)=>{const [x,,z]=ringAt(mix(.17,.83,i/40),rise[7]);return [x,rise[7][0]+.004,z];}),.008,6,1);
-  station(group(h,'Command hatch',m3([0,.62,-.56])),m,c,fine?40:24);
+  if(fine)T(h,m.groove,[...Array(41)].map((_,i)=>{const [x,,z]=ringAt(mix(.17,.83,i/40),rise[9]);return [x,rise[9][0]+.004,z];}),.008,6,1);
+  station(group(h,'Command hatch',m3([0,.72,-.56])),m,c,fine?40:24);
+  if(fine) {
+    // Wear on the crown of the egg, its lower edge and the cheeks.
+    const skin=(u,v)=>{const y=mix(-.05,.56,v),k=between(rise.map(([a,b])=>[-a,b]),-y)[1];return ringAt(-u,[y,k]);};
+    scatter(h,m,skin,{n:46,seed:3,u:[0,1],v:[.02,.3],size:.11,bare:.45});
+    scatter(h,m,skin,{n:26,seed:91,u:[0,1],v:[.8,.97],size:.12,bare:.6});
+  }
   const gun=G(h,'Main cannon',layout.trunnion,[pitch,0,0]);
   // Rounded shroud, yellow sleeve, bare tube, brown collar and dark muzzle.
   body(gun,m.skin,[[1.32,.1,-.09,.09],[1.22,.15,-.13,.13],[1.0,.21,-.16,.17],[.6,.29,-.2,.22],[.1,.34,-.23,.25],[-.4,.345,-.22,.24],[-.75,.3,-.19,.18],[-.85,.2,-.12,.1]],{e:.7,nu:32,nv:18});
@@ -302,10 +318,11 @@ function whip(g,m,p,len) {
 export function lowAat(g,m,c,station) {
   const first=g.children.length,fine=c.detail!=='light';
   lowFinish(m);
+  g.userData.finish={undercoat:'#8f8d95',cloud:0,satin:.8};
   skirt(g,m,fine);
   hull(g,m,fine);
   chassis(g,m,fine);
-  for(const s of sides)sideGun(g,m,s);
+  for(const s of sides)sideGun(g,m,s,fine);
   const parts=turret(g,m,c,station);
   // The joints hang directly from the vehicle, so each part carries the hover.
   for(const part of g.children.slice(first))part.position.y+=hover*K;
