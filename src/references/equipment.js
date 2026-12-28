@@ -69,7 +69,7 @@ export const fittings={
     cannon:{level:igBlaster,down:igBlaster,retract:igBlaster}
   },
   persuader:{riders:{boarded:[['Seated B1s','nrRiders'],['E-5 rifles',sharedWeapons.e5]]}},
-  aat:{hatch:{closed:'aatLift aatKeel aatCaps',open:'aatOpen'}},
+  aat:{hatch:{closed:'aatLift aatKeel aatCaps',open:'aatOpen'},hull:{low:''}},
   ddt:{
     bearing:{standard:defoliator,low:defoliator,high:defoliator,slew:defoliator},
     hatch:{open:'',closed:''}

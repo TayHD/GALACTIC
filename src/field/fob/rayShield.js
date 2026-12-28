@@ -65,7 +65,7 @@ function petal(g,k,{torn=false,bare=false}={}) {
     k.slab(leaf,m.paint,inset(.93,40,reach-16),12,2,[0,0,-19]);
     k.fine(2,()=>k.slab(leaf,m.cover,inset(.66,330,reach-120),8,2,[0,0,-29]));
     // A maroon band near the tip marks the army from above.
-    k.box(leaf,m.brick,[0,reach-72,-28],[258,42,8],2);
+    k.box(leaf,m.brick,[0,reach-96,-28],[276,96,8],2);
     k.fine(2,()=>{for(const s of sides)k.box(leaf,m.edge,[s*198,390,-29],[22,600,24],4,[0,0,s*-.035]);});
     if(torn){
       burst(leaf,k,[60,240,-27],[0,tau/2,0],230);
@@ -115,7 +115,7 @@ function shed(g,k,p,turn) {
   const rag=(f,lo)=>[[-214*f,lo+90],[-120*f,lo+10],[-40*f,lo+110],[60*f,lo],[130*f,lo+80],[214*f,lo+30],[214*f,300],[142*f,470],[-142*f,470],[-214*f,300]];
   k.slab(tip,m.frame,rag(1,0),30,0,[0,0,2]);
   k.slab(tip,m.paint,rag(.93,30),12,0,[0,0,-19]);
-  k.box(tip,m.brick,[0,420,-28],[258,42,8]);
+  k.box(tip,m.brick,[0,396,-28],[276,96,8]);
   k.box(tip,m.dark,[0,250,-30],[124,240,14]);
   k.fine(2,()=>k.box(tip,m.dead,[0,250,-40],[22,210,6]));
   burst(tip,k,[90,140,-27],[0,tau/2,0],150,{hole:0,seed:9});

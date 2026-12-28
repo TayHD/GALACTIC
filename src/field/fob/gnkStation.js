@@ -17,7 +17,7 @@ function gonk(g,k) {
   k.box(g,skin,[0,868,0],[560,444,640],26,undefined,[.82,.83]).name='Droid upper hull';
   k.box(g,m.dark,[0,648,0],[584,18,664],3);
   k.fine(2,()=>k.box(g,skin,[30,1112,-110],[250,22,210],k.lod?0:6));
-  for(const y of [624,672])k.box(g,m.edge,[0,y,0],[610,28,690],8).name='Droid band';
+  for(const y of [624,672])k.box(g,y>650?m.brick:m.edge,[0,y,0],[610,28,690],8).name='Droid band';
   k.box(g,skin,[0,430,0],[436,376,500],24,undefined,[1.28,1.28]).name='Droid lower hull';
   k.box(g,m.frame,[0,238,0],[372,24,430],6);
   // Recessed instrument window in the sloped face.
@@ -98,13 +98,13 @@ function round(g,k,p) {
 function cabinet(g,k,pose) {
   const {m}=k,{state}=k,bare=state==='build',wreck=state==='wreck';
   const c=group(g,'Supply cabinet',[0,70,-390]);
-  k.box(c,m.dark,[0,20,0],[1780,60,410],0);
+  k.box(c,m.frame,[0,20,0],[1780,60,410],0);
   k.box(c,m.frame,[0,72,0],[1860,44,480],9);
   // Open-topped bays leave the stock visible from the play camera.
   for(const s of sides){
     const bay=group(c,'Supply bay',[s*600,0,0]);
-    const panel=bare?m.primer:m.paint,body=panel===m.paint?m.frame:panel;
-    k.box(bay,m.dark,[0,330,-10],[560,520,400],0).name='Bay core';
+    const panel=bare?m.primer:m.paint,body=panel;
+    k.box(bay,m.cover,[0,330,-10],[560,520,400],0).name='Bay core';
     for(const x of sides)k.box(bay,body,[x*290,430,0],[36,700,460],8);
     k.box(bay,body,[0,430,-216],[560,700,28],7);
     // Outer flank: two posts, a sunken louvre bank and a charge bottle
@@ -124,7 +124,9 @@ function cabinet(g,k,pose) {
     if(!bare)k.box(bay,panel,[0,660,214],[560,150,30],7);
     if(state==='hurt'&&s>0)burst(bay,k,[90,640,230],[0,0,0],210);
     if(wreck)burst(bay,k,[-80*s,655,230],[0,0,0],130,{seed:s});
-    k.fine(2,()=>k.box(bay,m.brick,[0,706,231],[470,30,6]));
+    k.box(bay,m.brick,[0,700,231],[560,62,6]);
+    // A lamp strip under the lip, so the station is found in shade.
+    k.box(bay,m.beam,[0,756,262],[430,18,8]);
     k.fine(1,()=>{for(const x of sides)k.box(bay,m.edge,[x*290,784,0],[44,16,470],k.lod?0:4);});
     for(let i=0;i<4;i++)for(let j=0;j<2;j++){
       const p=[(i-1.5)*132,592,(j-.5)*176];
@@ -147,13 +149,13 @@ function cabinet(g,k,pose) {
         k.fine(1,()=>{for(const x of sides)k.cyl(lid,m.edge,[x*210,0,0],22,90,'x',22,14);});
       }else{
       // A pressed lid: a deep rim, a sunken middle and a ribbed lining.
-      k.box(lid,m.frame,[0,14,226],[534,24,378]);
+      k.box(lid,m.paint,[0,14,226],[534,24,378]);
       for(const x of sides)k.box(lid,m.paint,[x*290,12,226],[44,62,456],10);
       for(const z of [16,436])k.box(lid,m.paint,[0,12,z],[540,62,40],10);
       k.box(lid,m.paint,[0,30,226],[430,26,290],8);
       k.fine(2,()=>{for(const x of [-150,0,150])k.box(lid,m.edge,[x,-4,226],[34,18,380]);});
       k.fine(1,()=>k.box(lid,m.seal,[0,-18,404],[180,26,24]));
-      k.fine(2,()=>k.box(lid,m.brick,[0,44,436],[210,8,24]));
+      k.fine(2,()=>k.box(lid,m.brick,[0,-14,392],[500,8,70]));
       k.fine(1,()=>{for(const x of sides)k.cyl(lid,m.edge,[x*210,0,0],22,90,'x',22,14);});
       k.fine(0,()=>{for(const x of [-90,0,90])k.box(lid,m.frame,[x,45,226],[50,8,220],2);});
       }
@@ -196,9 +198,9 @@ function deck(g,k) {
   const {m}=k,d=group(g,'Charging deck');
   // An open skid: runners on corner jacks, a sunken grated floor between
   // raised side sills, and a ramp at the front for carts and the droid.
-  k.box(d,m.dark,[0,36,-20],[1960,40,1210],0);
+  k.box(d,m.frame,[0,36,-20],[1960,40,1210],0);
   for(const s of sides){
-    k.box(d,m.frame,[s*985,76,-30],[150,112,1250],14);
+    k.box(d,m.paint,[s*985,76,-30],[150,112,1250],14);
     k.box(d,m.paint,[s*985,137,150],[104,20,760],6);
     k.fine(1,()=>{for(const z of [-250,60,370])k.box(d,m.dark,[s*1061,78,z],[14,54,190],0);});
     for(const z of sides){
@@ -209,12 +211,10 @@ function deck(g,k) {
     }
       k.fine(2,()=>k.box(d,m.caution,[s*600,59,496],[420,8,22]));
   }
-  k.box(d,m.frame,[0,52,622],[1800,74,150],8,[.42,0,0]);
-  k.fine(2,()=>{
-    const n=k.lod>1?4:9;
-    for(const s of sides)for(let i=0;i<n;i++)
-      k.box(d,m.edge,[s*(420+i*(n>4?56:126)),62,170],[n>4?22:46,16,470]);
-  });
+  k.box(d,m.paint,[0,52,622],[1800,74,150],8,[.42,0,0]);
+  // Steel treads on both sides of the pad, with dark joints between them.
+  for(const s of sides)k.box(d,m.edge,[s*640,60,170],[500,22,500],k.lod?0:4);
+  k.fine(1,()=>{for(const s of sides)for(let i=0;i<(k.lod?3:7);i++)k.box(d,m.dark,[s*640,72,k.lod?i*125+45:i*62-16],[480,4,k.lod?14:9]);});
   k.facet(d,m.frame,[[54,400],[70,400],[76,384],[76,40]],8);
   k.facet(d,m.cover,[[74,340],[84,328],[84,40]],8);
   for(const part of d.children.slice(-2))part.position.z=250;

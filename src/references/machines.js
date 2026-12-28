@@ -54,7 +54,7 @@ export const machines={
     "Boitte’s standing droid is level with the camera and governs the walking stance and the head. The studies disagree on head width, collar rings and blade depth. DrEgguin’s blades run parallel. Boitte’s legs meet near the top. The crossed legs, open jaws, wing thickness, neck and paint layout follow art direction and have no measured ratio. The racked stance is an estimate."],
   aat:["aatPair aatLift aatKeel aatBores aatCaps aatCourses aatShells aatClay",
     "The wide flared bow has six recessed tubes. The keel rises behind the skirt between two diagonal lift cylinders. A shallow turret straddles the main cannon. The three repeater barrels on each side share one axle.",
-    "De Nanteuil sets the proportions. Le and Crosswhite show more of the underside. The lower access plate, hatch interior and gun limits are interpretations. The fixed hull sets the scale even with the gun elevated."],
+    "De Nanteuil sets the proportions. Le and Crosswhite show more of the underside. The lower access plate, hatch interior and gun limits are interpretations. The fixed hull sets the scale even with the gun elevated. The low hull follows one approved art-direction view instead. Its ratios were read by eye from that perspective picture and are provisional. They are no model study."],
   aatCommand:["aatOpen",
     "The turret turns to starboard. A standing-scale B1 braces both hands against the circular rim. The open lid, commander and aerials travel with the turret.",
     "Only Cheney shows the mounted commander. The open hatch depth and working space beneath the shoulders remain provisional. The hull dimensions exclude the raised lid and the operator."],

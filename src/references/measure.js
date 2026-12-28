@@ -10,6 +10,7 @@ import {gunshipChecks,carrierChecks as laatCarrierChecks} from './gunship.js';
 import {Box3,Vector3} from 'three';
 import {dimensions} from './dimensions.js';
 import {commandChecks} from './commandMeasures.js';
+import {lowTankChecks} from './aatLowMeasures.js';
 import {tankChecks} from './tankMeasures.js';
 import {persuaderChecks} from './persuaderMeasures.js';
 import {hailfireChecks} from './hailfireMeasures.js';
@@ -509,6 +510,7 @@ function machineChecks({model,config,exportScale=1}) {
   if(machine==='hailfire')return hailfireChecks({model,config,find,pos,extent,add,rows});
   if(machine==='persuader')return persuaderChecks({model,find,pos,extent,add,rows});
   if(machine==='aat'||machine==='ddt') {
+    if(config.hull==='low')return lowTankChecks({model,exportScale});
     return tankChecks({model,config,find,pos,extent,add,rows});
   }
   if(machine==='tactical'||machine==='superTac') {

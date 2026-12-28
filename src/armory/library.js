@@ -44,6 +44,8 @@ function dimensionTable(parent,measurement,sourceKeys) {
     node(row,'td',value.toFixed(1));
     const source=node(row,'td');
     const ref=studies[study];
+    // A ratio read from an art-direction view has no page to open.
+    if(!ref){source.textContent=target.toFixed(1)+' ± '+spread;source.title='Approved view, read by eye. Not a model study.';continue;}
     const index=sourceKeys.indexOf(study);
     const a=link(source,ref,target.toFixed(1)+' ± '+spread);
     const detail=index===-1?ref.title:'Source '+(index+1)+' · '+ref.title;

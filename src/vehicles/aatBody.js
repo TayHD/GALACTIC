@@ -64,18 +64,20 @@ const foot=a=>{
   const s=Math.sin(a*Math.PI/2),c=Math.cos(a*Math.PI/2);
   return [1.1*s,back+2.95*c**.9];
 };
+// Between the first two ports the edge is cut away and steps up.
+const notch=a=>{const t=Math.min(1,Math.max(0,(.148-Math.abs(a))/.022));return .24*t*t*(3-2*t);};
 const deck=(a,v)=>{
-  const q=Math.abs(a),[x,z]=lip(q),[u,w]=foot(q),D=Math.hypot(x-u,z-w);
+  const q=Math.abs(a),lift=notch(a),[x,z]=lip(q),[u,w]=foot(q),D=Math.hypot(x-u,z-w);
   // A quarter round rolls up from the edge, then the dish climbs gently.
   const f=Math.min(1,v/.42)*Math.PI/2,k=Math.max(0,(v-.42)/.58);
-  const d=roll*(1-Math.cos(f)**.92)+(D-roll)*k,y=.1+.4*Math.sin(f)**.92+.44*(1-(1-d/D)**1.7);
+  const d=roll*(1-Math.cos(f)**.92)+(D-roll)*k,y=.1+lift+(.4-lift)*Math.sin(f)**.92+.44*(1-(1-d/D)**1.7);
   return [Math.sign(a)*mix(x,u,d/D),y,mix(z,w,d/D)];
 };
 // The lowest line stays above the 0.43 m of ground error a drive accepts.
 const keelRows=[[0,.1],[.012,.07],[.05,-.03],[.2,-.13]];
 const under=(a,j)=>{
   const q=Math.abs(a),[x,z]=lip(q),[u,w]=foot(q),[t,y]=keelRows[j];
-  return [Math.sign(a)*mix(x,u,t),y,Math.max(back,mix(z,w,t))];
+  return [Math.sign(a)*mix(x,u,t),y+(j<3?notch(a):0),Math.max(back,mix(z,w,t))];
 };
 // Patches of the dish share the normals of the whole, so no cut shows in the
 // light where they meet.
@@ -89,7 +91,7 @@ function dish(g,mat,nu,nv,param,o={}) {
   });
   return mesh;
 }
-const ports=[.235,.425,.61],reach=.084,low=.045,high=.42;
+const ports=[.235,.425,.67],reach=.084,low=.045,high=.42;
 const mouth=t=>[Math.sin(t*tau)*.8,.5-Math.cos(t*tau)*.345];
 
 function port(h,m,a0,s) {
@@ -117,9 +119,11 @@ function skirt(g,m,fine) {
     const cuts=[0,...ports.flatMap(a=>[a-reach,a+reach]),1];
     const patch=(a,b,v0,v1,nu,nv)=>dish(h,m.skin,nu,nv,(u,v)=>[s*mix(a,b,u),mix(v0,v1,v)],{reverse:s<0});
     for(let i=0;i<cuts.length-1;i++) {
-      const [a,b]=[cuts[i],cuts[i+1]],open=i%2===1,nu=Math.max(2,Math.round((b-a)*44));
+      const [a,b]=[cuts[i],cuts[i+1]],open=i%2===1,nu=i?Math.max(2,Math.round((b-a)*44)):8;
       if(open){patch(a,b,0,low,nu,1);port(h,m,ports[(i-1)/2],s);}
-      else patch(a,b,0,high,nu,9);
+      else if(i)patch(a,b,0,high,nu,9);
+      // Two strips, so that the step of the notch keeps its shape.
+      else {patch(0,.126,0,high,3,9);patch(.126,b,0,high,5,9);}
     }
     // The sheet above the ports is one mesh, laid along the drift of the smoke.
     const n=fine?80:26,rows=fine?8:6,lines=[...Array(n+1)].map((_,i)=>flowLine(deck,(i/n)**.94,high,rows));
@@ -132,7 +136,7 @@ function skirt(g,m,fine) {
     T(h,m.edge,list.map(([x,y])=>[s*x,y-.01,back]),.022,6,1);
   }
   // Thin rolled edge.
-  T(h,m.skin,[...Array(61)].map((_,i)=>{const a=(i-30)/30,[x,z]=lip(Math.abs(a));return [Math.sign(a)*x,.1,z];}),.026,8,1);
+  T(h,m.skin,[...Array(61)].map((_,i)=>{const a=(i-30)/30,[x,z]=lip(Math.abs(a));return [Math.sign(a)*x,.1+notch(a),z];}),.026,8,1);
   B(h,m.under,[0,.38,back-.01],[2.3,1.02,.04]);
   S(h,m.under,64,1,(u,v)=>{const p=under(2*u-1,3);return v?[p[0]*.5,-.13,back]:p;},{reverse:true});
   deckSeams(h,m,deck,fine);
@@ -199,10 +203,17 @@ function hull(g,m,fine) {
   if(fine)for(const j of [1,3,4])joint(strut,j,[-.86,.86]);
   if(fine)for(const s of sides)T(h,m.groove,strut.map(([z,y,w])=>[s*w*.8,y+.004,z+.002]),.011,5,1);
   const floor=(x,z)=>deck(x/3.2,1-Math.min(1,Math.max(0,(z-3.25)/1.42))*.58)[1];
-  for(const s of sides){
-    const toe=[[3.32,1.07,.17,s*.12],[3.52,floor(.24,3.52)+.11,.155,s*.25],[3.8,floor(.42,3.8)+.095,.13,s*.43]];
-    slab(toe,m.skin,.13);if(fine)joint(toe,1,[-.86,.86]);
-  }
+  // One plate spreads over the dish like an anchor: a shank, two swept flukes
+  // and a blunt point between them.
+  const half=[.3,.3,.33,.44,.57,.56],from=[3.34,3.46,3.58,3.68,3.77,3.93];
+  const anchor=(u,j)=>{const x=u*half[j],z=from[j]-(j>2?.2*u*u*(j-2)/3:0);return [x,j?floor(x,z)+[0,.13,.105,.095,.09,.08][j]:1.09,z];};
+  const nu=fine?10:6,drop=([x,y,z])=>[x,y-.13,z-.03];
+  S(h,m.skin,nu,5,(u,v,i,j)=>anchor(1-2*u,j));
+  for(const s of sides)S(h,m.skin,1,5,(u,v,i,j)=>{const q=anchor(s,j);return u?q:drop(q);},{reverse:s<0});
+  S(h,m.skin,nu,1,(u,v)=>{const q=anchor(1-2*u,5);return v?drop(q):q;});
+  if(fine)for(const s of sides)T(h,m.groove,[1,2,3,4,5].map(j=>{const [x,y,z]=anchor(s*.8,j);return [x,y+.004,z];}),.011,5,1);
+  if(fine)T(h,m.groove,[-.8,-.4,0,.4,.8].map(u=>{const [x,y,z]=anchor(u,2);return [x,y+.005,z];}),.011,5,1);
+  for(const s of sides)for(const [u,j] of [[.62,4],[.9,4],[.5,2]]){const [x,y,z]=anchor(s*u,j);C(h,m.gun,[x,y+.006,z],.026,.024,'y',.026,8);}
   for(const s of sides) {
     // Short guns in teardrop fairings low on the nose.
     const gun=G(h,'Hull blaster',[s*.86,1.06,2.92],[0,s*.06,0]);
@@ -284,11 +295,11 @@ function sideGun(g,m,s,fine) {
   }
   C(fixed,m.gun,[L-.02,ty-ay,tz-az],.11,.1,'x',.11,18);
   const spin=G(yoke,'Sponson',[s*L,ty-ay,tz-az]),pod=G(spin,'Repeater housing',[s*.17,0,0]);
-  // Rounded pod with bare steel ends.
-  body(pod,m.steel,[[.36,.115,-.2,.19],[.3,.13,-.215,.205],[-.4,.13,-.215,.205],[-.46,.115,-.2,.19]],{e:.5,nu:28,nv:6});
-  body(pod,m.skin,[[.14,.12,-.2,.19],[.12,.139,-.224,.214],[-.26,.139,-.224,.214],[-.28,.12,-.2,.19]],{e:.5,nu:28,nv:4});
-  for(const [a,b] of [[.44,.35],[-.45,-.54]])body(pod,m.steel,[[a,.1,-.18,.17],[a-.02,.122,-.205,.195],[b+.02,.122,-.205,.195],[b,.105,-.19,.18]],{e:.5,nu:24,nv:5});
-  for(const [x,y,r,len,z] of [[0,.09,.036,1.4,.41],[.055,-.11,.024,.8,.31],[-.055,-.11,.024,.8,.31]]) {
+  // A square block of pale steel, with riveted end frames.
+  body(pod,m.pale,[[.42,.09,-.15,.13],[.4,.13,-.18,.16],[-.4,.13,-.18,.16],[-.42,.09,-.15,.13]],{e:.24,nu:20,nv:4});
+  for(const z of [.34,-.34])body(pod,m.pale,[[z+.045,.11,-.16,.14],[z+.04,.143,-.194,.174],[z-.04,.143,-.194,.174],[z-.045,.11,-.16,.14]],{e:.2,nu:20,nv:3});
+  if(fine)for(const z of [.34,-.34])for(const d of sides)for(const y of [-.13,-.01,.11])C(pod,m.gun,[d*.143,y,z],.015,.014,'x',.015,5);
+  for(const [x,y,r,len,z] of [[0,.06,.036,1.4,.41],[.06,-.1,.026,.86,.36],[-.06,-.1,.026,.72,.36]]) {
     const gun=G(pod,'Light blaster',[x,y,z]);
     C(gun,m.gun,[0,0,.1],r*1.7,.24,'z',r*1.45,12);
     lightBarrel(gun,m,m.alloy,len,r,12,m.muzzle);
@@ -298,8 +309,10 @@ function sideGun(g,m,s,fine) {
 // --- Turret ----------------------------------------------------------------
 // Points of a ball by bearing and height, for the wear on it.
 const ball=([x,y,z],[a,b,c])=>(u,v)=>[x+a*Math.sin(u)*Math.cos(v),y+b*Math.sin(v),z+c*Math.cos(u)*Math.cos(v)];
-const egg=q=>[1.2*pow(Math.sin(q),.92),-.3+(Math.cos(q)>0?1.5*Math.cos(q)**.62:1.25*Math.cos(q))];
-const rise=[[-.4,.4],[-.33,.55],[-.24,.7],[-.16,.83],[-.08,.925],[.02,.985],[.14,1],[.28,.99],[.4,.95],[.5,.87],[.57,.76],[.62,.6],[.65,.36],[.66,.03]];
+// A long lens: blunt under the gun housing, drawn out to a narrow tail.
+const egg=q=>{const c=Math.cos(q),n=Math.sin(q);return [1.2*Math.sign(n)*Math.abs(n)**(c>0?.8:1.5),-.3+(c>0?1.75*c**.7:-1.22*(-c)**.85)];};
+// Thin at the rim and flat on top, level with the housing.
+const rise=[[-.4,.4],[-.33,.55],[-.24,.72],[-.16,.86],[-.08,.95],[0,.99],[.1,1],[.22,.985],[.34,.945],[.43,.885],[.5,.8],[.55,.69],[.575,.45],[.58,.03]];
 
 function turret(g,m,c,station) {
   const fine=c.detail!=='light';
@@ -309,13 +322,18 @@ function turret(g,m,c,station) {
   const ringAt=(u,[y,k])=>{const [x,z]=egg(u*tau);return [x*k,y,-.3+(z+.3)*k];};
   S(h,m.skin,56,rise.length-3,(u,v,i,j)=>ringAt(u,rise[j+2]),{wrap:true,caps:[false,true]});
   S(h,m.under,56,2,(u,v,i,j)=>ringAt(u,rise[j]),{wrap:true,caps:[true,false]});
+  // The roof runs flat from the lens to the back of the housing.
+  body(h,m.skin,[[1.78,.34,.1,.555],[1.72,.4,.05,.59],[1.2,.43,0,.605],[.4,.46,0,.605],[-.1,.4,.1,.59],[-.4,.25,.3,.57]],{e:.36,half:true,nu:22,nv:8});
   for(const s of sides) {
-    // Rounded cheeks carry a ball at each trunnion.
-    body(h,m.skin,[[2.0,.1,.2,.5],[1.92,.14,.12,.55],[1.6,.155,.04,.585],[1.1,.16,-.06,.59],[.6,.16,-.12,.57],[.2,.15,-.12,.5]],{e:.62,nu:24,nv:12,x:s*.545});
-    ellipsoid(h,m.gun,m3([s*.69,layout.trunnion[1],layout.trunnion[2]]),m3([.13,.17,.17]),undefined,20);
-    if(fine)scatter(h,m,ball([s*.69,layout.trunnion[1],layout.trunnion[2]],[.13,.17,.17]),{n:9,seed:151+s*4,u:[s*1.57-.8,s*1.57+.8],v:[-.7,.9],size:.05,bare:0});
-    whip(h,m,[s*.2,.57,-1.3],s<0?.62:.78);
+    // Two cheek plates run on from the roof and end in a point beside the gun.
+    // Each carries a ball at the trunnion.
+    body(h,m.skin,[[3.24,.015,.36,.42],[3.1,.045,.28,.5],[2.7,.09,.16,.57],[2.1,.125,.06,.6],[1.5,.15,-.04,.6],[.9,.155,-.1,.59],[.3,.14,-.1,.5]],{e:.4,nu:20,nv:9,x:s*.52});
+    ellipsoid(h,m.gun,m3([s*.69,layout.trunnion[1],layout.trunnion[2]]),m3([.15,.24,.21]),undefined,20);
+    if(fine)scatter(h,m,ball([s*.69,layout.trunnion[1],layout.trunnion[2]],[.15,.24,.21]),{n:9,seed:151+s*4,u:[s*1.57-.8,s*1.57+.8],v:[-.7,.9],size:.05,bare:0});
+    whip(h,m,[s*.16,.5,-1.22],s<0?.62:.78);
   }
+  // Two upright pods stand at the tail.
+  for(const s of sides)turned(G(h,'Tail pod',[s*.34,.12,-1.36],[-Math.PI/2,0,0]),m.skin,[[-.04,.09,.09],[0,.125,.125],[.36,.125,.125],[.44,.1,.1],[.47,.05,.05]],12);
   // Five blisters around the stern.
   for(const d of [-2,-1,0,1,2]) {
     const q=Math.PI+d*.5,[x,z]=egg(q);
@@ -323,11 +341,13 @@ function turret(g,m,c,station) {
     if(fine)scatter(h,m,ball([x*.985,.16,-.3+(z+.3)*.985],[.1,.1,.1]),{n:5,seed:171+d*8,u:d?[q-1,q+1]:[q+.4,q+1.2],v:[0,1],size:.035,bare:.4});
   }
   if(fine)T(h,m.groove,[...Array(41)].map((_,i)=>{const [x,,z]=ringAt(mix(.17,.83,i/40),rise[9]);return [x,rise[9][0]+.004,z];}),.008,6,1).userData.cause={scuff:.9};
-  station(group(h,'Command hatch',m3([0,.72,-.56])),m,c,fine?40:24);
+  // The cupola stands on a wider ring.
+  turned(G(h,'Cupola ring',[0,.56,-.56],[-Math.PI/2,0,0]),m.skin,[[-.03,.8,.8],[.035,.8,.8],[.06,.77,.77],[.06,.6,.6]],fine?40:24,null,[false,false]);
+  station(group(h,'Command hatch',m3([0,.66,-.56])),m,c,fine?40:24);
   if(fine) {
     // Wear round the shoulder of the egg, its lower edge and the hatch.
     const skin=(u,y)=>ringAt(-u,[y,between(rise.map(([a,b])=>[-a,b]),-y)[1]]);
-    rub(h,m,(u,v)=>skin(u,.47+v),5.6,{clusters:18,seed:3,spread:.1,size:.085});
+    rub(h,m,(u,v)=>skin(u,.44+v),5.6,{clusters:18,seed:3,spread:.1,size:.085});
     rub(h,m,(u,v)=>skin(u,-.12+v),6.2,{clusters:16,seed:401,spread:.12,size:.085});
     worn(h,m,(t,d)=>{const p=skin(t,-.1+d);return [p[0]*1.004,p[1],-.3+(p[2]+.3)*1.004];},28,.9,{reverse:true});
     // Dark runs down the flank from the seam below the hatch.
@@ -338,13 +358,13 @@ function turret(g,m,c,station) {
   }
   const gun=G(h,'Main cannon',layout.trunnion,[pitch,0,0]);
   // Rounded shroud, yellow sleeve, bare tube, brown collar and dark muzzle.
-  body(gun,m.skin,[[1.32,.1,-.09,.09],[1.22,.15,-.13,.13],[1.0,.21,-.16,.17],[.6,.29,-.2,.22],[.1,.34,-.23,.25],[-.4,.345,-.22,.24],[-.75,.3,-.19,.18],[-.85,.2,-.12,.1]],{e:.7,nu:32,nv:18});
+  body(gun,m.skin,[[1.5,.11,-.1,.1],[1.44,.17,-.14,.14],[1.2,.23,-.18,.18],[.6,.3,-.21,.21],[.05,.33,-.23,.215],[-.12,.32,-.2,.18],[-.2,.24,-.12,.1]],{e:.62,nu:28,nv:12});
   C(gun,m.gun,[0,0,0],.13,1.0,'x',.13,20);
   const barrel=G(gun,'Long cannon'),end=layout.bore;
-  turned(barrel,m.skin,[[1.25,.1,.1],[1.34,.118,.118],[1.42,.112,.112],[2.55,.1,.1],[2.62,.092,.092],[2.62,.06,.06]],20,null,[true,false]);
-  turned(barrel,m.gun,[[2.5,.074,.074],[4.5,.062,.062]],18);
-  turned(barrel,m.rust,[[4.46,.066,.066],[4.48,.086,.086],[4.8,.086,.086],[4.82,.066,.066]],18);
-  turned(barrel,m.muzzle,[[4.8,.064,.064],[5.16,.064,.064],[5.2,.086,.086],[end-.05,.076,.076],[end,.07,.07],[end,.05,.05],[end-.25,.045,.045]],18);
+  turned(barrel,m.skin,[[1.4,.1,.1],[1.5,.118,.118],[1.6,.108,.108],[2.2,.09,.09],[3.72,.084,.084],[3.8,.078,.078],[3.8,.06,.06]],20,null,[true,false]);
+  turned(barrel,m.gun,[[3.7,.072,.072],[4.86,.062,.062]],18);
+  turned(barrel,m.rust,[[4.82,.066,.066],[4.84,.086,.086],[5.16,.086,.086],[5.18,.066,.066]],18);
+  turned(barrel,m.muzzle,[[5.16,.064,.064],[5.3,.064,.064],[5.34,.086,.086],[end-.05,.076,.076],[end,.07,.07],[end,.05,.05],[end-.25,.045,.045]],18);
   C(barrel,m.black,[0,0,end-.24],.047,.02,'z',.047,14);
   return {head:h,weapon:gun};
 }
