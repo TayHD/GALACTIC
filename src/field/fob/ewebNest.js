@@ -1,6 +1,6 @@
 import {group,mix,sides,surface,tau} from '../../model/geometry.js';
 import {hinge,slide} from '../hardware.js';
-import {around,buildSite,debris,fobFinish,kit,rest,sandbags,weather} from './kit.js';
+import {around,buildSite,burst,debris,enamel,fobFinish,kit,rest,sandbags,weather} from './kit.js';
 
 // The Clone Wars E-Web: a finned-collar barrel in a cheek yoke, a flared
 // receiver with two bail grips, four folding legs and a slatted power case.
@@ -135,7 +135,7 @@ function gun(g,k,tilt=0) {
 
 // One armor plate on a broad foot, raked outward. KIND picks the fittings:
 // 'slot' has a vision block, 'vent' a cooler. CANS stand on the crew side.
-function plate(g,k,{kind='slot',cans=false,low=false,burnt=false,bare=false,turn=1}={}) {
+function plate(g,k,{kind='slot',cans=false,low=false,burnt=false,bare=false,turn=1,hits=[],marks=[]}={}) {
   const {m}=k,h=low?610:790,skin=burnt?m.char:bare?m.primer:m.paint;
   const wall=group(g,'Cover plate');
   const web=group(wall,'Plate web',undefined,[0,tau/4,0]);
@@ -160,6 +160,14 @@ function plate(g,k,{kind='slot',cans=false,low=false,burnt=false,bare=false,turn
       for(const x of [-400,-200,0,200,400])for(const e of sides)k.screw(front,[x,e*y*.86,e<0&&x*turn<0?53:30],14,x+e);
       for(const x of sides)k.box(front,m.edge,[x*330,-y*.98,36],[80,50,30],5);
     });
+  }
+  // Hits stand on the outer shell or the second plate over it. MARKS lie on
+  // the crew side, where the same shots came through.
+  const over=x=>turn>0?x<20:x>-20;
+  for(const [x,y,r,o] of hits)burst(front,k,[x,y*run*.5,over(x)?57:36],[0,0,0],r,{on:skin,...o});
+  for(const [x,y,r,o] of marks){
+    const back=group(wall,'Crew side',[x,h*.5+28,-88],[0,tau/2,0]);
+    burst(group(back,'Crew face',undefined,[-Math.atan2(128,h-56),0,0]),k,[0,y*run*.5,0],[0,0,0],r,{on:m.frame,...o});
   }
   // A worn steel cap runs along the top between two lifting lugs.
   k.box(wall,m.edge,[0,h+6,8],[880,28,84],7);
@@ -193,26 +201,36 @@ function tarpaulin(g,k,h) {
   sheet.name='Canvas sheet';sheet.material.side=2;
 }
 
+const left={hole:0,to:enamel};
+const nearHits={
+  1:{hits:[[-160,.25,270],[330,.55,130]],marks:[[160,.25,230]]},
+  [-1]:{hits:[[120,-.1,170]],marks:[[-120,-.1,150]]}
+};
+const wingHits={
+  1:{hits:[[160,.2,210]],marks:[[-160,.2,190]]},
+  [-1]:{hits:[[-190,.1,260]],marks:[[190,.1,260]]}
+};
+const nearScars={hits:[[-150,.2,190],[200,-.2,180,left]],marks:[[150,.2,220]]};
 function parapet(g,k) {
   const {state,m}=k,R=1330,pitch=.72;
   const lay=(name,a)=>group(g,name,[R*Math.sin(a),0,R*Math.cos(a)],[0,a,0]);
   const center=lay('Center cover',0);
-  plate(center,k,{low:true,burnt:state==='wreck',cans:state!=='build'});
+  plate(center,k,{low:true,burnt:state==='wreck',cans:state==='work',...(state==='hurt'?{hits:[[250,.1,190,{hole:0}]],marks:[[-120,.2,170]]}:state==='wreck'?{hits:[[-240,.1,150],[200,.2,170,left]],marks:[[240,.1,170]]}:{})});
   // Two courses of sandbags lean on the outside of the fixed plates.
   const course=(at,rows)=>sandbags(at,k,rows.map(([x,y,z,a])=>[x,y,z,a]),[232,84,124]);
   if(state!=='build'){
-    course(center,[[-330,56,262,.06],[118,56,272,-.05],[-120,176,236,.03],[322,172,226,-.08]]);
+    course(center,[[-330,56,262,.06],[118,56,272,-.05],[-120,176,236,.03],[322,172,226,-.08]].slice(0,state==='hurt'?3:4));
   }
   for(const s of sides){
     const near=lay('Side cover',s*pitch);
     if(state==='wreck'&&s>0){
       const flat=group(near,'Toppled cover',[60,215,230],[1.4,.12,.0]);
-      plate(flat,k,{burnt:true});rest(flat);continue;
+      plate(flat,k,{burnt:true,hits:[[-180,.1,210,left],[250,-.3,160,left]],marks:[[180,.2,230],[-230,-.3,150]]});rest(flat);continue;
     }
-    plate(near,k,{burnt:state==='hurt'&&s>0||state==='wreck',bare:state==='build'&&s>0,kind:s>0?'vent':'slot',turn:s});
+    plate(near,k,{burnt:state==='wreck',...(state==='hurt'?nearHits[s]:state==='wreck'?nearScars:{}),bare:state==='build'&&s>0,kind:s>0?'vent':'slot',turn:s});
     if(state==='build'&&s>0)continue;
     if(state!=='build'){
-      course(near,[[-s*462,56,254,s*.36],[-s*30,56,276,.07],[s*390,58,258,-.1],[-s*250,176,238,-.04],[s*176,178,240,.09]]);
+      course(near,[[-s*462,56,254,s*.36],[-s*30,56,276,.07],[s*390,58,258,-.1],[-s*250,176,238,-.04],[s*176,178,240,.09]].slice(0,state==='hurt'&&s>0?3:5));
       if(s<0&&state!=='wreck')tarpaulin(near,k,790);
     }
     if(state==='wreck')continue;
@@ -221,7 +239,7 @@ function parapet(g,k) {
       Object.fromEntries(Object.entries(wingFold).map(([p,a])=>[p,s*(41-a)])));
     k.cyl(wing,m.edge,[0,400,0],34,800,'y',34,14);
     k.fine(1,()=>{for(const y of [150,410,670])k.hoop(wing,m.dark,y,32,12,70,14);});
-    plate(group(wing,'Wing mount',[s*484,0,40]),k,{burnt:state==='hurt'&&s<0,kind:s>0?'slot':'vent',turn:-s});
+    plate(group(wing,'Wing mount',[s*484,0,40]),k,{...(state==='hurt'?wingHits[s]:{}),kind:s>0?'slot':'vent',turn:-s});
   }
 }
 
@@ -261,7 +279,7 @@ export function ewebNest(g,m,c) {
     }
     powerCase(g,k,[0,.35,1.5],[-900,205,-560]);
     debris(g,k,[[500,540,180,120,.4],[-120,720,120,100,1],[720,-620,130,160,.2],[-700,120,100,110,.8]]);
-    weather(g,m,.45);
+    weather(g,m,.25);
     return;
   }
   const mount=group(g,'Gun mount');
@@ -286,6 +304,6 @@ export function ewebNest(g,m,c) {
     for(const at of [300,860])k.box(loose,m.caution,[0,-140,at],[190,100,60],5);
     buildSite(g,k,1500,1560);
   }
-  if(state==='hurt')debris(g,k,[[900,640,150,110,.5],[-980,-260,110,130,1.1],[520,-700,100,90,.2]]);
+  if(state==='hurt')debris(g,k,[[900,640,150,110,.5],[-980,-260,110,130,1.1]]);
   weather(g,m);
 }

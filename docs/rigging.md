@@ -945,7 +945,9 @@ one kit in `src/field/fob`. Two settings apply to all of them.
 
 - **Condition** (`state`): `work`, `build`, `hurt` or `wreck`. Each is its own
   mesh around the same ground pivot. `build` adds pegs and tape at the corners.
-  A `wreck` has no lit material and no working poses.
+  A `wreck` has no lit material and no working poses. `hurt` keeps every joint
+  and shows torn holes with soot around them. `burst`, `flake` and `shard` in
+  `kit.js` make the holes, the enamel a fire has left and torn plates.
 - **Detail** (`detail`): `studio` is the dense bake source. `near`, `mid` and
   `far` are built at game density with the same joints, so none of them needs
   simplifying. Skip mesh simplification when taking these levels.
@@ -953,8 +955,8 @@ one kit in `src/field/fob`. Two settings apply to all of them.
 | Preset | Near | Mid | Far | Moving parts |
 | --- | ---: | ---: | ---: | --- |
 | `rayShield` | 4.9k | 3.0k | 1.7k | five petals, collar, five stays, rotor, bail |
-| `shieldField` dome | 3.6k | 3.1k | 2.0k | none |
-| `shieldField` wall | 0.9k | 0.8k | 0.5k | none |
+| `shieldField` dome | 3.8k | 2.2k | 1.6k | none |
+| `shieldField` wall | 1.1k | 0.7k | 0.5k | none |
 | `spawnBeacon` | 6.8k | 3.0k | 1.8k | four legs and level pads, two mast stages, halo, three wings |
 | `gnkStation` | 6.5k | 3.2k | 1.9k | two lids, two drawers, droid hips, ankles and lamp |
 | `ewebNest` | 6.8k | 3.2k | 1.9k | yaw, pitch, recoil, grips, triggers, four legs, two wings |
@@ -966,11 +968,15 @@ one kit in `src/field/fob`. Two settings apply to all of them.
   paint for the opaque part of such a model. If it cannot, export with
   `signal: 'off'` and draw the beam in the game, from `beacon_halo` upward.
 - The ray field is a separate translucent mesh centered on the generator, with
-  a 5 m radius. The wall is 6.4 by 2.5 m and stands across +Z.
+  a 5 m radius. The wall is 6.4 by 2.5 m and stands across +Z. It is light, so
+  it must not cast a shadow: switch `castShadow` off when the game draws it.
 - Attach the gunner's palms at `eweb_grip_l` and `eweb_grip_r`. +Y runs up the
   bar and +Z points to the muzzle, with an 8° cant. The bore is 0.96 m above
   ground. A level barrel clears every cover plate through the full traverse.
-  Depressing it over the plates has not been checked.
+  The muzzle ends short of the plates and touches nothing down to 39°. The
+  plates would stop shots aimed lower than 11° ahead (within 18° of straight
+  ahead) and 3 to 4.5° over the sides. In the game, let the crew's own shots
+  pass their own cover. The plates still protect the crew.
 - The wrecks stand 0.7 to 1.0 m high. Keep some collision or use them as cover.
 
 The closed and open supply crates are the existing `cube` and `cargo` presets.

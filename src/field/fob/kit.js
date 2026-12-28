@@ -2,7 +2,7 @@ import {BufferGeometry,Float32BufferAttribute,Matrix4,Vector3} from 'three';
 import {Color} from 'three';
 import {box,cylinder,ellipsoid,group,mesh,panel,tau,tube} from '../../model/geometry.js';
 import {metal} from '../../machines/hardware.js';
-import {blend,cloud,paintAll,step,toward} from '../../vehicles/vertexPaint.js';
+import {blend,cloud,paintAll,step,tint,toward} from '../../vehicles/vertexPaint.js';
 import {screw,turned} from '../hardware.js';
 
 // Forward base equipment is built four times from one set of dimensions.
@@ -74,6 +74,7 @@ export function fobFinish(m,state) {
   m.canvas.userData.matter='cloth';
   m.glass=metal('Display glass',0x0d151b,.3,.1,.1);
   m.glass.userData.matter='paint';
+  m.hole=metal('Burst hole',0x0b0908,.9,.05,.2);m.hole.userData.matter='recess';
   m.dead=metal('Dark emitter',0x1b2731,.34,.3,.4);
   m.beam=live?metal('Ray emitter',0x3f9fe0,.24,.12,.06,0x1583e6):m.dead;
   m.lamp=state==='work'?metal('Ready lamp',0x57b4ee,.25,.2,.1,0x1b8be4):
@@ -81,7 +82,8 @@ export function fobFinish(m,state) {
   if(live)m.beam.emissiveIntensity=1.9;
   if(state==='wreck'){
     // Heat has taken the enamel off. Some panels keep a trace of white.
-    m.paint=metal('Soot over enamel',0x6d6a62,.76,.16,1.5);
+    m.paint=metal('Soot over enamel',0x5f5b54,.8,.12,1.5);
+    m.frame=metal('Sooted casting',0x403d39,.82,.2,1.4);
     m.cover=m.ash;m.brick=m.char;m.caution=m.char;m.edge=m.ash;
   }
   return m;
@@ -184,12 +186,73 @@ export function rest(part,level=0) {
   return part;
 }
 
-// Small torn plates, seeded by position so each build is identical.
+// Steady pseudo-random numbers, so each build of a piece is identical.
+const chance=n=>{const v=Math.sin(n*78.233+4.7)*43758.5453;return v-Math.floor(v);};
+
+// Torn plates: ragged outline, buckled across the middle.
 export function debris(g,k,list) {
   const field=group(g,'Loose debris');
   for(const [i,[x,z,w,d,turn]] of list.entries()){
-    k.box(field,i%3===0?k.m.paint:i%3===1?k.m.char:k.m.ash,[x,w*.09+9,z],[w,16,d],4,[.12+.05*(i%3),turn,.11*(i%2?1:-1)]);
+    const n=6,points=Array.from({length:n},(_,j)=>{
+      const a=j*tau/n+.5*chance(i*9+j+x),r=.42+.3*chance(i*5+j*3+z);
+      return [w*r*Math.cos(a),d*r*Math.sin(a)];
+    });
+    const bend=.0022+.002*chance(i+x),mat=i%3===0?k.m.paint:i%3===1?k.m.char:k.m.ash;
+    const scrap=group(field,'Scrap',[x,20,z],[.1+.05*(i%3),turn,.1*(i%2?1:-1)]);
+    // The outline is thick enough to hold an edge at the play distance.
+    rest(panel(scrap,mat,points,14,0,[0,0,0],[-tau/4,0,0],(u,v,t)=>[u,v,t+bend*(u*u*.8+u*v*.6)]).parent);
   }
+}
+
+// A hit on a flat plate. The frame of P and ROT has +Z out of the plate and
+// the plate at zero. Soot fades into the paint of the plate, so it has no
+// border. HOLE is the share of the radius that is torn open.
+const soot=new Color(0x15120f);
+export const enamel=new Color(0x958e81);
+export function burst(g,k,p,rot,r,{on=k.m.paint,hole=.36,to=soot,seed=0}={}) {
+  const at=group(g,'Hit',p,rot),n=[18,9,7,5][k.lod],id=seed+r+p[0]*.7+p[1]*.3;
+  const ragged=Array.from({length:n},(_,i)=>to===soot?.62+.62*chance(id+i*3.1):.78+.16*Math.sin(i*tau/n*2+id)+.14*chance(id+i*3.1));
+  const rows=[[.42,1],[.72,.62],[1,0]].slice([0,0,2,2][k.lod]).filter((_,i)=>k.lod!==1||i!==1);
+  const f=[1],points=[0,0,2.5],index=[],dark=toward(on.color,to);
+  for(const [j,[t,s]] of rows.entries())for(let i=0;i<n;i++){
+    const a=i*tau/n,e=r*t*ragged[i],b=1+j*n+i,c=1+j*n+(i+1)%n;
+    f.push(s);points.push(Math.cos(a)*e,Math.sin(a)*e,2.2-j*.4);
+    if(j)index.push(b-n,b,c-n,c-n,b,c);else index.push(0,b,c);
+  }
+  const flat=new BufferGeometry().setAttribute('position',new Float32BufferAttribute(points,3))
+    .setAttribute('normal',new Float32BufferAttribute(f.flatMap(()=>[0,0,1]),3));
+  flat.setIndex(index);
+  const patch=mesh(at,flat,on);
+  tint(patch,i=>blend([1,1,1],dark,f[i]));
+  patch.name=to===soot?'Soot':'Enamel left';
+  patch.castShadow=false;
+  if(!hole||k.lod===3)return at;
+  const m=[8,6,4][k.lod],rim=i=>{const a=i*tau/m+chance(id),q=r*hole*(.75+.5*chance(id+7*(i%m)));return [Math.cos(a)*q,Math.sin(a)*q];};
+  const sheet=(mat,points,name)=>{
+    const geo=new BufferGeometry().setAttribute('position',new Float32BufferAttribute(points.flat(),3));
+    geo.computeVertexNormals();
+    const o=mesh(at,geo,mat);o.name=name;return o;
+  };
+  const gap=[],lips=[];
+  for(let i=0;i<m;i++){
+    const [a,b]=[rim(i),rim(i+1)];
+    gap.push([0,0,4],[...a,4],[...b,4]);
+    // Bright lips curl out of the hole and stand off the plate.
+    const h=1.45+.45*chance(id+i*11),mid=[(a[0]+b[0])/2*h,(a[1]+b[1])/2*h];
+    lips.push([...a,4],[...mid,r*(.08+.1*chance(id+i))],[...b,4]);
+  }
+  sheet(k.m.hole,gap,'Torn hole');
+  k.fine(1,()=>sheet(k.m.edge,lips,'Torn lip'));
+  return at;
+}
+/** White enamel that the fire has left on a burnt plate. */
+export const flake=(g,k,p,rot,r,on=k.m.char)=>burst(g,k,p,rot,r,{on,hole:0,to:enamel});
+
+// A plate torn across its far end, W wide and H long from the origin up +Y.
+export function shard(g,k,mat,w,h,t,p,rot) {
+  const n=[7,5,4,3][k.lod],top=Array.from({length:n},(_,i)=>[w*(.5-i/(n-1)),h*(1-.26*chance(i*3.7+h)-(i%2?.1:0))]);
+  const o=panel(g,mat,[[-w/2,0],[w/2,0],...top],t,0,p,rot,(x,y,z)=>[x,y,z+(y/h)**2*h*.13]);
+  o.name='Torn plate';return o;
 }
 
 export const around=(n,build,offset=0)=>{for(let i=0;i<n;i++)build(i,(i+offset)*tau/n);};

@@ -1,7 +1,7 @@
 import {group,mix,sides,surface,tau} from '../../model/geometry.js';
 import {metal} from '../../machines/hardware.js';
 import {hinge,slide} from '../hardware.js';
-import {around,buildSite,debris,fobFinish,kit,rest,sandbags,weather} from './kit.js';
+import {around,buildSite,burst,debris,fobFinish,kit,rest,sandbags,shard,weather} from './kit.js';
 
 // Rally beacon. The low faceted base follows a Battlefront command post, the
 // caged column and side screen a deployed field beacon, and the folding legs
@@ -19,7 +19,7 @@ function base(g,k,bare) {
   around(4,(i,a)=>{
     const face=group(b,'Base panel',undefined,[0,a,0]);
     // Four sloped armor plates over the wide faces, a lamp in each.
-    if(!(bare&&i%2))k.box(face,k.state==='hurt'&&i===1?m.char:m.paint,[0,228,284],[204,132,30],8,[-.72,0,0]);
+    if(!(bare&&i%2))k.box(face,m.paint,[0,228,284],[204,132,30],8,[-.72,0,0]);
     k.box(face,m.dark,[0,238,303],[134,44,12],3,[-.72,0,0]);
     k.fine(1,()=>{for(const x of [-34,0,34])k.box(face,m.beam,[x,240,310],[18,16,8],0,[-.72,0,0]);});
     k.fine(1,()=>k.box(face,m.brick,[0,190,330],[190,22,20],3,[-.72,0,0]));
@@ -33,7 +33,8 @@ function leg(g,k,i,pose) {
   const arm=hinge(g,'Leg',[0,pin[1],pin[0]],'leg_'+(i+1),'x',spread[pose],{...spread,ping:legAngle});
   k.box(arm,m.frame,[0,250,0],[96,500,74],9);
   k.box(arm,m.paint,[0,280,-40],[122,350,34],9);
-  k.fine(2,()=>k.box(arm,k.state==='hurt'&&i===2?m.char:m.paint,[0,280,42],[108,330,26],7));
+  k.fine(2,()=>k.box(arm,m.paint,[0,280,42],[108,330,26],7));
+  if(k.state==='hurt'&&i<2)burst(arm,k,[0,300-i*60,56],[0,0,0],96,{seed:i});
   k.fine(2,()=>k.box(arm,m.brick,[0,402,-56],[124,38,12],2));
   k.box(arm,m.edge,[0,590,0],[62,420,46],6);
   k.fine(1,()=>{for(const s of sides)if(k.lod)k.box(arm,m.dark,[s*62,300,0],[24,400,24]);else k.cyl(arm,m.dark,[s*62,300,0],13,400,'y',13,8);k.box(arm,m.paint,[0,690,0],[92,130,72],k.lod?0:8);});
@@ -90,6 +91,11 @@ function column(g,k) {
       k.box(rail,m.brick,[-14,650,260],[60,18,8]);
       k.cyl(rail,m.seal,[62,700,254],11,680,'y',11,8);
     });
+    if(k.state==='hurt'){
+      if(i===0)burst(rail,k,[8,1010,244],[0,0,0],190);
+      if(i===3){burst(rail,k,[-10,620,262],[0,0,0],170,{seed:3});burst(rail,k,[0,960,244],[0,0,0],90,{hole:0});}
+      if(i===1)burst(rail,k,[0,940,244],[0,0,0],160,{seed:5});
+    }
     k.fine(2,()=>k.box(rail,m.brick,[0,1150,244],[96,26,8]));
     k.fine(0,()=>{
       for(const y of [390,740,850,1180])for(const s of sides)k.screw(rail,[s*52,y,y>800?244:250],8,a+y);
@@ -130,7 +136,7 @@ function stores(g,k) {
   });
   k.fine(1,()=>{k.box(pack,m.seal,[0,284,0],[190,24,30],k.lod?0:6);k.box(pack,m.lamp,[-90,150,123],[26,26,6]);});
   k.fine(2,()=>k.tube(g,m.seal,[[-400,150,-430],[-300,60,-520],[-120,24,-560],[-40,60,-430],[-20,330,-330],[-10,560,-300]],17,8,k.lod?2:5));
-  sandbags(g,k,[[985,51,215,1.45],[1000,51,-205,1.72],[985,158,10,1.6]]);
+  sandbags(g,k,[[985,51,215,1.45],[1000,51,-205,1.72],[985,158,10,1.6]].slice(0,k.state==='hurt'?2:3));
 }
 
 function controls(g,k) {
@@ -157,10 +163,10 @@ function haloRing(g,k,pose,few=3) {
     for(const s of sides)k.box(wing,m.frame,[s*62,0,196],[26,44,400],k.lod?0:5,[0,s*.24,0]);
     k.box(wing,m.frame,[0,-4,96],[96,30,150],k.lod?0:5);
     k.fine(1,()=>{k.box(wing,m.edge,[0,0,250],[128,26,24]);k.cyl(wing,m.bearing,[0,0,0],36,92,'x',36,14);});
-    const n=[20,8,5,4][k.lod],span=1.98,scar=k.state==='hurt'&&i===1;
+    const n=[20,8,5,4][k.lod],span=1.98,scar=k.state==='hurt'&&i===1,from=scar?-.32:-span/2;
     const at=(a,r,y)=>[r*Math.sin(a),y,r*Math.cos(a)-86];
     // A hoop with a constant section. Every face keeps its own flat normals.
-    const arc=(mat,rows,name,a0=-span/2,a1=span/2,steps=n)=>{
+    const arc=(mat,rows,name,a0=from,a1=span/2,steps=n)=>{
       const w=rows.length;
       for(let j=0;j<w;j++)surface(wing,mat,1,steps,(u,v)=>at(mix(a0,a1,v),...rows[(j+u)%w])).name=name;
       if(k.lod<2)for(const e of [0,1]){
@@ -247,7 +253,7 @@ export function spawnBeacon(g,m,c) {
   around(legs,(i,a)=>leg(group(g,'Leg station',undefined,[0,a,0]),k,i,pose));
   column(g,k);
   if(state!=='build'){controls(g,k);stores(g,k);}
-  const tilt=group(g,'Mast seat',[0,1300,0],state==='hurt'?[.05,0,.07]:undefined);
+  const tilt=group(g,'Mast seat',[0,1300,0],state==='hurt'?[.09,0,.1]:undefined);
   const head=mast(tilt,k,pose);
   if(state==='work'&&pose==='raise'&&c.signal!=='off')signal(head,k);
   if(state==='build')buildSite(g,k,1000,1000);
@@ -266,7 +272,7 @@ function ruin(g,k) {
   k.cyl(g,m.dead,[0,400,0],78,190,'y',60,20);
   for(const [i,h] of [[0,420],[1,250],[3,330]]){
     const rail=group(g,'Torn rail',undefined,[0,(i+.5)*tau/4,0]);
-    k.box(rail,i===1?m.char:m.paint,[0,300+h/2,226],[164,h,52],9,[.13*(i-1),0,.1*i],[.6,.7]);
+    shard(rail,k,i===1?m.char:m.paint,164,h+90,40,[0,300,226],[.16*(i-1)-.05,0,.08*i]);
   }
   const fallen=group(g,'Fallen mast',[240,470,120],[0,.62,-1.87]);
   k.cyl(fallen,m.ash,[0,560,0],62,900,'y',58,18);
@@ -277,8 +283,10 @@ function ruin(g,k) {
   rest(loose);
   for(const [x,z,a] of [[-620,560,.5],[330,900,1.9]]){
     const rail=group(g,'Shed rail',[x,42,z],[tau/4,0,a]);
-    k.box(rail,m.paint,[0,0,0],[164,700,52],9,undefined,[.8,1]);
+    shard(rail,k,m.paint,164,700,40,[0,-350,0]);
+    burst(rail,k,[0,-60,-20],[0,tau/2,0],120,{hole:0});
+    rest(rail);
   }
-  debris(g,k,[[-420,-760,150,110,.6],[620,520,110,100,.2],[-860,-120,120,90,1.2],[260,-820,90,140,.4]]);
-  weather(g,m,.45);
+  debris(g,k,[[-420,-760,190,140,.6],[620,520,110,100,.2],[-860,-120,120,90,1.2],[260,-820,90,140,.4]]);
+  weather(g,m,.25);
 }
