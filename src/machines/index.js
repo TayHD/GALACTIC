@@ -47,7 +47,7 @@ import {aat} from '../vehicles/aat.js';
 import {retail} from './retail.js';
 import {tri} from './tri.js';
 import {crab} from './crab.js';
-import {homing} from './homing.js';
+import {homing} from './og9.js';
 import {dwarf} from './dwarf.js';
 import {aqua} from './aqua.js';
 import {tactical} from './tactical.js';

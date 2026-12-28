@@ -185,14 +185,13 @@ define('dwarf',walkers,'DSD1',['Dwarf spider','droid'],['Overview','Sensors','Ca
 },{keywords:'DSD1 scout commerce guild quadruped'});
 unit('dwarf','DSD1 dwarf spider droid');
 
-define('homing',walkers,'OG-9',['Homing','spider droid'],['Overview','Hull','Cannons'],{
-  posture:option('Stance',['wide','Splayed'],['narrow','Upright']),
-  direction:option('Turrets',['front','Aligned'],['split','Split arcs'])
+define('homing',walkers,'OG-9',['Homing','spider droid'],['Overview','Hull','Dish'],{
+  detail:option('Detail',['studio','Studio'],['light','Distant'])
 },(s,i)=>[
-  [-.33,.134,0,.823,0,s.posture==='wide'?3.066:2.727,2.172,.224],
-  [.569,.196,0,1.035,.017,1.597,1.372,.157],
-  [-.81,.107,0,.935,.181,1.677,1.41,.186]
-][i],{vehicle:true,keywords:'OG 9 spider walker turbolaser'});
+  [-.5,.12,0,1.03,0,2.75,2.5,.3],
+  [.45,.16,0,1.0,.1,1.3,1.2,.2],
+  [-.7,.05,0,.75,.15,1.1,1.0,.2]
+][i],{vehicle:true,keywords:'OG 9 spider walker homing laser dish Commerce Guild quadruped'});
 unit('homing','OG-9 homing spider droid');
 
 define('crab',walkers,'LM-432',['Crab','droid'],['Overview','Sensors','Cannon'],{
