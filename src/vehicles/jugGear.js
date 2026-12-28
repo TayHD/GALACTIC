@@ -3,7 +3,7 @@ import {bar,linkage} from '../machines/hardware.js';
 import {facets} from '../machines/sheet.js';
 import {turned} from '../props/fabrication.js';
 import {rivet} from './chassis.js';
-import {rideHeight,wheelbase} from './turboGear.js';
+import {rideHeight,wheel as brokenWheel,wheelbase} from './turboGear.js';
 
 // Same pillar, axle and ram stations as before. Only the bodies are new.
 const pillar=202,track=319,anchor=[188,350,96],ball=[-12,10,26];
@@ -38,7 +38,7 @@ export function wheel(h,m) {
   cylinder(h,m.bearing,[-82,0,0],54,8,'x',58,28);
 }
 
-export function station(side,m,i,{travel=0,steer=0,spin=0}={}) {
+export function station(side,m,i,{travel=0,steer=0,spin=0,state='ready',lost=false}={}) {
   const mount=group(side,'Suspension station',[0,0,wheelbase[i]]);
   // Cast shoulder from the keel out over the tire. It carries the pillar.
   const slab=(x,y0,y1,z,c)=>[[x,y1,z-c],[x,y1-c,z],[x,y0+c,z],[x,y0,z-c],[x,y0,-z+c],[x,y0+c,-z],[x,y1-c,-z],[x,y1,-z+c]];
@@ -57,8 +57,12 @@ export function station(side,m,i,{travel=0,steer=0,spin=0}={}) {
   for(const y of sides)facets(knuckle,m.under,[[-30,30],[8,44],[30,40]].map(([x,z])=>
     [[x,y*22,z],[x,y*46,z*.8],[x,y*46,-z*.8],[x,y*22,-z]]));
   bar(knuckle,m.bearing,[2,34,-28],[6,34,-62],12,14,2);
-  const road=group(knuckle,'Road wheel',[track-pillar,0,0],[spin,0,0]);
-  wheel(road,m);
+  if(lost)cylinder(knuckle,m.char,[41,0,0],21,30,'x',17,18);
+  else {
+    const road=group(knuckle,'Road wheel',[track-pillar,0,0],[spin,0,0]);
+    if(state==='ready')wheel(road,m);
+    else brokenWheel(road,{...m,skin:m.foot},state);
+  }
 
   // Brake ram on a round trunnion under the hull shelf.
   const [bx,by,bz]=[pillar+ball[0],rideHeight+travel+ball[1],ball[2]];

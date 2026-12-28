@@ -51,13 +51,13 @@ export function heavyPaint(m,condition='ready') {
 }
 
 // Shared by the vehicle in the viewer and the paint of a game.
-export function heavyWeather(model,root,meters,m,{burns=[],char=0}={}) {
+export function heavyWeather(model,root,meters,m,{burns=[],char=0,extra=[]}={}) {
   model.userData.finish={undercoat:'#'+bone.toString(16),cloud:.6,satin:.3};
   const red=rubbed(oxblood,0x97594b,0x4a261f);
   const burnt=tint=>burns.length||char?sooted(tint,burns,char):tint;
   weather(root,meters,new Map([
     [m.skin,soiled(bone,0x7d6b5e)],[m.low,soiled(bone,0x7d6b5e)],
     [m.edge,soiled(plate,0x6b5b50)],[m.band,red],[m.line,red],[m.worn,rubbed(0x96554c,0xb5796c,0x6b352d)],
-    [m.brown,()=>[1,1,1]],[m.rim,()=>[1,1,1]]
+    [m.brown,()=>[1,1,1]],[m.rim,()=>[1,1,1]],...extra
   ].map(([mat,tint])=>[mat,burnt(tint)])));
 }

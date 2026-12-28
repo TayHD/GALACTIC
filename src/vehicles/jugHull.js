@@ -2,6 +2,9 @@ import {group,box,cylinder,sides} from '../model/geometry.js';
 import {bar} from '../machines/hardware.js';
 import {facets} from '../machines/sheet.js';
 import {turned} from '../props/fabrication.js';
+import {bareRibs,tear,tornRing} from './atteDamage.js';
+import {walkerMeters} from './atteFrame.js';
+import {faceOf} from './dress.js';
 import {grille,lamps,leaf,serviceBay,studs} from './jugFit.js';
 import {wheelbase} from './turboGear.js';
 import {along,armor,flat,outlineOf,shrink,slab} from './slab.js';
@@ -37,10 +40,34 @@ function strakeLow(g,m,L,a,b,back) {
   const p=(z,y)=>wall(L,y,z),low=z=>wheelbase.some(w=>Math.abs(z-w)<=92)?430:399;
   const cuts=wheelbase.flatMap(w=>[w-112,w-92,w+92,w+112]).filter(z=>z>a+6&&z<b-6).sort((x,y)=>y-x);
   armor(g,m.skin,[along(L.sill,a),along(L.sill,b),p(b,low(b)),...cuts.map(z=>p(z,low(z))),p(a,low(a))],back,{depth:15,bevel:1.6,face:4,back:true});
-  const n=Math.round((b-a)/44),y=486;
+  const n=Math.round((b-a)/66),y=486;
   studs(g,m,[p(a+16,y)[0]+4.5,y,a+16],[p(b-16,y)[0]+4.5,y,b-16],n);
 }
 const cell=(L,z0,z1,y0,y1)=>[wall(L,y0,z0),wall(L,y0,z1),wall(L,y1,z1),wall(L,y1,z0)];
+
+// Hits as [plate, side, u, v, radius, seed]. A plate is a rectangle on the
+// wall given by its Z range, or a stretch of the roof.
+const places={
+  bow:()=>faceOf([[540,404],[540,600],[700,600],[700,404]].map(([y,z])=>wall(M,y,z)),[1,.03,0],0),
+  aft:()=>faceOf([[570,-210],[570,-112],[710,-112],[710,-210]].map(([y,z])=>wall(M,y,z)),[1,.03,0],0),
+  stern:()=>faceOf([[540,-640],[540,-516],[630,-516],[630,-640]].map(([y,z])=>wall(S,y,z)),[1,.03,0],0),
+  crown:()=>faceOf([[-200,798,150],[200,798,150],[200,798,392],[-200,798,392]],[0,1,0],0)
+};
+const struck={
+  damaged:[['bow',1,.36,.53,42,3],['aft',-1,.52,.56,32,5],['crown',0,.2,.36,38,8]],
+  wreck:[['bow',1,.36,.53,46,7],['bow',-1,.4,.5,38,9],['aft',-1,.5,.56,33,11],['stern',1,.6,.6,24,13],['crown',0,.2,.36,40,15]]
+};
+// Holes for a plate, and a call that dresses them once the plate stands.
+function torn(c,place,s) {
+  const list=(struck[c.condition]??[]).filter(h=>h[0]===place&&h[1]===s).map(h=>[h[2],h[3],h[4]*walkerMeters,h[5]]);
+  const face=places[place]();
+  return {holes:list.map(h=>tornRing(face,h)),dress:(g,m)=>list.forEach(h=>tear(g,m,face,h))};
+}
+// Soot around the hits, [x, y, z, reach] in the units of the hull.
+export const jugBurns=c=>({
+  damaged:[[245,625,474,150],[-245,645,-158,120],[-120,798,237,125],[-240,440,-418,120]],
+  wreck:[[245,625,474,190],[-245,620,482,170],[-245,645,-158,180],[245,594,-566,160],[-120,798,237,200],[0,740,-190,240],[180,540,840,190]]
+})[c.condition]??[];
 
 function core(g,m,name,L,stations,half=999) {
   facets(g,m.under,stations.map(z=>{
@@ -77,7 +104,7 @@ function sight(g,m,shape,rim=9,up=0) {
   slab(g,m.window,shrink(shape,rim+5),{depth:1.2,bevel:.4,lift:up+9.2,float:.25});
 }
 
-export function forward(g,m) {
+export function forward(g,m,c={}) {
   const h=group(g,'Forward cabin');
   core(h,m,'Bow shell',M,[404,640,846]);
   roofs(h,m.skin,M,[392,640]);
@@ -90,8 +117,9 @@ export function forward(g,m) {
     strake(w,m.skin,M,392,640,'roof','fold');
     strake(w,m.skin,M,640,856,'roof','fold');
     // The wall breaks along one falling line. The part below it is thicker.
-    const p=(y,z)=>wall(M,y,z),back=[0,560,520],bay=cell(M,566,624,520,570);
-    armor(w,m.skin,[along(M.fold,404),along(M.fold,640),along(M.sill,404)],back,{depth:9});
+    const p=(y,z)=>wall(M,y,z),back=[0,560,520],bay=cell(M,566,624,520,570),hit=torn(c,'bow',s);
+    armor(w,m.skin,[along(M.fold,404),along(M.fold,640),along(M.sill,404)],back,{depth:9,holes:hit.holes});
+    hit.dress(w,m);
     const lower=armor(w,m.skin,[along(M.fold,640),along(M.sill,640),along(M.sill,404)],back,{depth:12,holes:[bay]});
     grille(w,m,lower,bay,6);
     strake(w,m.skin,M,640,860,'fold','sill',{depth:11});
@@ -120,14 +148,23 @@ export function forward(g,m) {
   return h;
 }
 
-export function middle(g,m) {
+export function middle(g,m,c={}) {
   const h=group(g,'Armored compartment');
   core(h,m,'Aft shell',M,[-313,-72,-66]);
   core(h,m,'Rack bay',M,[216,392,406],146);
-  roofs(group(h,'Compartment roof'),m.skin,M,[-72,150,392],{depth:11});
+  const crown=group(h,'Compartment roof'),hit=torn(c,'crown',0);
+  roofs(crown,m.skin,M,[-72,150],{depth:11});
+  roofs(crown,m.skin,M,[150,392],{depth:11,holes:hit.holes});
+  hit.dress(h,m);
   const slope=(x,z)=>[x,along(M.roof,z)[1],z],tall=sides.map(s=>[slope(s*32,-268),slope(s*150,-268),slope(s*150,-128),slope(s*32,-128)]);
-  const [stern]=roofs(h,m.skin,M,[-315,-72],{holes:tall});
-  for(const w of tall)grille(h,m,stern,w,9);
+  if(c.condition==='wreck') {
+    // The fire below burst the long plate over the engine bay.
+    const at=(x,z)=>slope(x,z).map(v=>v*walkerMeters);
+    bareRibs(h,m,[at(-212,-80),at(-212,-308),at(212,-308),at(212,-80)],8);
+  } else {
+    const [stern]=roofs(h,m.skin,M,[-315,-72],{holes:tall});
+    for(const w of tall)grille(h,m,stern,w,9);
+  }
   end(h,m.edge,M,-315,-1);
   for(const s of sides) {
     const w=group(h,'Port armor');w.scale.x=s;
@@ -139,8 +176,9 @@ export function middle(g,m) {
     strakeLow(w,m,M,door.z1,640,back);
     strakeLow(w,m,M,-315,door.z0,back);
     // The same falling break behind the door, with a bay cut into it.
-    const hatch=cell(M,-262,-198,572,634),bay=cell(M,-146,-72,514,560);
-    const upper=armor(w,m.skin,[along(M.fold,-112),p(door.top,-112),along(M.sill,-315),along(M.fold,-315)],back,{depth:9,holes:[hatch]});
+    const hatch=cell(M,-262,-198,572,634),bay=cell(M,-146,-72,514,560),hit=torn(c,'aft',s);
+    const upper=armor(w,m.skin,[along(M.fold,-112),p(door.top,-112),along(M.sill,-315),along(M.fold,-315)],back,{depth:9,holes:[hatch,...hit.holes]});
+    hit.dress(w,m);
     leaf(w,m,upper,hatch);
     const lower=armor(w,m.skin,[p(door.top,-112),p(door.top,door.z0),along(M.sill,door.z0),along(M.sill,-315)],back,{depth:12,holes:[bay]});
     serviceBay(w,m,lower,bay);
@@ -161,7 +199,7 @@ export function middle(g,m) {
   return h;
 }
 
-export function reverse(g,m) {
+export function reverse(g,m,c={}) {
   const h=group(g,'Reverse cabin');
   core(h,m,'Stern shell',S,[-518,-700,-842]);
   roofs(h,m.skin,S,[-842,-600,-516],{depth:11});
@@ -169,8 +207,9 @@ export function reverse(g,m) {
   for(const s of sides) {
     const w=group(h,'Stern plate');w.scale.x=s;
     strake(w,m.skin,S,-848,-516,'roof','fold');
-    const bay=cell(S,-690,-636,514,566),back=[0,560,-608];
-    armor(w,m.skin,[along(S.fold,-516),along(S.fold,-700),along(S.sill,-516)],back,{depth:9});
+    const bay=cell(S,-690,-636,514,566),back=[0,560,-608],hit=torn(c,'stern',s);
+    armor(w,m.skin,[along(S.fold,-516),along(S.fold,-700),along(S.sill,-516)],back,{depth:9,holes:hit.holes});
+    hit.dress(w,m);
     const lower=armor(w,m.skin,[along(S.fold,-700),along(S.sill,-700),along(S.sill,-516)],back,{depth:12,holes:[bay]});
     leaf(w,m,lower,bay);
     strake(w,m.skin,S,-862,-700,'fold','sill',{depth:11});

@@ -5,7 +5,8 @@ import {physicalScale} from '../model/vehicleScale.js';
 // Several conditions of one vehicle on one skeleton, with each part stored
 // once. A part of a later state is shared when it matches a part on the same
 // joint after one turn of that joint. That turn becomes part of the state's
-// rest pose, so a settled or tilted hull still shares its plates.
+// rest pose, so a settled or tilted hull still shares its plates. A shared
+// part keeps the paint of the first state, so soot shows on changed parts.
 const tolerance=.05;
 const point=(a,i)=>new Vector3().fromBufferAttribute(a,i);
 
@@ -15,7 +16,7 @@ function read(subject,unit) {
   const {bones}=subject.rig,at=bones.map(b=>b.getWorldPosition(new Vector3()));
   const parts=[];
   for(const {geometry:g,material} of batch.children) {
-    const {position:p,normal:n,skinIndex:si,skinWeight:sw}=g.attributes;
+    const {position:p,normal:n,skinIndex:si,skinWeight:sw,color}=g.attributes;
     g.userData.parts.forEach((part,k)=>{
       const count=part.end-part.first,joint=si.getX(part.first);
       const v=[],w=[];
@@ -26,7 +27,8 @@ function read(subject,unit) {
       }
       const [a,b]=g.userData.ranges[k];
       const index=Array.from(g.index.array.subarray(a,b),i=>i-part.first);
-      parts.push({joint,count,v,n:w,index,material,relief:part.relief,cause:part.cause});
+      parts.push({joint,count,v,n:w,index,material,relief:part.relief,cause:part.cause,flat:part.flat,
+        color:color&&color.array.slice(part.first*3,part.end*3)});
     });
   }
   return {parts,at,bones,eps:tolerance*unit};
@@ -125,11 +127,12 @@ function draw(pool,at) {
   for(const [name,parts] of groups) {
     const nv=parts.reduce((t,p)=>t+p.count,0),ni=parts.reduce((t,p)=>t+p.index.length,0);
     const position=new Float32Array(nv*3),normal=new Float32Array(nv*3),index=new Uint32Array(ni);
-    const skinIndex=new Uint16Array(nv*4),skinWeight=new Float32Array(nv*4),ranges=[],spans=[];
+    const skinIndex=new Uint16Array(nv*4),skinWeight=new Float32Array(nv*4),color=parts[0].color&&new Float32Array(nv*3),ranges=[],spans=[];
     let vo=0,io=0;
     for(const p of parts) {
       ranges.push([io,io+p.index.length]);
-      spans.push({first:vo,end:vo+p.count,relief:p.relief,cause:p.cause});
+      spans.push({first:vo,end:vo+p.count,relief:p.relief,cause:p.cause,flat:p.flat});
+      if(color)color.set(p.color,vo*3);
       for(const i of p.index)index[io++]=vo+i;
       p.v.forEach((v,i)=>{
         v.clone().add(at[p.joint]).toArray(position,vo*3);
@@ -140,6 +143,7 @@ function draw(pool,at) {
     const g=new BufferGeometry();
     g.setAttribute('position',new BufferAttribute(position,3)).setAttribute('normal',new BufferAttribute(normal,3));
     g.setAttribute('skinIndex',new BufferAttribute(skinIndex,4)).setAttribute('skinWeight',new BufferAttribute(skinWeight,4));
+    if(color)g.setAttribute('color',new BufferAttribute(color,3));
     g.setIndex(new BufferAttribute(index,1));
     Object.assign(g.userData,{ranges,parts:spans});
     const mesh=new Mesh(g,parts[0].material);

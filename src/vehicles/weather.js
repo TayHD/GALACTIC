@@ -95,6 +95,13 @@ export function rubbed(base,worn,dirt) {
   };
 }
 
+// Pale road dust on rubber, thickest toward the tread. `radius` gives the
+// distance of a point from the nearest axle in metres.
+export function dusted(base,dust,radius,from,to) {
+  const f=toward(base,dust);
+  return p=>blend(f,Math.min(.4,ramp(from,to,radius(p))*(.1+.42*cloud(p[0]*2.4,p[1]*2.4,p[2]*2.4))+.03));
+}
+
 // Soot over any paint. It darkens and keeps the hue, so red stays red.
 // `spots` are [x, y, z, reach] in metres and `char` covers everything.
 export function sooted(tint,spots,char) {

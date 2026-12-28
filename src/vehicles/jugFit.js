@@ -78,7 +78,7 @@ export function podFace(lid,m) {
 }
 
 // Things the crew uses on the roof, all near the edges.
-export function roofFittings(h,m) {
+export function roofFittings(h,m,wreck=false) {
   const g=group(h,'Roof fittings');
   for(const s of sides) {
     for(const [a,b] of [[-52,60],[190,330]])grab(g,m,[s*192,800,a],[s*192,800,b],[0,13,0]);
@@ -87,7 +87,8 @@ export function roofFittings(h,m) {
     box(eye,m.under,[0,1,0],[22,5,16],1);
     ring(eye,m.bearing,[0,7,0],7,2.4,'x',18);
   }
-  hatch(group(g,'Escape hatch',[84,803,300],[0,Math.PI,0]),m,36,false);
+  hatch(group(g,'Escape hatch',[84,803,300],[0,Math.PI,0]),m,36,wreck);
+  if(wreck)return flat(g);
   // Rolled tow cable strapped to the stern deck.
   const coil=group(g,'Tow cable',[-124,694,-576]);
   for(let i=0;i<3;i++)ring(coil,m.gun,[0,3+i*5,0],27-i*2,3,'y',26);
@@ -104,7 +105,7 @@ export function lamps(g,m,s,p) {
 // Worn oxblood on the flanks: one long band low on the hull that steps up
 // toward the bow, a short bar at the stern and our crest. `wall(L,y,z)`
 // gives a point on the hull.
-export function flankPaint(h,m,wall,M,S) {
+export function flankPaint(h,m,wall,M,S,hit=false) {
   for(const x of sides) {
     const w=group(h,'Flank paint');w.scale.x=x;
     const face=(L,z0,z1)=>faceOf([[500,z0],[500,z1],[630,z1],[630,z0]].map(([y,z])=>wall(L,y,z)),[1,.03,0],1.8);
@@ -115,6 +116,6 @@ export function flankPaint(h,m,wall,M,S) {
     lay(M,190,640,[[506,196],[506,556,1],[600,556,1],[600,512,1],[556,472,1],[556,196]],{seed:3+x});
     lay(M,-315,-56,[[506,-308],[506,-156,1],[556,-156,1],[556,-308]],{seed:9+x});
     lay(S,-700,-516,[[506,-624,1],[506,-522],[556,-522,1],[556,-624,1]],{seed:15+x});
-    crest(w,m,face(M,190,640),(430-190)/450,.82,24);
+    if(!hit||x<0&&hit!=='wreck')crest(w,m,face(M,190,640),(430-190)/450,.82,24);
   }
 }
