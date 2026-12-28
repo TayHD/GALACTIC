@@ -115,15 +115,18 @@ export function flankGun(side,m,{battery,condition}){
 }
 
 // Three rockets a side on a slide that clears the hull before turning.
-export const podTravel=104,podYaw=.26;
-export function missilePod(side,m,open,condition){
-  const h=group(side,'Missile pod',[245+(open?podTravel:0),650,309],[0,open?-podYaw:0,0]);
-  const burst=condition==='wreck';
-  const lid=group(h,'Pod armor',[0,0,0],[0,Math.PI/2,0]);
+function podFace(lid,m,burst){
   panel(lid,m.skin,[[-74,-61],[74,-61],[74,46],[59,61],[-74,61]],10,1.7);
   panel(lid,burst?m.char:m.edge,[[-53,-41],[53,-41],[53,28],[41,41],[-53,41]],4,1.3,[0,0,7]);
   for(const x of [-38,-11,16])box(lid,m.under,[x,18,10],[14,9,4],1);
   panel(lid,m.panel,[[-53,-35],[53,-35],[53,-24],[-53,-24]],3,.8,[0,0,10]);
+}
+export const podTravel=104,podYaw=.26;
+export function missilePod(side,m,open,condition,outside=podFace){
+  const h=group(side,'Missile pod',[245+(open?podTravel:0),650,309],[0,open?-podYaw:0,0]);
+  const burst=condition==='wreck';
+  const lid=group(h,'Pod armor',[0,0,0],[0,Math.PI/2,0]);
+  outside(lid,m,burst);
   box(h,m.under,[-50,0,-3],[84,111,133],2);
   for(const s of sides)box(h,m.bearing,[-88,s*39,0],[127,9,17],1.5);
   for(const y of [-33,0,33])for(const x of [-28,-66]){

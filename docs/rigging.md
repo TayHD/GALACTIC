@@ -1001,3 +1001,15 @@ the clearance through each stage.
 
 `detail:'light'` is an 8k source for distant levels. Its color bands are cut
 into one closed skin. Raised plates break up below about 5,000 triangles.
+
+### Shared conditions
+
+`sharedStates` in `src/rig/states.js` packs several conditions of one vehicle
+that use the same joints. Each part is stored once with a bit mask of the
+states that show it, and every state has its own rest pose. A part is shared
+when it matches after a single turn of its joint, so the settled wreck still
+uses the plates of the intact hull. All parts must be rigid. For the A6 this
+stores 497,000 source triangles instead of 1,147,000.
+
+A shared part keeps the intact paint. Darken a wreck when it is drawn, not in
+the file.

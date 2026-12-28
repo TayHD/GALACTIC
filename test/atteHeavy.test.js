@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Vector3} from 'three';
+import {configuration} from '../src/armory/catalog.js';
+import {batchModel} from '../src/model/batch.js';
+import {physicalScale} from '../src/model/vehicleScale.js';
+import {riggedSubject} from '../src/rig/index.js';
+import {poseBatch} from '../src/rig/pose.js';
+import {UNIT} from '../src/model/materials.js';
+
+const rigged=(id,options={})=>riggedSubject({...configuration(id),...options});
+const near=(a,b,e=1e-3)=>assert.ok(Math.abs(a-b)<e,a+' vs '+b);
+
+test('the new AT-TE keeps the joints, the gun line and the footprint of the old one',()=>{
+  const old=rigged('atte'),s=rigged('atteHeavy');
+  assert.deepEqual(s.rig.bones.map(b=>b.name),old.rig.bones.map(b=>b.name));
+  const batch=batchModel(s.model,true,s.rig);
+  physicalScale(batch,s.model.userData.dimensions,s.rig);
+  physicalScale(batchModel(old.model,true,old.rig),old.model.userData.dimensions,old.rig);
+  const at=(subject,name)=>subject.rig.bone(name).getWorldPosition(new Vector3());
+  const now=at(s,'recoil'),then=at(old,'recoil');
+  near(now.x,then.x);near(now.z,then.z,.002);near(now.y,7.12);
+  let wide=0,front=0,back=0,floor=0;
+  for(const {geometry:{attributes:{position:p}}} of batch.children)for(let i=0;i<p.count;i++) {
+    wide=Math.max(wide,Math.abs(p.getX(i)));front=Math.max(front,p.getZ(i));
+    back=Math.min(back,p.getZ(i));floor=Math.min(floor,p.getY(i));
+  }
+  assert.ok(wide<=5.21,'width '+wide);
+  assert.ok(front<=8.92&&back>=-8.92,'length '+[back,front]);
+  near(floor,0);
+  // Each short leg keeps spare reach for its stride and uneven ground.
+  for(const end of ['fore','aft'])for(const side of ['l','r']) {
+    const [h,k,a]=['hip','knee','ankle'].map(n=>at(s,end+'_'+n+'_'+side));
+    const reach=h.distanceTo(k)+k.distanceTo(a);
+    const far=Math.hypot(h.y-a.y+.24,Math.abs(h.z-a.z)+.84,h.x-a.x);
+    assert.ok(far<reach,end+' leg '+far+' of '+reach);
+  }
+});
+
+test('the loaded tripod stays planted while the other three feet lift',()=>{
+  const s=rigged('atteHeavy',{crew:'empty'}),step=poseBatch(s,'step');
+  const low=name=>{
+    const bone=step.userData.joints.findIndex(j=>j.name===name);
+    let y=Infinity;
+    for(const {geometry:{attributes:{position:p,skinIndex:i}}} of step.children)
+      for(let k=0;k<p.count;k++)if(i.getX(k)===bone)y=Math.min(y,p.getY(k));
+    return y/UNIT;
+  };
+  for(const [side,middle] of [['l',false],['r',true]]) {
+    for(const end of ['fore','aft'])assert.ok(middle?Math.abs(low(end+'_ankle_'+side))<.05:low(end+'_ankle_'+side)>5,end+side);
+    const y=low('main_pad_'+side);
+    assert.ok(middle?y>20:Math.abs(y)<.05,'main '+side+' '+y);
+  }
+});

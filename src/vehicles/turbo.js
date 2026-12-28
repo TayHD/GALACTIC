@@ -12,9 +12,9 @@ import {turboDress} from './turboDress.js';
 // Working scale. A clone walks through the 2.5 m flank door and the 3.9 m
 // hold, and the hull is twice as long as the AT-TE at the same scale.
 export const turboMeters=.015;
-const display=.926;
+export const display=.926;
 
-function materials(m,condition){
+export function materials(m,condition){
   republicFinish(tooling(m,0xd0d0ca,0xa3a29e,0x504e4c,.33));
   // Dust is by cause: rolling faces and the keel are coated, walked decks
   // are rubbed bright and the paint above the wheels stays the cleanest.
@@ -80,7 +80,7 @@ function wreckage(g,m){
 }
 
 // Plain functional containers, sized to the 0.9 m supply crate module.
-function stores(h,m,wreck){
+export function stores(h,m,wreck){
   for(const [i,[x,y,z]] of cargoPlaces.entries()){
     if(i===5||i===11)continue;
     for(let level=0;level<(i%5===0?2:1);level++){

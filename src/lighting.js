@@ -58,6 +58,9 @@ const vertexShader=`
   uniform mat4 lightVP;
   void main() {
     vLocal=stencil; vMargin=margin; vBox=boxEdge;
+    #ifdef USE_COLOR
+    vPaint=color;
+    #endif
     vec4 world=modelMatrix*vec4(position,1.);
     nWorld=mat3(modelMatrix)*normal;
     pWorld=world.xyz;
@@ -132,6 +135,7 @@ export function studioMaterials(renderer,scene,config,map=surfaceMaps()) {
     if(!obj.isMesh) return;
     const mat=obj.material;
     if(!cache.has(mat)) cache.set(mat,new T.ShaderMaterial({
+      vertexColors:mat.vertexColors,
       uniforms:{
         ...finishUniforms(mat,config,map),shadowMap:{value:shadow.depthTexture},
         key:{value:key},lightVP:{value:vp},opacity:{value:mat.opacity},body:{value:mat.userData.light?0:1},quick
