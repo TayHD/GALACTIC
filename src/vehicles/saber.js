@@ -13,6 +13,8 @@ export function saber(root,m,c) {
   republicFinish(tooling(m,0xcac7bd,0x99998e,0x434547,.337));
   // Bone white and worn oxblood over bare steel, as on the AT-TE.
   heavyPaint(m,c.condition);
+  // The wide decks keep their red. A game would rub a thin coat back to bone.
+  m.band.userData.matter='paint';
   // Bolt heads wear bright. Dark heads turn into dots at play distance.
   m.bolt=m.bearing;
   m.panel=m.oxide=m.line;
