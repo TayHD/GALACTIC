@@ -100,13 +100,13 @@ export function flankDetail(g,m,wing,top,low,s) {
 /** Dust, splashed sand and smoke over the whole hull. ROOT has the ground at
  * zero and the closed vehicle in the frame of the sizes above. */
 export function wideWeather(root,m) {
-  const paints=[m.skin,m.facet,m.edge],tones=new Map(paints.map(p=>[p,[0xc4a878,0xb48a5a,0x1a100a,0x4a3018].map(c=>toward(p.color,new Color(c)))]));
+  const paints=[m.skin,m.facet,m.edge],tones=new Map(paints.map(p=>[p,[0xb49a80,0xbda68a,0x140d0a,0x2c1a14].map(c=>toward(p.color,new Color(c)))]));
   paintAll(root,paints,K,(p,n,o)=>{
     const [dust,sand,smoke,dirt]=tones.get(o.material),x=Math.abs(p.x);
     const broad=cloud(p.x*.5+9,p.y*.5,p.z*.5),mid=cloud(p.x*1.4,p.y*1.4+4,p.z*1.4),fine=cloud(p.x*4,p.y*4,p.z*4+3),mixed=broad*.45+mid*.35+fine*.2;
-    const lies=ramp(.5,.97,n.y)*(.15+.6*ramp(.35,.7,mixed)),low=ramp(.05,-.6,n.y)*.55;
+    const lies=ramp(.5,.97,n.y)*(.08+.34*ramp(.35,.7,mixed)),low=ramp(.05,-.6,n.y)*.55;
     // Sand is thrown up to about a metre above the skirts.
-    const splash=ramp(1.5+1.2*mid,.5,p.y)*(.6+.4*fine);
+    const splash=ramp(1.7+1.5*mid,.6,p.y)*(.45+.4*fine);
     // Smoke leaves the open drive and is dragged aft over the wing root.
     const aft=Math.max(0,2.6-p.z),d=Math.hypot((x-3.9)/(2.1+.1*aft),(p.y-2.3)/(2.0+.03*aft),(p.z>5.6?p.z-5.6:0)/2.2,aft/6);
     // It also settles under the belly, on what faces down or stands low inside.
