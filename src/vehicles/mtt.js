@@ -26,7 +26,7 @@ export function mtt(g,m,c) {
   const h=group(g,'MTT',[0,0,-207]);
   // The new wide hull. The earlier one stays the default until it is approved.
   const wide=c.hull==='wide';
-  if(wide)wideCoat(m);
+  if(wide) {wideCoat(m);g.userData.finish={undercoat:'#8a857a',cloud:0,satin:.6};}
   else aftHull(h,m,fine);
   const head=wide?wideHull(h,m,fine):commandHull(h,m,fine);
   const weapon=mttBay(h,m,c,fine);

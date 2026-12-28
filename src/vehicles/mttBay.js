@@ -3,6 +3,7 @@ import {axial,bar,pivot} from '../machines/hardware.js';
 import {fasteners,rivet} from './chassis.js';
 import {plating} from './panels.js';
 import {cowlDetail,hatchDetail,jambDetail} from './mttDetail.js';
+import {rampWear} from './mttFit.js';
 import {wideProw} from './mttWide.js';
 
 const rake=.587,C=Math.cos(rake),S=Math.sin(rake);
@@ -33,7 +34,7 @@ function cover(g,m,open,fine,plain=false) {
     const a=-tau*u,b=v*1.565,rad=Math.cos(b);
     return [rx*Math.sin(a)*rad,ry*Math.cos(a)*rad,3+46*Math.sin(b)];
   };
-  surface(door,m.skin,80,27,dome,{wrap:true,caps:[false,true]});
+  surface(door,m.skin,plain?52:80,plain?14:27,dome,{wrap:true,caps:[false,true]});
   const face=(x,y,d=0)=>[x*rx,y*ry,3+d+46*Math.sqrt(Math.max(0,1-x*x-y*y))];
   if(!plain)for(const s of sides) {
     const path=[[.965,.056],[.655,.047],[.485,-.26],[.263,-.722],[.093,-.736],[0,-.736]];
@@ -78,7 +79,7 @@ function cover(g,m,open,fine,plain=false) {
 
 // The lower door follows the missing arc of the ellipse. Its upper
 // corners climb beside the dome, then swing down as a single loading lip.
-function ramp(g,m,open) {
+function ramp(g,m,open,plain=false,fine=true) {
   const h=group(g,'Lower ramp',[0,sill,735],[rampAngle(open),0,0]);
   for(const s of sides){
     pivot(h,m,[s*45,0,0],8,36,m.edge,2);
@@ -94,21 +95,23 @@ function ramp(g,m,open) {
     const y=(center-sill)/C-(ry+3.2)*Math.cos(a);
     return [x*mix(.894,1,v),mix(9,y,v),1+5*Math.sin(Math.PI*v)];
   };
-  surface(h,m.skin,52,19,map);
-  surface(h,m.bearing,52,19,(u,v)=>{
+  const nu=plain?30:52,nv=plain?10:19;
+  surface(h,m.skin,nu,nv,map);
+  surface(h,m.bearing,nu,nv,(u,v)=>{
     const [x,y,z]=map(u,v);
     return [x,y,z-8];
   },{reverse:true});
   for(const i of [0,1]) {
-    surface(h,m.edge,19,1,(u,v)=>{
+    surface(h,m.edge,nv,1,(u,v)=>{
       const [x,y,z]=map(i,u);
       return [x,y,z-8*v];
     },{reverse:!!i});
-    surface(h,m.edge,52,1,(u,v)=>{
+    surface(h,m.edge,nu,1,(u,v)=>{
       const [x,y,z]=map(u,i);
       return [x,y,z-8*v];
     },{reverse:!i});
   }
+  if(plain&&fine)rampWear(h,m,map);
   const plates=plating(h,map);
   plates.tile(m.edge,.426,.574,.011,.975,1.42,8,12);
   for(const u of [.458,.542])for(let j=0;j<5;j++) {
@@ -117,7 +120,7 @@ function ramp(g,m,open) {
     cylinder(post,m.skin,[0,0,.75],2.46,1.48,'z',2.18,14);
   }
   for(const s of sides)for(let i=0;i<4;i++) {
-    plates.line(m.bearing,.5+s*(.16+.049*i),.11,.5+s*(.16+.049*i),.9,-8,1.26,12);
+    plates.line(m.bearing,.5+s*(.16+.049*i),.11,.5+s*(.16+.049*i),.9,-8,1.26,plain?2:12);
   }
 }
 
@@ -165,7 +168,8 @@ function jamb(g,m,fine) {
   bore(g,m);
 }
 
-export function bore(g,m) {
+export function bore(g,m,plain=false) {
+  const n=plain?20:56;
   // The bore is continuous past the aft end of the retracted rack.
   const tunnel=(u,v)=>{
     const [x,y]=aperture(v);
@@ -175,7 +179,7 @@ export function bore(g,m) {
   surface(g,m.under,8,64,tunnel,{reverse:true});
   const inset=plating(g,(u,v)=>tunnel(1-u,v));
   for(const q of [.06,.263,.477,.695,.927]) {
-    inset.tile(m.bearing,q,q+.018,.012,.997,2,2,56);
+    inset.tile(m.bearing,q,q+.018,.012,.997,2,plain?1:2,n);
   }
   for(const q of [.169,.459,.871])inset.tile(m.black,.01,.933,q,q+.015,1.4,12,3);
 }
@@ -245,7 +249,7 @@ export function mttBay(h,m,c,fine=true) {
   const bay=group(h,'Deployment bay'),open=c.load!=='closed';
   for(const s of sides) {
     const cheek=group(bay,'Prow');cheek.scale.x=s;
-    if(c.hull==='wide')wideProw(cheek,m,c.aim==='raise',fine);
+    if(c.hull==='wide')wideProw(cheek,m,c.aim==='raise',fine,s);
     else {
       jamb(cheek,m,fine);
       guns(cheek,m,c.aim==='raise',fine);
@@ -263,6 +267,6 @@ export function mttBay(h,m,c,fine=true) {
     box(bay,m.black,[0,204+s*103,-189],[94,113,8]);
   }
   cover(bay,m,open,fine&&c.hull!=='wide',c.hull==='wide');
-  ramp(bay,m,open);
+  ramp(bay,m,open,c.hull==='wide',fine);
   return bay;
 }
