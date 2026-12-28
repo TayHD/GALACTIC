@@ -172,6 +172,17 @@ export function fieldEquipment(define,unit,option) {
   ][i],{...prop,keywords:'Republic ray shield dome wall energy barrier bubble FOB field'});
   unit('shieldField','Ray field');
 
+  // Buildings of a base. They have one condition and the same four levels.
+  const camp='Republic base',levels={detail:option('Detail',...detailRows)},building={...prop,keywords:'Republic base camp fort building tower barracks dome hangar street gate'};
+  define('baseTower',camp,'Building',['White','tower'],['Overview','Head','Door'],{
+    size:option('Size',['full','Full'],['small','Two thirds']),...levels
+  },(s,i)=>[[.5,.3,0,1.1,0,4.8,2.9,1.5],[.5,.6,0,1.95,0,2.0,1.4,.6],[.15,.1,0,.3,.4,1.6,1.1,.5]][i],building);
+  unit('baseTower','Base tower');
+  define('baseDomes',camp,'Building',['Padded','domes'],['Overview','Roofs','Lamps'],{
+    set:option('Group',['ten','Ten'],['three','Three']),...levels
+  },(s,i)=>[[.45,.5,0,.05,0,4.4,2.6,1.6],[.3,.95,0,.08,0,2.6,1.6,1.0],[.2,.15,0,.06,.45,1.4,.9,.45]][i],building);
+  unit('baseDomes','Padded domes');
+
   define('spawnBeacon',base,'Command',['Spawn','beacon'],['Overview','Halo','Console'],{
     mast:option('Mast',['raise','Raised'],['half','Half raised'],['stow','Stowed']),
     signal:option('Projection',['on','On'],['off','Off']),...condition

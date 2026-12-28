@@ -1068,3 +1068,22 @@ joints and the main muzzle are where they were.
   frames. A solid collision box over the wing would close it.
 - Bake distant levels from `detail: 'light'`. It leaves out the curled rims,
   whose teeth alone would use up a far budget.
+
+## Republic base buildings
+
+`src/field/base` holds the buildings of a base. They are static: one joint at
+ground level under the center, +Z is the front. Each has `detail`: `studio`,
+`near`, `mid` or `far`. All lights are emissive materials. A game adds none.
+
+| Piece | Option | Footprint | Height | near / mid / far triangles |
+| --- | --- | --- | ---: | --- |
+| `baseTower` | `size: 'full'` | 6.3 m round | 12.9 m | 8,588 / 3,388 / 1,328 |
+| `baseTower` | `size: 'small'` | 4.2 m round | 8.6 m | 8,588 / 3,356 / 1,328 |
+| `baseDomes` | `set: 'ten'` | 42 x 18 m | 3.9 m | 24,404 / 6,884 / 3,124 |
+| `baseDomes` | `set: 'three'` | 26 x 10 m | 3.9 m | 8,304 / 2,304 / 1,080 |
+
+`src/field/base/boxes.js` has the collision boxes in metres:
+`[x, y, z, w, h, d, yaw]`, the middle, the full sizes and a turn in degrees.
+
+These are level builds of their own. Use them as they are. A second reduction
+eats the thin bands first.

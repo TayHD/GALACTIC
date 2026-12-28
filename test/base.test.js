@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Vector3} from 'three';
+import {configuration} from '../src/armory/catalog.js';
+import {references} from '../src/armory/sources.js';
+import {baseBoxes} from '../src/field/base/boxes.js';
+import {createMachine} from '../src/machines/index.js';
+import {batchModel} from '../src/model/batch.js';
+import {createTrooper} from '../src/model/index.js';
+import {UNIT} from '../src/model/materials.js';
+import {facingAway} from './facing.mjs';
+
+// Triangles of the near, mid and far level for each size of each building.
+const pieces={
+  baseTower:{key:'size',full:[8800,3500,1400],small:[8800,3500,1400]},
+  baseDomes:{key:'set',ten:[24500,7000,3200],three:[8400,2400,1100]}
+};
+const each=run=>{for(const [id,{key,...sizes}] of Object.entries(pieces))for(const [size,limits] of Object.entries(sizes))run(id,{...configuration(id),[key]:size},size,limits);};
+const points=(config,skip)=>{
+  const s=createMachine(config),k=1/(s.model.userData.dimensions.display*UNIT*1000),out=[];
+  for(const o of batchModel(s.model).children){
+    if(skip?.test(o.material.name))continue;
+    const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++)out.push(new Vector3().fromBufferAttribute(p,i).multiplyScalar(k));
+  }
+  return out;
+};
+const range=(list,a)=>list.reduce(([l,h],p)=>[Math.min(l,p[a]),Math.max(h,p[a])],[1e9,-1e9]);
+
+test('Base buildings stay in budget, keep their outline and stand on the ground',()=>{
+  each((id,config,size,limits)=>{
+    const studio=points({...config,detail:'studio'}),why=[id,size].join(' ');let last=Infinity;
+    for(const [i,detail] of ['near','mid','far'].entries()) {
+      const n=batchModel(createMachine({...config,detail}).model).children.reduce((t,o)=>t+o.geometry.index.count/3,0);
+      assert.ok(n<=limits[i]&&n<last,why+' '+detail+' '+n);last=n;
+      const list=points({...config,detail});
+      // Ladders, straps and door sills may go at a distance. The walls may not.
+      for(const a of ['x','z']){const [p,q]=[range(studio,a),range(list,a)];p.forEach((v,j)=>assert.ok(Math.abs(v-q[j])<.8,why+' '+detail+' '+a+' '+v+' '+q[j]));}
+      const [low,high]=range(list,'y');assert.ok(low>-.12&&low<.05,why+' foot '+low);
+      assert.ok(Math.abs(high-range(studio,'y')[1])<.15,why+' top '+high);
+    }
+  });
+});
+
+test('Boxes hold the walls of a building and reach no further than it does',()=>{
+  each((id,config,size)=>{
+    const boxes=baseBoxes[id][size],list=points({...config,detail:'near'});
+    const inside=(p,[x,y,z,w,h,d,yaw=0],grow)=>{
+      const a=-yaw*Math.PI/180,u=p.x-x,v=p.z-z,px=u*Math.cos(a)+v*Math.sin(a),pz=v*Math.cos(a)-u*Math.sin(a);
+      return Math.abs(px)<w/2+grow&&Math.abs(p.y-y)<h/2+grow&&Math.abs(pz)<d/2+grow;
+    };
+    // At chest height every outer point lies in a box or within a step of one.
+    for(const p of list)if(p.y>1&&p.y<2.2)assert.ok(boxes.some(b=>inside(p,b,.75)),[id,size,p.toArray().map(n=>n.toFixed(2))].join(' '));
+    for(const a of ['x','y','z']){
+      const [l,h]=range(list,a),i='xyz'.indexOf(a);
+      for(const b of boxes)if(!b[6])assert.ok(b[i]-b[i+3]/2>l-.35&&b[i]+b[i+3]/2<h+.35,id+' '+size+' '+a);
+    }
+  });
+});
+
+test('Base buildings show no face from behind, name three studies and glow by material',()=>{
+  each((id,config,size)=>{
+    for(const detail of ['studio','near','mid','far'])
+      assert.deepEqual([...facingAway(createTrooper({...config,detail}).model).keys()],[],[id,size,detail].join(' '));
+    assert.ok(references(id,config).keys.length>=3,id);
+    const {model}=createMachine(config);let light=0;const glow=new Set();
+    model.traverse(o=>{if(o.isLight)light++;if(o.isMesh&&o.material.emissive.getHex())glow.add(o.material.name);});
+    assert.equal(light,0);assert.ok(glow.has('Amber ring'),id);
+  });
+});

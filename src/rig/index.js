@@ -84,6 +84,8 @@ const mechanical={
     'Independent rear shoes fold up 90° on the two horizontal pins. Place the front and end pads at ground level.'),
   cube:fieldRig('Supply crate',[['secure','Stowed'],['carry','Carry'],['open','Open']],
     'Lower both front catches before raising the lid. Each carry handle folds against its own face.'),
+  baseTower:fieldRig('Base tower',[],'One joint at ground level under the center. The front with the door faces +Z.'),
+  baseDomes:fieldRig('Padded domes',[],'One joint at ground level under the center. The lamps face +Z.'),
   rayShield:fieldRig('Ray-shield generator',[['fold','Folded'],['half','Half open'],['deploy','Open'],['run','Rotor']],
     'Five petals hinge on the base drum. One collar on the cage drives all five stays. Use umbrella() in rayShield.js for in-between angles.'),
   shieldField:fieldRig('Ray field',[],
