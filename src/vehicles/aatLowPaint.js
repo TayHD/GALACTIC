@@ -2,6 +2,7 @@ import {Color,Vector3} from 'three';
 import {group,mix,sides,surface,tube} from '../model/geometry.js';
 import {metal} from '../machines/hardware.js';
 import {plating} from './panels.js';
+import {scorchOn} from './weather.js';
 import {blend,cloud,paintAll,stain,step,toward} from './vertexPaint.js';
 
 // Field finish of the low AAT hull: one worn mustard yellow, with bare steel
@@ -21,7 +22,7 @@ export function lowFinish(m) {
   // Openings and undersides are dark. Tagged as steel they would shine.
   m.black=as(metal('Dark opening',0x0a0606,.9,0,.2),'recess');
   m.under=as(metal('Tarred underside',0x2a130a,.86,.05,.5),'recess');
-  m.groove=as(metal('Panel grooves',0x59240f,.85,0,.2),'recess');
+  m.groove=as(metal('Panel grooves',0x26150d,.85,0,.2),'recess');
   m.muzzle=as(metal('Scorched steel',0x2b2726,.5,.6,.5),'steel');
   m.gun=as(metal('Gun steel',0x8f8d95,.34,.8,.7),'steel');
   m.alloy=as(metal('Bright gun steel',0xa09ea5,.3,.8,.5),'steel');
@@ -198,15 +199,30 @@ function oldPanel(deck,p) {
   const n=(cloud(p.x*5,p.y*5,p.z*5)-.5)*.03;
   return step(outer.a[0]-.008,outer.a[0]+.012,a+n)*step(outer.a[1]+.006,outer.a[1]-.006,a)*step(outer.top+.02,outer.top-.02,v);
 }
-export function weather(g,m,deck) {
+// Smoke of the ports, dragged aft and up the dish as far as the hull. It is
+// the strongest mark on the vehicle, so it lies in the paint itself.
+function smoke(deck,{ports,mid,tall}) {
+  const spots=[];
+  for(const s of sides)ports.forEach((a,i)=>[-.045,.005,.05].forEach((d,j)=>{
+    const seed=i*7+j*3+s,q=a+d,[x,y,z]=deck(q,mid+tall*(1.05-.35*Math.abs(d)/.05)),[hx,hz]=heading(q);
+    spots.push([s*x,y,z,.2+.07*noise(seed),[s*hx,.3,hz],4.6+4*noise(seed+5)]);
+  }));
+  return scorchOn(spots,0);
+}
+export function weather(g,m,deck,mouths) {
+  const smoky=mouths&&smoke(deck,mouths);
   const rust=toward(new Color(paint),new Color(0x80451f));
-  const from=new Color(paint),dust=toward(from,new Color(0xd0c4a8)),dirt=toward(from,new Color(0x4a3420));
+  const from=new Color(paint),dust=toward(from,new Color(0xd6bd86)),dirt=toward(from,new Color(0x4a3420));
   paintAll(g,[m.skin],K,(p,n)=>{
     const broad=cloud(p.x*.8+9,p.y*.8,p.z*.8),mid=cloud(p.x*2.3,p.y*2.3+4,p.z*2.3),fine=cloud(p.x*6,p.y*6,p.z*6+3);
     const lies=step(.42,.96,n.y)*(.3+.7*step(.3,.66,broad*.45+mid*.4+fine*.15));
     const low=step(.42,-.5,n.y)*.62;
     const old=oldPanel(deck,p),worn=.88+.12*mid;
-    return blend(blend(blend([1,1,1],rust,old*worn),dirt,low*(1-lies)),dust,.92*lies*(1-.82*old));
+    // The skirt runs darker and redder toward its rear corners.
+    const aft=p.y<1.05&&Math.abs(p.x)>1.2?.8*step(1.7,.35,p.z)*(.55+.45*mid):0;
+    const f=blend(blend(blend([1,1,1],rust,Math.max(aft,old*worn)),dirt,low*(1-lies)),dust,.42*lies*(1-.82*Math.max(old,aft)));
+    const k=smoky&&p.y<1.3?smoky([p.x,p.y,p.z]):1;
+    return f.map((v,i)=>v*k*[1,.95,.88][i]**(1-k));
   });
 }
 

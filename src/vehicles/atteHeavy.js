@@ -18,7 +18,7 @@ export function atteHeavy(g,m,c) {
   heavyPaint(m,c.condition);
   // The walker stands on bare, dark, worn steel, clearly not the hull's paint.
   const burnt=c.condition==='wreck'?.2:1;
-  for(const [key,color] of [['bearing',0x5f6369],['shin',0x666a70],['foot',0x6d7177],['rubbed',0xc6cbd0],['barrel',0x5c5c62]])
+  for(const [key,color] of [['bearing',0x525e70],['shin',0x55637a],['foot',0x40566f],['rubbed',0xc6cbd0],['barrel',0x5c5c62]])
     m[key].color.set(color).multiplyScalar(burnt);
   // Blue glass and warm lamps are the only bright points on the walker.
   if(c.condition==='wreck')m.light=metal('Broken lamp',0x15120f,.7,.1,0);
@@ -36,9 +36,9 @@ export function atteHeavy(g,m,c) {
   // Grey road grime climbs the lower third of the hull in an uneven line.
   const grimy=(paint,base)=>{const f=toward(paint.color,new Color(base));return ([x,y,z])=>{
     const n=cloud(x*.9+3,y*.7,z*.9+7)*.6+cloud(x*2.7,y*1.4,z*2.7+5)*.4;
-    return blend([1,1,1],f,Math.min(.85,step(4.75,3.2,y+1.1*(n-.5))*(.45+.6*n)+.22*step(.5,.8,n)));
+    return blend([1,1,1],f,Math.min(.9,step(4.9,3.2,y+1.1*(n-.5))*(.5+.7*n)+.4*step(.48,.72,n)));
   };};
-  heavyWeather(g,hull,walkerMeters,m,{extra:[[m.skin,grimy(m.skin,0x776b61)],[m.low,grimy(m.low,0x6a5f57)]],burns:burns(c),char:c.condition==='wreck'?.62:0});
+  heavyWeather(g,hull,walkerMeters,m,{extra:[[m.skin,grimy(m.skin,0x625347)],[m.low,grimy(m.low,0x54473d)]],burns:burns(c),char:c.condition==='wreck'?.62:0});
   if(c.condition==='wreck') {
     // The hull rests on its aprons, bow down and leaning to the lost leg.
     hull.rotation.set(.035,0,-.055);
